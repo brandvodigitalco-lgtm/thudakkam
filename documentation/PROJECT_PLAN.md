@@ -1,0 +1,237 @@
+# THUDAKKAM — Project Plan (Phase 0)
+
+> Owner: Brandvo Digital Co. · Status: **Draft for product-owner approval** · Date: 2026-12-01
+> Primary specification: *THUDAKKAM Full Product and System Design Report v1.0* (23 Nov 2026) plus the Master Project Development Prompt.
+
+Companion documents:
+[SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) ·
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) ·
+[API_SPECIFICATION.md](API_SPECIFICATION.md) ·
+[DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) ·
+[SECURITY.md](SECURITY.md)
+
+---
+
+## 1. Current state of the repository
+
+| Item | Finding |
+|---|---|
+| Source code | **None.** The repository contained only `.git` when Phase 0 started. |
+| Frameworks / dependencies | None installed in the repo. |
+| Existing data | None. |
+| Conclusion | Greenfield build. Every requirement in the PDF and master prompt is a gap. No migration or compatibility constraints. |
+
+Toolchain available in the cloud development container: Python 3.13, Node 22 / npm 10, Docker CLI, PostgreSQL client, Redis server. **Flutter SDK is not installed** — mobile code can be written here but must be built and tested on a machine (or CI runner) with Flutter installed.
+
+## 2. Requirements summary
+
+THUDAKKAM is an adult-only (18+), consent-led matrimony platform for Kerala, the UAE/GCC and the worldwide diaspora, in English and Malayalam.
+
+**Core product rule:** no private conversation or contact exchange until both candidates have independently accepted an interest, and contact sharing is a further separate opt-in.
+
+| Workspace | Users | Delivery surface |
+|---|---|---|
+| Individual / Candidate | Candidates | Flutter app (Android/iOS) + `web/individual_portal` |
+| Parent / Guardian | Parents, guardians | Flutter app + `web/individual_portal` (separate role workspace) |
+| Marriage Broker | Brokers, broker staff, agencies | `web/broker_dashboard` |
+| Admin | Super Admin, Moderator, Verification Officer, Finance Admin, Support Admin | `web/admin_dashboard` (desktop-first) |
+| Public | Visitors | `web/public_website` |
+
+One shared Django backend and PostgreSQL database serve every surface.
+
+## 3. Requirements-to-component traceability
+
+| Requirement area (PDF section) | Backend app | Frontends | Roadmap phase |
+|---|---|---|---|
+| Auth, OTP, password, JWT, roles, MFA (§2, §14) | `authentication` | all | 1 |
+| Language support, translations, CMS, reference data (§1, §6) | `core` *(proposed, see §6)* | all | 1 |
+| Audit logs (§6, §14) | `core` | admin | 1 |
+| Candidate profile & sections, photos, privacy (§3) | `candidates` | mobile, individual | 2 |
+| Identity verification (§6) | `verification` | mobile, individual, broker, admin | 2 |
+| Admin approval queues (§6) | `moderation` | admin | 1–2 |
+| Discovery, search, shortlist, recently viewed, recommendations (§12) | `matchmaking` | mobile, individual, broker | 2 |
+| Interests & mutual acceptance (§7A) | `matchmaking` | mobile, individual | 2 / 5 |
+| Guardian invitation, permissions, revocation (§4) | `guardians` | mobile, individual | 3 |
+| Consent ledger (§4, §5, §10) | `core` | all | 1 (model) / 3–4 (use) |
+| Broker onboarding, clients, consent, suggestions, ops, staff, reports (§5) | `brokers` | broker, admin | 4 |
+| Chat, contact sharing, realtime (§7A, §11) | `messaging` | mobile, individual | 5 |
+| Notifications: in-app, push, email, SMS (§9) | `notifications` | all | 1 (infra) / 5 |
+| Reports, blocks, moderation cases (§7C) | `moderation`, `matchmaking` | all | 5 |
+| Plans, entitlements, usage limits (§13) | `subscriptions` | individual, broker, admin | 6 |
+| Checkout, webhooks, invoices, refunds (§7D, §13) | `payments` | individual, broker, admin | 6 |
+| Analytics & KPIs (§15) | `moderation` (admin analytics) | admin, broker | 4 / 7 |
+| Security, privacy, compliance (§14) | cross-cutting | all | every phase, audit in 7 |
+| Deployment, backups, monitoring (§9) | `infrastructure/` | — | 1 (local) / 7 (prod) |
+
+## 4. Inconsistencies found in the PDF
+
+These need a ruling; the plan follows the **body text** of the report until told otherwise.
+
+| # | Inconsistency | Plan default |
+|---|---|---|
+| I-1 | Cover graphic prices in INR (₹299/mo; broker ₹1,999–₹9,999); §13 prices in AED. | AED as specified in §13 and the master prompt. Plans support **any currency**, so INR plans can be added by admin. |
+| I-2 | Broker client limits differ: graphic 50 / 200 / unlimited vs §13 20 / 100 / 500. | §13: 20 / 100 / 500, 5 staff for Agency. Admin-editable. |
+| I-3 | Cover graphic API paths (`/api/auth/register`, `/api/profile/me`) and table names differ from §10–§11. | §10–§11 are authoritative; base path `/api/v1/`. |
+| I-4 | Graphic mentions "ID proof & selfie"; body does not mention selfie/liveness. | Model supports a `selfie` document type; requiring it is a decision (D-4). |
+| I-5 | Graphic roadmap puts mobile apps in Phase 3; §16 implies mobile from MVP. | Master prompt phases are authoritative (see roadmap). |
+| I-6 | Master prompt adds **Support Admin** role and **password authentication**; PDF lists neither explicitly. | Both included. |
+
+## 5. Gaps in the specification (items not covered by the PDF)
+
+| # | Gap | Why it matters | Proposed handling |
+|---|---|---|---|
+| G-1 | **Horoscope / jathakam / nakshatra / sub-caste** fields | Widely expected in Kerala matrimony; affects schema, filters, ranking. | Optional `horoscope_details` table, filter-only, never a ranking factor unless approved. **Decision D-3.** |
+| G-2 | **Photo privacy** (blur / visible after interest / visible after mutual) | Common user expectation; affects media API. | Per-photo visibility setting: `members`, `after_interest`, `after_mutual`. |
+| G-3 | **App-store billing** for in-app digital subscriptions | Apple/Google rules may require in-app purchase for premium bought inside apps (15–30% fee). | Payment provider abstraction with `app_store` / `play_store` providers. **Decision D-6.** |
+| G-4 | Non-functional targets | Needed for capacity and search design. | Proposed defaults in SYSTEM_ARCHITECTURE §9. |
+| G-5 | Concrete limits (free-tier quotas, interest expiry, rate limits, retention) | Required for implementation. | Configurable `platform_settings`; proposed defaults in DEVELOPMENT_ROADMAP §5. |
+| G-6 | Account recovery when phone number changes | Phone is the primary identity. | Verified-email or support-assisted recovery with ID re-check. |
+| G-7 | Data residency (India DPDP, UAE PDPL) | May constrain hosting region. | **Decision D-8**; architecture keeps region configurable. |
+| G-8 | Matching eligibility policy (e.g. gender rules) | Directly affects hard filters. | **Decision D-10.** |
+| G-9 | Malayalam search / transliteration | Users may type Manglish or Malayalam script. | Store canonical English values for reference data with Malayalam labels; free-text search phase 7. |
+| G-10 | Where the guardian workspace lives on web | Not in the requested folder structure. | Inside `web/individual_portal` as a role-switched workspace. |
+
+## 6. Proposed additions to the requested folder structure
+
+These are **architecture changes that need your approval** (rule 13):
+
+1. **`backend/core/`** — shared foundation not owned by any single domain: abstract base models (UUID, timestamps), standard response envelope and error handling, audit logging, the immutable consent ledger, reference data (countries, locations, languages, religions, communities), CMS pages, translation strings and platform settings. Without it these would be duplicated or placed arbitrarily in a domain app.
+2. **`web/shared/`** — shared TypeScript package (design-system components, Tailwind preset, i18n dictionaries, typed API client) used by all four Next.js apps, so the brand and translations stay consistent.
+3. **`.github/workflows/`** — CI (tests, lint, builds). Deployment scripts stay in `infrastructure/deployment/`.
+4. **Extra tables** beyond the list in the master prompt, needed to implement the specified behaviour: `match_connections`, `match_feedback`, `ranking_weights`, `usage_counters`, `mfa_devices`, `cms_pages`, `translation_strings`, `platform_settings`, `horoscope_details` (pending D-3), `moderation_decisions`. Rationale is in DATABASE_SCHEMA.md.
+
+## 7. Business decisions required before or during development
+
+Decisions marked **Phase 1** block the start of implementation; the rest can be taken later but before the phase listed.
+
+| # | Decision | Options / notes | Needed by |
+|---|---|---|---|
+| D-1 | Launch geography and primary currency | UAE (AED), India (INR), or both from day one | Phase 1 (affects SMS, payments, legal) |
+| D-2 | Final prices, limits, trial period, whether Individual Premium ships at MVP | §13 values are illustrative | Phase 6 |
+| D-3 | Horoscope / community / sub-caste fields at MVP | Include optional / defer / exclude | Phase 2 |
+| D-4 | Identity documents per country; selfie/liveness required? | e.g. passport, Emirates ID, national ID; note Aadhaar use is legally restricted | Phase 2 |
+| D-5 | Parent-created profiles: candidate acceptance before any data entry, or private draft first? | PDF §18 open question. Plan default: private, non-discoverable draft allowed | Phase 3 |
+| D-6 | Payment provider(s) and app-store billing strategy | Web checkout only vs in-app purchase | Phase 6 |
+| D-7 | Broker exclusivity rules, contract duration, client transfer policy | PDF §18 | Phase 4 |
+| D-8 | Hosting region / data residency | e.g. AWS me-central-1 (UAE) or ap-south-1 (Mumbai) | Phase 7 (staging earlier) |
+| D-9 | Searchable fields vs fields visible only after interest / mutual acceptance | Plan default in DATABASE_SCHEMA §6 | Phase 2 |
+| D-10 | Match eligibility policy (gender pairing rules) | Product/legal decision | Phase 2 |
+| D-11 | Contact sharing: after mutual acceptance only, or also explicit introduction approval? | Plan default: mutual acceptance **and** both parties opt in | Phase 5 |
+| D-12 | Retention periods (ID evidence, chat, moderation cases, deleted accounts) | Needs legal input | Phase 2 (ID), Phase 5 (chat) |
+| D-13 | Broker reviews at launch and proof-of-service rules | PDF §18 | Phase 4 |
+| D-14 | Final brand identity: logo, colours, typography, tone | Plan uses provisional palette from the PDF (deep purple + gold) | Phase 1 (provisional OK) |
+| D-15 | Email required at registration or optional | PDF says "optional or required by policy" | Phase 1 |
+| D-16 | Password required for all users, or OTP-only login allowed | Master prompt requires password auth; plan offers both | Phase 1 |
+
+## 8. Third-party integrations and dependencies
+
+**No paid integration will be enabled without your approval** (rule 18). Each is built behind a provider interface with a local/sandbox implementation, so development and tests never need real credentials.
+
+| Integration | Purpose | Candidate providers (to evaluate, not selected) | Dev/test implementation |
+|---|---|---|---|
+| SMS OTP | OTP delivery | MSG91 / Gupshup (India), Unifonic (GCC), Twilio (global); WhatsApp OTP optional | Console provider logs OTP to server log in dev only |
+| Email | Transactional email | AWS SES, SendGrid, Postmark | Console / file backend |
+| Push | Mobile notifications | Firebase Cloud Messaging (specified) | No-op provider |
+| Payments | Checkout, recurring, refunds | Stripe, Checkout.com, Telr, Network International (UAE); Razorpay (India); Apple/Google IAP | `sandbox` provider with HMAC-signed fake webhooks |
+| Identity verification | Document / liveness checks | e.g. Onfido, Sumsub, IDfy, UAE PASS — subject to D-4 | Manual review only (admin queue) |
+| Malware scanning | Uploaded files | ClamAV container or AWS GuardDuty Malware Protection for S3 | ClamAV in docker-compose (optional) / skip flag |
+| Object storage | Photos, documents | AWS S3 (specified) | Local filesystem storage |
+| Monitoring | Errors, metrics, logs | Sentry, CloudWatch, OpenTelemetry | Console logging |
+
+## 9. Prioritised development backlog
+
+Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps to a roadmap phase.
+
+### Phase 1 — Foundation
+| ID | Item | P |
+|---|---|---|
+| F-01 | Repository structure, Docker Compose (Postgres, Redis, backend, worker, web apps), `.env.example` | P0 |
+| F-02 | Django project, settings per environment, `core` base models, response envelope, error handler, OpenAPI (Swagger UI) | P0 |
+| F-03 | Custom user model (phone E.164), roles & user_roles, RBAC permission classes | P0 |
+| F-04 | OTP send/verify: hashed, 5-min expiry, single-use, rate limits per phone/IP/device | P0 |
+| F-05 | Registration (18+ attestation), password login, OTP login, JWT access/refresh with rotation + blacklist, logout, password reset | P0 |
+| F-06 | Admin MFA (TOTP) enforced for privileged roles | P0 |
+| F-07 | Audit log service + immutable `audit_logs` | P0 |
+| F-08 | Consent ledger model (`consent_records`, append-only) | P0 |
+| F-09 | Reference data models + seed (countries, languages, religions, communities) with EN/ML labels | P0 |
+| F-10 | i18n: backend message translation (EN/ML), `translation_strings`, `Accept-Language` handling | P0 |
+| F-11 | `web/shared` design system: tokens, buttons, inputs, cards, modal, toast, loading/empty/error states, EN/ML dictionaries | P0 |
+| F-12 | Admin dashboard v1: login + MFA, user management, role assignment, audit log viewer, reference data editor | P0 |
+| F-13 | Notification service skeleton (in-app + provider interfaces, Celery tasks) | P1 |
+| F-14 | CI pipeline: backend tests, lint, web type-check/build | P0 |
+| F-15 | Flutter project skeleton: theme, EN/ML localisation, splash, language select, register/OTP/login | P1 |
+| F-16 | Public website v1 (EN/ML) | P1 |
+
+### Phase 2 — Candidate system
+| ID | Item | P |
+|---|---|---|
+| C-01 | Candidate profile + section tables, completeness calculation, status state machine | P0 |
+| C-02 | Profile photos: upload validation, malware scan hook, private storage, signed URLs, per-photo visibility | P0 |
+| C-03 | Identity verification submission, private documents bucket, status machine, re-verification/expiry | P0 |
+| C-04 | Admin profile approval queue and verification queue with reason codes | P0 |
+| C-05 | Privacy settings: visibility, pause, hide, field visibility | P0 |
+| C-06 | Discovery: hard filters, advanced search, pagination, shortlists, profile views / recently viewed | P0 |
+| C-07 | Explainable recommendation engine with configurable weights and feedback | P1 |
+| C-08 | Interests: send / receive / accept / decline / withdraw / expire, rate limits | P0 |
+| C-09 | Account deletion request (soft delete + purge workflow), data export | P1 |
+| C-10 | Individual portal + mobile screens for all of the above | P0 |
+
+### Phase 3 — Guardian system
+| ID | Item | P |
+|---|---|---|
+| G-01 | Guardian registration/workspace, add candidate details (private draft) | P0 |
+| G-02 | Candidate invitation (secure token + OTP), review, accept/reject | P0 |
+| G-03 | Granular permission scopes + consent records, field-level enforcement | P0 |
+| G-04 | Guardian search/shortlist/suggest (candidate approval before interest) | P1 |
+| G-05 | Revocation with immediate effect; family coordination notes | P0 |
+
+### Phase 4 — Broker system
+| ID | Item | P |
+|---|---|---|
+| B-01 | Broker registration, business details, service areas, document verification, admin approval | P0 |
+| B-02 | Broker subscription gate and client limits (entitlements) | P0 |
+| B-03 | Client draft → invitation → OTP → review → consent scopes → complete → submit | P0 |
+| B-04 | Relationship types (exclusive / non-exclusive / referral) and conflict checks | P0 |
+| B-05 | Broker search (visibility-respecting, rate-limited, no export) and compare | P0 |
+| B-06 | Private suggestions → client approval → interest | P0 |
+| B-07 | Follow-ups, appointments/calendar, private notes, activity logs | P1 |
+| B-08 | Staff accounts and staff permissions (Agency) | P1 |
+| B-09 | Public business profile, reports & analytics | P1 |
+| B-10 | Admin broker management and broker-client oversight | P0 |
+
+### Phase 5 — Matching and communication
+| ID | Item | P |
+|---|---|---|
+| M-01 | Mutual acceptance → `match_connections` + conversation (server-side transaction with all checks) | P0 |
+| M-02 | Real-time chat (Channels/WebSocket) + REST fallback, read status | P0 |
+| M-03 | Contact-sharing opt-in (both parties) | P0 |
+| M-04 | Block (disables connection and chat), report → moderation case → decision → appeal | P0 |
+| M-05 | Push/email/SMS notifications with preferences, EN/ML templates | P0 |
+
+### Phase 6 — Billing and payments
+| ID | Item | P |
+|---|---|---|
+| P-01 | Admin-configurable plans, features and limits; plan comparison | P0 |
+| P-02 | Checkout via provider abstraction; signed webhooks; idempotency; reconciliation job | P0 |
+| P-03 | Subscription lifecycle: activate, renew, past_due, cancel, upgrade/downgrade (proration rules) | P0 |
+| P-04 | Invoices (numbered, tax fields), payment history, refunds with reason and audit | P0 |
+| P-05 | Usage counters and entitlement enforcement | P0 |
+
+### Phase 7 — Production readiness
+| ID | Item | P |
+|---|---|---|
+| R-01 | Security review against SECURITY.md threat list; dependency and container scanning; external pentest | P0 |
+| R-02 | Load testing to NFR targets; query/index tuning | P0 |
+| R-03 | AWS infrastructure as code: VPC, RDS, ElastiCache, S3, ECS/Fargate, CloudFront, WAF, Secrets Manager | P0 |
+| R-04 | Backups, restore drill, monitoring, alerting, incident runbooks | P0 |
+| R-05 | Mobile release hardening, store submissions | P0 |
+| R-06 | Analytics dashboards (§15 KPIs) | P1 |
+
+## 10. Working agreement
+
+- Implementation proceeds phase by phase; each phase ends with a report (what was built, files, migrations, how to run, test results, remaining issues, next phase).
+- The application stays runnable after every phase; all schema changes go through migrations.
+- Synthetic data only; no secrets in the repository.
+- No feature from the specification is removed without approval; no placeholder UI is presented as working.
+
+**Next action: product-owner review of this plan, the proposed structure additions (§6) and the Phase 1 decisions (D-1, D-14, D-15, D-16).**
