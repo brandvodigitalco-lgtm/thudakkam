@@ -17,7 +17,7 @@
 
 | Area | Implementation |
 |---|---|
-| Password storage | Django Argon2 hasher; minimum length 10, common-password and similarity validators |
+| Authentication factors (D-16) | Mobile OTP required on every login; optional password (Argon2, min length 10, common-password/similarity validators) is an additional factor only; privileged roles add TOTP |
 | Brute force | Per-account failed-attempt counter with progressive lockout; per-IP throttles; generic error messages |
 | OTP | 6 digits, HMAC-hashed, 5-min expiry, max 5 attempts, single-use; limits: 3 sends / 10 min / phone, 10 / hour / IP, device-signal checks; OTP never logged outside dev console provider |
 | Tokens | JWT access 10 min, refresh 14 days with rotation + blacklist; reuse detection revokes session family; `logout-all`; tokens carry `amr` (MFA) and role list; signing key from secrets manager |

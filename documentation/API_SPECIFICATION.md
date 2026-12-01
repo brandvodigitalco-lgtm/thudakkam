@@ -1,6 +1,6 @@
 # THUDAKKAM — API Specification
 
-> Status: **Draft for approval** · Source: PDF §11 + Master Prompt.
+> Status: **Updated for approved decisions D-1, D-3, D-10, D-15, D-16 (2026-12-01)** · Source: PDF §11 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
 > This is the contract outline. The generated OpenAPI 3 document (drf-spectacular) becomes the source of truth once implemented, served at `/api/v1/schema/` with Swagger UI at `/api/v1/docs/` (disabled or auth-protected in production).
 
 ## 1. Conventions
@@ -18,7 +18,8 @@
 | Idempotency | `Idempotency-Key` header supported on `POST /checkout/`, `POST /interests/`, `POST /refunds/`. |
 | Rate limits | Per user + IP; `429` with `Retry-After`. |
 | Timestamps | ISO-8601 UTC. |
-| Money | `{ "amount": "29.00", "currency": "AED" }` (string decimal). |
+| Money | `{ "amount": "299.00", "currency": "INR" }` (string decimal; currency always explicit so other markets need no API change). |
+| Phone numbers | Accepted as E.164 (`+919876543210`) or national format with `country` hint; only regions in `allowed_phone_regions` (`IN` at launch) are accepted — `400 phone_region_not_supported` otherwise. |
 
 ### Response envelope
 
@@ -48,11 +49,11 @@ Error:
 
 | HTTP | `error.code` examples |
 |---|---|
-| 400 | `validation_error`, `invalid_transition`, `otp_invalid`, `otp_expired` |
+| 400 | `validation_error`, `invalid_transition`, `otp_invalid`, `otp_expired`, `phone_region_not_supported` |
 | 401 | `not_authenticated`, `token_expired`, `token_invalid`, `mfa_required` |
-| 403 | `permission_denied`, `consent_required`, `consent_revoked`, `not_mutual_match`, `blocked`, `entitlement_required`, `account_suspended` |
+| 403 | `permission_denied`, `consent_required`, `consent_revoked`, `not_mutual_match`, `not_eligible`, `blocked`, `entitlement_required`, `account_suspended`, `password_required` |
 | 404 | `not_found` (also returned instead of 403 where existence itself is private — prevents IDOR enumeration) |
-| 409 | `conflict`, `duplicate_interest`, `exclusive_relationship_exists` |
+| 409 | `conflict`, `email_taken`, `phone_taken`, `duplicate_interest`, `exclusive_relationship_exists` |
 | 413 / 415 | `file_too_large`, `unsupported_file_type` |
 | 422 | `limit_reached` (plan usage) |
 | 429 | `rate_limited`, `otp_rate_limited` |
@@ -64,18 +65,19 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 ### 2.1 Authentication — `authentication`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| POST | `/auth/send-otp/` | public | Send OTP for `register` / `login` / `password_reset` / `phone_change` (rate-limited per phone, IP, device) |
-| POST | `/auth/verify-otp/` | public | Verify OTP → short-lived `verification_token` |
-| POST | `/auth/register/` | public | Create account with `verification_token`, name, password, language, 18+ attestation, terms version, account type (`candidate`, `guardian`, `broker`) |
-| POST | `/auth/login/` | public | Phone + password → tokens (or `mfa_required` challenge) |
-| POST | `/auth/login/otp/` | public | Phone + OTP login (if D-16 allows) |
+| POST | `/auth/send-otp/` | public | `{phone, purpose}` — purposes `register`, `login`, `phone_change`, `step_up`; `channel` defaults to `sms` (`email` reserved for later, D-15). Rate-limited per phone, IP, device; 30-s resend cool-down |
+| POST | `/auth/verify-otp/` | public | Verify registration/phone-change OTP → short-lived `verification_token` |
+| POST | `/auth/register/` | public | `{verification_token, full_name, email (required, unique), account_type (candidate \| guardian \| broker), preferred_language, is_adult_confirmed, terms_version [, password if password_mode allows]}` → account active + tokens. `409 email_taken` / `phone_taken` |
+| POST | `/auth/login/` | public | **Primary login (D-16):** `{phone, otp}` (+ `password` when the user's `password_mode` requires it) → tokens, or `mfa_required` challenge for privileged roles. OTP is always required |
 | POST | `/auth/mfa/verify/` | public (challenge) | TOTP code → tokens |
 | POST | `/auth/mfa/setup/` · `/auth/mfa/confirm/` | user | Enrol TOTP (mandatory for privileged roles) |
 | POST | `/auth/refresh/` | public (refresh token) | Rotate refresh token |
 | POST | `/auth/logout/` | user | Blacklist refresh token |
 | POST | `/auth/logout-all/` | user | Revoke all sessions |
-| POST | `/auth/password/reset/` | public | Reset with `verification_token` |
-| POST | `/auth/password/change/` | user | Change password (re-auth) |
+| POST | `/auth/password/set/` | user (recent OTP step-up) | Set or change optional password — only when `password_mode` ≠ `disabled` (D-16) |
+| DELETE | `/auth/password/` | user (recent OTP step-up) | Remove optional password (if not role-required) |
+| POST | `/auth/email/change/` | user (OTP step-up) | Change email (must stay unique) |
+| GET | `/auth/config/` | public | Public auth settings: allowed phone regions, password mode, email-OTP enabled |
 | GET | `/auth/me/` | user | Account, roles, workspaces, language |
 | PATCH | `/auth/me/` | user | Update name, email, language |
 | GET | `/auth/sessions/` | user | Active sessions/devices |
@@ -84,7 +86,7 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 ### 2.2 Reference data & CMS — `core`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/reference/countries/` `/reference/locations/?country=&parent=` `/reference/languages/` `/reference/religions/` `/reference/communities/?religion=` | public | Localised option lists |
+| GET | `/reference/countries/` `/reference/locations/?country=&parent=` `/reference/languages/` `/reference/religions/` `/reference/communities/?religion=` `/reference/sub-communities/?community=` `/reference/nakshatras/` `/reference/rashis/` | public | Localised option lists (religion/community/sub-community/horoscope lists are for **optional** fields, D-3) |
 | GET | `/cms/pages/{slug}/` | public | Published CMS page in requested locale |
 | GET | `/i18n/{namespace}/` | public | Admin-managed translation strings |
 
@@ -95,7 +97,7 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | GET | `/profiles/me/` | candidate | Own full profile incl. status & completeness |
 | GET | `/profiles/{id}/` | user | View profile — owner: full; guardian/broker: scoped; other members: visibility-filtered (records profile view) |
 | PATCH | `/profiles/{id}/` | owner / scoped delegate | Update core fields |
-| PUT | `/profiles/{id}/personal/` `/family/` `/preferences/` `/horoscope/` | owner / scoped delegate | Update 1:1 sections |
+| PUT | `/profiles/{id}/personal/` `/family/` `/preferences/` `/horoscope/` | owner / scoped delegate | Update 1:1 sections. All religion/community/sub-community/horoscope fields optional and nullable (D-3); `DELETE /profiles/{id}/horoscope/` clears them. `/preferences/` includes `seeking_genders`, `must_have`, `include_unspecified` (D-10) and can be updated any time |
 | GET/POST | `/profiles/{id}/education/` · PATCH/DELETE `/profiles/{id}/education/{eid}/` | owner / scoped delegate | Education entries |
 | GET/POST | `/profiles/{id}/employment/` · PATCH/DELETE `…/{eid}/` | owner / scoped delegate | Employment entries |
 | POST | `/profiles/{id}/submit/` | owner (or broker with scope after consent) | Submit for review |
@@ -118,10 +120,10 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 ### 2.5 Discovery — `matchmaking`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/matches/recommended/` | candidate (approved) | Ranked recommendations with `reasons[]` explanation |
+| GET | `/matches/recommended/` | candidate (approved, `seeking_genders` set) | Ranked recommendations restricted to **mutually eligible** profiles (D-10), with `reasons[]` explanation |
 | GET | `/matches/new/` | candidate | Newly approved profiles meeting hard filters |
 | GET | `/search/profiles/` | candidate / guardian (scope) | Basic search |
-| POST | `/search/advanced/` | candidate / guardian (scope) | Advanced filters (premium filters gated by entitlement) |
+| POST | `/search/advanced/` | candidate / guardian (scope) | Advanced filters incl. optional religion/community/sub-community/nakshatra/rashi with `include_unspecified` (D-3); results always intersected with mutual eligibility; premium filters gated by entitlement |
 | GET/POST | `/shortlists/` · DELETE `/shortlists/{id}/` | candidate / guardian (scope) | Shortlist |
 | GET | `/profile-views/recent/` | candidate | Recently viewed |
 | GET | `/profile-views/viewers/` | candidate (premium, if enabled) | Who viewed me |
@@ -131,7 +133,7 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 ### 2.6 Interests & connections — `matchmaking`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| POST | `/interests/` | candidate / guardian (`send_interest_on_behalf`) | Send interest |
+| POST | `/interests/` | candidate / guardian (`send_interest_on_behalf`) | Send interest — server re-checks mutual eligibility (`403 not_eligible`) |
 | GET | `/interests/received/` `/interests/sent/` `?status=` | candidate / guardian (`view_interest_status`) | Lists |
 | GET | `/interests/{id}/` | participant | Detail |
 | POST | `/interests/{id}/respond/` | recipient candidate only | `{ "action": "accept" \| "decline" }` → on accept creates connection + conversation |
@@ -213,7 +215,7 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 ### 2.12 Subscriptions & payments — `subscriptions`, `payments`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/plans/?audience=` | public | Plan comparison (localised) |
+| GET | `/plans/?audience=&market=` | public | Plan comparison (localised); `market` defaults to `IN` |
 | GET | `/subscriptions/me/` | user / broker_owner | Current subscription, entitlements, usage |
 | POST | `/checkout/` | user / broker_owner | Create checkout session (plan, provider) — returns provider URL/client secret; **does not activate** |
 | POST | `/subscriptions/change-plan/` | subscriber | Upgrade (immediate, prorated per provider) / downgrade (end of period) |
@@ -270,7 +272,7 @@ All require a privileged role **and** completed MFA (`amr` claim). Every mutatin
 | POST | `/admin/notifications/broadcast/` | super_admin | Announcement (audited) |
 | GET | `/admin/analytics/{report}/` | super_admin, finance_admin (revenue) | Funnel, retention, matches, broker activity, revenue, moderation |
 | GET | `/admin/audit-logs/` | super_admin | Audit log search |
-| GET/PATCH | `/admin/settings/` | super_admin | Platform settings, ranking weights |
+| GET/PATCH | `/admin/settings/` | super_admin | Platform settings (auth: allowed phone regions, password mode, email OTP; matching: ranking weights, recommendation volume/freshness — cannot alter individual eligibility, D-10) |
 
 ### 2.16 Health
 `GET /healthz` (liveness) · `GET /readyz` (DB + Redis) — outside `/api/v1/`, no auth, no data.

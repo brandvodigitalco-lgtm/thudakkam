@@ -6,10 +6,12 @@ THUDAKKAM is a consent-led, adult-only matrimony platform for Kerala, the UAE/GC
 
 ## Project status
 
-**Phase 0 (analysis and planning) is complete and waiting for product-owner approval.** No application code has been written yet.
+**Phase 0 (analysis and planning) is complete.** Product decisions D-1, D-3, D-10, D-14, D-15 and D-16 were approved on 2026-12-01: India-first launch (INR, +91), mobile OTP login with mandatory email, optional horoscope/sub-caste fields, preference-driven mutual matching, and the provisional purple-and-gold brand. Phase 1 (Foundation) is planned and awaiting the go-ahead. No application code has been written yet.
 
 | Document | Contents |
 |---|---|
+| [documentation/PRODUCT_DECISIONS.md](documentation/PRODUCT_DECISIONS.md) | Product-owner decision log (binding) |
+| [documentation/PHASE_1_IMPLEMENTATION_PLAN.md](documentation/PHASE_1_IMPLEMENTATION_PLAN.md) | Phase 1 scope, steps, migrations, tests, acceptance criteria |
 | [documentation/PROJECT_PLAN.md](documentation/PROJECT_PLAN.md) | Requirements analysis, gaps, open decisions, integrations, prioritised backlog |
 | [documentation/SYSTEM_ARCHITECTURE.md](documentation/SYSTEM_ARCHITECTURE.md) | Architecture, tech stack, folder structure, i18n, design system, environments |
 | [documentation/DATABASE_SCHEMA.md](documentation/DATABASE_SCHEMA.md) | ERD, every table, permission scopes, status models |

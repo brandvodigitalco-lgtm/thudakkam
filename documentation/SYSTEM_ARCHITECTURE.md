@@ -1,6 +1,6 @@
 # THUDAKKAM — System Architecture
 
-> Status: **Draft for approval** · Source: PDF §9 (Technical architecture) + Master Prompt.
+> Status: **Updated for approved decisions D-1, D-3, D-10, D-14, D-15, D-16 (2026-12-01)** · Source: PDF §9 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
 > All diagrams are conceptual (PDF Appendix C).
 
 ## 1. Architecture style
@@ -64,7 +64,7 @@ flowchart LR
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Mobile | Flutter 3.x, Dart, Riverpod (state), go_router, dio, flutter_localizations (ARB files EN/ML), firebase_messaging | Shared codebase for Android/iOS |
+| Mobile | Flutter 3.x, Dart, layered architecture (UI / logic / data), Riverpod (state), go_router, dio, flutter_localizations (ARB files EN/ML), flutter_secure_storage, firebase_messaging | Shared codebase for Android/iOS; Flutter agent skills in `.agents/skills/` guide conventions |
 | Web | Next.js (App Router), React, TypeScript, Tailwind CSS, next-intl (EN/ML) | 4 apps + `web/shared` package via npm workspaces |
 | Backend | Python 3.12+, Django 5.2 LTS, Django REST Framework, drf-spectacular (OpenAPI 3), SimpleJWT, Django Channels | |
 | Realtime | Django Channels + Redis channel layer, served by Daphne/Uvicorn (ASGI) | |
@@ -73,7 +73,7 @@ flowchart LR
 | Files | AWS S3 via django-storages; two private buckets | Short-lived pre-signed URLs only |
 | Notifications | FCM (push), email provider, SMS provider | Provider interfaces, swappable |
 | Payments | Provider-agnostic adapter + webhook processor | Provider not yet selected (D-6) |
-| Infra | Docker, Docker Compose (local), AWS (ECS Fargate or equivalent, RDS, ElastiCache, S3, CloudFront, WAF, Secrets Manager, KMS), Terraform | Region TBD (D-8) |
+| Infra | Docker, Docker Compose (local), AWS (ECS Fargate or equivalent, RDS, ElastiCache, S3, CloudFront, WAF, Secrets Manager, KMS), Terraform | Recommended region `ap-south-1` Mumbai for the India launch; final D-8 |
 | CI/CD | GitHub Actions | Test → build images → deploy staging → manual approval → production |
 
 ## 3. Repository structure
@@ -84,7 +84,7 @@ Requested structure, with the **proposed additions marked ★** (see PROJECT_PLA
 thudakkam/
 ├── mobile_app/                      Flutter application
 │   ├── lib/
-│   │   ├── app/                     router, theme, DI
+│   │   ├── app/                     router, theme (brand_tokens.g.dart generated from web/shared/brand), DI
 │   │   ├── core/                    api client, auth/token storage, errors
 │   │   ├── l10n/                    app_en.arb, app_ml.arb
 │   │   ├── features/                auth, onboarding, profile, discover,
@@ -95,6 +95,7 @@ thudakkam/
 ├── web/
 │   ├── package.json                 npm workspaces root
 │   ├── shared/ ★                    design system, Tailwind preset, i18n, API client
+│   │   └── brand/                   tokens.json + logo assets — single brand source (D-14)
 │   ├── public_website/              marketing site, pricing, help, legal pages (CMS)
 │   ├── individual_portal/           candidate + guardian workspaces
 │   ├── broker_dashboard/            broker + staff workspace
@@ -107,7 +108,7 @@ thudakkam/
 │   ├── core/ ★                      base models, envelope, errors, permissions base,
 │   │                                audit log, consent ledger, reference data, CMS,
 │   │                                translations, platform settings
-│   ├── authentication/              users, roles, OTP, JWT, MFA, devices, password reset
+│   ├── authentication/              users, roles, OTP, JWT, MFA, devices, optional password factor
 │   ├── candidates/                  profile + sections, photos, privacy, completeness
 │   ├── guardians/                   invitations, guardian links, permission scopes
 │   ├── brokers/                     brokers, staff, clients, client permissions,
@@ -208,13 +209,15 @@ Checkout creates a `pending` subscription and transaction → user pays at provi
 
 | Layer | Approach |
 |---|---|
-| Backend | Django i18n (`gettext`) for API messages and validation errors, selected via `Accept-Language` or user `preferred_language`. Reference data has `name_en` / `name_ml`. Admin-editable strings in `translation_strings` (CMS, notification templates). |
+| Backend | Django i18n (`gettext`) for API messages and validation errors, selected via `Accept-Language` or user `preferred_language`. Reference data (incl. nakshatras, rashis, sub-communities) has `name_en` / `name_ml`. Admin-editable strings in `translation_strings` (CMS, notification templates, SMS templates — DLT-registered text for India). Locales `en-IN`, `ml-IN`; display time zone `Asia/Kolkata`; storage UTC. |
 | Web | next-intl with `en.json` / `ml.json` in `web/shared/i18n`; locale-prefixed routes (`/en/…`, `/ml/…`); Malayalam-capable font (Noto Sans Malayalam / Manjari) |
 | Mobile | `flutter_localizations` + ARB files; language picker on first launch and in settings |
 | Notifications | Templates per locale, rendered in the recipient's preferred language |
 | QA | CI check fails if a key exists in `en` but not `ml` |
 
-## 7. Design system (provisional until D-14)
+## 7. Design system (provisional identity approved, D-14)
+
+All values below live in **one file**, `web/shared/brand/tokens.json`, together with logo assets in `web/shared/brand/assets/`. A generator script writes them to CSS variables (consumed by the shared Tailwind preset in all four web apps) and to `mobile_app/lib/app/theme/brand_tokens.g.dart`. No component hard-codes a colour, font or logo path, so the final brand identity can replace the provisional one globally by editing tokens/assets and rebuilding. Runtime brand data used in emails and notifications (logo URL, support contacts) is in `platform_settings.brand`.
 
 | Token | Value |
 |---|---|
@@ -253,3 +256,47 @@ Configuration is 12-factor via environment variables; `.env.example` documents e
 ## 10. Observability
 
 Structured JSON logs (request ID, user ID hash, no PII/message bodies), error tracking (Sentry or equivalent), metrics (request rate/latency/errors, queue depth, webhook failures, OTP send failures), health endpoints (`/healthz`, `/readyz`), alerting on SLO breaches.
+
+## 11. Market, currency and regional configuration (D-1)
+
+India is the launch market; expansion to UAE/GCC and other markets must not need major schema changes. Everything market-specific is data or configuration:
+
+| Concern | Mechanism | India (launch) | Later markets |
+|---|---|---|---|
+| Phone numbers | E.164 storage; `phonenumbers` validation against `platform_settings.auth.allowed_phone_regions` | `["IN"]` (+91) | add `AE`, `SA`, … |
+| SMS provider | Provider interface chosen per destination country (`notifications.providers.sms_router`) | Indian DLT-registered provider | GCC/global provider |
+| Currency & prices | `subscription_plans.market` + `currency`; money always amount+currency | INR plans | AED plans (already seeded inactive) |
+| Tax | Generic invoice tax fields (`tax_type`, `tax_breakdown`) | GST (CGST/SGST/IGST) | VAT |
+| Payments | Provider adapter per market | Indian provider (D-6) | regional provider |
+| Locations | `countries` → `locations` hierarchy | Indian states/districts, Kerala first | add per country |
+| Formatting | Locale-aware number/currency/date formatting in web and mobile | `en-IN`, `ml-IN`, ₹ | per locale |
+| Legal | Market-specific terms/privacy CMS pages (`cms_pages.slug + locale`) and consent `policy_version` | DPDP-aligned notices | per jurisdiction |
+
+## 12. Authentication model (D-15, D-16)
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant API
+  U->>API: POST /auth/send-otp {phone +91…, purpose: register}
+  API-->>U: OTP via SMS (5 min, rate-limited)
+  U->>API: POST /auth/verify-otp → verification_token
+  U->>API: POST /auth/register {verification_token, name, email (mandatory, unique), account_type, language, 18+, terms}
+  API-->>U: account active (phone verified), tokens issued
+  Note over U,API: Every later login
+  U->>API: POST /auth/send-otp {purpose: login}
+  U->>API: POST /auth/login {phone, otp [, password if user/role requires]}
+  API-->>U: access + refresh (or mfa_required for privileged roles → TOTP)
+```
+
+- OTP is required on **every** login. Password, when `password_mode` enables it, is an additional factor checked after a valid OTP; it never replaces OTP.
+- Privileged admin roles add TOTP MFA on top of OTP.
+- Email OTP (`channel=email`) is implemented behind a setting so it can be enabled later without migrations.
+
+## 13. Matching model (D-3, D-10)
+
+1. **Eligibility (hard, two-way):** candidate B is eligible for viewer A only if B meets all of A's hard preferences and A meets all of B's. `seeking_genders`, age range, marital status and location are hard when set; any other preference is hard only if the user marks it must-have. No gender pairing is hard-coded.
+2. **Visibility & safety filter:** approved, not paused/hidden, not blocked either way, not already connected or declined recently.
+3. **Ranking (soft):** configurable weights (`ranking_weights`) over preference matches, profile completeness, verification, recent activity and user feedback. Optional fields (religion, community, sub-community, nakshatra, rashi) contribute only if the viewer set a preference for them; a blank field on a candidate is neutral, never a penalty.
+4. **Explanation:** each recommendation returns `reasons[]` (e.g. "Matches your age and location preferences", "Both speak Malayalam") — never a claim of compatibility or marriage success.
+5. **Admin limits:** admins tune weights, daily recommendation counts and freshness; they cannot change who is eligible for a given user.

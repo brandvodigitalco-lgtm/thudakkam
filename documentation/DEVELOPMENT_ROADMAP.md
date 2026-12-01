@@ -20,6 +20,8 @@ Phases 1–6 together form the MVP (PDF §16 phases 1–2). Phase 7 ends at prod
 
 ## 2. Phase 1 — detailed implementation plan
 
+> Superseded in detail by [PHASE_1_IMPLEMENTATION_PLAN.md](PHASE_1_IMPLEMENTATION_PLAN.md), which incorporates the approved decisions. The outline below is kept for overview.
+
 **Goal:** a runnable, secure foundation that every later phase builds on.
 
 ### 2.1 Backend
@@ -35,7 +37,7 @@ Phases 1–6 together form the MVP (PDF §16 phases 1–2). Phase 7 ends at prod
 ### 2.2 Web
 1. `web/` npm workspaces; `web/shared`: Tailwind preset with design tokens, components (Button, Input, OTPInput, Select, FormField, Card, Modal, Toast, Badge, Skeleton, EmptyState, ErrorState, DataTable), i18n dictionaries (`en.json`, `ml.json`), typed API client, auth BFF helpers.
 2. `public_website`: home, how it works, for families, for brokers, pricing (from `/plans/`), help/legal from CMS — EN/ML.
-3. `individual_portal`: language select, register (OTP → details → password → 18+), login (password / OTP), forgot password, account settings, workspace switcher (candidate / guardian). Later-phase pages are **not shown** in navigation until built (no fake buttons).
+3. `individual_portal`: language select, register (mobile OTP → details incl. mandatory email → 18+), login (mobile + OTP, optional password factor), account settings, workspace switcher (candidate / guardian). Later-phase pages are **not shown** in navigation until built (no fake buttons).
 4. `broker_dashboard`: register/login shell and "application status" page (full features Phase 4).
 5. `admin_dashboard`: login + MFA enrolment/verification, dashboard (user counts), users, roles, audit logs, reference data, translations, settings.
 
@@ -53,7 +55,7 @@ Flutter project: theme from tokens, EN/ML ARB localisation, splash, language sel
 - Mobile: widget tests for auth screens (run where Flutter is available).
 
 ### 2.6 Phase 1 decisions needed
-D-1 (launch geography/currency — affects SMS provider choice and phone validation), D-14 (provisional brand OK?), D-15 (email optional?), D-16 (OTP-only login allowed?), plus approval of the `core/`, `web/shared/` and `.github/` additions.
+D-1, D-14, D-15, D-16 — **approved 2026-12-01** (see PRODUCT_DECISIONS.md). Still pending: approval A-1 of the `core/`, `web/shared/` and `.github/` additions.
 
 ## 3. Milestones
 

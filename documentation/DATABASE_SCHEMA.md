@@ -1,6 +1,6 @@
 # THUDAKKAM — Database Schema (PostgreSQL)
 
-> Status: **Draft for approval** · Source: PDF §10 + Master Prompt table list.
+> Status: **Updated for approved decisions D-1, D-3, D-10, D-15, D-16 (2026-12-01)** · Source: PDF §10 + Master Prompt table list + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
 > Tables marked ★ are additions not in the master prompt list, needed to implement specified behaviour (approval requested).
 
 ## 1. Conventions
@@ -9,7 +9,9 @@
 - **Timestamps:** `created_at`, `updated_at` as `timestamptz`, stored in UTC.
 - **Status fields:** `varchar` with Django `TextChoices` + DB `CHECK` constraint; transitions enforced in service layer (see §5).
 - **Soft delete:** `deleted_at timestamptz NULL` where retention policy requires; a separate audited purge job hard-deletes after the retention period.
-- **Phone/email:** phone stored normalised E.164; email lower-cased; unique partial indexes ignore soft-deleted rows.
+- **Phone/email (D-1, D-15):** both mandatory for every account. Phone stored normalised E.164 and validated against `platform_settings.auth.allowed_phone_regions` (`["IN"]` at launch, so +91 only); email validated and stored lower-cased. Both unique among non-purged accounts.
+- **Money (D-1):** always `amount numeric(12,2)` + `currency char(3)` (ISO 4217); never a bare number. Launch currency INR; other currencies need no schema change.
+- **Optional profile data (D-3):** every religion, community, sub-community and horoscope column is `NULL`-able, has no default value that implies a choice, and is excluded from submission validation, completeness scoring and approval rules (see §8).
 - **Public identifiers:** candidate profiles expose a non-sequential `profile_code` (e.g. `TDK7Q4M2X`); internal UUIDs of users, storage keys, phone numbers and emails are never in public profile APIs.
 - **Immutable tables:** `consent_records`, `audit_logs`, `webhook_events`, `moderation_decisions` — insert-only (enforced in model `save()`/`delete()` and by revoking UPDATE/DELETE from the app DB role in production).
 - **Owner app** shown per table (Django app).
@@ -95,11 +97,12 @@ Types: `uuid`, `text`, `varchar(n)`, `int`, `numeric(12,2)`, `bool`, `date`, `ti
 **users**
 | Column | Type | Notes |
 |---|---|---|
-| phone | varchar(20) | E.164, unique (partial, not deleted) |
-| phone_verified_at | timestamptz NULL | |
-| email | varchar(254) NULL | unique when not null (lower) |
-| email_verified_at | timestamptz NULL | |
-| password | varchar(128) | Argon2 hash (Django) ; unusable if OTP-only (D-16) |
+| phone | varchar(20) NOT NULL | E.164; +91 at launch (D-1); unique (partial, not purged) |
+| phone_verified_at | timestamptz NOT NULL | set at account creation — accounts exist only after mobile OTP (D-15) |
+| email | varchar(254) NOT NULL | mandatory (D-15); lower-cased; unique index on `lower(email)` (partial, not purged) |
+| email_verified_at | timestamptz NULL | populated when email OTP is enabled later (D-15) |
+| password | varchar(128) | Argon2 hash. **Unusable hash by default**; set only if `password_mode` allows it, and then used *in addition to* OTP, never instead (D-16) |
+| country_of_residence_id | FK countries NULL | market/currency defaults |
 | full_name | varchar(150) | account holder's name |
 | preferred_language | varchar(5) | `en` / `ml` |
 | status | varchar(20) | `active`, `suspended`, `deactivated`, `deleted` |
@@ -115,7 +118,7 @@ Indexes: `phone` unique partial; `email` unique partial; `status`.
 
 **user_roles** — `user_id` FK, `role_id` FK, `granted_by` FK users NULL, `granted_at`, `revoked_at NULL`. Unique `(user_id, role_id)` where `revoked_at IS NULL`.
 
-**otp_verifications** — `phone`, `user_id` FK NULL, `purpose` (`register`, `login`, `password_reset`, `phone_change`, `guardian_invite`, `broker_invite`), `code_hash` (HMAC-SHA256 with server secret), `expires_at` (≤5 min), `attempts` int (max 5), `consumed_at NULL`, `ip`, `device_fingerprint`. Index `(phone, purpose, created_at desc)`.
+**otp_verifications** — `channel` (`sms` now; `email` ready for later, D-15), `destination` (E.164 phone or lower-cased email), `user_id` FK NULL, `purpose` (`register`, `login`, `phone_change`, `email_verify`, `guardian_invite`, `broker_invite`, `step_up`), `code_hash` (HMAC-SHA256 with server secret), `expires_at` (5 min), `attempts` int (max 5), `consumed_at NULL`, `resend_available_at`, `ip`, `device_fingerprint`. Index `(destination, purpose, created_at desc)`. Login always consumes an OTP (D-16).
 
 **device_tokens** — `user_id` FK, `platform` (`android`, `ios`, `web`), `token` unique, `app_version`, `last_seen_at`, `revoked_at NULL`.
 
@@ -125,11 +128,14 @@ Token blacklist tables come from SimpleJWT (`token_blacklist_outstandingtoken`, 
 
 ### 3.2 Reference data, consent, audit, CMS — `core` ★ (proposed app)
 
-**countries** — `iso2` unique, `name_en`, `name_ml`, `dial_code`, `is_active`.
+**countries** — `iso2` unique, `name_en`, `name_ml`, `dial_code`, `default_currency` char(3), `is_active`. Seeded with all countries; India first in ordering for launch (D-1).
 **locations** — `country_id` FK, `parent_id` FK self NULL (state → district → city), `type`, `name_en`, `name_ml`, `is_active`. Index `(country_id, parent_id)`.
 **languages** — `code` unique, `name_en`, `name_ml`.
 **religions** — `code` unique, `name_en`, `name_ml`, `sort_order`, `is_active`.
 **communities** — `religion_id` FK NULL, `code`, `name_en`, `name_ml`, `is_active`. Unique `(religion_id, code)`.
+**sub_communities** (D-3) — `community_id` FK, `code`, `name_en`, `name_ml`, `is_active`, `sort_order`. Unique `(community_id, code)`. Admin-editable.
+**nakshatras** (D-3) — `code` unique, `number` (1–27), `name_en`, `name_ml`. Seeded with the 27 stars.
+**rashis** (D-3) — `code` unique, `number` (1–12), `name_en`, `name_ml`. Seeded with the 12 signs.
 
 **consent_records** (immutable)
 | Column | Type | Notes |
@@ -162,7 +168,7 @@ Index `(candidate_profile_id, occurred_at)`, `(grantee_type, grantee_id)`.
 | created_via | varchar | `self`, `guardian`, `broker` |
 | profile_code | varchar(12) unique | public identifier |
 | display_name | varchar(100) | e.g. first name + initial |
-| gender | varchar(20) | eligibility rules pending D-10 |
+| gender | varchar(20) | self-described from configurable list; **no hardcoded pairing** — matching uses `partner_preferences.seeking_genders` (D-10) |
 | date_of_birth | date | must be ≥ 18 years; validated in service and DB check on submit |
 | marital_status | varchar | `never_married`, `divorced`, `widowed`, `awaiting_divorce`, `annulled` |
 | about | text | moderated |
@@ -176,7 +182,7 @@ Index `(candidate_profile_id, occurred_at)`, `(grantee_type, grantee_id)`.
 
 Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)`; `last_active_at`.
 
-**personal_details** (1:1) — `height_cm`, `weight_kg NULL`, `body_type NULL`, `complexion NULL` (optional; flagged sensitive), `diet` (`veg`, `non_veg`, `eggetarian`, `vegan`), `smoking`, `drinking`, `disability_status NULL` (optional, private by default), `mother_tongue_id` FK languages, `languages_spoken` M2M languages, `religion_id` FK NULL, `community_id` FK NULL, `nationality_country_id` FK, `current_country_id` FK, `current_location_id` FK, `native_location_id` FK NULL, `residency_status NULL`, `field_visibility` jsonb (per-field `members`/`after_interest`/`after_mutual`/`private`).
+**personal_details** (1:1) — `height_cm`, `weight_kg NULL`, `body_type NULL`, `complexion NULL` (optional; flagged sensitive), `diet` (`veg`, `non_veg`, `eggetarian`, `vegan`), `smoking`, `drinking`, `disability_status NULL` (optional, private by default), `mother_tongue_id` FK languages, `languages_spoken` M2M languages, `religion_id` FK **NULL**, `community_id` FK **NULL**, `sub_community_id` FK **NULL** (D-3), `sub_community_other` varchar(100) **NULL** (D-3), `nationality_country_id` FK, `current_country_id` FK, `current_location_id` FK, `native_location_id` FK NULL, `residency_status NULL`, `field_visibility` jsonb (per-field `members`/`after_interest`/`after_mutual`/`private`).
 
 **education_details** (1:N) — `level` (`high_school`…`doctorate`), `field_of_study`, `institution`, `year_completed NULL`, `is_highest bool`.
 
@@ -184,9 +190,24 @@ Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)
 
 **family_details** (1:1) — `family_type`, `family_values`, `father_occupation`, `mother_occupation`, `siblings` jsonb (counts married/unmarried), `family_location_id` FK NULL, `about_family` text.
 
-**partner_preferences** (1:1) — `age_min`, `age_max` (≥18), `height_min_cm`, `height_max_cm`, `marital_statuses` jsonb, `countries` M2M, `locations` M2M, `education_levels` jsonb, `occupations` jsonb, `languages` M2M, `diet` jsonb, `religions` M2M (optional), `communities` M2M (optional), `must_have` jsonb (which of these are **hard filters** vs ranking signals), `about_partner` text.
+**partner_preferences** (1:1, D-10) — every column nullable/empty = "no preference".
+| Column | Notes |
+|---|---|
+| `seeking_genders` jsonb | explicit "looking for" selection; required before the profile appears in discovery/recommendations (not for approval) |
+| `age_min`, `age_max` | both ≥ 18, `age_min ≤ age_max` (CHECK) |
+| `height_min_cm`, `height_max_cm` | |
+| `marital_statuses` jsonb | |
+| `countries`, `locations` M2M | |
+| `education_levels`, `occupations`, `diet` jsonb | |
+| `languages` M2M | |
+| `religions`, `communities`, `sub_communities` M2M | optional (D-3) |
+| `nakshatras`, `rashis` M2M | optional (D-3) |
+| `must_have` jsonb | list of preference keys treated as **hard filters**. Age, `seeking_genders`, marital status and location are hard whenever set; others only if listed |
+| `include_unspecified` jsonb | per optional filter, whether profiles that left that field blank are still included; default **true** for religion/community/sub-community/horoscope filters (D-3) |
+| `about_partner` text | |
+| `updated_at` | change invalidates cached `match_scores` |
 
-**horoscope_details** ★ (1:1, pending D-3) — `star_nakshatra`, `rashi`, `dosham`, `birth_time NULL`, `birth_place NULL`, `horoscope_visibility`. Filter-only, private by default.
+**horoscope_details** ★ (1:1, D-3 approved) — the row itself is optional; **every column is NULL-able**: `nakshatra_id` FK nakshatras, `rashi_id` FK rashis, `dosham_status` (`yes`, `no`, `partial`, `dont_know`), `dosham_notes` varchar(200), `birth_time` time, `birth_place` varchar(120), `horoscope_document_key` (private photo/PDF of horoscope, optional). Visibility per field through `personal_details.field_visibility` keys `nakshatra`, `rashi`, `dosham`, `birth_time`, `birth_place`, `horoscope_document` (defaults: `members`, `members`, `after_interest`, `private`, `private`, `after_mutual`). Used only as optional filters/soft ranking signals — no compatibility calculation.
 
 **profile_photos** — `candidate_profile_id` FK, `storage_key` (private bucket), `thumbnail_key`, `content_type`, `size_bytes`, `width`, `height`, `sha256`, `is_primary bool`, `visibility` (`members`, `after_interest`, `after_mutual`), `moderation_status` (`pending`, `approved`, `rejected`), `scan_status` (`pending`, `clean`, `infected`, `error`), `sort_order`. Partial unique: one `is_primary` per profile.
 
@@ -267,7 +288,16 @@ Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)
 
 ### 3.9 Billing — `subscriptions`, `payments`
 
-**subscription_plans** — `code` unique, `audience` (`individual`, `broker`), `name_en`, `name_ml`, `description_en/ml`, `price` numeric(12,2), `currency` (ISO 4217), `billing_interval` (`month`, `quarter`, `year`), `trial_days`, `is_active`, `sort_order`, `provider_price_ids` jsonb. Seed: `individual_free` 0 AED, `individual_premium` 29, `broker_starter` 49, `broker_professional` 99, `broker_agency` 249 (illustrative, admin-editable).
+**subscription_plans** — `code`, `market` char(2) (ISO country, `IN` at launch), `audience` (`individual`, `broker`), `name_en`, `name_ml`, `description_en/ml`, `price` numeric(12,2), `currency` char(3), `billing_interval` (`month`, `quarter`, `year`), `interval_count`, `trial_days`, `tax_inclusive` bool, `is_active`, `sort_order`, `provider_price_ids` jsonb. Unique `(code, market, billing_interval, interval_count)`.
+Seed (illustrative, admin-editable, final prices = D-2):
+| Code | Market | Price | Notes |
+|---|---|---|---|
+| individual_free | IN | ₹0 | |
+| individual_premium | IN | ₹299 / 1 month · ₹799 / 3 months · ₹1,499 / 12 months | PDF cover graphic |
+| broker_starter | IN | ₹1,999 / month | client limit per §13 (20) |
+| broker_professional | IN | ₹4,999 / month | 100 clients |
+| broker_agency | IN | ₹9,999 / month | 500 clients, 5 staff |
+| individual_premium, broker_* | AE | AED 29 / 49 / 99 / 249 | seeded **inactive** for future UAE launch |
 
 **subscription_features** — `plan_id` FK, `feature_code` (`max_active_clients`, `max_staff`, `interests_per_day`, `advanced_filters`, `profile_highlight`…), `limit_value int NULL` (NULL = unlimited), `enabled bool`. Unique `(plan_id, feature_code)`.
 
@@ -277,7 +307,7 @@ Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)
 
 **payment_transactions** — `subscription_id` FK, `payer_user_id` FK, `provider`, `provider_payment_id` unique per provider, `amount`, `currency`, `status` (`pending`, `succeeded`, `failed`, `refunded`, `partially_refunded`, `disputed`), `failure_code`, `raw_status`, `paid_at`.
 
-**invoices** — `invoice_number` unique (sequential per year, e.g. `TDK-2026-000123`), `transaction_id` FK unique, `billed_to` jsonb (name, address snapshot), `subtotal`, `tax_rate`, `tax_amount`, `total`, `currency`, `pdf_storage_key`, `issued_at`.
+**invoices** — `invoice_number` unique (sequential per financial year, e.g. `TDK-2026-27-000123`), `transaction_id` FK unique, `billed_to` jsonb (name, email, address, state snapshot), `seller_tax_registration` (GSTIN at launch), `buyer_tax_registration NULL`, `place_of_supply NULL`, `tax_type` (`gst` now; `vat` later), `tax_breakdown` jsonb (e.g. CGST/SGST or IGST lines), `subtotal`, `tax_amount`, `total`, `currency`, `pdf_storage_key`, `issued_at`. Generic tax fields avoid schema changes for UAE VAT (D-1).
 
 **refunds** — `transaction_id` FK, `amount`, `reason_code`, `reason_text`, `requested_by`, `approved_by`, `status` (`requested`, `approved`, `processing`, `succeeded`, `failed`, `rejected`), `provider_refund_id`.
 
@@ -330,10 +360,19 @@ Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)
 
 | Visible to logged-in members (search results) | After interest sent/received | After mutual acceptance | Never public |
 |---|---|---|---|
-| profile_code, display name, age, height, marital status, city/country, education level, occupation, mother tongue, religion/community (if user chooses), primary photo (if `members`) | additional photos (`after_interest`), family details, income range | photos marked `after_mutual`, chat | phone, email, exact DOB, employer name (unless chosen), identity documents, verification evidence, internal IDs, storage keys |
+| profile_code, display name, age, height, marital status, city/country, education level, occupation, mother tongue, religion/community/sub-community and nakshatra/rashi (**only if filled in and visibility allows**, D-3), primary photo (if `members`) | additional photos (`after_interest`), family details, income range | photos marked `after_mutual`, chat | phone, email, exact DOB, birth time/place (unless user chooses), employer name (unless chosen), identity documents, verification evidence, internal IDs, storage keys |
 
 ## 7. Migrations policy
 
 - Django migrations only; each phase's migrations reviewed for locking impact before production.
 - Destructive changes use expand → migrate data → contract across releases; never drop columns in the same release that stops writing them.
 - Data migrations are reversible or have a documented backup/restore step.
+
+## 8. Optional-field and matching rules (D-3, D-10)
+
+1. **Nullable by design:** `personal_details.religion_id`, `community_id`, `sub_community_id`, `sub_community_other`, the whole `horoscope_details` row and each of its columns, and every `partner_preferences` column are NULL-able. Migrations must never add a `NOT NULL` constraint or a non-null default to these.
+2. **Never required:** registration, profile submission (`candidates.services.submit_profile`), completeness scoring and admin approval ignore these fields. A test enforces that a profile with all of them blank can be submitted and approved.
+3. **Visibility:** each optional field has a key in `field_visibility`; the user can set it to `private` at any time.
+4. **Mutual eligibility (D-10):** for viewer A and candidate B, B is eligible for A iff `hard(A.preferences) ⊨ B` **and** `hard(B.preferences) ⊨ A`. A blank field on the candidate satisfies a hard preference on that field only when the preference's `include_unspecified` is true.
+5. **No platform override:** `ranking_weights` and `platform_settings.matching.*` change ordering, recommendation volume and freshness only; they can never widen or narrow a user's hard eligibility.
+6. **No hardcoded pairing:** no code path derives eligibility from `gender` alone; only from `seeking_genders` on both sides.

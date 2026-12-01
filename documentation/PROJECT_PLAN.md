@@ -1,9 +1,12 @@
 # THUDAKKAM — Project Plan (Phase 0)
 
-> Owner: Brandvo Digital Co. · Status: **Draft for product-owner approval** · Date: 2026-12-01
+> Owner: Brandvo Digital Co. · Status: **Phase 0 complete — decisions D-1, D-3, D-10, D-14, D-15, D-16 approved 2026-12-01** · Updated: 2026-12-01
 > Primary specification: *THUDAKKAM Full Product and System Design Report v1.0* (23 Nov 2026) plus the Master Project Development Prompt.
+> Binding decisions: [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) (overrides any default below).
 
 Companion documents:
+[PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) ·
+[PHASE_1_IMPLEMENTATION_PLAN.md](PHASE_1_IMPLEMENTATION_PLAN.md) ·
 [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) ·
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) ·
 [API_SPECIFICATION.md](API_SPECIFICATION.md) ·
@@ -25,7 +28,7 @@ Toolchain available in the cloud development container: Python 3.13, Node 22 / n
 
 ## 2. Requirements summary
 
-THUDAKKAM is an adult-only (18+), consent-led matrimony platform for Kerala, the UAE/GCC and the worldwide diaspora, in English and Malayalam.
+THUDAKKAM is an adult-only (18+), consent-led matrimony platform for Kerala, the UAE/GCC and the worldwide diaspora, in English and Malayalam. **Launch market: India (INR, +91 mobile numbers)** with UAE/GCC and international markets supported later by configuration (D-1).
 
 **Core product rule:** no private conversation or contact exchange until both candidates have independently accepted an interest, and contact sharing is a further separate opt-in.
 
@@ -69,25 +72,26 @@ These need a ruling; the plan follows the **body text** of the report until told
 
 | # | Inconsistency | Plan default |
 |---|---|---|
-| I-1 | Cover graphic prices in INR (₹299/mo; broker ₹1,999–₹9,999); §13 prices in AED. | AED as specified in §13 and the master prompt. Plans support **any currency**, so INR plans can be added by admin. |
+| I-1 | Cover graphic prices in INR (₹299/mo; broker ₹1,999–₹9,999); §13 prices in AED. | **Resolved by D-1:** INR is primary. Cover-graphic INR figures used as illustrative seed values; AED §13 figures kept as future inactive international plans. Final prices: D-2. |
 | I-2 | Broker client limits differ: graphic 50 / 200 / unlimited vs §13 20 / 100 / 500. | §13: 20 / 100 / 500, 5 staff for Agency. Admin-editable. |
 | I-3 | Cover graphic API paths (`/api/auth/register`, `/api/profile/me`) and table names differ from §10–§11. | §10–§11 are authoritative; base path `/api/v1/`. |
 | I-4 | Graphic mentions "ID proof & selfie"; body does not mention selfie/liveness. | Model supports a `selfie` document type; requiring it is a decision (D-4). |
 | I-5 | Graphic roadmap puts mobile apps in Phase 3; §16 implies mobile from MVP. | Master prompt phases are authoritative (see roadmap). |
-| I-6 | Master prompt adds **Support Admin** role and **password authentication**; PDF lists neither explicitly. | Both included. |
+| I-6 | Master prompt adds **Support Admin** role and **password authentication**; PDF lists neither explicitly. | Support Admin included. Password handling **resolved by D-16:** mobile OTP is always required; password is an optional, configurable additional factor. |
 
 ## 5. Gaps in the specification (items not covered by the PDF)
 
 | # | Gap | Why it matters | Proposed handling |
 |---|---|---|---|
-| G-1 | **Horoscope / jathakam / nakshatra / sub-caste** fields | Widely expected in Kerala matrimony; affects schema, filters, ranking. | Optional `horoscope_details` table, filter-only, never a ranking factor unless approved. **Decision D-3.** |
+| G-1 | **Horoscope / jathakam / nakshatra / sub-caste** fields | Widely expected in Kerala matrimony; affects schema, filters, ranking. | **Resolved by D-3:** optional, nullable fields from launch; optional filters; user-controlled visibility; never required for registration, approval or matching. |
 | G-2 | **Photo privacy** (blur / visible after interest / visible after mutual) | Common user expectation; affects media API. | Per-photo visibility setting: `members`, `after_interest`, `after_mutual`. |
 | G-3 | **App-store billing** for in-app digital subscriptions | Apple/Google rules may require in-app purchase for premium bought inside apps (15–30% fee). | Payment provider abstraction with `app_store` / `play_store` providers. **Decision D-6.** |
 | G-4 | Non-functional targets | Needed for capacity and search design. | Proposed defaults in SYSTEM_ARCHITECTURE §9. |
 | G-5 | Concrete limits (free-tier quotas, interest expiry, rate limits, retention) | Required for implementation. | Configurable `platform_settings`; proposed defaults in DEVELOPMENT_ROADMAP §5. |
-| G-6 | Account recovery when phone number changes | Phone is the primary identity. | Verified-email or support-assisted recovery with ID re-check. |
-| G-7 | Data residency (India DPDP, UAE PDPL) | May constrain hosting region. | **Decision D-8**; architecture keeps region configurable. |
-| G-8 | Matching eligibility policy (e.g. gender rules) | Directly affects hard filters. | **Decision D-10.** |
+| G-6 | Account recovery when phone number changes | Phone is the primary identity and OTP is mandatory for login (D-16). | Support-assisted recovery using the mandatory verified email plus ID re-check. |
+| G-7 | Data residency (India DPDP, UAE PDPL) | May constrain hosting region. | India launch ⇒ DPDP applies; recommended default AWS `ap-south-1` (Mumbai). Final: **D-8**. |
+| G-8 | Matching eligibility policy (e.g. gender rules) | Directly affects hard filters. | **Resolved by D-10:** preference-driven, two-way eligibility; explicit `seeking_genders` preference; no hardcoded pairing. |
+| G-11 | **India SMS DLT registration** (raised by D-1) | TRAI rules require DLT registration of entity, sender ID and OTP templates before OTP SMS can be delivered commercially in India. | Start registration with the chosen SMS provider before staging; console provider used until then. |
 | G-9 | Malayalam search / transliteration | Users may type Manglish or Malayalam script. | Store canonical English values for reference data with Malayalam labels; free-text search phase 7. |
 | G-10 | Where the guardian workspace lives on web | Not in the requested folder structure. | Inside `web/individual_portal` as a role-switched workspace. |
 
@@ -98,30 +102,38 @@ These are **architecture changes that need your approval** (rule 13):
 1. **`backend/core/`** — shared foundation not owned by any single domain: abstract base models (UUID, timestamps), standard response envelope and error handling, audit logging, the immutable consent ledger, reference data (countries, locations, languages, religions, communities), CMS pages, translation strings and platform settings. Without it these would be duplicated or placed arbitrarily in a domain app.
 2. **`web/shared/`** — shared TypeScript package (design-system components, Tailwind preset, i18n dictionaries, typed API client) used by all four Next.js apps, so the brand and translations stay consistent.
 3. **`.github/workflows/`** — CI (tests, lint, builds). Deployment scripts stay in `infrastructure/deployment/`.
-4. **Extra tables** beyond the list in the master prompt, needed to implement the specified behaviour: `match_connections`, `match_feedback`, `ranking_weights`, `usage_counters`, `mfa_devices`, `cms_pages`, `translation_strings`, `platform_settings`, `horoscope_details` (pending D-3), `moderation_decisions`. Rationale is in DATABASE_SCHEMA.md.
+4. **Extra tables** beyond the list in the master prompt, needed to implement the specified behaviour: `match_connections`, `match_feedback`, `ranking_weights`, `usage_counters`, `mfa_devices`, `cms_pages`, `translation_strings`, `platform_settings`, `horoscope_details`, `nakshatras`, `rashis`, `sub_communities` (D-3), `moderation_decisions`. Rationale is in DATABASE_SCHEMA.md.
 
-## 7. Business decisions required before or during development
+## 7. Business decisions
 
-Decisions marked **Phase 1** block the start of implementation; the rest can be taken later but before the phase listed.
+Full wording, implementation notes and consequences are in [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
+
+### 7.1 Approved (2026-12-01)
+
+| # | Decision | Summary |
+|---|---|---|
+| D-1 | Launch market and currency | India first; INR; +91 validation; mobile OTP and email mandatory; UAE/GCC/international supported later by configuration, not schema changes |
+| D-3 | Horoscope, nakshatra, sub-caste | Optional, nullable fields from launch; optional filters; user-controlled visibility; never required for registration, approval or matching |
+| D-10 | Matching rules | Preference-driven, no hardcoded gender pairing; both candidates' hard preferences must be satisfied (mutual eligibility); preferences editable any time; admin settings cannot override user preferences or consent |
+| D-14 | Brand | Provisional PDF identity (deep purple + gold, provisional logo); all brand elements configurable from one token/asset source |
+| D-15 | Email | Mandatory and unique for every account; mobile also mandatory; mobile OTP before activation; ready for email OTP later |
+| D-16 | Login | Mobile + OTP primary and always required; password optional/configurable as an additional factor; secure sessions, OTP expiry, rate limiting |
+
+### 7.2 Open
 
 | # | Decision | Options / notes | Needed by |
 |---|---|---|---|
-| D-1 | Launch geography and primary currency | UAE (AED), India (INR), or both from day one | Phase 1 (affects SMS, payments, legal) |
-| D-2 | Final prices, limits, trial period, whether Individual Premium ships at MVP | §13 values are illustrative | Phase 6 |
-| D-3 | Horoscope / community / sub-caste fields at MVP | Include optional / defer / exclude | Phase 2 |
-| D-4 | Identity documents per country; selfie/liveness required? | e.g. passport, Emirates ID, national ID; note Aadhaar use is legally restricted | Phase 2 |
+| D-2 | Final prices, limits, trial period, whether Individual Premium ships at MVP | INR seed values from PDF cover graphic are illustrative | Phase 6 |
+| D-4 | Identity documents accepted in India; selfie/liveness required? | e.g. passport, PAN, driving licence, voter ID; Aadhaar use is legally restricted and should be avoided unless legally reviewed | Phase 2 |
 | D-5 | Parent-created profiles: candidate acceptance before any data entry, or private draft first? | PDF §18 open question. Plan default: private, non-discoverable draft allowed | Phase 3 |
-| D-6 | Payment provider(s) and app-store billing strategy | Web checkout only vs in-app purchase | Phase 6 |
+| D-6 | Payment provider(s) and app-store billing strategy | India: Razorpay, Cashfree, PayU, Stripe India; web checkout vs in-app purchase | Phase 6 |
 | D-7 | Broker exclusivity rules, contract duration, client transfer policy | PDF §18 | Phase 4 |
-| D-8 | Hosting region / data residency | e.g. AWS me-central-1 (UAE) or ap-south-1 (Mumbai) | Phase 7 (staging earlier) |
+| D-8 | Hosting region / data residency | Recommended: AWS ap-south-1 (Mumbai) given India launch | Staging setup (Phase 1–2) |
 | D-9 | Searchable fields vs fields visible only after interest / mutual acceptance | Plan default in DATABASE_SCHEMA §6 | Phase 2 |
-| D-10 | Match eligibility policy (gender pairing rules) | Product/legal decision | Phase 2 |
 | D-11 | Contact sharing: after mutual acceptance only, or also explicit introduction approval? | Plan default: mutual acceptance **and** both parties opt in | Phase 5 |
-| D-12 | Retention periods (ID evidence, chat, moderation cases, deleted accounts) | Needs legal input | Phase 2 (ID), Phase 5 (chat) |
+| D-12 | Retention periods (ID evidence, chat, moderation cases, deleted accounts) | Needs legal input (DPDP) | Phase 2 (ID), Phase 5 (chat) |
 | D-13 | Broker reviews at launch and proof-of-service rules | PDF §18 | Phase 4 |
-| D-14 | Final brand identity: logo, colours, typography, tone | Plan uses provisional palette from the PDF (deep purple + gold) | Phase 1 (provisional OK) |
-| D-15 | Email required at registration or optional | PDF says "optional or required by policy" | Phase 1 |
-| D-16 | Password required for all users, or OTP-only login allowed | Master prompt requires password auth; plan offers both | Phase 1 |
+| A-1 | Structure additions in §6 | `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | Phase 1 start |
 
 ## 8. Third-party integrations and dependencies
 
@@ -129,11 +141,11 @@ Decisions marked **Phase 1** block the start of implementation; the rest can be 
 
 | Integration | Purpose | Candidate providers (to evaluate, not selected) | Dev/test implementation |
 |---|---|---|---|
-| SMS OTP | OTP delivery | MSG91 / Gupshup (India), Unifonic (GCC), Twilio (global); WhatsApp OTP optional | Console provider logs OTP to server log in dev only |
-| Email | Transactional email | AWS SES, SendGrid, Postmark | Console / file backend |
+| SMS OTP | OTP delivery (India first, D-1) | India: MSG91, Gupshup, Kaleyra, Twilio India — **TRAI DLT registration required** (entity, sender ID, templates). Later: Unifonic (GCC), Twilio (global). WhatsApp OTP optional | Console provider logs OTP to server log in dev only |
+| Email | Transactional email (email mandatory, D-15) | AWS SES (ap-south-1), SendGrid, Postmark | Mailpit container in docker-compose |
 | Push | Mobile notifications | Firebase Cloud Messaging (specified) | No-op provider |
-| Payments | Checkout, recurring, refunds | Stripe, Checkout.com, Telr, Network International (UAE); Razorpay (India); Apple/Google IAP | `sandbox` provider with HMAC-signed fake webhooks |
-| Identity verification | Document / liveness checks | e.g. Onfido, Sumsub, IDfy, UAE PASS — subject to D-4 | Manual review only (admin queue) |
+| Payments | Checkout, recurring, refunds, GST invoices | India: Razorpay, Cashfree, PayU, Stripe India; later UAE: Telr, Network International, Checkout.com; Apple/Google IAP | `sandbox` provider with HMAC-signed fake webhooks |
+| Identity verification | Document / liveness checks | India: IDfy, Signzy, HyperVerge; global: Onfido, Sumsub — subject to D-4 | Manual review only (admin queue) |
 | Malware scanning | Uploaded files | ClamAV container or AWS GuardDuty Malware Protection for S3 | ClamAV in docker-compose (optional) / skip flag |
 | Object storage | Photos, documents | AWS S3 (specified) | Local filesystem storage |
 | Monitoring | Errors, metrics, logs | Sentry, CloudWatch, OpenTelemetry | Console logging |
@@ -147,15 +159,16 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 |---|---|---|
 | F-01 | Repository structure, Docker Compose (Postgres, Redis, backend, worker, web apps), `.env.example` | P0 |
 | F-02 | Django project, settings per environment, `core` base models, response envelope, error handler, OpenAPI (Swagger UI) | P0 |
-| F-03 | Custom user model (phone E.164), roles & user_roles, RBAC permission classes | P0 |
-| F-04 | OTP send/verify: hashed, 5-min expiry, single-use, rate limits per phone/IP/device | P0 |
-| F-05 | Registration (18+ attestation), password login, OTP login, JWT access/refresh with rotation + blacklist, logout, password reset | P0 |
+| F-03 | Custom user model (phone E.164 **and** email, both mandatory & unique; +91 validation via configurable allowed regions), roles & user_roles, RBAC permission classes | P0 |
+| F-04 | OTP send/verify: hashed, 5-min expiry, single-use, attempt limit, resend cool-down, rate limits per phone/IP/device; `channel` field ready for email OTP | P0 |
+| F-05 | Registration (mobile OTP → name, mandatory email, account type, language, 18+ attestation, terms); **mobile + OTP login** (always required); optional configurable password as additional factor; JWT access/refresh with rotation, reuse detection, blacklist; logout / logout-all; session list | P0 |
 | F-06 | Admin MFA (TOTP) enforced for privileged roles | P0 |
 | F-07 | Audit log service + immutable `audit_logs` | P0 |
 | F-08 | Consent ledger model (`consent_records`, append-only) | P0 |
-| F-09 | Reference data models + seed (countries, languages, religions, communities) with EN/ML labels | P0 |
+| F-09 | Reference data models + seed (countries, Indian states/districts with Kerala first, languages, religions, communities, sub-communities, nakshatras, rashis) with EN/ML labels — all optional for users | P0 |
 | F-10 | i18n: backend message translation (EN/ML), `translation_strings`, `Accept-Language` handling | P0 |
-| F-11 | `web/shared` design system: tokens, buttons, inputs, cards, modal, toast, loading/empty/error states, EN/ML dictionaries | P0 |
+| F-11 | `web/shared` design system driven by `brand/tokens.json` (D-14): buttons, inputs, OTP input, cards, modal, toast, loading/empty/error states, EN/ML dictionaries | P0 |
+| F-17 | Brand token generator: one token/asset source → Tailwind CSS variables + Flutter theme | P0 |
 | F-12 | Admin dashboard v1: login + MFA, user management, role assignment, audit log viewer, reference data editor | P0 |
 | F-13 | Notification service skeleton (in-app + provider interfaces, Celery tasks) | P1 |
 | F-14 | CI pipeline: backend tests, lint, web type-check/build | P0 |
@@ -165,13 +178,13 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 ### Phase 2 — Candidate system
 | ID | Item | P |
 |---|---|---|
-| C-01 | Candidate profile + section tables, completeness calculation, status state machine | P0 |
+| C-01 | Candidate profile + section tables incl. optional horoscope / nakshatra / sub-community (D-3), completeness calculation that ignores optional religion/community/horoscope fields, status state machine | P0 |
 | C-02 | Profile photos: upload validation, malware scan hook, private storage, signed URLs, per-photo visibility | P0 |
 | C-03 | Identity verification submission, private documents bucket, status machine, re-verification/expiry | P0 |
 | C-04 | Admin profile approval queue and verification queue with reason codes | P0 |
 | C-05 | Privacy settings: visibility, pause, hide, field visibility | P0 |
-| C-06 | Discovery: hard filters, advanced search, pagination, shortlists, profile views / recently viewed | P0 |
-| C-07 | Explainable recommendation engine with configurable weights and feedback | P1 |
+| C-06 | Discovery with **two-way preference eligibility** (D-10), advanced search incl. optional horoscope/sub-community filters with `include_unspecified`, pagination, shortlists, profile views / recently viewed | P0 |
+| C-07 | Explainable recommendation engine: mutual hard-eligibility then configurable ranking weights (admin cannot override user preferences), feedback | P1 |
 | C-08 | Interests: send / receive / accept / decline / withdraw / expire, rate limits | P0 |
 | C-09 | Account deletion request (soft delete + purge workflow), data export | P1 |
 | C-10 | Individual portal + mobile screens for all of the above | P0 |
@@ -234,4 +247,4 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 - Synthetic data only; no secrets in the repository.
 - No feature from the specification is removed without approval; no placeholder UI is presented as working.
 
-**Next action: product-owner review of this plan, the proposed structure additions (§6) and the Phase 1 decisions (D-1, D-14, D-15, D-16).**
+**Next action: product-owner approval of the structure additions (§6, A-1) and of the [Phase 1 implementation plan](PHASE_1_IMPLEMENTATION_PLAN.md); then Phase 1 implementation starts.**
