@@ -1,0 +1,125 @@
+{
+  "@@locale": "en",
+  "appName": "THUDAKKAM",
+  "tagline": "A New Beginning. A Perfect Companion.",
+  "welcomeIntro": "THUDAKKAM is a consent-led matrimony platform for Malayali families in India and around the world. Your details stay private until you choose to share them.",
+  "loading": "Loading…",
+  "continueLabel": "Continue",
+  "back": "Back",
+  "retry": "Try again",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "createAccount": "Create account",
+  "languageTitle": "Choose your language",
+  "languageIntro": "You can change this at any time.",
+  "languageEnglish": "English",
+  "languageMalayalam": "മലയാളം",
+  "switchLanguage": "Switch language",
+  "phoneLabel": "Mobile number",
+  "phoneHint": "Indian mobile number. We will send a 6-digit code by SMS.",
+  "phoneInvalid": "Enter a valid 10-digit Indian mobile number.",
+  "sendCode": "Send code",
+  "resendCode": "Resend code",
+  "resendIn": "You can request a new code in {seconds} s",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeLabel": "Verification code",
+  "codeHint": "Enter the 6-digit code sent to {phone}.",
+  "@codeHint": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "codeInvalid": "Enter the 6-digit code.",
+  "verify": "Verify",
+  "changeNumber": "Change number",
+  "passwordLabel": "Password",
+  "passwordHint": "Your account uses a password in addition to the SMS code.",
+  "passwordRequired": "Enter your password.",
+  "signInTitle": "Sign in",
+  "signInSubtitle": "Use your registered mobile number.",
+  "registerTitle": "Create your account",
+  "registerSubtitle": "Start by verifying your mobile number.",
+  "detailsTitle": "Your details",
+  "verified": "Mobile number verified.",
+  "fullName": "Full name",
+  "fullNameInvalid": "Enter your full name.",
+  "email": "Email address",
+  "emailHint": "Used for account and security messages. It is never shown to other members.",
+  "emailInvalid": "Enter a valid email address.",
+  "accountType": "I am registering as",
+  "accountTypeCandidate": "Myself",
+  "accountTypeCandidateHint": "I am looking for a partner for myself.",
+  "accountTypeGuardian": "A parent or guardian",
+  "accountTypeGuardianHint": "I am helping a family member. They will need to give consent before any profile is created.",
+  "accountTypeRequired": "Choose who you are registering for.",
+  "brokerOnWeb": "Marriage brokers and agencies register on the THUDAKKAM broker website.",
+  "preferredLanguage": "Preferred language",
+  "adultConfirm": "I confirm that I am 18 years of age or older.",
+  "adultRequired": "Please confirm that you are 18 or older.",
+  "termsAccept": "I have read and accept the Terms of Use and Privacy Policy (version {version}).",
+  "@termsAccept": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "termsRequired": "Please accept the Terms of Use and Privacy Policy.",
+  "readTerms": "Read the Terms of Use",
+  "readPrivacy": "Read the Privacy Policy",
+  "haveAccount": "Already have an account?",
+  "noAccount": "New to THUDAKKAM?",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "We could not reach THUDAKKAM. Check your connection and try again.",
+  "errorSessionExpired": "Your session has ended. Please sign in again.",
+  "errorWorkspace": "This account cannot use the THUDAKKAM app. Broker accounts use the THUDAKKAM broker website.",
+  "errorAdminAccount": "This account signs in through the THUDAKKAM admin dashboard.",
+  "errorOpenLink": "We could not open the link.",
+  "accountTitle": "My account",
+  "welcomeName": "Welcome, {name}",
+  "@welcomeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTypeLabel": "Account type",
+  "roleCandidate": "Candidate",
+  "roleGuardian": "Guardian",
+  "nextRelease": "Profile creation, matches and interests open in the next release. Your account is ready.",
+  "guardianNote": "As a guardian you will be able to help a family member once they give their consent.",
+  "details": "Personal details",
+  "detailsSaved": "Your details have been updated.",
+  "phoneFixed": "Your mobile number is your sign-in. Contact support to change it.",
+  "emailUnverified": "Not yet verified",
+  "manageOnWeb": "To change your email address or password, use the THUDAKKAM web portal.",
+  "openWebPortal": "Open web portal",
+  "sessionsTitle": "Signed-in devices",
+  "sessionsIntro": "Sign out any device you do not recognise.",
+  "thisDevice": "This device",
+  "signOutDevice": "Sign out device",
+  "signOutAll": "Sign out of all devices",
+  "signOutAllConfirm": "You will be signed out everywhere, including this phone.",
+  "deviceSignedOut": "The device has been signed out.",
+  "lastActive": "Last active {when}",
+  "@lastActive": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownDevice": "Unknown device"
+}

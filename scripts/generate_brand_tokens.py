@@ -107,7 +107,7 @@ def build_dart(tokens: dict) -> str:
         f"// {HEADER}",
         "// ignore_for_file: public_member_api_docs",
         "",
-        "import 'package:flutter/material.dart';",
+        "import 'package:flutter/painting.dart';",
         "",
     ]
     lines.append("abstract final class BrandColors {")
