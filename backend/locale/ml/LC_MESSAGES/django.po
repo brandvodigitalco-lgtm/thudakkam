@@ -6,19 +6,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 07:59+0000\n"
+"POT-Creation-Date: 2026-12-04 12:57+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
-"Language-Team: Malayalam (draft — pending native-speaker review)\n"
 "Language: ml\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+"Language-Team: Malayalam (draft — pending native-speaker review)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: authentication/admin_api.py:81 authentication/views.py:333
-#: authentication/views.py:458 core/admin_api.py:141 core/admin_api.py:184
+#: authentication/admin_api.py:81 authentication/views.py:334
+#: authentication/views.py:459 core/admin_api.py:141 core/admin_api.py:184
 #: core/admin_api.py:349 core/exceptions.py:67
 msgid "Not found."
 msgstr "കണ്ടെത്താനായില്ല."
@@ -104,7 +104,7 @@ msgid "Please wait before requesting another code."
 msgstr "മറ്റൊരു കോഡ് അഭ്യർത്ഥിക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക."
 
 #: authentication/otp.py:129 authentication/otp.py:147
-#: authentication/services.py:318
+#: authentication/services.py:327
 msgid "The verification code is incorrect or has expired."
 msgstr "വെരിഫിക്കേഷൻ കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു."
 
@@ -121,7 +121,7 @@ msgid "Authenticator verification is required."
 msgstr "ഓതന്റിക്കേറ്റർ വെരിഫിക്കേഷൻ ആവശ്യമാണ്."
 
 #: authentication/phone.py:16 authentication/phone.py:18
-#: authentication/phone.py:29
+#: authentication/phone.py:29 guardians/services.py:76
 msgid "Enter a valid mobile number."
 msgstr "സാധുവായ മൊബൈൽ നമ്പർ നൽകുക."
 
@@ -133,60 +133,59 @@ msgstr "ഈ രാജ്യത്തെ മൊബൈൽ നമ്പറുകൾ
 msgid "Enter the code from your authenticator app."
 msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പിലെ കോഡ് നൽകുക."
 
-#: authentication/services.py:54
+#: authentication/services.py:55
 msgid "Your verification has expired. Please verify your mobile number again."
-msgstr "നിങ്ങളുടെ വെരിഫിക്കേഷൻ കാലഹരണപ്പെട്ടു. ദയവായി മൊബൈൽ നമ്പർ വീണ്ടും സ്ഥിരീകരിക്കുക."
+msgstr ""
+"നിങ്ങളുടെ വെരിഫിക്കേഷൻ കാലഹരണപ്പെട്ടു. ദയവായി മൊബൈൽ നമ്പർ വീണ്ടും "
+"സ്ഥിരീകരിക്കുക."
 
-#: authentication/services.py:115
+#: authentication/services.py:124
 msgid "Choose a valid account type."
 msgstr "സാധുവായ അക്കൗണ്ട് തരം തിരഞ്ഞെടുക്കുക."
 
-#: authentication/services.py:117
+#: authentication/services.py:126 candidates/serializers.py:72
+#: candidates/services.py:208
 msgid "You must be 18 or older to use THUDAKKAM."
 msgstr "THUDAKKAM ഉപയോഗിക്കാൻ നിങ്ങൾക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ആയിരിക്കണം."
 
-#: authentication/services.py:119
+#: authentication/services.py:128
 msgid "Please accept the current terms and privacy policy."
 msgstr "ദയവായി നിലവിലെ നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുക."
 
-#: authentication/services.py:121
-#
+#: authentication/services.py:130
 msgid "Create a password for your account."
 msgstr "നിങ്ങളുടെ അക്കൗണ്ടിനായി ഒരു പാസ്‌വേഡ് സൃഷ്ടിക്കുക."
 
-#: authentication/services.py:127
+#: authentication/services.py:136
 msgid "This mobile number is already registered. Please sign in."
 msgstr "ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. ദയവായി സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/services.py:129 authentication/views.py:410
+#: authentication/services.py:138 authentication/views.py:411
 msgid "This email address is already registered."
 msgstr "ഈ ഇമെയിൽ വിലാസം ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
 
-#: authentication/services.py:147
+#: authentication/services.py:156
 msgid "This mobile number or email is already registered."
 msgstr "ഈ മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
 
-#: authentication/services.py:183
-#
+#: authentication/services.py:192
 msgid "The mobile number or email, or the password, is incorrect."
 msgstr "മൊബൈൽ നമ്പർ/ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്."
 
-#: authentication/services.py:189
+#: authentication/services.py:198
 msgid "Too many failed attempts. Please try again later."
 msgstr "വളരെയധികം പരാജയപ്പെട്ട ശ്രമങ്ങൾ. ദയവായി പിന്നീട് ശ്രമിക്കുക."
 
-#: authentication/services.py:204
-#
+#: authentication/services.py:213
 msgid "Your sign-in has expired. Please enter your password again."
 msgstr "സൈൻ ഇൻ സമയം കഴിഞ്ഞു. ദയവായി പാസ്‌വേഡ് വീണ്ടും നൽകുക."
 
-#: authentication/services.py:236 authentication/services.py:248
-#: authentication/views.py:184
+#: authentication/services.py:245 authentication/services.py:257
+#: authentication/views.py:185
 msgid "This account is not active. Contact support for help."
 msgstr "ഈ അക്കൗണ്ട് സജീവമല്ല. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
-#: authentication/services.py:285 authentication/views.py:412
-#
+#: authentication/services.py:294 authentication/views.py:413
 msgid "Your current password is incorrect."
 msgstr "നിങ്ങളുടെ നിലവിലെ പാസ്‌വേഡ് തെറ്റാണ്."
 
@@ -194,87 +193,157 @@ msgstr "നിങ്ങളുടെ നിലവിലെ പാസ്‌വേ�
 msgid "Your session has expired. Please sign in again."
 msgstr "നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു. ദയവായി വീണ്ടും സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/views.py:75
+#: authentication/views.py:76
 msgid "Please sign in first."
 msgstr "ദയവായി ആദ്യം സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/views.py:80 authentication/views.py:87
+#: authentication/views.py:81 authentication/views.py:88
 msgid "A verification code has been sent to your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
 
-#: authentication/views.py:85
+#: authentication/views.py:86
 msgid "Enter your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പർ നൽകുക."
 
-#: authentication/views.py:106
+#: authentication/views.py:107
 msgid "Mobile number verified."
 msgstr "മൊബൈൽ നമ്പർ സ്ഥിരീകരിച്ചു."
 
-#: authentication/views.py:121
+#: authentication/views.py:122
 msgid "Your account has been created."
 msgstr "നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിച്ചു."
 
-#: authentication/views.py:168
-#
+#: authentication/views.py:169
 msgid "Enter the verification code sent to your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പറിലേക്ക് അയച്ച വെരിഫിക്കേഷൻ കോഡ് നൽകുക."
 
-#: authentication/views.py:186
-#
+#: authentication/views.py:187
 msgid "A new verification code has been sent."
 msgstr "പുതിയ വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
 
-#: authentication/views.py:208
+#: authentication/views.py:209
 msgid "Verify with your authenticator app to continue."
 msgstr "തുടരാൻ നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുക."
 
-#: authentication/views.py:209 authentication/views.py:257
+#: authentication/views.py:210 authentication/views.py:258
 msgid "Signed in successfully."
 msgstr "വിജയകരമായി സൈൻ ഇൻ ചെയ്തു."
 
-#: authentication/views.py:221
+#: authentication/views.py:222
 msgid "Scan the QR code with your authenticator app."
 msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് QR കോഡ് സ്കാൻ ചെയ്യുക."
 
-#: authentication/views.py:240
+#: authentication/views.py:241
 msgid "Authenticator set up. Store your recovery codes safely."
-msgstr "ഓതന്റിക്കേറ്റർ സജ്ജീകരിച്ചു. നിങ്ങളുടെ റിക്കവറി കോഡുകൾ സുരക്ഷിതമായി സൂക്ഷിക്കുക."
+msgstr ""
+"ഓതന്റിക്കേറ്റർ സജ്ജീകരിച്ചു. നിങ്ങളുടെ റിക്കവറി കോഡുകൾ സുരക്ഷിതമായി "
+"സൂക്ഷിക്കുക."
 
-#: authentication/views.py:281
+#: authentication/views.py:282
 msgid "Signed out."
 msgstr "സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:296
+#: authentication/views.py:297
 msgid "Signed out of all devices."
 msgstr "എല്ലാ ഉപകരണങ്ങളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:311
+#: authentication/views.py:312
 msgid "Your details have been updated."
 msgstr "നിങ്ങളുടെ വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു."
 
-#: authentication/views.py:335
+#: authentication/views.py:336
 msgid "The session has been signed out."
 msgstr "സെഷൻ സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:363
-#
+#: authentication/views.py:364
 msgid "Your password has been changed. Other devices have been signed out."
 msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് മാറ്റി. മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:383
+#: authentication/views.py:384
 msgid ""
 "If an account matches, we have sent one code to its mobile number and "
 "another to its email."
-msgstr "ഒരു അക്കൗണ്ട് പൊരുത്തപ്പെടുന്നുവെങ്കിൽ, അതിന്റെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു കോഡും ഇമെയിലിലേക്ക് മറ്റൊരു കോഡും അയച്ചിട്ടുണ്ട്."
+msgstr ""
+"ഒരു അക്കൗണ്ട് പൊരുത്തപ്പെടുന്നുവെങ്കിൽ, അതിന്റെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു കോഡും"
+" ഇമെയിലിലേക്ക് മറ്റൊരു കോഡും അയച്ചിട്ടുണ്ട്."
 
-#: authentication/views.py:398
-#
+#: authentication/views.py:399
 msgid "Your password has been reset. Please sign in with your new password."
-msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് പുനഃസജ്ജമാക്കി. പുതിയ പാസ്‌വേഡ് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക."
+msgstr ""
+"നിങ്ങളുടെ പാസ്‌വേഡ് പുനഃസജ്ജമാക്കി. പുതിയ പാസ്‌വേഡ് ഉപയോഗിച്ച് സൈൻ ഇൻ "
+"ചെയ്യുക."
 
-#: authentication/views.py:427
+#: authentication/views.py:428
 msgid "Your email address has been updated."
 msgstr "നിങ്ങളുടെ ഇമെയിൽ വിലാസം അപ്ഡേറ്റ് ചെയ്തു."
+
+# | msgid "Choose a valid account type."
+#: candidates/admin_api.py:73 candidates/services.py:226
+msgid "Choose a valid decision."
+msgstr "സാധുവായ ഒരു തീരുമാനം തിരഞ്ഞെടുക്കുക."
+
+#: candidates/photos.py:32
+msgid "The photo is too large."
+msgstr "ഫോട്ടോയുടെ വലുപ്പം കൂടുതലാണ്."
+
+#: candidates/photos.py:34
+msgid "You have reached the maximum number of photos."
+msgstr "പരമാവധി ഫോട്ടോകളുടെ എണ്ണം എത്തിക്കഴിഞ്ഞു."
+
+#: candidates/photos.py:43 candidates/photos.py:46
+msgid "Upload a JPEG, PNG or WebP image."
+msgstr "JPEG, PNG അല്ലെങ്കിൽ WebP ചിത്രം അപ്‌ലോഡ് ചെയ്യുക."
+
+# | msgid "Choose a valid account type."
+#: candidates/serializers.py:67 candidates/serializers.py:139
+#: candidates/serializers.py:144 guardians/views.py:89
+msgid "Choose a valid option."
+msgstr "സാധുവായ ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കുക."
+
+#: candidates/serializers.py:83
+msgid "This community does not belong to the religion."
+msgstr "ഈ സമുദായം ഈ മതത്തിൽ ഉൾപ്പെടുന്നില്ല."
+
+#: candidates/serializers.py:85
+msgid "This sub-community does not belong to the community."
+msgstr "ഈ ഉപസമുദായം ഈ സമുദായത്തിൽ ഉൾപ്പെടുന്നില്ല."
+
+#: candidates/serializers.py:88
+msgid "This state does not belong to the country."
+msgstr "ഈ സംസ്ഥാനം ഈ രാജ്യത്തിൽ ഉൾപ്പെടുന്നില്ല."
+
+#: candidates/serializers.py:151
+msgid "Minimum age must not be above maximum age."
+msgstr "കുറഞ്ഞ പ്രായം കൂടിയ പ്രായത്തേക്കാൾ കൂടുതലാകരുത്."
+
+#: candidates/serializers.py:155
+msgid "Minimum height must not be above maximum height."
+msgstr "കുറഞ്ഞ ഉയരം കൂടിയ ഉയരത്തേക്കാൾ കൂടുതലാകരുത്."
+
+#: candidates/services.py:20
+msgid "This profile was changed by someone else. Reload it and try again."
+msgstr "ഈ പ്രൊഫൈൽ മറ്റൊരാൾ മാറ്റിയിരിക്കുന്നു. വീണ്ടും ലോഡ് ചെയ്ത് ശ്രമിക്കുക."
+
+#: candidates/services.py:200
+msgid "This profile cannot be submitted in its current state."
+msgstr "നിലവിലെ അവസ്ഥയിൽ ഈ പ്രൊഫൈൽ സമർപ്പിക്കാൻ കഴിയില്ല."
+
+#: candidates/services.py:204
+msgid "Complete the required details before submitting."
+msgstr "സമർപ്പിക്കുന്നതിന് മുമ്പ് ആവശ്യമായ വിവരങ്ങൾ പൂർത്തിയാക്കുക."
+
+# | msgid "Only suspended accounts can be reactivated."
+#: candidates/services.py:228
+msgid "Only submitted profiles can be reviewed."
+msgstr "സമർപ്പിച്ച പ്രൊഫൈലുകൾ മാത്രമേ പരിശോധിക്കാനാകൂ."
+
+#: candidates/services.py:230
+msgid "Give a reason for this decision."
+msgstr "ഈ തീരുമാനത്തിന് ഒരു കാരണം നൽകുക."
+
+#: candidates/views.py:157 guardians/views.py:367
+msgid "Choose a photo to upload."
+msgstr "അപ്‌ലോഡ് ചെയ്യാൻ ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക."
 
 #: config/settings/base.py:126
 msgid "English"
@@ -299,6 +368,10 @@ msgstr "പേജ് പ്രസിദ്ധീകരിച്ചു."
 #: core/admin_api.py:410
 msgid "Settings saved."
 msgstr "ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു."
+
+#: core/delegation.py:16
+msgid "Delegated access is not available."
+msgstr "പ്രതിനിധി ആക്സസ് ലഭ്യമല്ല."
 
 #: core/exceptions.py:17 core/exceptions.py:105
 msgid "The request could not be completed."
@@ -332,14 +405,233 @@ msgstr "ഒരു രാജ്യം തിരഞ്ഞെടുക്കുക.
 msgid "Page not found."
 msgstr "പേജ് കണ്ടെത്താനായില്ല."
 
+#: guardians/access.py:57
+msgid "Only the candidate can do this."
+msgstr "ഇത് ഉദ്യോഗാർത്ഥിക്ക് മാത്രമേ ചെയ്യാനാകൂ."
+
+# | msgid "This account is not active."
+#: guardians/access.py:69
+msgid "This family link is no longer active."
+msgstr "ഈ കുടുംബ ബന്ധം ഇപ്പോൾ സജീവമല്ല."
+
+#: guardians/access.py:74
+msgid "The candidate has not given you permission for this."
+msgstr "ഇതിനുള്ള അനുമതി ഉദ്യോഗാർത്ഥി നിങ്ങൾക്ക് നൽകിയിട്ടില്ല."
+
+#: guardians/access.py:79
+msgid "The candidate has not given you permission to edit these details."
+msgstr "ഈ വിവരങ്ങൾ തിരുത്താനുള്ള അനുമതി ഉദ്യോഗാർത്ഥി നിങ്ങൾക്ക് നൽകിയിട്ടില്ല."
+
+# | msgid "The verification code is incorrect or has expired."
+#: guardians/services.py:49
+msgid "This invitation is not valid or has expired."
+msgstr "ഈ ക്ഷണം സാധുവല്ല അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു."
+
+# | msgid "Enter a valid mobile number."
+#: guardians/services.py:82
+msgid "Enter a valid email address."
+msgstr "സാധുവായ ഇമെയിൽ വിലാസം നൽകുക."
+
+# | msgid "This mobile number or email is already registered."
+#: guardians/services.py:84
+msgid "Choose mobile number or email."
+msgstr "മൊബൈൽ നമ്പറോ ഇമെയിലോ തിരഞ്ഞെടുക്കുക."
+
+# | msgid "You cannot remove your own super admin role."
+#: guardians/services.py:178
+msgid "You cannot invite yourself."
+msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ക്ഷണിക്കാനാകില്ല."
+
+#: guardians/services.py:183
+msgid "You have sent too many invitations today. Try again tomorrow."
+msgstr "ഇന്ന് നിങ്ങൾ വളരെയധികം ക്ഷണങ്ങൾ അയച്ചു. നാളെ വീണ്ടും ശ്രമിക്കുക."
+
+# | msgid "You do not have permission to perform this action."
+#: guardians/services.py:187 guardians/services.py:208
+msgid "You already have a pending invitation for this contact."
+msgstr "ഈ കോൺടാക്റ്റിനായി ഇതിനകം ഒരു തീർപ്പാകാത്ത ക്ഷണമുണ്ട്."
+
+#: guardians/services.py:189
+msgid "You are already linked with this candidate."
+msgstr "നിങ്ങൾ ഇതിനകം ഈ ഉദ്യോഗാർത്ഥിയുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു."
+
+# | msgid "Only suspended accounts can be reactivated."
+#: guardians/services.py:228
+msgid "Only a pending invitation can be resent."
+msgstr "തീർപ്പാകാത്ത ക്ഷണം മാത്രമേ വീണ്ടും അയക്കാനാകൂ."
+
+#: guardians/services.py:231
+msgid "This does not match the invited contact."
+msgstr "ഇത് ക്ഷണിച്ച കോൺടാക്റ്റുമായി പൊരുത്തപ്പെടുന്നില്ല."
+
+#: guardians/services.py:233
+msgid "This invitation cannot be resent again."
+msgstr "ഈ ക്ഷണം ഇനി വീണ്ടും അയക്കാനാകില്ല."
+
+# | msgid "Please wait before requesting another code."
+#: guardians/services.py:238
+msgid "Please wait before resending."
+msgstr "വീണ്ടും അയക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക."
+
+# | msgid "Only suspended accounts can be reactivated."
+#: guardians/services.py:252
+msgid "Only a pending invitation can be cancelled."
+msgstr "തീർപ്പാകാത്ത ക്ഷണം മാത്രമേ റദ്ദാക്കാനാകൂ."
+
+#: guardians/services.py:301
+msgid "Only a candidate account can accept a family invitation."
+msgstr "ഉദ്യോഗാർത്ഥി അക്കൗണ്ടിന് മാത്രമേ കുടുംബ ക്ഷണം സ്വീകരിക്കാനാകൂ."
+
+# | msgid "This mobile number is already registered. Please sign in."
+#: guardians/services.py:304
+msgid "This family member is already linked to your profile."
+msgstr "ഈ കുടുംബാംഗം ഇതിനകം നിങ്ങളുടെ പ്രൊഫൈലുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്."
+
+#: guardians/services.py:308
+msgid "You have reached the maximum number of linked family members."
+msgstr "ബന്ധിപ്പിക്കാവുന്ന കുടുംബാംഗങ്ങളുടെ പരമാവധി എണ്ണം എത്തി."
+
+# | msgid "Choose a valid account type."
+#: guardians/services.py:362
+msgid "Choose a valid permission."
+msgstr "സാധുവായ ഒരു അനുമതി തിരഞ്ഞെടുക്കുക."
+
+#: guardians/services.py:367
+msgid "These details cannot be edited by family members."
+msgstr "ഈ വിവരങ്ങൾ കുടുംബാംഗങ്ങൾക്ക് തിരുത്താനാകില്ല."
+
+#: guardians/services.py:370
+msgid "Only profile editing can be limited to sections."
+msgstr "പ്രൊഫൈൽ തിരുത്തൽ മാത്രമേ വിഭാഗങ്ങളിലേക്ക് പരിമിതപ്പെടുത്താനാകൂ."
+
+#: guardians/services.py:376
+msgid "This permission needs another permission first."
+msgstr "ഈ അനുമതിക്ക് ആദ്യം മറ്റൊരു അനുമതി ആവശ്യമാണ്."
+
+# | msgid "This account is already suspended."
+#: guardians/services.py:471
+msgid "This family link has already ended."
+msgstr "ഈ കുടുംബ ബന്ധം ഇതിനകം അവസാനിച്ചു."
+
+#: guardians/services.py:549
+msgid "Suggest at least one change."
+msgstr "കുറഞ്ഞത് ഒരു മാറ്റമെങ്കിലും നിർദ്ദേശിക്കുക."
+
+# | msgid "This account is already suspended."
+#: guardians/services.py:576 guardians/services.py:671
+msgid "This suggestion has already been decided."
+msgstr "ഈ നിർദ്ദേശത്തിൽ ഇതിനകം തീരുമാനമെടുത്തു."
+
+# | msgid "This account is not active."
+#: guardians/services.py:631 matchmaking/services.py:50
+#: matchmaking/services.py:140 matchmaking/services.py:181
+#: matchmaking/services.py:223
+msgid "This profile is not available."
+msgstr "ഈ പ്രൊഫൈൽ ലഭ്യമല്ല."
+
+#: guardians/services.py:633
+msgid "The candidate is already connected with this member."
+msgstr "ഉദ്യോഗാർത്ഥി ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
+
+#: guardians/services.py:637 matchmaking/services.py:63
+#: matchmaking/services.py:125
+msgid "An interest to this member is already open."
+msgstr "ഈ അംഗത്തിനുള്ള ഒരു താൽപ്പര്യം ഇതിനകം തുറന്നിരിക്കുന്നു."
+
+# | msgid "This email address is already registered."
+#: guardians/services.py:643
+msgid "This profile has already been suggested."
+msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം നിർദ്ദേശിച്ചിട്ടുണ്ട്."
+
+#: guardians/services.py:660 guardians/views.py:345
+msgid "Only a pending suggestion can be withdrawn."
+msgstr "തീർപ്പാകാത്ത നിർദ്ദേശം മാത്രമേ പിൻവലിക്കാനാകൂ."
+
+#: guardians/services.py:739
+msgid "Write a note first."
+msgstr "ആദ്യം ഒരു കുറിപ്പ് എഴുതുക."
+
+#: guardians/views.py:132
+msgid "Invitation sent."
+msgstr "ക്ഷണം അയച്ചു."
+
+#: guardians/views.py:161
+msgid "Invitation sent again."
+msgstr "ക്ഷണം വീണ്ടും അയച്ചു."
+
+# | msgid "The user does not have this role."
+#: guardians/views.py:253 guardians/views.py:315 guardians/views.py:322
+msgid "These details cannot be changed here."
+msgstr "ഈ വിവരങ്ങൾ ഇവിടെ മാറ്റാനാകില്ല."
+
+#: guardians/views.py:258
+msgid "Only the candidate can change these details. Send a suggestion instead."
+msgstr "ഈ വിവരങ്ങൾ ഉദ്യോഗാർത്ഥിക്ക് മാത്രമേ മാറ്റാനാകൂ. പകരം ഒരു നിർദ്ദേശം അയക്കുക."
+
+# | msgid "You cannot remove your own super admin role."
+#: guardians/views.py:395
+msgid "You can remove only photos you uploaded."
+msgstr "നിങ്ങൾ അപ്‌ലോഡ് ചെയ്ത ഫോട്ടോകൾ മാത്രമേ നീക്കം ചെയ്യാനാകൂ."
+
+#: guardians/views.py:553
+msgid "Sent to the candidate for approval."
+msgstr "അംഗീകാരത്തിനായി ഉദ്യോഗാർത്ഥിക്ക് അയച്ചു."
+
+#: matchmaking/eligibility.py:113
+msgid "Discovery opens once the profile is approved."
+msgstr "പ്രൊഫൈൽ അംഗീകരിച്ചാൽ മാത്രമേ തിരയൽ ലഭ്യമാകൂ."
+
+#: matchmaking/eligibility.py:117
+msgid "Choose whom you are looking for in partner preferences first."
+msgstr "ആദ്യം പങ്കാളി മുൻഗണനകളിൽ നിങ്ങൾ ആരെയാണ് തിരയുന്നതെന്ന് തിരഞ്ഞെടുക്കുക."
+
+#: matchmaking/services.py:53
+msgid "This member is not accepting interests right now."
+msgstr "ഈ അംഗം ഇപ്പോൾ താൽപ്പര്യങ്ങൾ സ്വീകരിക്കുന്നില്ല."
+
+#: matchmaking/services.py:55
+msgid "You are already connected with this member."
+msgstr "നിങ്ങൾ ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
+
+# | msgid "This mobile number is already registered. Please sign in."
+#: matchmaking/services.py:59 matchmaking/services.py:144
+msgid "This member has already sent you an interest. Respond to it instead."
+msgstr "ഈ അംഗം ഇതിനകം നിങ്ങൾക്ക് താൽപ്പര്യം അയച്ചിട്ടുണ്ട്. പകരം അതിന് മറുപടി നൽകുക."
+
+#: matchmaking/services.py:70
+msgid "You have reached today's interest limit. Try again tomorrow."
+msgstr "ഇന്നത്തെ താൽപ്പര്യ പരിധി എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
+
+#: matchmaking/services.py:134 matchmaking/services.py:159
+msgid "This interest is no longer awaiting your approval."
+msgstr "ഈ താൽപ്പര്യം ഇനി നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നില്ല."
+
+#: matchmaking/services.py:176
+msgid "This interest can no longer be answered."
+msgstr "ഈ താൽപ്പര്യത്തിന് ഇനി മറുപടി നൽകാനാകില്ല."
+
+#: matchmaking/services.py:213
+msgid "Only an open interest can be withdrawn."
+msgstr "തുറന്ന താൽപ്പര്യം മാത്രമേ പിൻവലിക്കാനാകൂ."
+
+# | msgid "This email address is already registered."
+#: matchmaking/services.py:228
+msgid "This profile is already in the shortlist."
+msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം ഷോർട്ട്‌ലിസ്റ്റിലുണ്ട്."
+
+# | msgid "You cannot remove your own super admin role."
+#: matchmaking/services.py:236
+msgid "You cannot block yourself."
+msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ബ്ലോക്ക് ചെയ്യാനാകില്ല."
+
 #: notifications/templates_registry.py:8
 #, python-brace-format
 msgid ""
-"{code} is your THUDAKKAM verification code. It expires in {minutes} minutes. "
-"Do not share it with anyone."
+"{code} is your THUDAKKAM verification code. It expires in {minutes} minutes."
+" Do not share it with anyone."
 msgstr ""
-"{code} ആണ് നിങ്ങളുടെ THUDAKKAM വെരിഫിക്കേഷൻ കോഡ്. ഇത് {minutes} മിനിറ്റിനുള്ളിൽ "
-"കാലഹരണപ്പെടും. ആരുമായും പങ്കിടരുത്."
+"{code} ആണ് നിങ്ങളുടെ THUDAKKAM വെരിഫിക്കേഷൻ കോഡ്. ഇത് {minutes} "
+"മിനിറ്റിനുള്ളിൽ കാലഹരണപ്പെടും. ആരുമായും പങ്കിടരുത്."
 
 #: notifications/templates_registry.py:10
 msgid "Welcome to THUDAKKAM"
@@ -359,8 +651,8 @@ msgid ""
 "Your THUDAKKAM account was signed in on {device}. If this wasn't you, sign "
 "out all sessions now."
 msgstr ""
-"{device}-ൽ നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്തു. ഇത് നിങ്ങളല്ലെങ്കിൽ, ഇപ്പോൾ "
-"എല്ലാ സെഷനുകളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്യുക."
+"{device}-ൽ നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്തു. ഇത് "
+"നിങ്ങളല്ലെങ്കിൽ, ഇപ്പോൾ എല്ലാ സെഷനുകളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്യുക."
 
 #: notifications/templates_registry.py:16
 msgid "Password updated"
@@ -385,7 +677,8 @@ msgstr "അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു"
 #: notifications/templates_registry.py:21
 msgid "Your THUDAKKAM account has been suspended. Contact support for help."
 msgstr ""
-"നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+"നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു. സഹായത്തിനായി സപ്പോർട്ടുമായി "
+"ബന്ധപ്പെടുക."
 
 #: notifications/templates_registry.py:22
 msgid "Account reactivated"
@@ -394,3 +687,221 @@ msgstr "അക്കൗണ്ട് വീണ്ടും സജീവമാക�
 #: notifications/templates_registry.py:23
 msgid "Your THUDAKKAM account is active again."
 msgstr "നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് വീണ്ടും സജീവമാണ്."
+
+#: notifications/templates_registry.py:25
+msgid "Your profile is approved"
+msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ അംഗീകരിച്ചു"
+
+#: notifications/templates_registry.py:26
+msgid "Your THUDAKKAM profile is now visible to eligible members."
+msgstr "നിങ്ങളുടെ THUDAKKAM പ്രൊഫൈൽ ഇപ്പോൾ യോഗ്യരായ അംഗങ്ങൾക്ക് കാണാം."
+
+#: notifications/templates_registry.py:27
+msgid "Changes needed on your profile"
+msgstr "നിങ്ങളുടെ പ്രൊഫൈലിൽ മാറ്റങ്ങൾ ആവശ്യമാണ്"
+
+#: notifications/templates_registry.py:28
+msgid "Our team asked for some changes before your profile can be approved."
+msgstr ""
+"പ്രൊഫൈൽ അംഗീകരിക്കുന്നതിന് മുമ്പ് ചില മാറ്റങ്ങൾ വരുത്താൻ ഞങ്ങളുടെ ടീം "
+"ആവശ്യപ്പെട്ടു."
+
+#: notifications/templates_registry.py:29
+msgid "Profile not approved"
+msgstr "പ്രൊഫൈൽ അംഗീകരിച്ചില്ല"
+
+#: notifications/templates_registry.py:30
+msgid "Your profile could not be approved. Open THUDAKKAM to see the reason."
+msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ അംഗീകരിക്കാനായില്ല. കാരണം അറിയാൻ THUDAKKAM തുറക്കുക."
+
+#: notifications/templates_registry.py:32
+msgid "New interest"
+msgstr "പുതിയ താൽപ്പര്യം"
+
+#: notifications/templates_registry.py:33
+#, python-brace-format
+msgid "{name} is interested in your profile."
+msgstr "{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ താൽപ്പര്യം പ്രകടിപ്പിച്ചു."
+
+#: notifications/templates_registry.py:34
+msgid "Interest accepted"
+msgstr "താൽപ്പര്യം സ്വീകരിച്ചു"
+
+#: notifications/templates_registry.py:35
+#, python-brace-format
+msgid "{name} accepted your interest. You are now connected."
+msgstr ""
+"{name} നിങ്ങളുടെ താൽപ്പര്യം സ്വീകരിച്ചു. നിങ്ങൾ ഇപ്പോൾ "
+"ബന്ധപ്പെട്ടിരിക്കുന്നു."
+
+#: notifications/templates_registry.py:38
+#, python-brace-format
+msgid ""
+"{name} invited you to link them as a family member on THUDAKKAM. Nothing is "
+"shared until you sign in and choose what they can do: {link}"
+msgstr ""
+"THUDAKKAM-ൽ കുടുംബാംഗമായി ബന്ധിപ്പിക്കാൻ {name} നിങ്ങളെ ക്ഷണിച്ചു. നിങ്ങൾ "
+"സൈൻ ഇൻ ചെയ്ത് അവർക്ക് എന്ത് ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും "
+"പങ്കിടില്ല: {link}"
+
+#: notifications/templates_registry.py:41
+#, python-brace-format
+msgid "{name} invited you to THUDAKKAM"
+msgstr "{name} നിങ്ങളെ THUDAKKAM-ലേക്ക് ക്ഷണിച്ചു"
+
+#: notifications/templates_registry.py:42
+msgid "Family member invitation"
+msgstr "കുടുംബാംഗത്തിന്റെ ക്ഷണം"
+
+#: notifications/templates_registry.py:44
+#, python-brace-format
+msgid ""
+"{name} asked to help with your THUDAKKAM profile. Review the request; "
+"nothing is shared unless you approve."
+msgstr ""
+"നിങ്ങളുടെ THUDAKKAM പ്രൊഫൈലിൽ സഹായിക്കാൻ {name} അനുമതി ചോദിച്ചു. അഭ്യർത്ഥന "
+"പരിശോധിക്കുക; നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും പങ്കിടില്ല."
+
+#: notifications/templates_registry.py:46
+msgid "Invitation accepted"
+msgstr "ക്ഷണം സ്വീകരിച്ചു"
+
+#: notifications/templates_registry.py:48
+#, python-brace-format
+msgid "{name} accepted your invitation. You can help with the tasks they allow."
+msgstr ""
+"{name} നിങ്ങളുടെ ക്ഷണം സ്വീകരിച്ചു. അവർ അനുവദിക്കുന്ന കാര്യങ്ങളിൽ നിങ്ങൾക്ക്"
+" സഹായിക്കാം."
+
+#: notifications/templates_registry.py:50
+msgid "Invitation declined"
+msgstr "ക്ഷണം നിരസിച്ചു"
+
+#: notifications/templates_registry.py:51
+msgid "Your family invitation was declined."
+msgstr "നിങ്ങളുടെ കുടുംബ ക്ഷണം നിരസിക്കപ്പെട്ടു."
+
+# | msgid "Password updated"
+#: notifications/templates_registry.py:52
+msgid "Permissions updated"
+msgstr "അനുമതികൾ പുതുക്കി"
+
+#: notifications/templates_registry.py:53
+#, python-brace-format
+msgid "{name} changed what you can help with."
+msgstr "നിങ്ങൾക്ക് സഹായിക്കാവുന്ന കാര്യങ്ങൾ {name} മാറ്റി."
+
+#: notifications/templates_registry.py:54
+msgid "Family link ended"
+msgstr "കുടുംബ ബന്ധം അവസാനിച്ചു"
+
+#: notifications/templates_registry.py:55
+#, python-brace-format
+msgid "The family link with {name} has ended."
+msgstr "{name}-മായുള്ള കുടുംബ ബന്ധം അവസാനിച്ചു."
+
+#: notifications/templates_registry.py:56
+msgid "Your profile was edited"
+msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ തിരുത്തി"
+
+#: notifications/templates_registry.py:57
+#, python-brace-format
+msgid "{name} updated details on your profile. Review the change history."
+msgstr ""
+"{name} നിങ്ങളുടെ പ്രൊഫൈലിലെ വിവരങ്ങൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം "
+"പരിശോധിക്കുക."
+
+#: notifications/templates_registry.py:58
+msgid "Your partner preferences were edited"
+msgstr "നിങ്ങളുടെ പങ്കാളി മുൻഗണനകൾ തിരുത്തി"
+
+#: notifications/templates_registry.py:59
+#, python-brace-format
+msgid "{name} updated your partner preferences. Review the change history."
+msgstr ""
+"{name} നിങ്ങളുടെ പങ്കാളി മുൻഗണനകൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം "
+"പരിശോധിക്കുക."
+
+#: notifications/templates_registry.py:60
+msgid "Photo added"
+msgstr "ഫോട്ടോ ചേർത്തു"
+
+#: notifications/templates_registry.py:61
+#, python-brace-format
+msgid ""
+"{name} added a photo to your profile. It will be reviewed before others see "
+"it."
+msgstr ""
+"{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ ഒരു ഫോട്ടോ ചേർത്തു. മറ്റുള്ളവർ കാണുന്നതിന് മുമ്പ്"
+" അത് പരിശോധിക്കും."
+
+#: notifications/templates_registry.py:62
+msgid "Suggested profile changes"
+msgstr "നിർദ്ദേശിച്ച പ്രൊഫൈൽ മാറ്റങ്ങൾ"
+
+#: notifications/templates_registry.py:63
+#, python-brace-format
+msgid "{name} suggested changes to your profile. Accept or reject them."
+msgstr ""
+"{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ മാറ്റങ്ങൾ നിർദ്ദേശിച്ചു. അവ സ്വീകരിക്കുകയോ "
+"നിരസിക്കുകയോ ചെയ്യുക."
+
+#: notifications/templates_registry.py:64
+msgid "Suggestion reviewed"
+msgstr "നിർദ്ദേശം പരിശോധിച്ചു"
+
+#: notifications/templates_registry.py:65
+#, python-brace-format
+msgid "{name} accepted your suggested changes."
+msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച മാറ്റങ്ങൾ {name} സ്വീകരിച്ചു."
+
+#: notifications/templates_registry.py:66
+#, python-brace-format
+msgid "{name} did not accept your suggested changes."
+msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച മാറ്റങ്ങൾ {name} സ്വീകരിച്ചില്ല."
+
+#: notifications/templates_registry.py:67
+msgid "A family member suggested a match"
+msgstr "ഒരു കുടുംബാംഗം ഒരു ആലോചന നിർദ്ദേശിച്ചു"
+
+#: notifications/templates_registry.py:68
+#, python-brace-format
+msgid "{name} suggested a profile for you. You decide whether to send interest."
+msgstr ""
+"{name} നിങ്ങൾക്കായി ഒരു പ്രൊഫൈൽ നിർദ്ദേശിച്ചു. താൽപ്പര്യം അയക്കണോ എന്ന് "
+"നിങ്ങൾ തീരുമാനിക്കുക."
+
+#: notifications/templates_registry.py:69
+msgid "Match suggestion reviewed"
+msgstr "ആലോചന നിർദ്ദേശം പരിശോധിച്ചു"
+
+#: notifications/templates_registry.py:70
+#, python-brace-format
+msgid "{name} sent interest to a profile you suggested."
+msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലിലേക്ക് {name} താൽപ്പര്യം അയച്ചു."
+
+#: notifications/templates_registry.py:71
+#, python-brace-format
+msgid "{name} decided not to pursue a profile you suggested."
+msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലുമായി മുന്നോട്ട് പോകേണ്ടെന്ന് {name} തീരുമാനിച്ചു."
+
+#: notifications/templates_registry.py:72
+msgid "Interest waiting for your approval"
+msgstr "നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്ന താൽപ്പര്യം"
+
+#: notifications/templates_registry.py:74
+#, python-brace-format
+msgid "{name} prepared an interest for you. It is sent only if you approve it."
+msgstr ""
+"{name} നിങ്ങൾക്കായി ഒരു താൽപ്പര്യം തയ്യാറാക്കി. നിങ്ങൾ അംഗീകരിച്ചാൽ മാത്രമേ "
+"അത് അയക്കൂ."
+
+#: notifications/templates_registry.py:76
+msgid "New family note"
+msgstr "പുതിയ കുടുംബ കുറിപ്പ്"
+
+#: notifications/templates_registry.py:77
+#, python-brace-format
+msgid "{name} added a family coordination note."
+msgstr "{name} ഒരു കുടുംബ ഏകോപന കുറിപ്പ് ചേർത്തു."
+

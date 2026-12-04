@@ -33,6 +33,20 @@ DEFAULTS: dict[str, Any] = {
     # Brand runtime values (D-14)
     "brand.support_email": "support@example.com",
     "brand.logo_url": "",
+    # Candidate profiles — Phase 2 minimum integration. Provisional defaults from
+    # PHASE_2_IMPLEMENTATION_PLAN (P2D-*), pending product-owner approval; all admin-editable.
+    "profile.gender_options": ["woman", "man"],
+    "photos.max_per_profile": 6,
+    "photos.max_size_mb": 8,
+    # Interests (P2D-1, provisional)
+    "interests.daily_limit": 10,
+    "interests.expiry_days": 30,
+    # Parent & guardian system (Phase 3, provisional — PHASE_3_REPORT decisions P3D-*)
+    "guardian.invitation_expiry_days": 7,
+    "guardian.invitation_resend_cooldown_minutes": 10,
+    "guardian.invitation_max_resends": 3,
+    "guardian.invitations_per_day": 10,
+    "guardian.max_active_per_candidate": 4,
 }
 
 ALLOWED_VALUES: dict[str, set] = {
@@ -77,6 +91,9 @@ def validate(key: str, value: Any) -> Any:
         supported = phonenumbers.SUPPORTED_REGIONS
         if not value or any(not isinstance(r, str) or r not in supported for r in value):
             raise SettingError("auth.allowed_phone_regions must list valid ISO region codes")
+    if key == "profile.gender_options":
+        if not value or any(not isinstance(g, str) or not g.isidentifier() or len(g) > 20 for g in value):
+            raise SettingError("profile.gender_options must list short lower-case codes")
     return value
 
 

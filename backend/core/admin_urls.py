@@ -3,6 +3,7 @@
 from django.urls import path
 
 from authentication import admin_api as users
+from candidates import admin_api as profiles
 from core import admin_api as core_admin
 
 urlpatterns = [
@@ -31,4 +32,11 @@ urlpatterns = [
     path("cms/pages/", core_admin.AdminCMSPageList.as_view(), name="admin-cms-pages"),
     path("cms/pages/<uuid:pk>/publish/", core_admin.AdminCMSPagePublish.as_view(), name="admin-cms-publish"),
     path("settings/", core_admin.AdminSettings.as_view(), name="admin-settings"),
+    path("profiles/", profiles.AdminProfileList.as_view(), name="admin-profiles"),
+    path(
+        "profiles/<uuid:pk>/decision/", profiles.AdminProfileDecision.as_view(), name="admin-profile-decision"
+    ),
+    path("photos/", profiles.AdminPhotoList.as_view(), name="admin-photos"),
+    path("photos/<uuid:pk>/decision/", profiles.AdminPhotoDecision.as_view(), name="admin-photo-decision"),
+    path("photos/<uuid:pk>/file/", profiles.AdminPhotoFile.as_view(), name="admin-photo-file"),
 ]

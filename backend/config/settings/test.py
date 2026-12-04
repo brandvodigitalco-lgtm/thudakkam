@@ -1,6 +1,8 @@
 """Test settings: fast hashing, in-memory cache/channels, eager Celery, console providers."""
 
 import os
+import tempfile
+from pathlib import Path
 
 os.environ.setdefault("DJANGO_SECRET_KEY", "test-secret-key-not-for-production-use-0000000000")
 os.environ.setdefault("OTP_HMAC_KEY", "test-otp-hmac-key")
@@ -22,3 +24,5 @@ API_DOCS_PUBLIC = True
 REST_FRAMEWORK = {**REST_FRAMEWORK}  # noqa: F405
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"anon": "1000/min", "user": "1000/min", "auth": "1000/min"}
 LOGGING = {"version": 1, "disable_existing_loggers": False, "root": {"level": "WARNING"}}
+# Uploaded test photos go to a throwaway directory, never the repository.
+MEDIA_ROOT = Path(tempfile.gettempdir()) / "thudakkam-test-media"

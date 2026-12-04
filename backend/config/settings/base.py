@@ -228,6 +228,8 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "THUDAKKAM <no-reply@thudakkam.lo
 
 # Provider selection (no paid provider is enabled without product-owner approval)
 SMS_PROVIDER = env("SMS_PROVIDER", "console")
+# Public web portal, used to build links in invitations (no trailing slash).
+PORTAL_URL = env("PORTAL_URL", "http://localhost:3001").rstrip("/")
 PUSH_PROVIDER = env("PUSH_PROVIDER", "noop")
 
 LOGGING = {

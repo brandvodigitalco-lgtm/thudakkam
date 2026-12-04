@@ -32,3 +32,10 @@ class StandardPagination(PageNumberPagination):
                 "meta": {"type": "object"},
             },
         }
+
+
+def paginate(request, view, items, to_dict):
+    """Paginate a queryset or list and render each item with `to_dict` (envelope response)."""
+    paginator = StandardPagination()
+    page = paginator.paginate_queryset(items, request, view=view)
+    return paginator.get_paginated_response([to_dict(item) for item in page])

@@ -42,3 +42,21 @@ def HasAdminRole(*codes: str):  # noqa: N802 - reads like a class at call sites
 
     _HasAdminRole.__name__ = f"HasAdminRole({','.join(sorted(allowed))})"
     return _HasAdminRole
+
+
+class _HasWorkspaceRole(BasePermission):
+    """An active account holding `role` (candidate / guardian workspaces)."""
+
+    role = ""
+
+    def has_permission(self, request, view) -> bool:
+        user = request.user
+        return bool(user and user.is_authenticated and user.status == "active" and user.has_role(self.role))
+
+
+class IsCandidate(_HasWorkspaceRole):
+    role = "candidate"
+
+
+class IsGuardian(_HasWorkspaceRole):
+    role = "guardian"

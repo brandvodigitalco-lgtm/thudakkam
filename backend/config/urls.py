@@ -12,6 +12,9 @@ docs_permissions = [AllowAny] if settings.API_DOCS_PUBLIC else [IsPrivilegedWith
 api_v1 = [
     path("", include("core.urls")),
     path("", include("authentication.urls")),
+    path("", include("notifications.urls")),
+    path("", include("candidates.urls")),
+    path("guardians/", include("guardians.urls")),
     path("admin/", include("core.admin_urls")),
     path("schema/", SpectacularAPIView.as_view(permission_classes=docs_permissions), name="schema"),
     path(

@@ -1,0 +1,231 @@
+"""Candidate discovery, interests, connections, shortlist and blocks (/api/v1/candidate/...).
+Accepting or declining an interest exists only here, for the receiving candidate."""
+
+from django.db.models import Q
+from django.http import Http404
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
+from rest_framework.views import APIView
+
+from authentication.permissions import IsCandidate
+from candidates.models import CandidateProfile
+from candidates.serializers import member_card
+from candidates.services import get_or_create_profile
+from core.pagination import paginate
+from core.responses import ok
+from guardians.serializers import interest_data, iso
+from matchmaking import services
+from matchmaking.eligibility import eligible_profiles_for, ensure_can_discover, is_eligible
+from matchmaking.models import InterestRequest, MatchConnection, Shortlist
+from matchmaking.search import SearchSerializer, search_q
+from matchmaking.services import relationship_level
+
+
+def me(request) -> CandidateProfile:
+    return get_or_create_profile(request.user)
+
+
+def card_with_flags(viewer: CandidateProfile, target: CandidateProfile) -> dict:
+    shortlisted = Shortlist.objects.filter(owner_profile=viewer, profile=target).exists()
+    open_interest = (
+        InterestRequest.objects.filter(
+            Q(from_profile=viewer, to_profile=target) | Q(from_profile=target, to_profile=viewer)
+        )
+        .order_by("-created_at")
+        .values_list("status", flat=True)
+        .first()
+    )
+    return member_card(
+        target,
+        level=relationship_level(viewer, target),
+        extras={"shortlisted": shortlisted, "latest_interest_status": open_interest},
+    )
+
+
+def visible_target(viewer: CandidateProfile, profile_id) -> CandidateProfile:
+    """A target the viewer may look at: mutually eligible, or already in an interest or
+    connection with the viewer (so history stays readable). Otherwise 404."""
+    target = CandidateProfile.objects.select_related("privacy").filter(pk=profile_id).first()
+    if target is None or target.pk == viewer.pk:
+        raise Http404
+    if is_eligible(viewer, target) or relationship_level(viewer, target) != "members":
+        return target
+    raise Http404
+
+
+class TargetSerializer(serializers.Serializer):
+    profile_id = serializers.UUIDField()
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
+
+
+@extend_schema(tags=["discovery"])
+class SearchView(APIView):
+    permission_classes = [IsCandidate]
+
+    def get(self, request):
+        viewer = me(request)
+        params = SearchSerializer(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        results = eligible_profiles_for(viewer, search_q(params.validated_data))
+        return paginate(request, self, results, lambda p: card_with_flags(viewer, p))
+
+
+@extend_schema(tags=["discovery"])
+class MemberProfileView(APIView):
+    permission_classes = [IsCandidate]
+
+    def get(self, request, profile_id):
+        viewer = me(request)
+        ensure_can_discover(viewer)
+        return ok(card_with_flags(viewer, visible_target(viewer, profile_id)))
+
+
+@extend_schema(tags=["interests"])
+class InterestListView(APIView):
+    permission_classes = [IsCandidate]
+
+    def get(self, request):
+        viewer = me(request)
+        services.expire_stale_interests()
+        box = request.query_params.get("box", "all")
+        qs = InterestRequest.objects.select_related("from_profile", "to_profile").order_by("-created_at")
+        if box == "received":
+            qs = qs.filter(to_profile=viewer).exclude(status__in=["awaiting_candidate", "discarded"])
+        elif box == "sent":
+            qs = qs.filter(from_profile=viewer)
+        elif box == "awaiting":
+            qs = qs.filter(from_profile=viewer, status=InterestRequest.Status.AWAITING_CANDIDATE)
+        else:
+            # Interests a guardian prepared are never shown to the other side until approved.
+            qs = qs.filter(
+                Q(from_profile=viewer)
+                | (Q(to_profile=viewer) & ~Q(status__in=["awaiting_candidate", "discarded"]))
+            )
+        return paginate(request, self, qs, lambda i: interest_data(i, viewer))
+
+    def post(self, request):
+        viewer = me(request)
+        ser = TargetSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        target = visible_target(viewer, ser.validated_data["profile_id"])
+        interest = services.send_interest(viewer, target, actor=request.user, request=request)
+        return ok(interest_data(interest, viewer), status=201)
+
+
+def _interest(request, interest_id, *, side: str) -> tuple[InterestRequest, CandidateProfile]:
+    viewer = me(request)
+    filt = {"from_profile": viewer} if side == "sender" else {"to_profile": viewer}
+    interest = (
+        InterestRequest.objects.select_related("from_profile", "to_profile")
+        .filter(pk=interest_id, **filt)
+        .first()
+    )
+    if interest is None or (side == "recipient" and interest.status in ("awaiting_candidate", "discarded")):
+        raise Http404
+    return interest, viewer
+
+
+@extend_schema(tags=["interests"])
+class InterestActionView(APIView):
+    """accept / decline: recipient only. withdraw / approve / discard: sender only."""
+
+    permission_classes = [IsCandidate]
+    ACTIONS = {
+        "accept": "recipient",
+        "decline": "recipient",
+        "withdraw": "sender",
+        "approve": "sender",
+        "discard": "sender",
+    }
+
+    def post(self, request, interest_id, action):
+        if action not in self.ACTIONS:
+            raise Http404
+        interest, viewer = _interest(request, interest_id, side=self.ACTIONS[action])
+        if action in ("accept", "decline"):
+            services.respond(interest, actor=request.user, accept=action == "accept", request=request)
+        elif action == "withdraw":
+            services.withdraw(interest, actor=request.user, request=request)
+        elif action == "approve":
+            services.approve_prepared(interest, actor=request.user, request=request)
+        else:
+            services.discard_prepared(interest, actor=request.user, request=request)
+        interest.refresh_from_db()
+        return ok(interest_data(interest, viewer))
+
+
+@extend_schema(tags=["interests"])
+class ConnectionListView(APIView):
+    permission_classes = [IsCandidate]
+
+    def get(self, request):
+        viewer = me(request)
+        qs = MatchConnection.objects.filter(
+            Q(profile_a=viewer) | Q(profile_b=viewer), status="active"
+        ).select_related("profile_a", "profile_b")
+
+        def render(c):
+            other = c.profile_b if c.profile_a_id == viewer.pk else c.profile_a
+            # Chat and contact sharing are not available (later phases, separate consent).
+            return {
+                "id": str(c.pk),
+                "since": iso(c.created_at),
+                "chat_available": False,
+                "profile": member_card(other, level="after_mutual"),
+            }
+
+        return paginate(request, self, qs.order_by("-created_at"), render)
+
+
+def shortlist_data(entry: Shortlist, viewer) -> dict:
+    return {
+        "id": str(entry.pk),
+        "note": entry.note,
+        "added_by": "self" if entry.added_by_id == viewer.owner_user_id else entry.added_by.full_name,
+        "created_at": iso(entry.created_at),
+        "profile": member_card(entry.profile, level=relationship_level(viewer, entry.profile)),
+    }
+
+
+@extend_schema(tags=["shortlist"])
+class ShortlistView(APIView):
+    permission_classes = [IsCandidate]
+
+    def get(self, request):
+        viewer = me(request)
+        qs = Shortlist.objects.filter(owner_profile=viewer).select_related("profile", "added_by")
+        return paginate(request, self, qs, lambda e: shortlist_data(e, viewer))
+
+    def post(self, request):
+        viewer = me(request)
+        ser = TargetSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        target = visible_target(viewer, ser.validated_data["profile_id"])
+        entry = services.add_to_shortlist(viewer, target, actor=request.user, note=ser.validated_data["note"])
+        return ok(shortlist_data(entry, viewer), status=201)
+
+
+@extend_schema(tags=["shortlist"])
+class ShortlistEntryView(APIView):
+    permission_classes = [IsCandidate]
+
+    def delete(self, request, entry_id):
+        deleted, _ = Shortlist.objects.filter(pk=entry_id, owner_profile=me(request)).delete()
+        if not deleted:
+            raise Http404
+        return ok(None)
+
+
+@extend_schema(tags=["discovery"])
+class BlockView(APIView):
+    permission_classes = [IsCandidate]
+
+    def post(self, request):
+        viewer = me(request)
+        ser = TargetSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        target = CandidateProfile.objects.filter(pk=ser.validated_data["profile_id"]).first()
+        if target is None:
+            raise Http404
+        services.block(viewer, target, actor=request.user, request=request)
+        return ok(None)
