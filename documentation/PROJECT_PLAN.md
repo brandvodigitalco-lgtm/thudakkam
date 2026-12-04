@@ -11,7 +11,8 @@ Companion documents:
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) ·
 [API_SPECIFICATION.md](API_SPECIFICATION.md) ·
 [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) ·
-[SECURITY.md](SECURITY.md)
+[SECURITY.md](SECURITY.md) ·
+[SECURITY_BACKLOG.md](SECURITY_BACKLOG.md) (security, infrastructure and data-protection expansion, proposed 2026-12-04)
 
 ---
 
@@ -129,11 +130,13 @@ Full wording, implementation notes and consequences are in [PRODUCT_DECISIONS.md
 | D-5 | Parent-created profiles: candidate acceptance before any data entry, or private draft first? | PDF §18 open question. Plan default: private, non-discoverable draft allowed | Phase 3 |
 | D-6 | Payment provider(s) and app-store billing strategy | India: Razorpay, Cashfree, PayU, Stripe India; web checkout vs in-app purchase | Phase 6 |
 | D-7 | Broker exclusivity rules, contract duration, client transfer policy | PDF §18 | Phase 4 |
-| D-8 | Hosting region / data residency | Recommended: AWS ap-south-1 (Mumbai) given India launch | Staging setup (Phase 1–2) |
+| D-8 | Hosting region / data residency | Recommended: AWS ap-south-1 (Mumbai) given India launch; backup copies in ap-south-2 (SECURITY_BACKLOG SD-5) | Staging setup (Phase 1–2) |
 | D-9 | Searchable fields vs fields visible only after interest / mutual acceptance | Plan default in DATABASE_SCHEMA §6 | Phase 2 |
 | D-11 | Contact sharing: after mutual acceptance only, or also explicit introduction approval? | Plan default: mutual acceptance **and** both parties opt in | Phase 5 |
 | D-12 | Retention periods (ID evidence, chat, moderation cases, deleted accounts) | Needs legal input (DPDP) | Phase 2 (ID), Phase 5 (chat) |
 | D-13 | Broker reviews at launch and proof-of-service rules | PDF §18 | Phase 4 |
+
+Security and infrastructure decisions SD-1 to SD-16 (Cloudflare plan, origin protection, IaC tool, AWS accounts, paid security services, monitoring, malware scanning, penetration test, admin gate, refund controls and others) are listed in [SECURITY_BACKLOG §4](SECURITY_BACKLOG.md#4-decisions-needed-from-the-product-owner). SD-5, SD-8, SD-11 and SD-12 restate D-8, D-6, D-12 and the pending lost-mobile process.
 
 ## 8. Third-party integrations and dependencies
 
@@ -149,6 +152,9 @@ Full wording, implementation notes and consequences are in [PRODUCT_DECISIONS.md
 | Malware scanning | Uploaded files | ClamAV container or AWS GuardDuty Malware Protection for S3 | ClamAV in docker-compose (optional) / skip flag |
 | Object storage | Photos, documents | AWS S3 (specified) | Local filesystem storage |
 | Monitoring | Errors, metrics, logs | Sentry, CloudWatch, OpenTelemetry | Console logging |
+| Edge security (proposed 2026-12-04, SD-1) | DNS, TLS, WAF, DDoS, rate limiting, bot protection, Access for admin | Cloudflare (paid plan to choose); replaces CloudFront + AWS WAF in R-03 | None (localhost) |
+| Cloud security services (SD-6) | Threat detection, posture, audit | AWS GuardDuty, Security Hub, Config, CloudTrail organisation trail | None |
+| Penetration test (SD-10) | Independent assessment before launch | External tester (e.g. CERT-In empanelled) | — |
 
 ## 9. Prioritised development backlog
 
@@ -235,10 +241,29 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 |---|---|---|
 | R-01 | Security review against SECURITY.md threat list; dependency and container scanning; external pentest | P0 |
 | R-02 | Load testing to NFR targets; query/index tuning | P0 |
-| R-03 | AWS infrastructure as code: VPC, RDS, ElastiCache, S3, ECS/Fargate, CloudFront, WAF, Secrets Manager | P0 |
+| R-03 | AWS infrastructure as code: VPC, RDS, ElastiCache, S3, ECS/Fargate, CloudFront, WAF, Secrets Manager. **Proposed 2026-12-04:** Cloudflare replaces CloudFront and AWS WAF as the edge, and Cloudflare is managed by the same IaC (SD-1, SD-3; SEC-01, SEC-02) | P0 |
 | R-04 | Backups, restore drill, monitoring, alerting, incident runbooks | P0 |
 | R-05 | Mobile release hardening, store submissions | P0 |
 | R-06 | Analytics dashboards (§15 KPIs) | P1 |
+
+### Security workstreams (proposed 2026-12-04)
+
+The security backlog is kept in one place: [SECURITY_BACKLOG.md](SECURITY_BACKLOG.md). It holds 121 tasks in ten workstreams, each with priority, phase, dependencies, acceptance criteria, tests and traceability. It extends R-01 to R-04 and adds controls to Phases 2–6. Nothing above is removed.
+
+| Workstream | Scope | Main phases |
+|---|---|---|
+| SEC-01 | Cloudflare perimeter: DNS, TLS, WAF, DDoS, per-group rate limits, bots, Access, origin protection | S1, 7 |
+| SEC-02 | Network, firewall and cloud foundation: accounts, VPC, security groups, egress, secrets, audit | S1, 7 |
+| SEC-03 | Database security: TLS, roles, grants, backups, restore drills, pgaudit, migration safety | S0, S1, 7 |
+| SEC-04 | Data classification and protection: register, encryption, logs, export, deletion, consent | S0, 2–5 |
+| SEC-05 | Authentication additions: suspicious sign-in, notifications, admin hardening | S0, 2 |
+| SEC-06 | Payment security | 6 |
+| SEC-07 | API and application security (OWASP API Top 10), CI scanning, penetration test | S0, 2–7 |
+| SEC-08 | Guardian and broker access control (five-condition check) | 2–4 |
+| SEC-09 | Identity verification documents | 2 |
+| SEC-10 | Monitoring, alerting and incident response | S1, 7 |
+
+Security priorities use their own scale (P0 = before any public launch, P1 = before the feature's release, P2 = hardening, P3 = future). See SECURITY_BACKLOG §1.
 
 ## 10. Working agreement
 

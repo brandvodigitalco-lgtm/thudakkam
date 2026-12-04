@@ -1,6 +1,7 @@
 # THUDAKKAM — Security & Privacy Design
 
 > Status: **Draft for approval; Phase 1 controls implemented (2026-12-04, see §6)** · Source: PDF §14 + Master Prompt security requirements.
+> **2026-12-04:** the security, infrastructure and data-protection expansion (gap analysis, 121-task backlog, Cloudflare and AWS design, payment, privacy, test and incident plans) is proposed in [SECURITY_BACKLOG.md](SECURITY_BACKLOG.md) and its linked documents. This file remains the record of **implemented** controls (§6).
 > Not legal advice. A qualified legal review (UAE PDPL, India DPDP Act & Rules, GDPR where relevant, consumer protection, app-store policies, age assurance) is required before launch.
 
 ## 1. Principles
@@ -127,3 +128,17 @@ Tokens are stored only in flutter_secure_storage — Android Keystore-backed enc
 3. **Database-level immutability** for audit and consent tables (revoke `UPDATE`/`DELETE` from the application's database role, or triggers), **nonce-based CSP** (§6.2), **container image scanning**, **WAF rules** and **secrets in AWS Secrets Manager** are Phase 7 items.
 4. **Real SMS provider** needs TRAI DLT registration of the sender ID and templates before Indian launch.
 5. **Legal review** of the terms, privacy policy, consent texts and retention periods (see the note at the top of this document).
+
+Each open item above now has a backlog task:
+
+| Item | Task |
+|---|---|
+| 1 (client IP) | SEC-01.13 |
+| 2 (lost mobile number) | SEC-05.06 / SD-12 |
+| 3 (DB immutability) | SEC-03.04 |
+| 3 (nonce CSP) | SEC-07.13 |
+| 3 (container scanning) | SEC-07.12 |
+| 3 (WAF) | SEC-01.04 / .05 |
+| 3 (Secrets Manager) | SEC-02.08 |
+| 4 (SMS / DLT) | SEC-05.08 |
+| 5 (legal review) | SEC-10.08 and the PRIVACY_AND_DATA_PROTECTION note |

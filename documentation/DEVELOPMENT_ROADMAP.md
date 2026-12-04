@@ -1,6 +1,7 @@
 # THUDAKKAM — Development Roadmap
 
 > Status: **Draft for approval** · Phases follow the Master Prompt; exit criteria merge PDF §16 release gates.
+> **2026-12-04:** a parallel security track (S0–S2) and per-phase security gates are proposed in §6, pending approval ([SECURITY_BACKLOG](SECURITY_BACKLOG.md)).
 > Durations are indicative for a small team (2 backend, 2 frontend/web, 1 Flutter, 1 QA, part-time design/DevOps). They are not commitments.
 
 ## 1. Phase overview
@@ -14,7 +15,7 @@
 | 4 | Broker system | 5–6 weeks | Onboarding, verification, approval, plan gate, clients, consent, matchmaking, follow-ups, calendar, staff, reports | Broker registers → verified → subscribed → invites client; client unsearchable until consent + verification (MVP items 3, 4) |
 | 5 | Matching & communication | 3–4 weeks | Mutual acceptance, realtime chat, notifications, contact sharing, block/report | Chat inaccessible before mutual acceptance and after block/revocation (MVP item 6); admin handles reports with reason codes (item 7) |
 | 6 | Billing & payments | 3–4 weeks | Plans, checkout, webhooks, invoices, refunds, entitlements | Payment webhooks reconciled; entitlements only after verified webhook (item 8) |
-| 7 | Production readiness | 3–4 weeks | Security audit, load tests, IaC, backups, monitoring, store releases, docs | Load/security testing passed, restore drill done, runbooks, app-store approval (item 9) |
+| 7 | Production readiness | 3–4 weeks | Security audit, load tests, IaC, backups, monitoring, store releases, docs; security launch gate S2 (§6) | Load/security testing passed, restore drill done, runbooks, app-store approval (item 9); all P0 security tasks done and tested; external assessment with no open critical or high findings |
 
 Phases 1–6 together form the MVP (PDF §16 phases 1–2). Phase 7 ends at production launch.
 
@@ -83,3 +84,31 @@ Code + migrations reviewed; service-layer tests and API/permission tests passing
 | Guardian / broker invitation expiry | 7 days |
 | Profile re-review on edit | Changes to photos, name, about, DOB trigger re-review |
 | Verification validity | 2 years |
+
+## 6. Security track (proposed 2026-12-04, pending approval)
+
+Security work runs alongside the feature phases. The rule is: **a critical control is never postponed because its feature comes later.** If a later feature needs a control, the control is built first.
+
+### 6.1 Track milestones
+
+| Milestone | When | Contents | Needs approval of |
+|---|---|---|---|
+| **S0: code and CI** | During Phase 2 | Log redaction (SEC-04.04); per-group throttles (SEC-07.05); secret scanning (SEC-07.12); database TLS settings, separate migration role, DB-level append-only grants tested locally (SEC-03.02–.04); migration safety check (SEC-03.09); client-IP mode (SEC-01.13); field classification registry (SEC-04.01); out-of-band security notifications (SEC-05.03); JWT key (SEC-05.07); PR checklist, settings guard, OpenAPI diff, Actions pinning (SEC-07.01, .08, .09, .16); local port binding (SEC-02.12) | This backlog only — no paid services |
+| **S1: staging environment** | Before anyone outside the team uses any environment | AWS staging account and network (SEC-02.*); Cloudflare staging configuration (SEC-01.*); RDS, Redis and S3 with encryption and roles; IaC; container, IaC and DAST scanning; central logging and first alerts | SD-1 to SD-7, SD-13, SD-15 (paid services) |
+| **S2: launch gate** | Phase 7 | Production build-out; all P0 tasks done and tested; restore drill (SEC-03.07); tabletop exercises (SEC-10.04); regulatory readiness (SEC-10.08); external penetration test (SEC-07.17) | SD-10 and production go-live |
+
+### 6.2 Security gates per feature phase
+
+| Phase | Security tasks that must be done and tested before the phase is complete |
+|---|---|
+| 2 Candidate | SEC-03.12 actor-aware selectors; SEC-04.02 serializer allow-lists; SEC-04.03 key ring; SEC-04.06 signed URLs; SEC-04.07 access logging; SEC-05.02 suspicious sign-in; SEC-05.05 admin hardening; SEC-07.02 IDOR matrix (candidate objects); SEC-07.14 photo pipeline; SEC-09.01–.05 identity documents; SEC-08.01 delegation **design and data model** |
+| 3 Guardian | SEC-08.01 merged before the first guardian endpoint; SEC-08.02 revocation; SEC-08.06 activity log; SEC-08.07 candidate-only actions; SEC-04.10 consent propagation |
+| 4 Broker | SEC-08.03 disclosure limits; SEC-08.04 anti-scraping; SEC-08.05 staff scoping; SEC-08.08 suspension effects |
+| 5 Matching & chat | SEC-07.15 WebSocket security; SEC-01.12 WebSockets through the edge (if staging exists); SEC-04.08 export and SEC-04.09 deletion complete across all data |
+| 6 Billing | SEC-06.01–.14 |
+| 7 Production | Everything still open at P0, plus milestone S2 |
+
+### 6.3 Reporting
+
+Each phase report adds a security section: tasks completed (with test IDs), tasks deferred (with the reason and approval), new findings, and accepted risks.
+

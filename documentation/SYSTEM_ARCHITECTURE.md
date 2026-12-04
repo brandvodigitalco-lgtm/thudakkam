@@ -1,6 +1,7 @@
 # THUDAKKAM — System Architecture
 
 > Status: **Updated for approved decisions D-1, D-3, D-10, D-14, D-15, D-16 (2026-12-01) and A-1; Phase 1 as built (2026-12-04)** · Source: PDF §9 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
+> **2026-12-04:** security architecture expansion proposed (pending approval). Summary of changes in §15; detail in [SECURITY_ARCHITECTURE](SECURITY_ARCHITECTURE.md) and [CLOUD_INFRASTRUCTURE](CLOUD_INFRASTRUCTURE.md).
 > All diagrams are conceptual (PDF Appendix C).
 
 ## 1. Architecture style
@@ -18,8 +19,8 @@ flowchart LR
   end
 
   subgraph Edge
-    CF[CDN + WAF]
-    LB[Load balancer / HTTPS]
+    CF[Cloudflare edge — proposed, SD-1<br/>DNS, TLS, WAF, DDoS,<br/>rate limits, bots, Access for admin]
+    LB[AWS ALB / HTTPS<br/>accepts Cloudflare only]
   end
 
   subgraph Backend["Django backend (modular monolith)"]
@@ -196,8 +197,8 @@ sequenceDiagram
   API->>DB: insert interest_requests(status=sent)
   API-->>B: notification (after commit)
   B->>API: POST /interests/{id}/respond {action: accept}
-  API->>DB: BEGIN; lock interest row; re-check both active, no block either way, still pending
-  API->>DB: interest.status=accepted; create match_connections(active); create conversation + 2 participants
+  API->>DB: BEGIN, lock interest row, re-check both active, no block either way, still pending
+  API->>DB: interest.status=accepted, create match_connections(active), create conversation + 2 participants
   API->>DB: COMMIT
   API-->>A: notification "mutual match"
   Note over API,DB: Messaging endpoints and WS connect re-check connection.status=active and no block on EVERY call
@@ -242,7 +243,9 @@ Components: Button (primary/secondary/ghost/danger, loading), Input/Select/OTP i
 |---|---|---|---|
 | Local / development | Synthetic seed data only | Console SMS/email, sandbox payment, local file storage | `docker compose up` |
 | Staging | Synthetic | Provider sandboxes, test FCM project | Production-like config; deployed on merge to `main` |
-| Production | Real | Live providers | Restricted secrets (Secrets Manager), private subnets, encryption, WAF, backups, monitoring; deploy by manual approval |
+| Production | Real | Live providers | Restricted secrets (Secrets Manager), private subnets, encryption, Cloudflare edge (proposed, SD-1), backups, monitoring; deploy by manual approval |
+
+Proposed (2026-12-04): staging and production in **separate AWS accounts** with separate Cloudflare configurations, KMS keys, buckets and secrets. Staging sits behind Cloudflare Access and uses synthetic data only (CLOUD_INFRASTRUCTURE §2, §7).
 
 Configuration is 12-factor via environment variables; `.env.example` documents every variable with safe placeholders.
 
@@ -260,6 +263,8 @@ Configuration is 12-factor via environment variables; `.env.example` documents e
 ## 10. Observability
 
 Structured JSON logs (request ID, user ID hash, no PII/message bodies), error tracking (Sentry or equivalent), metrics (request rate/latency/errors, queue depth, webhook failures, OTP send failures), health endpoints (`/healthz`, `/readyz`), alerting on SLO breaches.
+
+Proposed security monitoring: a redaction filter on all logs (SEC-04.04), the security alert catalogue (SECURITY_ARCHITECTURE §7.2), CloudTrail, GuardDuty and Security Hub, Cloudflare security events, and the incident response plan (INCIDENT_RESPONSE_PLAN).
 
 ## 11. Market, currency and regional configuration (D-1)
 
@@ -292,7 +297,7 @@ sequenceDiagram
   API-->>U: account active (phone verified), tokens issued
   Note over U,API: Every sign-in
   U->>API: POST /auth/login {identifier: mobile or email, password}
-  API->>API: password checked first (generic error if wrong; no SMS)
+  API->>API: password checked first (generic error if wrong, no SMS)
   API-->>U: OTP via SMS to the registered mobile + signed challenge
   U->>API: POST /auth/login/verify {challenge, code}
   API-->>U: access + refresh (privileged roles: mfa challenge → TOTP → tokens)
@@ -339,3 +344,25 @@ flowchart LR
 - **Workspaces.** The app serves candidates and guardians. Broker and admin accounts are refused after sign-in (their new session is revoked) and directed to the right website.
 - **Configuration.** Build-time `--dart-define` values (API, public site, portal and broker URLs). Release builds refuse a non-https API URL.
 - **Not yet included.** Push notifications (FCM needs a Firebase project — an external integration requiring approval), store signing and final bundle IDs.
+
+## 15. Security architecture changes (proposed 2026-12-04, pending approval)
+
+Recorded under rule 13. Full design: [SECURITY_ARCHITECTURE](SECURITY_ARCHITECTURE.md), [CLOUD_INFRASTRUCTURE](CLOUD_INFRASTRUCTURE.md), [DATABASE_SECURITY](DATABASE_SECURITY.md), [PAYMENT_SECURITY](PAYMENT_SECURITY.md), [PRIVACY_AND_DATA_PROTECTION](PRIVACY_AND_DATA_PROTECTION.md). Backlog: [SECURITY_BACKLOG](SECURITY_BACKLOG.md).
+
+| # | Change | Replaces / extends | Decision |
+|---|---|---|---|
+| AC-1 | **Cloudflare** becomes the public edge: DNS, TLS, WAF (managed + OWASP), DDoS, per-group rate limits, bot signals, Turnstile on web auth forms, Access for the admin hostname | Replaces "CDN + WAF" (CloudFront + AWS WAF in R-03) | SD-1 |
+| AC-2 | The origin accepts Cloudflare only: ALB security group with a Cloudflare prefix list + Authenticated Origin Pulls (mTLS), or Cloudflare Tunnel | New | SD-2 |
+| AC-3 | Client IP from `CF-Connecting-IP`, trusted only behind the locked origin (`CLIENT_IP_SOURCE` setting) | Extends `NUM_PROXIES` logic (SECURITY §6.5.1) | — |
+| AC-4 | AWS Organizations: separate management, security/log-archive, staging and production accounts; SCP guardrails; Identity Center; GitHub OIDC deploys | New | SD-4 |
+| AC-5 | Three-tier VPC: public (ALB, NAT), private app (ECS), isolated data (RDS, Redis); least-privilege security groups; no SSH; VPC endpoints; egress via NAT only | Details the existing "private subnets" statement | SD-15 for egress depth |
+| AC-6 | Separate database roles (owner for migrations, app, purge, readonly, break-glass); DB-level append-only audit and consent tables; TLS `verify-full`; pgaudit | One `DATABASE_URL` today | — |
+| AC-7 | Application-level encryption key ring (`MultiFernet`) with rotation for TOTP secrets, document numbers and provider payloads | Single Fernet key today | — |
+| AC-8 | Separate private buckets with separate KMS keys for media, quarantine, identity documents and exports | Two buckets in §1 | SD-9 (malware scanning) |
+| AC-9 | One delegation authorisation service (`core.delegation.authorize_delegate`) with the five-condition check, used by all guardian and broker endpoints | Principle in SECURITY §2; now a single mandatory component | — |
+| AC-10 | Payments: server-created `checkout_orders`, verified webhooks **plus** an authoritative provider status check before entitlement; daily reconciliation | Extends §5.3 | SD-8 / D-6 |
+| AC-11 | Terraform/OpenTofu IaC for AWS and Cloudflare under `infrastructure/terraform/`, with plan-in-PR and approval-gated apply | Empty `infrastructure/aws`, `infrastructure/deployment` | SD-3 |
+| AC-12 | Security monitoring: alert catalogue, central redacted logs, CloudTrail Object-Lock archive, GuardDuty and Security Hub, on-call, incident playbooks | Extends §10 | SD-6, SD-7 |
+
+Until these are approved and implemented, the system runs as described in §1–§14, with the controls listed in SECURITY §6.
+

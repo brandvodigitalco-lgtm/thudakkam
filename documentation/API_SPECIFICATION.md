@@ -1,6 +1,7 @@
 # THUDAKKAM — API Specification
 
 > Status: **Updated for approved decisions D-1, D-3, D-10, D-15, D-16 (2026-12-01); Phase 1 endpoints implemented (2026-12-04)** · Source: PDF §11 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
+> **2026-12-04:** proposed security requirements for all endpoints are in §4 (pending approval; see [SECURITY_BACKLOG](SECURITY_BACKLOG.md)). Error codes marked † are proposed.
 > This is the contract outline. For implemented endpoints the generated OpenAPI 3 document (drf-spectacular) is the source of truth: `/api/v1/schema/`, Swagger UI at `/api/v1/docs/`. Both are public only when `API_DOCS_PUBLIC=true` (development); otherwise only administrators who have completed MFA can open them.
 
 ## 1. Conventions
@@ -50,8 +51,8 @@ Error:
 | HTTP | `error.code` examples |
 |---|---|
 | 400 | `validation_error`, `invalid_transition`, `otp_invalid`, `otp_expired`, `phone_region_not_supported`, `credentials_invalid`, `login_challenge_invalid`, `verification_token_invalid` |
-| 401 | `not_authenticated`, `token_expired`, `token_invalid`, `mfa_required` |
-| 403 | `permission_denied`, `consent_required`, `consent_revoked`, `not_mutual_match`, `not_eligible`, `blocked`, `entitlement_required`, `account_suspended` |
+| 401 | `not_authenticated`, `token_expired`, `token_invalid`, `mfa_required`, `session_expired`, `session_revoked` |
+| 403 | `permission_denied`, `consent_required`, `consent_revoked`, `not_mutual_match`, `not_eligible`, `blocked`, `entitlement_required`, `account_suspended`, `step_up_required`†, `permission_missing`†, `action_out_of_scope`†, `delegation_revoked`†, `human_check_failed`† (Turnstile) |
 | 404 | `not_found` (also returned instead of 403 where existence itself is private — prevents IDOR enumeration) |
 | 409 | `conflict`, `email_taken`, `phone_taken`, `duplicate_interest`, `exclusive_relationship_exists` |
 | 413 / 415 | `file_too_large`, `unsupported_file_type` |
@@ -236,13 +237,14 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 |---|---|---|---|
 | GET | `/plans/?audience=&market=` | public | Plan comparison (localised); `market` defaults to `IN` |
 | GET | `/subscriptions/me/` | user / broker_owner | Current subscription, entitlements, usage |
-| POST | `/checkout/` | user / broker_owner | Create checkout session (plan, provider) — returns provider URL/client secret; **does not activate** |
+| POST | `/checkout/` | user / broker_owner | Create checkout session — body `{plan_id, coupon_code?}` only; the **server** derives amount and currency from the plan and stores a `checkout_orders` row (DATABASE_SCHEMA §9); returns the provider order reference and public key ID; **does not activate** |
+| GET | `/orders/{id}/` † | order owner | Order status for the return page (`pending`, `paid`, `failed`, `expired`, `review`); read-only; the redirect never activates anything (PAYMENT_SECURITY §7) |
 | POST | `/subscriptions/change-plan/` | subscriber | Upgrade (immediate, prorated per provider) / downgrade (end of period) |
 | POST | `/subscriptions/cancel/` | subscriber | Cancel at period end |
 | POST | `/subscriptions/resume/` | subscriber | Undo cancellation |
 | GET | `/payments/history/` | subscriber | Transactions |
 | GET | `/invoices/` · `/invoices/{id}/download/` | subscriber | Invoices (signed URL) |
-| POST | `/webhooks/payments/{provider}/` | provider (signature verified) | Payment events → idempotent processing |
+| POST | `/webhooks/payments/{provider}/` | provider (signature verified) | Payment events → idempotent processing; activation only after an authoritative status check with the provider (PAYMENT_SECURITY §6) |
 
 ### 2.13 Notifications — `notifications`
 | Method | Path | Auth | Purpose |
@@ -304,3 +306,60 @@ All require a privileged role **and** completed MFA (`amr` claim). `super_admin`
 4. OTP: short-lived, hashed at rest, single-use, attempt-limited, rate-limited by phone, IP and device.
 5. Admin endpoints: dedicated permissions, MFA, reason codes for sensitive decisions, immutable audit records.
 6. Serializers whitelist output fields; sensitive fields (phone, email, DOB, documents, storage keys) are never included by default.
+
+## 4. Security requirements for every endpoint (proposed 2026-12-04)
+
+These requirements come from the security backlog (SEC-IDs in brackets). Where an item already exists it says so. Everything else is proposed and pending approval.
+
+### 4.1 Authorisation and data exposure
+
+1. **Object-level:** user-facing reads go through actor-aware selectors. Foreign or unknown objects return `404`. A cross-account test matrix covers each object type (SEC-03.12, SEC-07.02).
+2. **Property-level:** serializers list fields explicitly (never `__all__`), with one serializer per audience: self, public/search, mutual connection, guardian scope, broker scope, staff with reason. Protected fields (status, role, verification flags, `is_staff`, owner, price) are read-only. Unknown write fields are rejected with `400` (SEC-04.02, SEC-07.03).
+3. **Delegates:** every guardian and broker endpoint calls `authorize_delegate`, which checks the five conditions (SECURITY_ARCHITECTURE §5). Failures return `404` for objects or `403` with `permission_missing`, `action_out_of_scope` or `delegation_revoked` (SEC-08.01).
+4. **Function-level:** every route declares its permissions; admin routes require completed MFA. This exists and is tested (SEC-07.04).
+5. **Staff reads of private records** require a `reason` and are audited (SEC-04.07). The admin user detail is already audited.
+
+### 4.2 Step-up authentication
+
+These actions require a fresh step-up (`code` from a `step_up` OTP for users; a TOTP for staff). Without one they return `403 step_up_required` †:
+
+| Actor | Actions |
+|---|---|
+| Users | Password change ✅; email change ✅; data export (`/account/export/`); account deletion; contact disclosure |
+| Staff (SEC-05.05) | Role grant or revoke; MFA reset; identity-document URL (`/admin/verification/{id}/documents/{doc}/url/`); refunds; platform settings changes; admin data-export approval |
+
+### 4.3 Rate limits
+
+- Each endpoint group has its own backend throttle, keyed per account, phone or user and per IP: registration, login, OTP request, OTP verification, password reset, profile search, interests, messaging, uploads and checkout (SEC-07.05; values in CLOUD_INFRASTRUCTURE §5).
+- A throttled request gets `429` with a `Retry-After` header and a stable code (`rate_limited`, `otp_rate_limited`, `otp_resend_too_soon`, `account_locked`).
+- There is no blanket limit across all endpoints.
+- Edge (Cloudflare) limits are an extra layer. API paths always get `429`, never a browser challenge, because a native client cannot solve one.
+
+### 4.4 Web forms: human check
+
+The web BFF routes for register, login and password reset accept a `turnstile_token`. The server verifies it; a missing or invalid token returns `403 human_check_failed` † (SEC-01.07). Mobile endpoints do not require it.
+
+### 4.5 Sign-in security signals
+
+- The session list (`/auth/sessions/` ✅) adds `is_new_device` and a coarse `country` † (SEC-05.02).
+- A new-device sign-in sends an out-of-band notification (SEC-05.02, SEC-05.03).
+
+### 4.6 Files and URLs
+
+- Uploads are validated by magic bytes, size-limited and malware-scanned before they become visible (`413 file_too_large`, `415 unsupported_file_type`) (SEC-07.14, SEC-09.02).
+- Signed URLs: photos expire in 5 minutes; identity documents in 60 seconds and are issued only to the assigned officer. Storage keys never appear in responses (SEC-04.06, SEC-09.03, SEC-09.04).
+
+### 4.7 Webhooks
+
+- Payment and verification webhooks verify the signature over the raw body with a constant-time comparison and are idempotent on `(provider, event_id)`.
+- They take no user authentication and are never challenged by the edge (SEC-06.04, SEC-09.06).
+
+### 4.8 Errors and logging
+
+- Error messages are generic and never echo secrets or another person's data.
+- Request and response bodies are never logged; the logging filter redacts passwords, OTP codes, tokens, cookies, card-like numbers and document numbers (SEC-04.04).
+
+### 4.9 Client IP
+
+Throttles and audit records use the client IP derived as described in CLOUD_INFRASTRUCTURE §3.4 (`CF-Connecting-IP` behind the locked origin). Clients cannot choose their apparent IP (SEC-01.13).
+

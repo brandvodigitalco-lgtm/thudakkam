@@ -2,6 +2,7 @@
 
 > Status: **Updated for approved decisions D-1, D-3, D-10, D-15, D-16 (2026-12-01)** · Source: PDF §10 + Master Prompt table list + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
 > Tables marked ★ are additions not in the master prompt list, needed to implement specified behaviour (approval requested).
+> **2026-12-04:** security additions are proposed in §9 (pending approval; see [DATABASE_SECURITY](DATABASE_SECURITY.md) and [SECURITY_BACKLOG](SECURITY_BACKLOG.md)). No migration has been written for them.
 
 ## 1. Conventions
 
@@ -367,6 +368,11 @@ Seed (illustrative, admin-editable, final prices = D-2):
 - Django migrations only; each phase's migrations reviewed for locking impact before production.
 - Destructive changes use expand → migrate data → contract across releases; never drop columns in the same release that stops writing them.
 - Data migrations are reversible or have a documented backup/restore step.
+- **Proposed security additions (SEC-03.03, SEC-03.04, SEC-03.09; DATABASE_SECURITY §4, §5, §8):**
+  - Migrations run as a separate owner role in a one-off task; the application role cannot run DDL.
+  - An idempotent grants script runs after each migration and revokes `UPDATE`, `DELETE` and `TRUNCATE` on `audit_logs` and `consent_records` from the application role.
+  - CI fails on unmarked destructive operations.
+  - Production deploys take a snapshot before migrating.
 
 ## 8. Optional-field and matching rules (D-3, D-10)
 
@@ -376,3 +382,31 @@ Seed (illustrative, admin-editable, final prices = D-2):
 4. **Mutual eligibility (D-10):** for viewer A and candidate B, B is eligible for A iff `hard(A.preferences) ⊨ B` **and** `hard(B.preferences) ⊨ A`. A blank field on the candidate satisfies a hard preference on that field only when the preference's `include_unspecified` is true.
 5. **No platform override:** `ranking_weights` and `platform_settings.matching.*` change ordering, recommendation volume and freshness only; they can never widen or narrow a user's hard eligibility.
 6. **No hardcoded pairing:** no code path derives eligibility from `gender` alone; only from `seeking_genders` on both sides.
+
+## 9. Security additions (proposed 2026-12-04, pending approval)
+
+These support the security backlog. They follow the conventions in §1. Each one lands with the phase that needs it, through a reviewed migration. None changes an approved product rule.
+
+| Table / change | Purpose | Columns (summary) | Phase | Task |
+|---|---|---|---|---|
+| **known_devices** ★ | Suspicious sign-in detection | `user_id` FK, `fingerprint_hash` (keyed HMAC of the device fingerprint), `first_seen_at`, `last_seen_at`, `last_country` char(2), `last_ip_network` (e.g. /24 prefix, not the full IP), `user_agent_family`. Unique `(user_id, fingerprint_hash)` | 2 | SEC-05.02 |
+| **user_sessions** (change) | Flag new-device sessions in the session list | add `is_new_device` bool, `country` char(2) NULL | 2 | SEC-05.02 |
+| **checkout_orders** ★ | Server-side order with the expected amount, created before checkout | `user_id` / `broker_id` (CHECK exactly one), `plan_id` FK, `expected_amount` numeric(12,2), `currency` char(3), `provider`, `provider_order_id` unique per provider, `idempotency_key` unique, `status` (`pending`, `paid`, `failed`, `expired`, `review`), `expires_at`, `transaction_id` FK NULL | 6 | SEC-06.03, SEC-06.05 |
+| **webhook_events** (change) | Keep idempotency without storing unneeded personal data | replace `payload` jsonb with `payload_redacted` jsonb (allow-listed fields only) and `payload_sha256`. **This changes the approved design and needs approval** | 6 | SEC-06.09 |
+| **refunds** (change) | Dual control above a threshold (SD-14) | add `second_approved_by` FK NULL, `idempotency_key` unique | 6 | SEC-06.07 |
+| **verification_documents** (change) | Encrypted document numbers, duplicate detection without decrypting | add `document_number_encrypted` text NULL (key ring), `document_number_hash` (keyed HMAC, indexed), `quarantined_at` NULL. `storage_key` stays excluded from every serializer except the officer endpoint | 2 | SEC-04.03, SEC-09.04 |
+| **verification_assignments** ★ | Officer-only, assignment-based document access | `verification_record_id` FK, `officer_user_id` FK, `assigned_by`, `assigned_at`, `released_at` NULL. Partial unique: one active assignment per record | 2 | SEC-09.03 |
+| **data_export_requests** ★ | Subject-access exports | `user_id` FK, `status` (`queued`, `building`, `ready`, `expired`, `failed`), `requested_at`, `ready_at`, `storage_key` (exports bucket), `expires_at`, `downloaded_at` NULL | 2 / 5 | SEC-04.08 |
+| **account_deletions** ★ | Deletion workflow, and re-applying deletions after a backup restore | `user_ref` (keyed hash of the user ID, kept after purge), `requested_at`, `scheduled_purge_at`, `purged_at` NULL, `legal_hold` bool | 2 | SEC-04.09, DATABASE_SECURITY §6.2 |
+| **legal_holds** ★ | Pause purges for a specific subject | `subject_type`, `subject_id`, `reason`, `placed_by`, `placed_at`, `released_by` NULL, `released_at` NULL | 2 | SEC-03.10 |
+| **contact_disclosures** ★ | Candidate's explicit disclosure of contact details to a mutual connection or broker (five-condition check, item 5) | `candidate_profile_id` FK, `disclosed_to_type` (`connection`, `broker`), `disclosed_to_id`, `fields` jsonb (`phone`, `email`), `granted_at`, `revoked_at` NULL. Also recorded in the consent ledger | 4 / 5 | SEC-08.03, D-11 |
+| Database roles and grants (not tables) | Separate owner, app, purge and readonly roles; append-only audit at DB level | See DATABASE_SECURITY §4–§5 | S0 / S1 | SEC-03.03, SEC-03.04 |
+| Field classification (code registry, not a table) | Every field has a data class | See PRIVACY_AND_DATA_PROTECTION §3 | S0 | SEC-04.01 |
+
+Existing designs already cover the following, so they are not duplicated:
+
+- Delegation revocation: `revoked_at` on `guardian_permissions`, `broker_client_permissions` and `user_roles`, plus `status` on `candidate_guardians` and `broker_clients`.
+- Webhook idempotency: unique `(provider, event_id)`.
+- Document purge: `verification_documents.purge_after` and `purged_at`.
+- Immutable moderation decisions.
+

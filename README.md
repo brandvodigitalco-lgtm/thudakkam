@@ -12,6 +12,8 @@ Working today: registration with a mobile OTP, a mandatory email and a mandatory
 
 Profiles, matching, interests, chat, guardian/broker delegation, verification and payments start in Phase 2 and later ([DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md)). The apps do not show buttons for features that are not built yet.
 
+**Security expansion (proposed 2026-12-04, awaiting approval):** a security gap analysis and backlog covering the Cloudflare edge, AWS network, database, data protection, payments, delegation, identity documents and incident response — see [SECURITY_BACKLOG.md](documentation/SECURITY_BACKLOG.md). No infrastructure has been created and no paid service purchased. Controls listed there are not in place until their tests pass.
+
 ## Quick start (local, synthetic data only)
 
 ```bash
@@ -75,6 +77,14 @@ documentation/     planning, design and phase reports
 | [API_SPECIFICATION.md](documentation/API_SPECIFICATION.md) | `/api/v1/` conventions and endpoints (implemented and planned) |
 | [DATABASE_SCHEMA.md](documentation/DATABASE_SCHEMA.md) | ERD, tables, permission scopes, status models |
 | [SECURITY.md](documentation/SECURITY.md) | Security controls, threat review, privacy, dependency policy |
+| [SECURITY_BACKLOG.md](documentation/SECURITY_BACKLOG.md) | Security gap analysis, decisions needed (SD-1…SD-16), 121-task security backlog, traceability (proposed) |
+| [SECURITY_ARCHITECTURE.md](documentation/SECURITY_ARCHITECTURE.md) | Layers of defence, security, data-flow, payment and network diagrams, delegation check, OWASP mapping, alerts |
+| [CLOUD_INFRASTRUCTURE.md](documentation/CLOUD_INFRASTRUCTURE.md) | Cloudflare plan (manual vs IaC), rate limits, AWS accounts, network, storage, secrets |
+| [DATABASE_SECURITY.md](documentation/DATABASE_SECURITY.md) | Encryption, TLS, roles and grants, backups, restore drills, audit logging, migration safety |
+| [PAYMENT_SECURITY.md](documentation/PAYMENT_SECURITY.md) | Hosted checkout, webhooks, entitlement rules, refunds, reconciliation, provider responsibilities |
+| [PRIVACY_AND_DATA_PROTECTION.md](documentation/PRIVACY_AND_DATA_PROTECTION.md) | Data classes, classification register, retention, logs, data rights |
+| [SECURITY_TEST_PLAN.md](documentation/SECURITY_TEST_PLAN.md) | Security test catalogue, IDOR matrix, tooling, rules (synthetic data, no destructive production tests) |
+| [INCIDENT_RESPONSE_PLAN.md](documentation/INCIDENT_RESPONSE_PLAN.md) | Severity, roles, playbooks, regulatory notification (draft) |
 | [DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phases 0–7 and milestones |
 | [PROJECT_PLAN.md](documentation/PROJECT_PLAN.md) | Requirements analysis, gaps, open decisions, backlog |
 | [PHASE_1_IMPLEMENTATION_PLAN.md](documentation/PHASE_1_IMPLEMENTATION_PLAN.md) | The approved Phase 1 plan |
