@@ -58,6 +58,10 @@ Flutter project: theme from tokens, EN/ML ARB localisation, splash, language sel
 ### 2.6 Phase 1 decisions needed
 D-1, D-14, D-15, D-16 — **approved 2026-12-01** (see PRODUCT_DECISIONS.md). Still pending: approval A-1 of the `core/`, `web/shared/` and `.github/` additions.
 
+## 2a. Phase 2 — detailed implementation plan
+
+See [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md): inspection results, decisions P2D-1 … P2D-18, backlog P2-01 … P2-18 and milestones M2.1 … M2.8 (proposed 2026-12-04).
+
 ## 3. Milestones
 
 | Milestone | After phase | Demo |

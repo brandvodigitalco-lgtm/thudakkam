@@ -182,6 +182,9 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 | F-16 | Public website v1 (EN/ML) | P1 |
 
 ### Phase 2 — Candidate system
+
+> Detailed Phase 2 backlog (P2-01 … P2-18, with database, API, frontend, acceptance and test requirements per task): [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md) — proposed 2026-12-04, awaiting approval. The items below remain the summary.
+
 | ID | Item | P |
 |---|---|---|
 | C-01 | Candidate profile + section tables incl. optional horoscope / nakshatra / sub-community (D-3), completeness calculation that ignores optional religion/community/horoscope fields, status state machine | P0 |

@@ -88,6 +88,7 @@ documentation/     planning, design and phase reports
 | [DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phases 0–7 and milestones |
 | [PROJECT_PLAN.md](documentation/PROJECT_PLAN.md) | Requirements analysis, gaps, open decisions, backlog |
 | [PHASE_1_IMPLEMENTATION_PLAN.md](documentation/PHASE_1_IMPLEMENTATION_PLAN.md) | The approved Phase 1 plan |
+| [PHASE_2_IMPLEMENTATION_PLAN.md](documentation/PHASE_2_IMPLEMENTATION_PLAN.md) | Phase 2 inspection, decisions, backlog P2-01…P2-18, milestones (proposed) |
 
 The product specification is the *THUDAKKAM Full Product and System Design Report v1.0* (23 November 2026). The brand uses the blue-and-gold logo palette (D-14, revised).
 
