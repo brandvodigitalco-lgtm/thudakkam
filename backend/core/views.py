@@ -4,6 +4,7 @@ from django.core.cache import cache
 from django.db import connection
 from django.http import JsonResponse
 from django.utils.translation import get_language
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -68,7 +69,7 @@ class LocationList(ReferenceListView):
 
     def get_queryset(self):
         if not self.request.query_params.get("country"):
-            raise AppError("Query parameter 'country' is required.", code="validation_error")
+            raise AppError(_("Choose a country."), code="validation_error")
         return super().get_queryset()
 
 
@@ -117,7 +118,7 @@ class CMSPageView(APIView):
             or published.filter(locale="en").order_by("-version").first()
         )
         if page is None:
-            raise AppError("Page not found.", code="not_found", status_code=404)
+            raise AppError(_("Page not found."), code="not_found", status_code=404)
         return ok(serializers.CMSPagePublicSerializer(page).data)
 
 

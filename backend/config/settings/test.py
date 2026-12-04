@@ -6,7 +6,7 @@ os.environ.setdefault("DJANGO_SECRET_KEY", "test-secret-key-not-for-production-u
 os.environ.setdefault("OTP_HMAC_KEY", "test-otp-hmac-key")
 os.environ.setdefault("JWT_SIGNING_KEY", "test-jwt-signing-key-with-enough-length-000000")
 os.environ.setdefault("FIELD_ENCRYPTION_KEY", "0x5lW0gfz1d6s2BOtOTcqAqy5X2Vd0ZUDY3K4Ubo7oI=")
-os.environ.setdefault("ENVIRONMENT", "test")
+os.environ["ENVIRONMENT"] = "test"  # never inherit development behaviour (e.g. dev_code)
 os.environ.pop("REDIS_URL", None)
 
 from .base import *  # noqa: E402,F403

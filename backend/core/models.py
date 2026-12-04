@@ -5,6 +5,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import get_language
 
 
@@ -207,7 +208,7 @@ class ConsentRecord(ImmutableModel):
     policy_version = models.CharField(max_length=20)
     ip = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=300, blank=True)
-    occurred_at = models.DateTimeField()
+    occurred_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         db_table = "consent_records"
@@ -237,7 +238,7 @@ class AuditLog(ImmutableModel):
     ip = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=300, blank=True)
     request_id = models.CharField(max_length=64, blank=True)
-    occurred_at = models.DateTimeField()
+    occurred_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         db_table = "audit_logs"

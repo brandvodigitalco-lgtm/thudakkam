@@ -1,0 +1,15 @@
+line-length = 110
+target-version = "py312"
+src = ["backend", "."]
+extend-exclude = ["**/migrations/**", ".agents", "web", "mobile_app"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ"]
+ignore = ["S101", "E501"]
+
+[lint.isort]
+known-first-party = ["authentication", "core", "config", "notifications", "candidates", "guardians",
+  "brokers", "matchmaking", "messaging", "verification", "subscriptions", "payments", "moderation", "tests"]
+
+[lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "SIM115"]

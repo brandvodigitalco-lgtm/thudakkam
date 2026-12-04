@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.settings import api_settings as jwt_settings
+from rest_framework_simplejwt.state import token_backend
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -72,7 +73,7 @@ def rotate_refresh(raw: str, request=None) -> dict:
         _("Your session has expired. Please sign in again."), code="token_invalid", status_code=401
     )
     try:
-        payload = jwt_settings.TOKEN_BACKEND.decode(raw, verify=True)
+        payload = token_backend.decode(raw, verify=True)
     except TokenError:
         raise invalid from None
     except Exception:  # noqa: BLE001 - malformed tokens of any kind

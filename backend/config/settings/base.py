@@ -183,6 +183,8 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": False,
+    # Status is checked by SessionAwareJWTAuthentication, which returns a stable error code.
+    "CHECK_USER_IS_ACTIVE": False,
     "ALGORITHM": "HS256",
     "SIGNING_KEY": JWT_SIGNING_KEY,
     "USER_ID_FIELD": "id",
