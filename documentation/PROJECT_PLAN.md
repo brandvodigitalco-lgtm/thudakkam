@@ -97,7 +97,7 @@ These need a ruling; the plan follows the **body text** of the report until told
 
 ## 6. Proposed additions to the requested folder structure
 
-These are **architecture changes that need your approval** (rule 13):
+These architecture changes were **approved on 2026-12-04 (A-1)**:
 
 1. **`backend/core/`** — shared foundation not owned by any single domain: abstract base models (UUID, timestamps), standard response envelope and error handling, audit logging, the immutable consent ledger, reference data (countries, locations, languages, religions, communities), CMS pages, translation strings and platform settings. Without it these would be duplicated or placed arbitrarily in a domain app.
 2. **`web/shared/`** — shared TypeScript package (design-system components, Tailwind preset, i18n dictionaries, typed API client) used by all four Next.js apps, so the brand and translations stay consistent.
@@ -115,7 +115,8 @@ Full wording, implementation notes and consequences are in [PRODUCT_DECISIONS.md
 | D-1 | Launch market and currency | India first; INR; +91 validation; mobile OTP and email mandatory; UAE/GCC/international supported later by configuration, not schema changes |
 | D-3 | Horoscope, nakshatra, sub-caste | Optional, nullable fields from launch; optional filters; user-controlled visibility; never required for registration, approval or matching |
 | D-10 | Matching rules | Preference-driven, no hardcoded gender pairing; both candidates' hard preferences must be satisfied (mutual eligibility); preferences editable any time; admin settings cannot override user preferences or consent |
-| D-14 | Brand | Provisional PDF identity (deep purple + gold, provisional logo); all brand elements configurable from one token/asset source |
+| D-14 | Brand | Blue + gold from the supplied logo (revised 2026-12-04; purple dropped); all brand elements configurable from one token/asset source |
+| A-1 | Structure additions | `backend/core/`, `web/shared/`, `.github/workflows/` and extra tables approved 2026-12-04 |
 | D-15 | Email | Mandatory and unique for every account; mobile also mandatory; mobile OTP before activation; ready for email OTP later |
 | D-16 | Login | Mobile + OTP primary and always required; password optional/configurable as an additional factor; secure sessions, OTP expiry, rate limiting |
 
@@ -133,7 +134,6 @@ Full wording, implementation notes and consequences are in [PRODUCT_DECISIONS.md
 | D-11 | Contact sharing: after mutual acceptance only, or also explicit introduction approval? | Plan default: mutual acceptance **and** both parties opt in | Phase 5 |
 | D-12 | Retention periods (ID evidence, chat, moderation cases, deleted accounts) | Needs legal input (DPDP) | Phase 2 (ID), Phase 5 (chat) |
 | D-13 | Broker reviews at launch and proof-of-service rules | PDF §18 | Phase 4 |
-| A-1 | Structure additions in §6 | `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | Phase 1 start |
 
 ## 8. Third-party integrations and dependencies
 
@@ -247,4 +247,4 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 - Synthetic data only; no secrets in the repository.
 - No feature from the specification is removed without approval; no placeholder UI is presented as working.
 
-**Next action: product-owner approval of the structure additions (§6, A-1) and of the [Phase 1 implementation plan](PHASE_1_IMPLEMENTATION_PLAN.md); then Phase 1 implementation starts.**
+**Phase 1 implementation started 2026-12-04** per [PHASE_1_IMPLEMENTATION_PLAN.md](PHASE_1_IMPLEMENTATION_PLAN.md).

@@ -1,8 +1,8 @@
 # THUDAKKAM — Phase 1 Implementation Plan (Foundation)
 
-> Status: **Ready for approval** · Prepared 2026-12-01
+> Status: **Approved — in progress (started 2026-12-04)** · Prepared 2026-12-01
 > Incorporates approved decisions D-1, D-3, D-10, D-14, D-15, D-16 ([PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md)).
-> Assumes approval **A-1** (`backend/core/`, `web/shared/`, `.github/workflows/`). If A-1 is declined, see §11.
+> A-1 (`backend/core/`, `web/shared/`, `.github/workflows/`) approved 2026-12-04. Brand palette: blue + gold from the logo (D-14 revised).
 
 ## 1. Goal
 

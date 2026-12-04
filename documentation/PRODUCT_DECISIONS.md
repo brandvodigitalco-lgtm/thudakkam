@@ -25,10 +25,10 @@
 | D-11 | Contact sharing conditions | ⏳ Open (Phase 5) | |
 | D-12 | Retention periods | ⏳ Open (Phase 2 / 5) | |
 | D-13 | Broker reviews at launch | ⏳ Open (Phase 4) | |
-| D-14 | Provisional brand identity | ✅ Approved — PDF identity, configurable | 2026-12-01 |
+| D-14 | Brand identity | ✅ Approved — **revised 2026-12-04: blue + gold from the supplied logo**, configurable | 2026-12-01, rev. 2026-12-04 |
 | D-15 | Email at registration | ✅ Approved — mandatory and unique | 2026-12-01 |
 | D-16 | Login authentication | ✅ Approved — mobile OTP primary; password optional | 2026-12-01 |
-| A-1 | Structure additions: `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | ⏳ Awaiting explicit approval | |
+| A-1 | Structure additions: `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | ✅ Approved | 2026-12-04 |
 
 ---
 
@@ -86,7 +86,15 @@
 - Admin-configurable platform settings are limited to: ranking weights, recommendation freshness, daily recommendation count, minimum completeness for recommendations. They cannot add eligibility rules or include profiles a user's hard preferences exclude.
 - Ranking signals remain explainable; scores are never presented as predicting marriage success.
 
-## D-14 — Provisional brand identity ✅
+## D-14 — Brand identity ✅ (revised 2026-12-04)
+
+**Revision (2026-12-04)** — The product owner supplied the THUDAKKAM logo (`documentation/brand/`), which is **royal blue / navy and gold**, not purple. Decision: **use the logo's blue and gold as the brand palette**; deep purple is dropped.
+- Primary: navy `#072A63`, brand blue `#124E8B`, light blue `#3876A9` (logo gradient `#3876A9 → #072A63`).
+- Accent: gold gradient `#EED790 → #BD862A`; antique gold `#BD862A` for large text/icons only (3.2 : 1 on white).
+- Logo: the supplied primary lockup; horizontal, monogram-only, reversed and single-colour variants are derived as placeholders until the designer supplies finals.
+- Configurability requirements below are unchanged.
+
+*Original decision (2026-12-01), superseded on colours:*
 
 **Decision (2026-12-01)**
 - Use the provisional identity from the PDF: **Deep Purple and Gold**, provisional THUDAKKAM logo and visual identity, until final brand approval.

@@ -215,14 +215,14 @@ Checkout creates a `pending` subscription and transaction → user pays at provi
 | Notifications | Templates per locale, rendered in the recipient's preferred language |
 | QA | CI check fails if a key exists in `en` but not `ml` |
 
-## 7. Design system (provisional identity approved, D-14)
+## 7. Design system (logo palette, D-14 revised 2026-12-04)
 
 All values below live in **one file**, `web/shared/brand/tokens.json`, together with logo assets in `web/shared/brand/assets/`. A generator script writes them to CSS variables (consumed by the shared Tailwind preset in all four web apps) and to `mobile_app/lib/app/theme/brand_tokens.g.dart`. No component hard-codes a colour, font or logo path, so the final brand identity can replace the provisional one globally by editing tokens/assets and rebuilding. Runtime brand data used in emails and notifications (logo URL, support contacts) is in `platform_settings.brand`.
 
 | Token | Value |
 |---|---|
-| Primary | Deep purple `#4A1A6B` (from PDF branding) |
-| Accent | Warm gold `#C9973A` |
+| Primary | Navy `#072A63` (text, headers), brand blue `#124E8B` (buttons, links), light blue `#3876A9` — from the logo |
+| Accent | Gold `#EED790 → #BD862A` gradient; `#BD862A` for large text/icons only |
 | Surface | Ivory `#FBF8F3`, white |
 | Text | `#1F1A24` primary, `#5B5563` secondary |
 | States | Success `#2E7D5B`, warning `#B7791F`, danger `#B42318`, info `#2F6FB0` |

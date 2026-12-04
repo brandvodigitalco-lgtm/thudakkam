@@ -15,7 +15,7 @@ The logo is a stacked lockup: monogram, Malayalam wordmark തുടക്കം
 | Monogram and Malayalam wordmark | `#3876A9` → `#072A63` (royal blue → deep navy) | `#124E8B` |
 | Hearts, dot, highlight strokes, rules, MATRIMONY | `#EED790` → `#BD862A` (light gold → antique gold) | `#D4A853` (approx.) |
 
-**Note:** the logo is **blue and gold**, while decision D-14 specifies **deep purple and gold**. The palette in `tokens.json` (Phase 1) waits for the product owner to resolve this; see PRODUCT_DECISIONS.md.
+**Decision (D-14 revised, 2026-12-04):** these logo colours are the brand palette for every app and website; deep purple is no longer used. Tokens: `web/shared/brand/tokens.json`.
 
 ## Contrast (WCAG 2.1) for UI use
 
