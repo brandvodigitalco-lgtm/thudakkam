@@ -46,3 +46,6 @@ mobile_app/ios/.symlinks/
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Compiled translations (built by compilemessages in Docker, CI and the test suite)
+*.mo

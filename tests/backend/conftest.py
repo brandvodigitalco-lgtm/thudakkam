@@ -2,10 +2,12 @@
 
 import re
 from itertools import count
+from pathlib import Path
 
 import pyotp
 import pytest
 from django.core.cache import cache
+from django.core.management import call_command
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -16,6 +18,16 @@ from authentication.services import grant_role
 from notifications.providers import ConsoleSMSProvider
 
 _phone_seq = count(1)
+LOCALE_DIR = Path(__file__).resolve().parents[2] / "backend" / "locale"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _compiled_translations():
+    """Compile .po → .mo when missing or stale so Malayalam tests work on a fresh clone."""
+    for po in LOCALE_DIR.glob("*/LC_MESSAGES/*.po"):
+        mo = po.with_suffix(".mo")
+        if not mo.exists() or mo.stat().st_mtime < po.stat().st_mtime:
+            call_command("compilemessages", locale=[po.parent.parent.name], verbosity=0)
 
 
 @pytest.fixture(autouse=True)

@@ -53,6 +53,24 @@ class AdminUserSerializer(serializers.ModelSerializer):
         return bool(device and device.confirmed_at)
 
 
+def _mask_email(email: str) -> str:
+    local, _sep, domain = email.partition("@")
+    return f"{local[:1]}***@{domain}" if domain else "***"
+
+
+class AdminUserListSerializer(AdminUserSerializer):
+    """List view: contact details masked. Full details only on the audited detail endpoint."""
+
+    phone = serializers.SerializerMethodField()
+    email = serializers.SerializerMethodField()
+
+    def get_phone(self, obj) -> str:
+        return obj.masked_phone
+
+    def get_email(self, obj) -> str:
+        return _mask_email(obj.email)
+
+
 def _actor_role(user) -> str:
     return ",".join(sorted(user.role_codes.intersection(PRIVILEGED_ROLES)))
 
@@ -66,7 +84,7 @@ def _get_user(user_id) -> User:
 
 class AdminUserList(generics.ListAPIView):
     permission_classes = [HasAdminRole("support_admin", "moderator")]
-    serializer_class = AdminUserSerializer
+    serializer_class = AdminUserListSerializer
 
     def get_queryset(self):
         qs = User.objects.all().select_related("mfa_device").order_by("-created_at")

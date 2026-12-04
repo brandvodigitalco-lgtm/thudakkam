@@ -85,8 +85,10 @@ def set_value(key: str, value: Any, *, user=None):
 
     validate(key, value)
     with transaction.atomic():
-        row, _ = PlatformSetting.objects.select_for_update().get_or_create(key=key, defaults={"value": value})
-        before = row.value
+        row, created = PlatformSetting.objects.select_for_update().get_or_create(
+            key=key, defaults={"value": value}
+        )
+        before = DEFAULTS[key] if created else row.value
         row.value = value
         row.updated_by = user
         row.save(update_fields=["value", "updated_by", "updated_at"])

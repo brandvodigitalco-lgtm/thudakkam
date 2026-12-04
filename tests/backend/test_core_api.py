@@ -92,3 +92,37 @@ def test_cms_returns_only_published_and_falls_back_to_english(api):
 def test_translation_namespace(api):
     TranslationString.objects.create(namespace="web", key="hello", value_en="Hello", value_ml="നമസ്കാരം")
     assert api.get("/api/v1/i18n/web/", HTTP_ACCEPT_LANGUAGE="ml").json()["data"]["hello"] == "നമസ്കാരം"
+
+
+def test_error_messages_in_malayalam(api):
+    res = api.post(
+        "/api/v1/auth/send-otp/",
+        {"phone": "12345", "purpose": "register"},
+        format="json",
+        HTTP_ACCEPT_LANGUAGE="ml",
+    )
+    assert res.status_code == 400
+    assert res.json()["error"]["code"] == "phone_invalid"  # codes never change with language
+    assert res.json()["message"] == "സാധുവായ മൊബൈൽ നമ്പർ നൽകുക."
+
+
+def test_otp_sms_sent_in_users_language(api):
+    from notifications.providers import ConsoleSMSProvider
+
+    from .conftest import make_user
+
+    user = make_user()
+    user.preferred_language = "ml"
+    user.save(update_fields=["preferred_language"])
+    api.post("/api/v1/auth/send-otp/", {"phone": user.phone, "purpose": "login"}, format="json")
+    assert "വെരിഫിക്കേഷൻ കോഡ്" in ConsoleSMSProvider.outbox[-1]["message"]
+
+
+def test_i18n_parity_script_passes():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[2] / "scripts" / "check_i18n.py"
+    result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout

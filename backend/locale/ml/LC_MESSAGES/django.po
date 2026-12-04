@@ -1,0 +1,372 @@
+# THUDAKKAM backend messages — Malayalam.
+# DRAFT translations: must be reviewed by a native Malayalam speaker before launch
+# (PHASE_1_IMPLEMENTATION_PLAN §3 Step 7). Regenerate with `manage.py makemessages -l ml`.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: THUDAKKAM 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 06:04+0000\n"
+"PO-Revision-Date: 2026-12-04 00:00+0000\n"
+"Last-Translator: THUDAKKAM engineering (draft)\n"
+"Language: ml\n"
+"Language-Team: Malayalam (draft — pending native-speaker review)\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: authentication/admin_api.py:81 authentication/views.py:279 authentication/views.py:376
+#: core/admin_api.py:141 core/admin_api.py:184 core/admin_api.py:349 core/exceptions.py:67
+msgid "Not found."
+msgstr "കണ്ടെത്താനായില്ല."
+
+#: authentication/admin_api.py:128
+msgid "You cannot suspend your own account."
+msgstr "നിങ്ങളുടെ സ്വന്തം അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്യാൻ കഴിയില്ല."
+
+#: authentication/admin_api.py:130
+msgid "Only a super admin can suspend another admin."
+msgstr "മറ്റൊരു അഡ്മിനെ സസ്പെൻഡ് ചെയ്യാൻ സൂപ്പർ അഡ്മിനു മാത്രമേ കഴിയൂ."
+
+#: authentication/admin_api.py:132
+msgid "This account is already suspended."
+msgstr "ഈ അക്കൗണ്ട് ഇതിനകം സസ്പെൻഡ് ചെയ്തിട്ടുണ്ട്."
+
+#: authentication/admin_api.py:150
+msgid "The account has been suspended."
+msgstr "അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു."
+
+#: authentication/admin_api.py:162
+msgid "Only suspended accounts can be reactivated."
+msgstr "സസ്പെൻഡ് ചെയ്ത അക്കൗണ്ടുകൾ മാത്രമേ വീണ്ടും സജീവമാക്കാൻ കഴിയൂ."
+
+#: authentication/admin_api.py:180
+msgid "The account has been reactivated."
+msgstr "അക്കൗണ്ട് വീണ്ടും സജീവമാക്കി."
+
+#: authentication/admin_api.py:193
+msgid "The user already has this role."
+msgstr "ഈ ഉപയോക്താവിന് ഇതിനകം ഈ റോൾ ഉണ്ട്."
+
+#: authentication/admin_api.py:210
+msgid "Role granted."
+msgstr "റോൾ നൽകി."
+
+#: authentication/admin_api.py:222
+msgid "You cannot remove your own super admin role."
+msgstr "നിങ്ങളുടെ സ്വന്തം സൂപ്പർ അഡ്മിൻ റോൾ നീക്കം ചെയ്യാൻ കഴിയില്ല."
+
+#: authentication/admin_api.py:228
+msgid "The user does not have this role."
+msgstr "ഈ ഉപയോക്താവിന് ഈ റോൾ ഇല്ല."
+
+#: authentication/admin_api.py:241
+msgid "Role removed."
+msgstr "റോൾ നീക്കം ചെയ്തു."
+
+#: authentication/jwt.py:31
+msgid "Your session has ended. Please sign in again."
+msgstr "നിങ്ങളുടെ സെഷൻ അവസാനിച്ചു. ദയവായി വീണ്ടും സൈൻ ഇൻ ചെയ്യുക."
+
+#: authentication/jwt.py:34
+msgid "This account is not active."
+msgstr "ഈ അക്കൗണ്ട് സജീവമല്ല."
+
+#: authentication/jwt.py:44
+msgid "Your session timed out. Please sign in again."
+msgstr "നിങ്ങളുടെ സെഷന്റെ സമയം കഴിഞ്ഞു. ദയവായി വീണ്ടും സൈൻ ഇൻ ചെയ്യുക."
+
+#: authentication/mfa.py:42
+msgid "Your sign-in attempt expired. Please start again."
+msgstr "സൈൻ ഇൻ ശ്രമത്തിന്റെ സമയം കഴിഞ്ഞു. ദയവായി വീണ്ടും ആരംഭിക്കുക."
+
+#: authentication/mfa.py:68
+msgid "An authenticator is already set up for this account."
+msgstr "ഈ അക്കൗണ്ടിനായി ഒരു ഓതന്റിക്കേറ്റർ ഇതിനകം സജ്ജീകരിച്ചിട്ടുണ്ട്."
+
+#: authentication/mfa.py:104 authentication/mfa.py:125
+msgid "The authenticator code is incorrect."
+msgstr "ഓതന്റിക്കേറ്റർ കോഡ് തെറ്റാണ്."
+
+#: authentication/mfa.py:116
+msgid "No authenticator is set up for this account."
+msgstr "ഈ അക്കൗണ്ടിനായി ഓതന്റിക്കേറ്റർ സജ്ജീകരിച്ചിട്ടില്ല."
+
+#: authentication/otp.py:40
+msgid "Too many verification codes requested. Please try again later."
+msgstr "വളരെയധികം വെരിഫിക്കേഷൻ കോഡുകൾ അഭ്യർത്ഥിച്ചു. ദയവായി പിന്നീട് ശ്രമിക്കുക."
+
+#: authentication/otp.py:74
+msgid "Please wait before requesting another code."
+msgstr "മറ്റൊരു കോഡ് അഭ്യർത്ഥിക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക."
+
+#: authentication/otp.py:129 authentication/otp.py:147 authentication/services.py:183
+msgid "The verification code is incorrect or has expired."
+msgstr "വെരിഫിക്കേഷൻ കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു."
+
+#: authentication/otp.py:133
+msgid "The verification code has expired. Request a new one."
+msgstr "വെരിഫിക്കേഷൻ കോഡ് കാലഹരണപ്പെട്ടു. പുതിയൊരെണ്ണം അഭ്യർത്ഥിക്കുക."
+
+#: authentication/otp.py:137
+msgid "Too many incorrect attempts. Request a new code."
+msgstr "വളരെയധികം തെറ്റായ ശ്രമങ്ങൾ. പുതിയ കോഡ് അഭ്യർത്ഥിക്കുക."
+
+#: authentication/permissions.py:29
+msgid "Authenticator verification is required."
+msgstr "ഓതന്റിക്കേറ്റർ വെരിഫിക്കേഷൻ ആവശ്യമാണ്."
+
+#: authentication/phone.py:16 authentication/phone.py:18 authentication/phone.py:29
+msgid "Enter a valid mobile number."
+msgstr "സാധുവായ മൊബൈൽ നമ്പർ നൽകുക."
+
+#: authentication/phone.py:22
+msgid "Mobile numbers from this country are not supported yet."
+msgstr "ഈ രാജ്യത്തെ മൊബൈൽ നമ്പറുകൾ ഇപ്പോൾ പിന്തുണയ്ക്കുന്നില്ല."
+
+#: authentication/serializers.py:61
+msgid "Enter the code from your authenticator app."
+msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പിലെ കോഡ് നൽകുക."
+
+#: authentication/services.py:41
+msgid "Your verification has expired. Please verify your mobile number again."
+msgstr "നിങ്ങളുടെ വെരിഫിക്കേഷൻ കാലഹരണപ്പെട്ടു. ദയവായി മൊബൈൽ നമ്പർ വീണ്ടും സ്ഥിരീകരിക്കുക."
+
+#: authentication/services.py:118
+msgid "Choose a valid account type."
+msgstr "സാധുവായ അക്കൗണ്ട് തരം തിരഞ്ഞെടുക്കുക."
+
+#: authentication/services.py:120
+msgid "You must be 18 or older to use THUDAKKAM."
+msgstr "THUDAKKAM ഉപയോഗിക്കാൻ നിങ്ങൾക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ആയിരിക്കണം."
+
+#: authentication/services.py:122
+msgid "Please accept the current terms and privacy policy."
+msgstr "ദയവായി നിലവിലെ നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുക."
+
+#: authentication/services.py:124 authentication/views.py:296
+msgid "Password sign-in is not enabled."
+msgstr "പാസ്‌വേഡ് സൈൻ ഇൻ പ്രവർത്തനക്ഷമമല്ല."
+
+#: authentication/services.py:130
+msgid "This mobile number is already registered. Please sign in."
+msgstr "ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. ദയവായി സൈൻ ഇൻ ചെയ്യുക."
+
+#: authentication/services.py:132 authentication/views.py:330
+msgid "This email address is already registered."
+msgstr "ഈ ഇമെയിൽ വിലാസം ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
+
+#: authentication/services.py:153
+msgid "This mobile number or email is already registered."
+msgstr "ഈ മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
+
+#: authentication/services.py:190
+msgid "Too many failed attempts. Please try again later."
+msgstr "വളരെയധികം പരാജയപ്പെട്ട ശ്രമങ്ങൾ. ദയവായി പിന്നീട് ശ്രമിക്കുക."
+
+#: authentication/services.py:193
+msgid "This account is not active. Contact support for help."
+msgstr "ഈ അക്കൗണ്ട് സജീവമല്ല. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+#: authentication/services.py:197
+msgid "Enter your password to continue."
+msgstr "തുടരാൻ നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക."
+
+#: authentication/services.py:201
+msgid "The mobile number, code or password is incorrect."
+msgstr "മൊബൈൽ നമ്പർ, കോഡ് അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്."
+
+#: authentication/tokens.py:73 authentication/tokens.py:94
+msgid "Your session has expired. Please sign in again."
+msgstr "നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു. ദയവായി വീണ്ടും സൈൻ ഇൻ ചെയ്യുക."
+
+#: authentication/views.py:72
+msgid "Please sign in first."
+msgstr "ദയവായി ആദ്യം സൈൻ ഇൻ ചെയ്യുക."
+
+#: authentication/views.py:77 authentication/views.py:97
+msgid "A verification code has been sent to your mobile number."
+msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
+
+#: authentication/views.py:82
+msgid "Enter your mobile number."
+msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പർ നൽകുക."
+
+#: authentication/views.py:89 authentication/views.py:93
+msgid "If this number is registered, a verification code has been sent."
+msgstr "ഈ നമ്പർ രജിസ്റ്റർ ചെയ്തിട്ടുണ്ടെങ്കിൽ, ഒരു വെരിഫിക്കേഷൻ കോഡ് അയച്ചിട്ടുണ്ട്."
+
+#: authentication/views.py:116
+msgid "Mobile number verified."
+msgstr "മൊബൈൽ നമ്പർ സ്ഥിരീകരിച്ചു."
+
+#: authentication/views.py:131
+msgid "Your account has been created."
+msgstr "നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിച്ചു."
+
+#: authentication/views.py:154
+msgid "Verify with your authenticator app to continue."
+msgstr "തുടരാൻ നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുക."
+
+#: authentication/views.py:155 authentication/views.py:203
+msgid "Signed in successfully."
+msgstr "വിജയകരമായി സൈൻ ഇൻ ചെയ്തു."
+
+#: authentication/views.py:167
+msgid "Scan the QR code with your authenticator app."
+msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് QR കോഡ് സ്കാൻ ചെയ്യുക."
+
+#: authentication/views.py:186
+msgid "Authenticator set up. Store your recovery codes safely."
+msgstr "ഓതന്റിക്കേറ്റർ സജ്ജീകരിച്ചു. നിങ്ങളുടെ റിക്കവറി കോഡുകൾ സുരക്ഷിതമായി സൂക്ഷിക്കുക."
+
+#: authentication/views.py:227
+msgid "Signed out."
+msgstr "സൈൻ ഔട്ട് ചെയ്തു."
+
+#: authentication/views.py:242
+msgid "Signed out of all devices."
+msgstr "എല്ലാ ഉപകരണങ്ങളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്തു."
+
+#: authentication/views.py:257
+msgid "Your details have been updated."
+msgstr "നിങ്ങളുടെ വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു."
+
+#: authentication/views.py:281
+msgid "The session has been signed out."
+msgstr "സെഷൻ സൈൻ ഔട്ട് ചെയ്തു."
+
+#: authentication/views.py:305
+msgid "Your password has been saved."
+msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് സേവ് ചെയ്തു."
+
+#: authentication/views.py:313
+msgid "A password is required for your account type."
+msgstr "നിങ്ങളുടെ അക്കൗണ്ട് തരത്തിന് പാസ്‌വേഡ് ആവശ്യമാണ്."
+
+#: authentication/views.py:318
+msgid "Your password has been removed."
+msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് നീക്കം ചെയ്തു."
+
+#: authentication/views.py:345
+msgid "Your email address has been updated."
+msgstr "നിങ്ങളുടെ ഇമെയിൽ വിലാസം അപ്ഡേറ്റ് ചെയ്തു."
+
+#: config/settings/base.py:126
+msgid "English"
+msgstr "ഇംഗ്ലീഷ്"
+
+#: config/settings/base.py:126
+msgid "Malayalam"
+msgstr "മലയാളം"
+
+#: core/admin_api.py:174 core/admin_api.py:204
+msgid "Saved."
+msgstr "സേവ് ചെയ്തു."
+
+#: core/admin_api.py:330
+msgid "Another edit was saved at the same time. Please try again."
+msgstr "അതേ സമയം മറ്റൊരു മാറ്റം സേവ് ചെയ്തു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
+
+#: core/admin_api.py:364
+msgid "Page published."
+msgstr "പേജ് പ്രസിദ്ധീകരിച്ചു."
+
+#: core/admin_api.py:410
+msgid "Settings saved."
+msgstr "ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു."
+
+#: core/exceptions.py:17 core/exceptions.py:105
+msgid "The request could not be completed."
+msgstr "അഭ്യർത്ഥന പൂർത്തിയാക്കാനായില്ല."
+
+#: core/exceptions.py:31
+msgid "This conflicts with existing data."
+msgstr "ഇത് നിലവിലുള്ള വിവരങ്ങളുമായി പൊരുത്തപ്പെടുന്നില്ല."
+
+#: core/exceptions.py:37
+msgid "You do not have permission to perform this action."
+msgstr "ഈ പ്രവർത്തനം ചെയ്യാൻ നിങ്ങൾക്ക് അനുമതിയില്ല."
+
+#: core/exceptions.py:43
+msgid "Too many requests. Please try again later."
+msgstr "വളരെയധികം അഭ്യർത്ഥനകൾ. ദയവായി പിന്നീട് ശ്രമിക്കുക."
+
+#: core/exceptions.py:79
+msgid "Something went wrong. Please try again."
+msgstr "എന്തോ പിശക് സംഭവിച്ചു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
+
+#: core/exceptions.py:85
+msgid "Please correct the highlighted fields."
+msgstr "അടയാളപ്പെടുത്തിയ ഫീൽഡുകൾ ദയവായി തിരുത്തുക."
+
+#: core/views.py:72
+msgid "Choose a country."
+msgstr "ഒരു രാജ്യം തിരഞ്ഞെടുക്കുക."
+
+#: core/views.py:121
+msgid "Page not found."
+msgstr "പേജ് കണ്ടെത്താനായില്ല."
+
+#: notifications/templates_registry.py:8
+#, python-brace-format
+msgid ""
+"{code} is your THUDAKKAM verification code. It expires in {minutes} minutes. Do not share it with"
+" anyone."
+msgstr ""
+"{code} ആണ് നിങ്ങളുടെ THUDAKKAM വെരിഫിക്കേഷൻ കോഡ്. ഇത് {minutes} മിനിറ്റിനുള്ളിൽ കാലഹരണപ്പെടും. "
+"ആരുമായും പങ്കിടരുത്."
+
+#: notifications/templates_registry.py:10
+msgid "Welcome to THUDAKKAM"
+msgstr "THUDAKKAM-ലേക്ക് സ്വാഗതം"
+
+#: notifications/templates_registry.py:11
+msgid "Your account is ready. A New Beginning. A Perfect Companion."
+msgstr "നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറാണ്. ഒരു പുതിയ തുടക്കം. ഒരു പൂർണ്ണ ജീവിതപങ്കാളി."
+
+#: notifications/templates_registry.py:12
+msgid "New sign-in to your account"
+msgstr "നിങ്ങളുടെ അക്കൗണ്ടിൽ പുതിയ സൈൻ ഇൻ"
+
+#: notifications/templates_registry.py:14
+#, python-brace-format
+msgid "Your THUDAKKAM account was signed in on {device}. If this wasn't you, sign out all sessions now."
+msgstr ""
+"{device}-ൽ നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്തു. ഇത് നിങ്ങളല്ലെങ്കിൽ, ഇപ്പോൾ എല്ലാ "
+"സെഷനുകളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്യുക."
+
+#: notifications/templates_registry.py:16
+msgid "Password updated"
+msgstr "പാസ്‌വേഡ് അപ്ഡേറ്റ് ചെയ്തു"
+
+#: notifications/templates_registry.py:17
+msgid "The password on your THUDAKKAM account was changed."
+msgstr "നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിലെ പാസ്‌വേഡ് മാറ്റി."
+
+#: notifications/templates_registry.py:18
+msgid "Email address updated"
+msgstr "ഇമെയിൽ വിലാസം അപ്ഡേറ്റ് ചെയ്തു"
+
+#: notifications/templates_registry.py:19
+msgid "The email address on your THUDAKKAM account was changed."
+msgstr "നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിലെ ഇമെയിൽ വിലാസം മാറ്റി."
+
+#: notifications/templates_registry.py:20
+msgid "Account suspended"
+msgstr "അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു"
+
+#: notifications/templates_registry.py:21
+msgid "Your THUDAKKAM account has been suspended. Contact support for help."
+msgstr "നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+#: notifications/templates_registry.py:22
+msgid "Account reactivated"
+msgstr "അക്കൗണ്ട് വീണ്ടും സജീവമാക്കി"
+
+#: notifications/templates_registry.py:23
+msgid "Your THUDAKKAM account is active again."
+msgstr "നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് വീണ്ടും സജീവമാണ്."
+

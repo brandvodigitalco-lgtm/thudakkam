@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -14,7 +14,7 @@ from authentication.permissions import HasAdminRole, IsPrivilegedWithMFA
 from core import models
 from core import platform_settings as ps
 from core.audit import audit
-from core.exceptions import AppError
+from core.exceptions import AppError, Conflict
 from core.responses import ok
 
 REFERENCE_MODELS = {
@@ -301,6 +301,8 @@ class CMSPageAdminSerializer(ReasonMixin, serializers.ModelSerializer):
             "reason_text",
         ]
         read_only_fields = ["id", "status", "version", "published_at", "updated_at"]
+        # Version is assigned server-side; the database constraint guards uniqueness.
+        validators: list = []
 
 
 class AdminCMSPageList(generics.ListCreateAPIView):
@@ -319,7 +321,13 @@ class AdminCMSPageList(generics.ListCreateAPIView):
         slug, locale = serializer.validated_data["slug"], serializer.validated_data["locale"]
         latest = models.CMSPage.objects.filter(slug=slug, locale=locale).order_by("-version").first()
         with transaction.atomic():
-            obj = serializer.save(updated_by=self.request.user, version=(latest.version + 1) if latest else 1)
+            try:
+                with transaction.atomic():
+                    obj = serializer.save(
+                        updated_by=self.request.user, version=(latest.version + 1) if latest else 1
+                    )
+            except IntegrityError:
+                raise Conflict(_("Another edit was saved at the same time. Please try again.")) from None
             audit(
                 "admin.cms_page_created",
                 actor=self.request.user,

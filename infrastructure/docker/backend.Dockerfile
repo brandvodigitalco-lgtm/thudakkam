@@ -11,7 +11,7 @@ COPY backend/requirements/ /app/requirements/
 RUN pip install -r /app/requirements/${REQUIREMENTS}.txt
 
 COPY backend/ /app/
-RUN if [ -d locale ]; then DJANGO_SETTINGS_MODULE=config.settings.test python manage.py compilemessages; fi \
+RUN DJANGO_SETTINGS_MODULE=config.settings.test python manage.py compilemessages \
     && chown -R app:app /app
 USER app
 EXPOSE 8000

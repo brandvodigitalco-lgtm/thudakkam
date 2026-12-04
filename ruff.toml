@@ -12,4 +12,4 @@ known-first-party = ["authentication", "core", "config", "notifications", "candi
   "brokers", "matchmaking", "messaging", "verification", "subscriptions", "payments", "moderation", "tests"]
 
 [lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S108", "SIM115"]
+"tests/**" = ["S105", "S106", "S108", "S603"]
