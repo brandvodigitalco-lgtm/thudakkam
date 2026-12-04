@@ -49,14 +49,14 @@ Error:
 
 | HTTP | `error.code` examples |
 |---|---|
-| 400 | `validation_error`, `invalid_transition`, `otp_invalid`, `otp_expired`, `phone_region_not_supported` |
+| 400 | `validation_error`, `invalid_transition`, `otp_invalid`, `otp_expired`, `phone_region_not_supported`, `credentials_invalid`, `login_challenge_invalid`, `verification_token_invalid` |
 | 401 | `not_authenticated`, `token_expired`, `token_invalid`, `mfa_required` |
-| 403 | `permission_denied`, `consent_required`, `consent_revoked`, `not_mutual_match`, `not_eligible`, `blocked`, `entitlement_required`, `account_suspended`, `password_required` |
+| 403 | `permission_denied`, `consent_required`, `consent_revoked`, `not_mutual_match`, `not_eligible`, `blocked`, `entitlement_required`, `account_suspended` |
 | 404 | `not_found` (also returned instead of 403 where existence itself is private — prevents IDOR enumeration) |
 | 409 | `conflict`, `email_taken`, `phone_taken`, `duplicate_interest`, `exclusive_relationship_exists` |
 | 413 / 415 | `file_too_large`, `unsupported_file_type` |
 | 422 | `limit_reached` (plan usage) |
-| 429 | `rate_limited`, `otp_rate_limited` |
+| 429 | `rate_limited`, `otp_rate_limited`, `otp_resend_too_soon`, `account_locked` |
 
 ### 1.1 Web BFF (backend-for-frontend)
 
@@ -64,7 +64,7 @@ Each web app exposes a small same-origin API under `/api/` that the browser call
 
 | BFF route | Purpose |
 |---|---|
-| `GET /api/auth/config`; `POST /api/auth/send-otp`, `/verify-otp`, `/register`, `/login`, `/mfa-setup`, `/mfa-confirm`, `/mfa-verify`, `/logout` | Auth flows. Tokens returned by the backend are stored in HttpOnly cookies and removed from the response body. The registration `verification_token` is also kept in an HttpOnly cookie. |
+| `GET /api/auth/config`; `POST /api/auth/send-otp` (registration only), `/verify-otp`, `/register`, `/login`, `/login-resend`, `/login-verify`, `/password-reset-request`, `/password-reset`, `/mfa-setup`, `/mfa-confirm`, `/mfa-verify`, `/logout` | Auth flows. Tokens returned by the backend are stored in HttpOnly cookies and removed from the response body. The registration `verification_token`, the sign-in `challenge` and the admin MFA challenge are also kept in short-lived HttpOnly cookies, so the browser never sees them. |
 | `GET/POST/PATCH/DELETE /api/backend/<path>` | Authenticated pass-through to `/api/v1/<path>`, limited to a per-app allow-list of path prefixes (for example the portal cannot reach `admin/`). The access token is attached server-side and refreshed once on a `401`. |
 
 Rules enforced by the BFF on every state-changing request: a double-submit CSRF token (cookie `…-csrf` must equal header `x-csrf-token`, compared in constant time) and an `Origin` that matches the app's host. Each app accepts only its own workspaces (portal: candidate and guardian; broker dashboard: broker roles; admin dashboard: privileged roles with MFA). A user without a matching workspace has their new session revoked and sees an explanation. In production cookies use the `__Host-` prefix. The backend still applies every permission check; the BFF is an extra layer, not the authority.
@@ -80,20 +80,23 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 ### 2.1 Authentication — `authentication`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| POST | `/auth/send-otp/` ✅ | public (`step_up`: user) | `{phone, purpose}` — purposes `register`, `login`, `step_up` (implemented); `phone_change` later. SMS only for now; an email channel is reserved for later (D-15). Rate-limited per phone and IP; 30-s resend cool-down. Returns `expires_in` and `resend_available_in` (seconds); in development with the console provider only, also `dev_code` |
+| POST | `/auth/send-otp/` ✅ | public (`step_up`: user) | `{phone, purpose}` — purposes `register` and `step_up`. **Sign-in codes cannot be requested here** (`purpose: login` is refused); they are sent only by `/auth/login/` after a correct password (D-16). Rate-limited per phone and IP; 30-s resend cool-down. Returns `expires_in` and `resend_available_in` (seconds); in development with the console provider only, also `dev_code` |
 | POST | `/auth/verify-otp/` ✅ | public | Verify a registration OTP → short-lived `verification_token` (15 min) |
-| POST | `/auth/register/` ✅ | public | `{verification_token, full_name, email (required, unique), account_type (candidate \| guardian \| broker_owner), preferred_language, is_adult_confirmed, terms_version [, device_name, platform (android \| ios \| web)]}` → account active (phone verified) + tokens; consent records for 18+ and terms. `409 email_taken` / `phone_taken`. A password can be added afterwards with `/auth/password/` |
-| POST | `/auth/login/` ✅ | public | **Primary login (D-16):** `{phone, otp}` (+ `password` when the user's `password_mode` requires it) → tokens, or `mfa_required` challenge for privileged roles. OTP is always required |
+| POST | `/auth/register/` ✅ | public | `{verification_token, full_name, email (required, unique, case-insensitive), password (required), account_type (candidate \| guardian \| broker_owner), preferred_language, is_adult_confirmed, terms_version [, device_name, platform (android \| ios \| web)]}` → account active (phone verified) + tokens; consent records for 18+ and terms. `400` with `details.password` when the password fails the policy; `409 email_taken` / `phone_taken` |
+| POST | `/auth/login/` ✅ | public | **Sign-in step 1 (D-16):** `{identifier, password}` — `identifier` is the registered mobile number (E.164 or 10-digit Indian) or the email (any case). On success sends a code to the **registered mobile** and returns `{otp_required: true, challenge, phone_hint, expires_in, resend_available_in}` (+ `dev_code` in development). No tokens yet. Unknown identifier, wrong password or no password: `400 credentials_invalid` (same message, no SMS). `429 account_locked` after repeated failures; `403 account_suspended` for inactive accounts |
+| POST | `/auth/login/resend/` ✅ | public (challenge) | `{challenge}` → sends a new sign-in code after the cool-down; same response as step 1 |
+| POST | `/auth/login/verify/` ✅ | public (challenge) | **Sign-in step 2:** `{challenge, code [, device_name, platform]}` → `{tokens}`, or for privileged roles `{mfa_required \| mfa_setup_required, challenge}`. The challenge lasts `auth.login_challenge_ttl_seconds` (600 s) and stops working if the password changes: `400 login_challenge_invalid`. Wrong codes: `400 otp_invalid`, counted towards lockout |
 | POST | `/auth/mfa/verify/` ✅ | public (challenge) | TOTP code or one recovery code → tokens |
 | POST | `/auth/mfa/setup/` · `/auth/mfa/confirm/` ✅ | setup challenge | Enrol TOTP (mandatory for privileged roles at first sign-in); confirm returns tokens and 8 one-time recovery codes |
 | POST | `/auth/refresh/` ✅ | public (refresh token) | Rotate refresh token; reuse of an old one revokes the session |
 | POST | `/auth/logout/` ✅ | user | Blacklist refresh token, end this session |
 | POST | `/auth/logout-all/` ✅ | user | Revoke all sessions |
-| POST | `/auth/password/` ✅ | user (`step_up` OTP `code`) | Set or change the optional password — only when `password_mode` ≠ `disabled` (D-16) |
-| DELETE | `/auth/password/` ✅ | user (`step_up` OTP `code`) | Remove the optional password (refused when the user's role requires one) |
-| POST | `/auth/email/change/` ✅ | user (`step_up` OTP `code`) | Change email (must stay unique) |
-| GET | `/auth/config/` ✅ | public | Public auth settings: allowed phone regions, password mode, terms version |
-| GET | `/auth/me/` ✅ | user | Account, roles, workspaces, language, whether a password is set |
+| POST | `/auth/password/` ✅ | user (`step_up` OTP `code`) | Change password: `{code, current_password, new_password}` → `{other_sessions_signed_out}`. Signs out every other device. Passwords cannot be removed (`DELETE` → 405) |
+| POST | `/auth/password/reset/request/` ✅ | public | **Account recovery step 1:** `{identifier}` → sends one code by SMS to the registered mobile **and** one by email. The response is identical whether or not an account matches (`dev_codes {sms, email}` in development only) |
+| POST | `/auth/password/reset/` ✅ | public | **Step 2:** `{identifier, sms_code, email_code, new_password}` → password set, lockout cleared, **all** sessions signed out. Any wrong or missing code: `400 otp_invalid` |
+| POST | `/auth/email/change/` ✅ | user (`step_up` OTP `code`) | `{email, code, current_password}` — change email (must stay unique) |
+| GET | `/auth/config/` ✅ | public | Public auth settings: `allowed_phone_regions`, `password_required` (always `true`), `password_min_length`, `login_identifiers` (`phone`, `email`), `email_verification_enabled`, `otp_length`, `terms_version`, `languages` |
+| GET | `/auth/me/` ✅ | user | Account, roles, workspaces, language, `has_password` (false only for development accounts created before passwords became mandatory) |
 | PATCH | `/auth/me/` ✅ | user | Update name and preferred language (email changes use `/auth/email/change/`) |
 | GET | `/auth/sessions/` ✅ | user | Active sessions with device label (from `device_name`, else derived from the User-Agent, e.g. "Chrome on Windows"), platform, last activity, `is_current` |
 | DELETE | `/auth/sessions/{id}/` ✅ | user | Sign out one device |

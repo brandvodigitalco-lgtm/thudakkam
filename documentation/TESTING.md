@@ -8,10 +8,10 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 | Suite | Command (from) | Tests at end of Phase 1 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 268 |
-| Web shared package (Vitest) | `npm run test` (`web/`) | 18 |
-| Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 33 |
-| Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 18 checks |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 302 |
+| Web shared package (Vitest) | `npm run test` (`web/`) | 22 |
+| Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
+| Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
 
 Static checks, also in CI:
 
@@ -41,16 +41,16 @@ python -m pytest
 | `test_otp.py` | OTP generation, HMAC storage, expiry, attempt limits, per-phone and per-IP send limits, resend cool-down |
 | `test_phone.py` | Phone normalisation and the allowed-regions setting (`+91` at launch) |
 | `test_registration.py` | Verification token flow, mandatory unique email, 18+ and terms consent, account types, consent records |
-| `test_login.py` | OTP-always login, password never signs in alone, each password mode, lockout and its expiry, inactive accounts, generic errors for unknown numbers |
+| `test_login.py` | Two-step sign-in (mobile number or email + password, then OTP); neither factor alone signs in; login OTPs cannot be requested directly; generic `credentials_invalid` with no SMS for unknown accounts, wrong passwords and accounts without a password; challenge dies on password change; resend; lockout for wrong passwords and wrong codes; inactive accounts; public config |
 | `test_mfa.py` | TOTP enrolment and verification, recovery codes, MFA required before any admin call |
 | `test_sessions.py` | Refresh rotation, reuse detection revoking the session, logout, logout-all, per-device revoke, device labels |
-| `test_account_security.py` | Password set/remove with OTP step-up, email change |
+| `test_account_security.py` | Change password (current password + step-up, other devices signed out, weak passwords refused, cannot be removed); email change with current password; recovery with SMS **and** email codes, identical responses for unknown accounts, no codes for suspended accounts, all sessions signed out |
 | `test_permissions_audit.py` | Every URL pattern declares permissions; role × endpoint matrix; audit entries for privileged actions |
 | `test_admin_api.py` | User list/detail (masked contact details, view audit), suspend/reactivate, role grants, settings, CMS, translations, reference data |
 | `test_core_api.py` | Health checks, envelope format and security headers, request IDs, localised errors and OTP SMS (EN/ML), reference data, CMS fallback, trusted proxy hops for client IPs |
 | `test_immutability.py` | Audit and consent records cannot be updated or deleted |
 | `test_notifications.py` | Notification records, email on commit, email preferences, OTP templates in both languages, console SMS provider refused in staging/production |
-| `test_management_commands.py` | `seed_reference_data`, `seed_dev_data` (refuses outside development/test), `create_super_admin` |
+| `test_management_commands.py` | `seed_reference_data`, `seed_dev_data` (passwords from `--password` / `DEV_SEED_PASSWORD` / random; refuses outside development/test), `create_super_admin` (password from prompt or named env var, policy checked, duplicates refused) |
 
 Fixtures live in `tests/backend/conftest.py`; they build users with synthetic phone numbers and read OTP codes from the console SMS provider rather than the database.
 
@@ -81,22 +81,23 @@ The tests run the real `ApiClient`, repositories, view models and router against
 |---|---|
 | `unit/phone_and_router_test.dart` | Indian phone parsing/formatting; route guards (`redirectFor`) |
 | `unit/api_client_test.dart` | Envelope parsing, error mapping, single-flight token refresh, session expiry |
-| `unit/auth_repository_test.dart` | OTP, register, login outcomes, broker/admin refusal, sign-out always clears tokens |
-| `widget/app_flows_test.dart` | Full screens: language choice, sign-in, password step, registration with consent, restore, device revoke (with a screen-reader check), details save in Malayalam, offline retry |
+| `unit/auth_repository_test.dart` | Register with password, two-step sign-in (challenge, verify, resend), generic credential errors, broker/admin refusal, password reset requests, sign-out always clears tokens |
+| `widget/app_flows_test.dart` | Full screens: language choice, password + OTP sign-in, required fields, wrong credentials, expired challenge, forgot password, registration with password rules and consent, restore, device revoke (with a screen-reader check), details save in Malayalam, offline retry |
 
 ## 5. Web end-to-end smoke test
 
-`tests/e2e/web_smoke.js` drives all four web apps in Chromium against a running local stack. It registers a throwaway guardian, updates details, signs out and back in, switches to Malayalam, checks a broker is refused by the portal but accepted by the broker dashboard, signs in as the synthetic super admin with authenticator enrolment, suspends the test account (and checks its session ends), reads the audit log, and checks the public site at phone width.
+`tests/e2e/web_smoke.js` drives all four web apps in Chromium against a running local stack. It registers a throwaway guardian with a password, updates details, checks that a wrong password is refused without sending a code, signs in with email + password + OTP, changes the password, resets it through "Forgot your password?" (SMS and email codes) and checks every device was signed out, signs in with the new password, switches to Malayalam, checks a broker is refused by the portal but accepted by the broker dashboard, signs in as the synthetic super admin with authenticator enrolment, suspends the test account (and checks its session ends), reads the audit log, and checks the public site at phone width.
 
 Prerequisites:
 
-1. Backend with `ENVIRONMENT=development`, `SMS_PROVIDER=console` (the send-OTP response then includes `dev_code`; it never does in any other environment) and `NUM_PROXIES=1`.
-2. `python manage.py seed_dev_data` has been run.
-3. The four apps on ports 3000–3003 (development mode, or a production build with `COOKIE_SECURE=false`).
-4. Playwright with Chromium installed (`npm i -g playwright` and `npx playwright install chromium`, or an existing installation).
+1. Backend with `ENVIRONMENT=development`, `SMS_PROVIDER=console` (OTP responses then include `dev_code` / `dev_codes`; they never do in any other environment) and `NUM_PROXIES=1`.
+2. `python manage.py seed_dev_data` has been run with `DEV_SEED_PASSWORD` set, and the **same** `DEV_SEED_PASSWORD` is set when running the script.
+3. The per-number OTP limit allows the run: one test account receives five codes within ten minutes (register, sign-in, step-up, recovery, sign-in). In your **local development database only**, raise `auth.otp_send_limit_per_phone_10min` (for example to 20) in the admin dashboard's platform settings, or clear the cache between runs.
+4. The four apps on ports 3000–3003 (development mode, or a production build with `COOKIE_SECURE=false`).
+5. Playwright with Chromium installed (`npm i -g playwright` and `npx playwright install chromium`, or an existing installation).
 
 ```bash
-node tests/e2e/web_smoke.js
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/web_smoke.js
 ```
 
 Set `PUBLIC_URL`, `PORTAL_URL`, `BROKER_URL` or `ADMIN_URL` to test other addresses. Screenshots and the synthetic admin's authenticator secret are written to `E2E_OUT` (default: a `thudakkam-e2e` folder in the system temp directory). Keep that folder between runs: once the admin has enrolled, the test needs the saved secret. The script exits non-zero if any check fails.

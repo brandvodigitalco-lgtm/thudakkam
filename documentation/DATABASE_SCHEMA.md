@@ -101,7 +101,7 @@ Types: `uuid`, `text`, `varchar(n)`, `int`, `numeric(12,2)`, `bool`, `date`, `ti
 | phone_verified_at | timestamptz NOT NULL | set at account creation — accounts exist only after mobile OTP (D-15) |
 | email | varchar(254) NOT NULL | mandatory (D-15); lower-cased; unique index on `lower(email)` (partial, not purged) |
 | email_verified_at | timestamptz NULL | populated when email OTP is enabled later (D-15) |
-| password | varchar(128) | Argon2 hash. **Unusable hash by default**; set only if `password_mode` allows it, and then used *in addition to* OTP, never instead (D-16) |
+| password | varchar(128) NOT NULL | Argon2id hash. **Mandatory (D-16, final):** set at registration; every sign-in needs this password **and** a mobile OTP. Accounts created before 2026-12-04 in development without a password cannot sign in until they use account recovery |
 | country_of_residence_id | FK countries NULL | market/currency defaults |
 | full_name | varchar(150) | account holder's name |
 | preferred_language | varchar(5) | `en` / `ml` |
@@ -109,7 +109,7 @@ Types: `uuid`, `text`, `varchar(n)`, `int`, `numeric(12,2)`, `bool`, `date`, `ti
 | is_adult_confirmed_at | timestamptz | 18+ attestation |
 | terms_version_accepted | varchar(20) | |
 | last_login_at, last_login_ip | | |
-| failed_login_count, locked_until | int, timestamptz NULL | brute-force protection |
+| failed_login_count, locked_until | int, timestamptz NULL | brute-force protection: wrong passwords and wrong sign-in codes both count; lockout length from `auth.lockout_minutes` |
 | deleted_at | timestamptz NULL | |
 
 Indexes: `phone` unique partial; `email` unique partial; `status`.
@@ -118,7 +118,7 @@ Indexes: `phone` unique partial; `email` unique partial; `status`.
 
 **user_roles** — `user_id` FK, `role_id` FK, `granted_by` FK users NULL, `granted_at`, `revoked_at NULL`. Unique `(user_id, role_id)` where `revoked_at IS NULL`.
 
-**otp_verifications** — `channel` (`sms` now; `email` ready for later, D-15), `destination` (E.164 phone or lower-cased email), `user_id` FK NULL, `purpose` (`register`, `login`, `phone_change`, `email_verify`, `guardian_invite`, `broker_invite`, `step_up`), `code_hash` (HMAC-SHA256 with server secret), `expires_at` (5 min), `attempts` int (max 5), `consumed_at NULL`, `resend_available_at`, `ip`, `device_fingerprint`. Index `(destination, purpose, created_at desc)`. Login always consumes an OTP (D-16).
+**otp_verifications** — `channel` (`sms`; `email` used for account recovery now and for email verification when enabled, D-15), `destination` (E.164 phone or lower-cased email), `user_id` FK NULL, `purpose` (`register`, `login`, `step_up`, `password_reset` implemented; `phone_change`, `email_verify`, `guardian_invite`, `broker_invite` later), `code_hash` (HMAC-SHA256 with server secret), `expires_at` (5 min), `attempts` int (max 5), `consumed_at NULL`, `resend_available_at`, `ip`, `device_fingerprint`. Index `(destination, purpose, created_at desc)`. Every sign-in consumes a `login` OTP, which the server issues only after a correct password (D-16). Account recovery consumes one `password_reset` OTP per channel (SMS **and** email). Migration `authentication/0004` added `password_reset`.
 
 **device_tokens** — `user_id` FK, `platform` (`android`, `ios`, `web`), `token` unique, `app_version`, `last_seen_at`, `revoked_at NULL`.
 
@@ -288,7 +288,7 @@ Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)
 
 ### 3.9 Billing — `subscriptions`, `payments`
 
-**subscription_plans** — `code`, `market` char(2) (ISO country, `IN` at launch), `audience` (`individual`, `broker`), `name_en`, `name_ml`, `description_en/ml`, `price` numeric(12,2), `currency` char(3), `billing_interval` (`month`, `quarter`, `year`), `interval_count`, `trial_days`, `tax_inclusive` bool, `is_active`, `sort_order`, `provider_price_ids` jsonb. Unique `(code, market, billing_interval, interval_count)`.
+**subscription_plans** — `code`, `market` char(2) (ISO country, `IN` at launch), `audience` (`individual`, `broker`), `name_en`, `name_ml`, `description_en/ml`, `price` numeric(12,2), `currency` char(3), `billing_interval` (`month`, `quarter`, `year`), `interval_count`, `trial_days`, `tax_inclusive` bool, `is_active`, `sort_order`, `provider_price_ids` jsonb. Unique `(code, market, billing_interval, interval_count)`. **D-1 (final):** INR / `IN` plans are active at launch; AED / `AE` plans may exist but keep `is_active = false`, and checkout refuses inactive plans, until the UAE launch is enabled (Phase 6).
 Seed (illustrative, admin-editable, final prices = D-2):
 | Code | Market | Price | Notes |
 |---|---|---|---|

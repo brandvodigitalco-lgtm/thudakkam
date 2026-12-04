@@ -8,7 +8,7 @@ THUDAKKAM is a consent-led, adult-only (18+) matrimony platform for Kerala, the 
 
 **Phase 1 (Foundation) is complete** — see [documentation/PHASE_1_REPORT.md](documentation/PHASE_1_REPORT.md).
 
-Working today: registration and sign-in with mobile OTP plus mandatory email (D-15, D-16), an optional password factor, authenticator-app MFA for administrators, device sessions, roles, audit logs, admin user management, reference data, CMS pages, admin-managed translations and platform settings. These are available through the API, the four web apps and the Flutter app (candidates and guardians).
+Working today: registration with a mobile OTP, a mandatory email and a mandatory password; sign-in with the mobile number or email + password **and** a mobile OTP every time (D-15, D-16); account recovery with an SMS code and an email code; authenticator-app MFA for administrators; device sessions, roles, audit logs, admin user management, reference data, CMS pages, admin-managed translations and platform settings. These are available through the API, the four web apps and the Flutter app (candidates and guardians).
 
 Profiles, matching, interests, chat, guardian/broker delegation, verification and payments start in Phase 2 and later ([DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md)). The apps do not show buttons for features that are not built yet.
 
@@ -27,7 +27,7 @@ docker compose --profile web up -d    # plus the four web apps
 ```
 
 ```bash
-docker compose exec backend python manage.py seed_dev_data   # synthetic users for every role
+docker compose exec -e DEV_SEED_PASSWORD='choose-a-synthetic-password' backend python manage.py seed_dev_data   # synthetic users for every role
 ```
 
 | Service | URL |
@@ -39,7 +39,7 @@ docker compose exec backend python manage.py seed_dev_data   # synthetic users f
 | API docs (dev only) | http://localhost:8000/api/v1/docs/ |
 | Mailpit (caught email) | http://localhost:8025 |
 
-OTP codes are printed in the backend log (`docker compose logs -f backend`). The console SMS provider refuses to run outside development and test.
+Sign in with a seeded mobile number or email (see DEVELOPMENT_SETUP §4.2) and that password. OTP codes are printed in the backend log (`docker compose logs -f backend`); emailed recovery codes appear in Mailpit. The console SMS provider refuses to run outside development and test.
 
 To run each part without Docker, or to run the mobile app, see [documentation/DEVELOPMENT_SETUP.md](documentation/DEVELOPMENT_SETUP.md). For tests, see [documentation/TESTING.md](documentation/TESTING.md).
 

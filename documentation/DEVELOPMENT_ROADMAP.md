@@ -37,7 +37,7 @@ Phases 1–6 together form the MVP (PDF §16 phases 1–2). Phase 7 ends at prod
 ### 2.2 Web
 1. `web/` npm workspaces; `web/shared`: Tailwind preset with design tokens, components (Button, Input, OTPInput, Select, FormField, Card, Modal, Toast, Badge, Skeleton, EmptyState, ErrorState, DataTable), i18n dictionaries (`en.json`, `ml.json`), typed API client, auth BFF helpers.
 2. `public_website`: home, how it works, for families, for brokers, pricing (from `/plans/`), help/legal from CMS — EN/ML.
-3. `individual_portal`: language select, register (mobile OTP → details incl. mandatory email → 18+), login (mobile + OTP, optional password factor), account settings, workspace switcher (candidate / guardian). Later-phase pages are **not shown** in navigation until built (no fake buttons).
+3. `individual_portal`: language select, register (mobile OTP → details incl. mandatory email → 18+), login (mobile number or email + password, then mobile OTP — D-16 final), forgot password (SMS + email codes), account settings, workspace switcher (candidate / guardian). Later-phase pages are **not shown** in navigation until built (no fake buttons).
 4. `broker_dashboard`: register/login shell and "application status" page (full features Phase 4).
 5. `admin_dashboard`: login + MFA enrolment/verification, dashboard (user counts), users, roles, audit logs, reference data, translations, settings.
 

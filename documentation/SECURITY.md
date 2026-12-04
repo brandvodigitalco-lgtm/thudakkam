@@ -17,8 +17,8 @@
 
 | Area | Implementation |
 |---|---|
-| Authentication factors (D-16) | Mobile OTP required on every login; optional password (Argon2, min length 10, common-password/similarity validators) is an additional factor only; privileged roles add TOTP |
-| Brute force | Per-account failed-attempt counter with progressive lockout; per-IP throttles; generic error messages |
+| Authentication factors (D-16, final) | **Password and mobile OTP both required on every sign-in**: mobile number or email + password first, then a code sent to the registered mobile. No password-only or OTP-only route. Passwords: Argon2id, minimum 10 characters, similarity / common / numeric validators. Privileged roles add TOTP |
+| Brute force | Per-account failed-attempt counter (wrong passwords and wrong codes) with temporary lockout; per-IP throttles; one generic `credentials_invalid` for unknown accounts and wrong passwords; the SMS is sent only after a correct password (no SMS bombing by number) |
 | OTP | 6 digits, HMAC-hashed, 5-min expiry, max 5 attempts, single-use; limits: 3 sends / 10 min / phone, 10 / hour / IP, device-signal checks; OTP never logged outside dev console provider |
 | Tokens | JWT access 10 min, refresh 14 days with rotation + blacklist; reuse detection revokes session family; `logout-all`; tokens carry `amr` (MFA) and role list; signing key from secrets manager |
 | MFA | TOTP mandatory for all privileged roles before any admin API call; recovery codes hashed |
@@ -84,7 +84,9 @@ Aggregated/pseudonymised analytics; no message contents or document values in ev
 
 | Control | Where |
 |---|---|
-| Mobile OTP on every login; optional password only as an extra factor (D-16); generic errors; temporary account lockout after repeated wrong codes or passwords (`auth.lockout_minutes`) | `backend/authentication/services.py`, tests in `test_login.py` |
+| Password **and** mobile OTP on every sign-in (D-16): password checked first, then an OTP to the registered mobile bound to a signed 10-minute challenge that dies if the password changes; `send-otp` refuses `login`; generic errors; temporary lockout after repeated wrong passwords or codes (`auth.lockout_minutes`) | `backend/authentication/services.py`, `test_login.py` |
+| Password change needs the current password + step-up OTP and signs out other devices; email change needs the current password + step-up OTP; passwords cannot be removed | `services.change_password`, `test_account_security.py` |
+| Account recovery needs a code sent by SMS **and** a code sent by email, then signs out every device; the request response is identical for unknown accounts; suspended accounts get no codes | `services.request_password_reset` / `reset_password`, `test_account_security.py` |
 | OTP hashed with HMAC (`OTP_HMAC_KEY`), 5-min expiry, 5 attempts, single use, 3 sends / 10 min / phone, per-IP limit, 30-s resend cool-down | `backend/authentication/otp.py`, `test_otp.py` |
 | JWT access 10 min / refresh 14 days with rotation and blacklist; one `UserSession` per sign-in; reuse of a rotated refresh token revokes that session; logout, logout-all, per-device revoke; suspension revokes every session immediately | `backend/authentication/tokens.py`, `test_sessions.py` |
 | TOTP MFA required for all privileged roles before any admin API call (`amr` claim); 8 hashed one-time recovery codes; TOTP secret encrypted with `FIELD_ENCRYPTION_KEY` | `backend/authentication/mfa.py`, `permissions.py`, `test_mfa.py` |
@@ -92,7 +94,7 @@ Aggregated/pseudonymised analytics; no message contents or document values in ev
 | Audit log and consent records are insert-only in the application: model `save`/`delete` and queryset `update`/`delete` raise. Database-level enforcement is listed in §6.5 | `backend/core/models.py`, `test_immutability.py` |
 | Admin user list masks phone and email; the full record is only on the detail endpoint, and each view is audited | `backend/authentication/admin_api.py` |
 | Console SMS provider (writes OTPs to the log) and the `dev_code` echo work only when `ENVIRONMENT` is development/test; `seed_dev_data` refuses to run elsewhere | `backend/notifications/providers.py`, `backend/authentication/views.py` |
-| No default credentials: the first super admin is created with `create_super_admin`, has no password and must enrol TOTP at first sign-in | `backend/authentication/management/commands/create_super_admin.py` |
+| No default credentials: the first super admin is created with `create_super_admin`; the password is typed twice at a prompt or read from a named environment variable (`--password-env`), never a command-line argument, and checked against the password policy. TOTP enrolment happens at first sign-in. `seed_dev_data` (development only) uses `DEV_SEED_PASSWORD` or prints a random password once | `create_super_admin.py`, `seed_dev_data.py`, `test_management_commands.py` |
 | Release mobile builds refuse a non-https API URL; Android disables backups (`allowBackup=false`); cleartext only to the emulator host in debug builds | `mobile_app/lib/app/config.dart`, `android/app/src/` |
 
 ### 6.2 Web session design (BFF)
@@ -121,7 +123,7 @@ Tokens are stored only in flutter_secure_storage — Android Keystore-backed enc
 ### 6.5 Open items before production
 
 1. **Client IPs behind proxies.** Rate limits and audit logs use `X-Forwarded-For`, trusting exactly `NUM_PROXIES` hops (`core/request_meta.client_ip`). The web BFF forwards the header it received. In production, the load balancer must overwrite or append the client address and `NUM_PROXIES` must equal the real number of hops in front of Django (load balancer + BFF), confirmed during Phase 7 deployment. A web app exposed directly to the internet without a proxy would let a client choose its own apparent IP for rate-limit purposes.
-2. **Forgot password.** Not implemented. Resetting a password with only a phone OTP would reduce sign-in to one factor for users who chose a password. Needs a product-owner decision (for example, reset by email link plus phone OTP).
+2. **Lost mobile number.** Self-service recovery needs the registered mobile (SMS code) and email (email code). A user who has lost the number itself needs a support-assisted number change with identity re-check — proposed for Phase 2, awaiting product-owner approval. The email recovery code is sent through the configured email backend; production email delivery (SES or similar) is a Phase 7 integration.
 3. **Database-level immutability** for audit and consent tables (revoke `UPDATE`/`DELETE` from the application's database role, or triggers), **nonce-based CSP** (§6.2), **container image scanning**, **WAF rules** and **secrets in AWS Secrets Manager** are Phase 7 items.
 4. **Real SMS provider** needs TRAI DLT registration of the sender ID and templates before Indian launch.
 5. **Legal review** of the terms, privacy policy, consent texts and retention periods (see the note at the top of this document).

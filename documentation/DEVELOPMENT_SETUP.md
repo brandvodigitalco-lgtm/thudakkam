@@ -56,13 +56,13 @@ This starts PostgreSQL, Redis, Mailpit, the backend (it runs migrations and `see
 docker compose --profile web up -d
 ```
 
-Create synthetic users for every role:
+Create synthetic users for every role, with a synthetic password of your choice (every account needs one, D-16):
 
 ```bash
-docker compose exec backend python manage.py seed_dev_data
+docker compose exec -e DEV_SEED_PASSWORD='choose-a-synthetic-password' backend python manage.py seed_dev_data
 ```
 
-Follow the backend log to read OTP codes:
+Without `DEV_SEED_PASSWORD` the command generates a random password and prints it once. Follow the backend log to read OTP codes:
 
 ```bash
 docker compose logs -f backend
@@ -95,7 +95,7 @@ cd backend && python manage.py migrate && python manage.py compilemessages
 ```
 
 ```bash
-python manage.py seed_reference_data && python manage.py seed_dev_data
+python manage.py seed_reference_data && DEV_SEED_PASSWORD='choose-a-synthetic-password' python manage.py seed_dev_data
 ```
 
 ```bash
@@ -112,27 +112,31 @@ celery -A config worker -l info
 
 ### 4.2 Synthetic users
 
-`seed_dev_data` creates these accounts (all phone numbers are unassigned test numbers; sign in with the OTP from the backend log):
+`seed_dev_data` creates these accounts. All phone numbers are unassigned test numbers. Sign in with the mobile number **or** the email and the seed password, then enter the OTP from the backend log (in development the API response also carries it as `dev_code`). Re-running the command with `DEV_SEED_PASSWORD` resets every seeded account to that password.
 
-| Phone | Role | Signs in at |
-|---|---|---|
-| +91 90000 00001 | Candidate | Portal (3001), mobile app |
-| +91 90000 00002 | Candidate | Portal, mobile app |
-| +91 90000 00003 | Guardian | Portal, mobile app |
-| +91 90000 00004 | Broker owner | Broker dashboard (3002) |
-| +91 90000 00005 | Moderator | Admin dashboard (3003) |
-| +91 90000 00006 | Verification officer | Admin dashboard |
-| +91 90000 00007 | Finance admin | Admin dashboard |
-| +91 90000 00008 | Support admin | Admin dashboard |
-| +91 90000 00009 | Super admin | Admin dashboard |
+| Phone | Email | Role | Signs in at |
+|---|---|---|---|
+| +91 90000 00001 | candidate.one@example.test | Candidate | Portal (3001), mobile app |
+| +91 90000 00002 | candidate.two@example.test | Candidate | Portal, mobile app |
+| +91 90000 00003 | guardian@example.test | Guardian | Portal, mobile app |
+| +91 90000 00004 | broker@example.test | Broker owner | Broker dashboard (3002) |
+| +91 90000 00005 | moderator@example.test | Moderator | Admin dashboard (3003) |
+| +91 90000 00006 | verifier@example.test | Verification officer | Admin dashboard |
+| +91 90000 00007 | finance@example.test | Finance admin | Admin dashboard |
+| +91 90000 00008 | support@example.test | Support admin | Admin dashboard |
+| +91 90000 00009 | superadmin@example.test | Super admin | Admin dashboard |
+
+Forgot-password codes go to the phone (backend log) and to the email address (Mailpit at http://localhost:8025 with Docker; the console with `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`).
 
 Administrators must enrol an authenticator app (TOTP) at their first sign-in. Any TOTP app works; for local testing you can also compute codes from the shown secret with `pyotp`.
 
-To create a real first super admin in a new environment (no default credentials exist):
+To create a real first super admin in a new environment (no default credentials exist). The command asks for the password twice and checks it against the password policy:
 
 ```bash
 python manage.py create_super_admin --phone +91XXXXXXXXXX --email you@example.com --name "Full Name"
 ```
+
+For unattended setup, put the password in an environment variable and pass its **name** (the password itself never appears on the command line): `--password-env SUPER_ADMIN_PASSWORD`.
 
 ### 4.3 Web apps
 
@@ -180,7 +184,8 @@ After adding a translation key anywhere, run `python scripts/check_i18n.py` from
 
 | Symptom | Cause and fix |
 |---|---|
-| `otp_rate_limited` after repeated local sign-ins | Correct behaviour (3 sends per 10 minutes per phone). Wait, or clear the local cache: `python manage.py shell -c "from django.core.cache import cache; cache.clear()"`. Never do this in production. |
+| `otp_rate_limited` after repeated local sign-ins | Correct behaviour (3 sends per 10 minutes per phone; registration, sign-in, step-up and recovery codes all count). Wait, or clear the local cache: `python manage.py shell -c "from django.core.cache import cache; cache.clear()"`. Never do this in production. |
 | Signed out straight after signing in on a production build over http | `Secure` cookies were rejected. Set `COOKIE_SECURE=false` locally (never in staging/production). |
 | Web app returns 403 on every form | The CSRF check failed: the request did not come from the app's own origin, or cookies are blocked. |
 | Backend refuses to start with "required" in the error | A key is missing from the environment. Did you `set -a; source .env; set +a`? |
+| `The mobile number or email, or the password, is incorrect.` for a seeded user | The seeded accounts use the password from the last `seed_dev_data` run. Re-run it with `DEV_SEED_PASSWORD` to set a known one. Accounts created before passwords became mandatory must use "Forgot your password?" first. |

@@ -77,7 +77,7 @@ These need a ruling; the plan follows the **body text** of the report until told
 | I-3 | Cover graphic API paths (`/api/auth/register`, `/api/profile/me`) and table names differ from §10–§11. | §10–§11 are authoritative; base path `/api/v1/`. |
 | I-4 | Graphic mentions "ID proof & selfie"; body does not mention selfie/liveness. | Model supports a `selfie` document type; requiring it is a decision (D-4). |
 | I-5 | Graphic roadmap puts mobile apps in Phase 3; §16 implies mobile from MVP. | Master prompt phases are authoritative (see roadmap). |
-| I-6 | Master prompt adds **Support Admin** role and **password authentication**; PDF lists neither explicitly. | Support Admin included. Password handling **resolved by D-16:** mobile OTP is always required; password is an optional, configurable additional factor. |
+| I-6 | Master prompt adds **Support Admin** role and **password authentication**; PDF lists neither explicitly. | Support Admin included. Password handling **resolved by D-16 (corrected 2026-12-04):** password and mobile OTP are both mandatory on every sign-in. |
 
 ## 5. Gaps in the specification (items not covered by the PDF)
 
@@ -118,7 +118,7 @@ Full wording, implementation notes and consequences are in [PRODUCT_DECISIONS.md
 | D-14 | Brand | Blue + gold from the supplied logo (revised 2026-12-04; purple dropped); all brand elements configurable from one token/asset source |
 | A-1 | Structure additions | `backend/core/`, `web/shared/`, `.github/workflows/` and extra tables approved 2026-12-04 |
 | D-15 | Email | Mandatory and unique for every account; mobile also mandatory; mobile OTP before activation; ready for email OTP later |
-| D-16 | Login | Mobile + OTP primary and always required; password optional/configurable as an additional factor; secure sessions, OTP expiry, rate limiting |
+| D-16 | Login | **Final (2026-12-04):** mandatory password + mandatory mobile OTP; sign in with mobile number or email + password, then OTP; admins add an authenticator app; secure hashing, OTP expiry, rate limiting, account recovery |
 
 ### 7.2 Open
 
@@ -161,7 +161,7 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 | F-02 | Django project, settings per environment, `core` base models, response envelope, error handler, OpenAPI (Swagger UI) | P0 |
 | F-03 | Custom user model (phone E.164 **and** email, both mandatory & unique; +91 validation via configurable allowed regions), roles & user_roles, RBAC permission classes | P0 |
 | F-04 | OTP send/verify: hashed, 5-min expiry, single-use, attempt limit, resend cool-down, rate limits per phone/IP/device; `channel` field ready for email OTP | P0 |
-| F-05 | Registration (mobile OTP → name, mandatory email, account type, language, 18+ attestation, terms); **mobile + OTP login** (always required); optional configurable password as additional factor; JWT access/refresh with rotation, reuse detection, blacklist; logout / logout-all; session list | P0 |
+| F-05 | Registration (mobile OTP → name, mandatory email, account type, language, 18+ attestation, terms); **password + mobile OTP sign-in** (both always required; identifier is the mobile number or email); account recovery (SMS + email codes); JWT access/refresh with rotation, reuse detection, blacklist; logout / logout-all; session list | P0 |
 | F-06 | Admin MFA (TOTP) enforced for privileged roles | P0 |
 | F-07 | Audit log service + immutable `audit_logs` | P0 |
 | F-08 | Consent ledger model (`consent_records`, append-only) | P0 |

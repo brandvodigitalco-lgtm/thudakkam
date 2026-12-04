@@ -2,6 +2,7 @@
 
 > Authoritative record of product-owner decisions. Decisions here **override** earlier defaults in the other documents.
 > Approved decisions are not re-opened unless a technical conflict arises; any conflict is recorded under "Implementation interpretation" and flagged to the product owner once.
+> The final clarifications of 2026-12-04 (D-1, D-3, D-10, D-14, D-15, D-16) are recorded below. Earlier wording is kept only where it is marked as superseded.
 
 | Status key | Meaning |
 |---|---|
@@ -12,79 +13,82 @@
 
 | ID | Topic | Status | Date |
 |---|---|---|---|
-| D-1 | Launch market and currency | ✅ Approved — India, INR, +91 | 2026-12-01 |
+| D-1 | Launch market and currency | ✅ Approved — India first, INR, +91 only; AED plans disabled until UAE launch | 2026-12-01, final 2026-12-04 |
 | D-2 | Final prices, limits, trials, premium at MVP | ⏳ Open (Phase 6) | |
-| D-3 | Horoscope, nakshatra, sub-caste | ✅ Approved — optional from launch | 2026-12-01 |
+| D-3 | Horoscope, nakshatra, rashi, sub-community | ✅ Approved — optional; never affects completeness, submission or approval | 2026-12-01, final 2026-12-04 |
 | D-4 | Identity documents per country; selfie/liveness | ⏳ Open (Phase 2) | |
 | D-5 | Parent-created profiles: draft before candidate acceptance? | ⏳ Open (Phase 3) | |
 | D-6 | Payment provider(s), app-store billing strategy | ⏳ Open (Phase 6) | |
 | D-7 | Broker exclusivity, contract duration, client transfer | ⏳ Open (Phase 4) | |
 | D-8 | Hosting region / data residency | ⏳ Open (Phase 7; staging earlier) | |
 | D-9 | Searchable vs after-interest vs after-mutual fields | ⏳ Open (Phase 2) | |
-| D-10 | Profile matching rules | ✅ Approved — preference-driven, mutual | 2026-12-01 |
+| D-10 | Profile matching rules | ✅ Approved — preference-driven, mutual; no fixed gender pairing | 2026-12-01, final 2026-12-04 |
 | D-11 | Contact sharing conditions | ⏳ Open (Phase 5) | |
 | D-12 | Retention periods | ⏳ Open (Phase 2 / 5) | |
 | D-13 | Broker reviews at launch | ⏳ Open (Phase 4) | |
 | D-14 | Brand identity | ✅ Approved — **revised 2026-12-04: blue + gold from the supplied logo**, configurable | 2026-12-01, rev. 2026-12-04 |
-| D-15 | Email at registration | ✅ Approved — mandatory and unique | 2026-12-01 |
-| D-16 | Login authentication | ✅ Approved — mobile OTP primary; password optional | 2026-12-01 |
+| D-15 | Email at registration | ✅ Approved — email and mobile mandatory and unique; mobile OTP activates | 2026-12-01, final 2026-12-04 |
+| D-16 | Login authentication | ✅ Approved — **mandatory password + mandatory mobile OTP**; authenticator app for admins | 2026-12-01, **corrected 2026-12-04** |
 | A-1 | Structure additions: `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | ✅ Approved | 2026-12-04 |
 
 ---
 
 ## D-1 — Launch market and currency ✅
 
-**Decision (2026-12-01)**
-- Primary launch market: **India**. Primary currency: **INR**.
-- Indian mobile number validation (**+91**).
-- Mobile registration and OTP verification are mandatory.
-- Email is mandatory at registration.
-- Architecture must support UAE (AED), GCC and other international markets later **without major database changes**.
+**Decision (2026-12-01; final clarification 2026-12-04)**
+- India first. Primary currency **INR**.
+- **+91 mobile numbers only** at launch. Allowed phone regions are configurable (`allowed_phone_regions`) so UAE/GCC can be added later.
+- Prices are stored with **currency and market**.
+- **INR plans active; AED plans disabled** until the UAE launch.
+- Invoices use **generic tax fields**: GST now, VAT later.
+- Architecture must support UAE (AED), GCC and other markets later **without major database changes**.
 
 **Implementation**
-- Phone numbers stored in E.164; validated with `phonenumbers`. Allowed registration countries come from `platform_settings.auth.allowed_phone_regions` = `["IN"]` at launch — adding `AE` etc. is a configuration change, not a migration.
-- All money stored as `amount numeric(12,2)` + `currency char(3)`; plans carry `currency` and `market` (ISO country code). Launch plans are INR / `IN`; AED plans can be added by admin later.
-- Users carry `country_of_residence` and `preferred_language`; tax fields on invoices are generic (`tax_type`, `tax_rate`, `tax_amount`, `tax_registration_number`) so GST now and VAT later need no schema change.
-- Default locale/time zone for India: `en-IN` / `ml-IN`, `Asia/Kolkata` for display; storage remains UTC.
+- Phone numbers stored in E.164; validated with `phonenumbers`. Allowed countries come from `platform_settings.auth.allowed_phone_regions` = `["IN"]` (implemented, Phase 1). Adding `AE` is a configuration change, not a migration.
+- All money stored as `amount numeric(12,2)` + `currency char(3)`. Every plan and plan price carries `currency` and `market` (ISO country code) and an `is_active` flag. Launch seed: INR / `IN` plans active; AED / `AE` plans may be created but stay `is_active = false` and are refused at checkout until enabled (Phase 6).
+- Invoices carry `tax_type` (`GST`, later `VAT`), `tax_rate`, `tax_amount`, `tax_registration_number` (seller) and optional buyer tax number, so VAT needs no schema change (Phase 6).
+- Users carry `country_of_residence` and `preferred_language`. Display time zone for India `Asia/Kolkata`; storage is UTC.
 
 **Consequences / dependencies raised**
-- **India SMS regulation:** commercial SMS (including OTP) requires TRAI **DLT** registration of the business entity, sender ID (header) and message templates with an Indian SMS provider. This takes calendar time and must start before staging testing with real phones. (Tracked in PROJECT_PLAN §8.)
-- **Privacy law:** India's Digital Personal Data Protection Act and Rules apply to launch operations. Hosting in AWS `ap-south-1` (Mumbai) or `ap-south-2` (Hyderabad) is the natural default for D-8, still to be confirmed.
+- **India SMS regulation:** commercial SMS (including OTP) requires TRAI **DLT** registration of the business entity, sender ID and message templates with an Indian SMS provider. This takes calendar time and must start before staging tests with real phones. (PROJECT_PLAN §8.)
+- **Privacy law:** India's Digital Personal Data Protection Act and Rules apply. AWS `ap-south-1` (Mumbai) or `ap-south-2` (Hyderabad) is the natural default for D-8, still to be confirmed.
 - **Payments:** India-capable providers (e.g. Razorpay, Cashfree, PayU, Stripe India) are the candidate set for D-6; GST invoicing applies.
-- **Illustrative INR prices** from the PDF cover graphic (Individual Premium ₹299/month, ₹799/3 months, ₹1,499/year; broker plans ₹1,999–₹9,999/month) are used as **seed values only**; final prices remain D-2.
+- **Illustrative INR prices** from the PDF cover graphic (Individual Premium ₹299/month, ₹799/3 months, ₹1,499/year; broker plans ₹1,999–₹9,999/month) are **seed values only**; final prices remain D-2.
 
-## D-3 — Horoscope, nakshatra and sub-caste ✅
+## D-3 — Horoscope, nakshatra, rashi and sub-community ✅
 
-**Decision (2026-12-01)**
-- Horoscope, nakshatra and sub-caste are **optional** profile fields from launch; users may leave them blank.
-- Never mandatory for registration, profile approval or matchmaking.
-- Available as optional search and matchmaking filters.
-- Users control visibility of these details.
+**Decision (2026-12-01; final clarification 2026-12-04)**
+- Horoscope, nakshatra, rashi and sub-community are **optional**.
+- They **must not affect** profile completeness, submission or approval.
+- They are available as **optional search filters**.
+- Profiles that leave them blank are **discoverable by default**.
+- Users control the visibility of these fields.
 
-**Implementation**
-- New reference tables `nakshatras` (27), `rashis` (12), `sub_communities` (child of `communities`), all with `name_en` / `name_ml`, admin-editable.
-- `horoscope_details` (1:1, row optional) — every column nullable. `personal_details.sub_community_id` nullable, plus nullable `sub_community_other` free text.
-- Profile completeness, submission validation and admin approval **do not** consider religion, community, sub-community or horoscope fields.
-- Visibility per field via `field_visibility` (default `members` for nakshatra/rashi, `private` for birth time/place); a user may set any of them to `private`.
-- Partner-preference filters for nakshatra / rashi / sub-community are optional and **soft by default** (ranking signal only). A user may mark one as a hard filter; profiles that left the field blank are still included unless the user also turns off "include profiles that haven't specified this" (`include_unspecified`, default **true**) — so blank fields never silently exclude anyone.
-- Horoscope compatibility (e.g. porutham calculation) is **not** in scope; only field-level filters.
+**Implementation** (Phase 2)
+- Reference tables `nakshatras` (27), `rashis` (12) and `sub_communities` (child of `communities`), all with `name_en` / `name_ml`, admin-editable.
+- `horoscope_details` (1:1, row optional): every column nullable. `personal_details.sub_community_id` nullable, plus nullable `sub_community_other` free text.
+- Profile completeness, submission validation and admin approval ignore religion, community, sub-community and horoscope fields.
+- Visibility per field via `field_visibility` (default `members` for nakshatra/rashi/sub-community, `private` for birth time/place); the user may set any of them to `private` or back.
+- Search filters on these fields are optional. When a searcher uses one, profiles with the field blank are **still included** by default (`include_unspecified = true`); the searcher may untick that for a single search. Blank fields never silently remove a profile from discovery.
+- Horoscope compatibility (e.g. porutham) is **not** in scope; only field-level filters.
 
 ## D-10 — Profile matching rules ✅
 
-**Decision (2026-12-01)**
-- Eligibility determined by customer preferences; **no hardcoded gender pairing or rigid matching rules**.
-- Match according to explicitly selected partner preferences and eligibility criteria (age range, location, marital status and other selected preferences).
-- **Both** candidates' preferences apply when determining mutual eligibility.
+**Decision (2026-12-01; final clarification 2026-12-04)**
+- **No fixed gender pairing.** Eligibility comes from each customer's own preferences.
+- **Both** candidates must satisfy each other's **required** preferences.
+- A candidate must select **whom they are seeking** before appearing in discovery.
+- Selecting it is **not** required for profile approval.
+- Admins may configure **ranking**, but cannot override eligibility.
 - Users can update preferences at any time.
-- Admin may configure platform-level matching settings but must not override individual consent or preferences.
 
-**Implementation**
-- `partner_preferences.seeking_genders` (multi-select) is an explicit preference like any other. **Technical note:** without fixed pairing rules the system needs this preference to know whom to show; a profile is shown in discovery and recommendations only once the candidate has set it. It is not a religion/community/horoscope field and does not affect profile approval.
-- **Mutual eligibility:** profile B is shown to A only if B satisfies all of A's hard preferences **and** A satisfies all of B's hard preferences. Age range, `seeking_genders`, marital status and location are hard when set; other preferences are hard only when the user marks them `must_have`.
-- Interest sending re-checks mutual eligibility server-side; a user cannot send an interest to a profile they are not mutually eligible with through search parameter manipulation. (Broker and guardian suggestions follow the same rule.)
+**Implementation** (Phase 2)
+- `partner_preferences.seeking_genders` (multi-select) is an explicit preference. Until it is set, the candidate's profile is not shown in discovery or recommendations, and the candidate is prompted to set it; approval does not check it.
+- **Mutual eligibility:** profile B is shown to A only if B satisfies all of A's required preferences **and** A satisfies all of B's. `seeking_genders`, age range, marital status and location are required when set; other preferences are required only when the user marks them `must_have`.
+- Sending an interest re-checks mutual eligibility on the server, so search-parameter manipulation cannot bypass it. Broker and guardian suggestions follow the same rule.
 - Preference changes take effect immediately for search; cached `match_scores` are invalidated and recomputed asynchronously.
-- Admin-configurable platform settings are limited to: ranking weights, recommendation freshness, daily recommendation count, minimum completeness for recommendations. They cannot add eligibility rules or include profiles a user's hard preferences exclude.
-- Ranking signals remain explainable; scores are never presented as predicting marriage success.
+- Admin settings are limited to ranking weights, recommendation freshness, daily recommendation count and minimum completeness for recommendations. They cannot add eligibility rules or include profiles that a user's required preferences exclude.
+- Ranking signals stay explainable; scores are never presented as predicting marriage success.
 
 ## D-14 — Brand identity ✅ (revised 2026-12-04)
 
@@ -105,32 +109,38 @@
 - Tokens feed the Tailwind preset (CSS variables) for all four web apps and are generated into `mobile_app/lib/app/theme/brand_tokens.g.dart` by a script (`scripts/generate-brand-tokens`) so web and mobile never diverge. Changing the brand = edit tokens/assets, regenerate, rebuild.
 - Runtime-editable items (logo URL for emails, support contact, social links) live in `platform_settings.brand`.
 
-## D-15 — Email registration ✅
+## D-15 — Email and mobile at registration ✅
 
-**Decision (2026-12-01)**
-- Email is mandatory for every individual, parent/guardian and broker account; mobile number is also mandatory.
-- Mobile OTP verification is compulsory before account activation.
-- Validate email format; email addresses must be unique.
-- Keep the system ready for email OTP verification later.
+**Decision (2026-12-01; final clarification 2026-12-04)**
+- Email **and** mobile number are mandatory for every account (individual, parent/guardian, broker, staff) and both are **unique**.
+- Email uniqueness is **case-insensitive**.
+- Account activation requires **mobile OTP** verification.
+- Email OTP verification can be **enabled later by configuration**.
 
-**Implementation**
-- `users.email` `NOT NULL`, stored lower-cased, unique via case-insensitive unique index (excluding purged rows). `users.phone` `NOT NULL`, unique.
-- Account is created only after a verified mobile OTP (`verification_token`); `users.phone_verified_at` is set at creation.
-- `users.email_verified_at` nullable and `otp_verifications.channel` (`sms` | `email`) exist from Phase 1, so email OTP can be switched on via `platform_settings.auth.require_email_verification` without a migration.
-- Admin/staff accounts follow the same rule.
+**Implementation** (Phase 1, implemented)
+- `users.email` `NOT NULL`, stored lower-cased, unique through a case-insensitive unique index (excluding purged rows). `users.phone` `NOT NULL`, unique.
+- The account is created only after a verified registration OTP (`verification_token`); `users.phone_verified_at` is set at creation.
+- `users.email_verified_at` (nullable) and `otp_verifications.channel` (`sms` | `email`) exist, so email OTP is switched on with `platform_settings.auth.require_email_verification` without a migration. The email channel is already used for account recovery (D-16).
 
-## D-16 — Login authentication ✅
+## D-16 — Login authentication ✅ (corrected 2026-12-04)
 
-**Decision (2026-12-01)**
-- Mobile number + OTP is the primary login method; OTP verification is mandatory for authentication.
-- Password authentication optional and configurable.
-- Secure session management, OTP expiration and rate limiting.
+**Decision (final, 2026-12-04 — replaces the 2026-12-01 "password optional" wording)**
+- **Password and mobile OTP are both mandatory.**
+- **Registration:** every user creates a password and gives a valid email and mobile number; the mobile OTP is verified before the account is activated.
+- **Login:** registered mobile number **or** email + password, **and** a mobile OTP on **every** login. There is no password-only and no OTP-only login.
+- **Administrators** also use an authenticator app (TOTP).
+- Secure password hashing, OTP expiry, rate limiting and account recovery are required.
 
-**Implementation interpretation** *(flagged once — technical reconciliation of "OTP mandatory" with "password optional")*
-- Every login requires a valid mobile OTP. Password can therefore never replace OTP; when enabled it is an **additional** factor (OTP + password).
-- `platform_settings.auth.password_mode` = `disabled` (default at launch) | `optional` (user may set a password, then it is required at their login after OTP) | `required_for_roles` (list of roles).
-- Users created without a password have an unusable password hash.
-- **Privileged admin roles:** OTP + TOTP authenticator (MFA) remain mandatory, as specified in the master prompt.
-- Sessions: access JWT 10 min, refresh 14 days with rotation and reuse detection; per-device session list and revocation; admin idle timeout 30 min.
-- OTP: 6 digits, HMAC-hashed, 5-minute expiry, max 5 attempts, single-use; send limits per phone, IP and device; resend cool-down 30 s.
-- Account recovery after losing access to the phone number: support-assisted flow using the verified email plus identity re-check (Phase 2).
+**Implementation** (Phase 1, implemented 2026-12-04)
+- **Sign-in is two steps.** `POST /auth/login/ {identifier, password}` checks the password first; only then does the server send an OTP to the registered mobile and return a short-lived signed `challenge` (10 min, bound to the current password hash, so it stops working if the password changes). `POST /auth/login/verify/ {challenge, code}` completes sign-in. Sending the SMS only after a correct password stops strangers triggering SMS to a number.
+- Unknown identifiers, wrong passwords and accounts without a password all get the same `credentials_invalid` error; no SMS is sent.
+- Login OTPs cannot be requested through `send-otp`.
+- **Administrators:** after password + OTP, a TOTP code (enrolled at first sign-in, with recovery codes). Admin accounts cannot sign in to the mobile app.
+- **Passwords:** Argon2id hashing; minimum 10 characters plus Django's common-password, numeric and similarity checks. Changing the password needs the current password and a step-up OTP, and signs out the user's other devices.
+- **OTP:** 6 digits, HMAC-hashed, 5-minute expiry, single-use, max 5 attempts, 30-s resend cool-down, send limits per number and IP. Wrong passwords and wrong codes both count towards a temporary lockout.
+- **Sessions:** access JWT 10 min, refresh 14 days with rotation and reuse detection; per-device session list and revocation.
+
+**Implementation interpretation** *(flagged once)*
+- **Account recovery** ("forgot password") needs **two** codes: one sent by SMS to the registered mobile and one sent to the registered email, plus a new password. A phone-only reset would let anyone holding the phone take over the account. Recovery signs out every device; the next sign-in still needs the new password and a mobile OTP. The request response looks the same whether or not an account matches.
+- Losing access to the **mobile number itself** cannot be self-served (every login needs it). A support-assisted number change with identity re-check is proposed for Phase 2 and needs your approval then.
+- The retired `auth.password_mode` / `auth.password_required_roles` settings were removed by migration `core/0003`.

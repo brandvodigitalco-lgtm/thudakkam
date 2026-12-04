@@ -111,7 +111,7 @@ thudakkam/
 │   ├── core/ ★                      base models, envelope, errors, permissions base,
 │   │                                audit log, consent ledger, reference data, CMS,
 │   │                                translations, platform settings
-│   ├── authentication/              users, roles, OTP, JWT, MFA, devices, optional password factor
+│   ├── authentication/              users, roles, passwords + OTP sign-in, recovery, JWT, MFA, devices
 │   ├── candidates/                  profile + sections, photos, privacy, completeness
 │   ├── guardians/                   invitations, guardian links, permission scopes
 │   ├── brokers/                     brokers, staff, clients, client permissions,
@@ -276,26 +276,35 @@ India is the launch market; expansion to UAE/GCC and other markets must not need
 | Formatting | Locale-aware number/currency/date formatting in web and mobile | `en-IN`, `ml-IN`, ₹ | per locale |
 | Legal | Market-specific terms/privacy CMS pages (`cms_pages.slug + locale`) and consent `policy_version` | DPDP-aligned notices | per jurisdiction |
 
-## 12. Authentication model (D-15, D-16)
+## 12. Authentication model (D-15, D-16 — final 2026-12-04)
+
+Every account has a **password** and a verified **mobile number**. Every sign-in needs **both**: the password, then a code sent to the registered mobile. Administrators add an authenticator-app code.
 
 ```mermaid
 sequenceDiagram
   participant U as User
   participant API
+  Note over U,API: Registration
   U->>API: POST /auth/send-otp {phone +91…, purpose: register}
   API-->>U: OTP via SMS (5 min, rate-limited)
   U->>API: POST /auth/verify-otp → verification_token
-  U->>API: POST /auth/register {verification_token, name, email (mandatory, unique), account_type, language, 18+, terms}
+  U->>API: POST /auth/register {verification_token, name, email, password, account_type, language, 18+, terms}
   API-->>U: account active (phone verified), tokens issued
-  Note over U,API: Every later login
-  U->>API: POST /auth/send-otp {purpose: login}
-  U->>API: POST /auth/login {phone, otp [, password if user/role requires]}
-  API-->>U: access + refresh (or mfa_required for privileged roles → TOTP)
+  Note over U,API: Every sign-in
+  U->>API: POST /auth/login {identifier: mobile or email, password}
+  API->>API: password checked first (generic error if wrong; no SMS)
+  API-->>U: OTP via SMS to the registered mobile + signed challenge
+  U->>API: POST /auth/login/verify {challenge, code}
+  API-->>U: access + refresh (privileged roles: mfa challenge → TOTP → tokens)
 ```
 
-- OTP is required on **every** login. Password, when `password_mode` enables it, is an additional factor checked after a valid OTP; it never replaces OTP.
-- Privileged admin roles add TOTP MFA on top of OTP.
-- The OTP model and service already support an email channel (`channel=email`), so email OTP can be switched on later without a migration. It is not exposed through the API yet.
+- **Password first, then OTP.** The SMS is sent only after a correct password, so nobody can make the platform text a number by knowing it. The challenge is signed (`django.core.signing`, salt `thudakkam.auth.login`), lasts 10 minutes (`auth.login_challenge_ttl_seconds`) and includes a fingerprint of the current password hash, so it stops working if the password changes.
+- **No single-factor route.** `send-otp` refuses `purpose: login`; `/auth/login/verify/` needs a valid challenge, which only a correct password produces. Session records store `amr = ["otp", "pwd"]` (plus `"totp"` for admins).
+- **Generic errors.** Unknown identifier, wrong password and an account without a password return the same `credentials_invalid`. Wrong passwords and wrong codes both count towards a temporary lockout (`auth.lockout_minutes`).
+- **Passwords.** Argon2id (`PASSWORD_HASHERS[0]`), Django validators: minimum length 10 (exposed as `password_min_length` in `/auth/config/`), user-attribute similarity, common passwords, all-numeric. Changing a password needs the current password and a step-up OTP and signs out other devices.
+- **Account recovery.** `/auth/password/reset/request/` sends one code by SMS **and** one by email (`otp_verifications.channel = email`); `/auth/password/reset/` needs both codes and a new password, then signs out every device. The request response is identical whether or not an account exists.
+- **Clients.** Web apps run the flow through their BFF, keeping the sign-in challenge in an HttpOnly cookie (§14.1). The Flutter app keeps it in memory only (§14.2). Admin accounts cannot sign in to the mobile app (no TOTP there).
+- **Email OTP** for email verification can be switched on later with `auth.require_email_verification` (D-15); the email channel is already in use for recovery.
 
 ## 13. Matching model (D-3, D-10)
 
@@ -318,6 +327,7 @@ flowchart LR
 - Pages are React server and client components. Client components call only their own app's `/api/…` routes through `web/shared/lib/api.ts`, which adds the CSRF header and unwraps the response envelope.
 - The BFF (`web/shared/server/`) holds tokens in HttpOnly cookies, refreshes the access token shortly before expiry or once on a `401`, forwards only allow-listed backend paths, and enforces the app's workspaces. Middleware redirects signed-out users away from protected pages. Details: API_SPECIFICATION §1.1 and SECURITY §6.2.
 - Each app is configured in one place (`BffConfig`: workspaces, account types it may register, MFA support, proxy allow-list, protected pages).
+- Sign-in (§12) runs through BFF actions `login` → `login-verify` (with `login-resend`); the backend's sign-in challenge is stored in a 10-minute HttpOnly cookie (`…-login`) and cleared on success or expiry. `send-otp` through the BFF is registration-only. All three signed-in apps have a `/forgot-password` page (`password-reset-request`, `password-reset`).
 - Shared UI primitives (buttons, fields, OTP input, banners, layout shells) live in `web/shared/components` and read only brand tokens.
 
 ### 14.2 Mobile app
@@ -325,6 +335,7 @@ flowchart LR
 - **Layers.** UI (screens + Riverpod `Notifier` view models) → data (repositories → services) → domain models. Screens never call dio directly.
 - **Session.** `SessionController` restores the session at launch (`GET /auth/me/`). A network failure keeps the stored tokens and shows a retry instead of signing the user out. `ApiClient` refreshes the access token once on a `401` behind a single-flight lock; if refresh fails, tokens are cleared and the app returns to the welcome screen with an explanation.
 - **Navigation.** go_router with redirects computed by a pure function of session state and language choice (`redirectFor`), unit-tested.
+- **Sign-in and recovery.** Login screen: mobile number or email + password → code step (the server's challenge is held in the view model's memory only, never persisted) → account. Registration asks for a password and confirmation. A forgot-password screen asks for the SMS code, the email code and a new password. Changing the password or email is done on the web portal.
 - **Workspaces.** The app serves candidates and guardians. Broker and admin accounts are refused after sign-in (their new session is revoked) and directed to the right website.
 - **Configuration.** Build-time `--dart-define` values (API, public site, portal and broker URLs). Release builds refuse a non-https API URL.
 - **Not yet included.** Push notifications (FCM needs a Firebase project — an external integration requiring approval), store signing and final bundle IDs.
