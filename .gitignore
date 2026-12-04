@@ -49,3 +49,6 @@ mobile_app/ios/.symlinks/
 
 # Compiled translations (built by compilemessages in Docker, CI and the test suite)
 *.mo
+
+# Local Redis snapshots
+dump.rdb

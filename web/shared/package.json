@@ -1,0 +1,46 @@
+{
+  "name": "@thudakkam/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./brand/*": "./brand/*",
+    "./styles/*": "./styles/*",
+    "./i18n": "./i18n/index.ts",
+    "./lib/*": "./lib/*.ts",
+    "./server/*": "./server/*.ts",
+    "./components": "./components/index.ts",
+    "./tailwind-preset": "./tailwind-preset.cjs",
+    "./next-config": "./next-config.mjs",
+    "./scripts/*": "./scripts/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.7",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "@vitejs/plugin-react": "4.7.0",
+    "jsdom": "26.1.0",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

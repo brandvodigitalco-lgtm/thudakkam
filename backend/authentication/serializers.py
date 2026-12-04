@@ -38,6 +38,8 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(
         max_length=128, required=False, allow_blank=True, write_only=True, style={"input_type": "password"}
     )
+    device_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    platform = serializers.ChoiceField(choices=["android", "ios", "web"], required=False)
 
 
 class LoginSerializer(serializers.Serializer):

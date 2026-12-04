@@ -22,6 +22,7 @@ from authentication.models import (
 from core import platform_settings as ps
 from core.audit import audit
 from core.exceptions import AppError, Conflict, Forbidden
+from core.request_meta import client_ip
 
 VERIFICATION_SALT = "thudakkam.auth.verification"
 
@@ -113,6 +114,8 @@ def register(
     terms_version: str,
     password: str = "",
     request=None,
+    device_name: str = "",
+    platform: str = "",
 ) -> tuple[User, dict]:
     if account_type not in SELF_REGISTRATION_ROLES:
         raise ValidationError({"account_type": [_("Choose a valid account type.")]})
@@ -159,7 +162,7 @@ def register(
 
     notify(user, "account", "welcome.title", "welcome.body")
     amr = ["otp", "pwd"] if password else ["otp"]
-    session = tokens.start_session(user, amr, request)
+    session = tokens.start_session(user, amr, request, device_name=device_name, platform=platform)
     return user, tokens.issue_tokens(user, session)
 
 
@@ -211,7 +214,7 @@ def login(
         failed_login_count=0,
         locked_until=None,
         last_login=timezone.now(),
-        last_login_ip=(request.META.get("REMOTE_ADDR") if request else None),
+        last_login_ip=client_ip(request),
     )
     if user.role_codes.intersection(PRIVILEGED_ROLES):
         if mfa.has_confirmed_device(user):

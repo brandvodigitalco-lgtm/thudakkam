@@ -126,3 +126,14 @@ def test_i18n_parity_script_passes():
     script = Path(__file__).resolve().parents[2] / "scripts" / "check_i18n.py"
     result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout
+
+
+def test_client_ip_trusts_only_configured_proxy_hops(rf, settings):
+    from core.request_meta import client_ip
+
+    request = rf.get("/", HTTP_X_FORWARDED_FOR="6.6.6.6, 198.51.100.4", REMOTE_ADDR="10.0.0.2")
+    assert client_ip(request) == "10.0.0.2"  # NUM_PROXIES=0: header ignored
+    settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+    assert client_ip(request) == "198.51.100.4"  # the client as seen by our one trusted proxy
+    request = rf.get("/", HTTP_X_FORWARDED_FOR="not-an-ip", REMOTE_ADDR="10.0.0.2")
+    assert client_ip(request) == "10.0.0.2"

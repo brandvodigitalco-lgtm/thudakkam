@@ -1,0 +1,191 @@
+"use client";
+
+import { type ReactNode, useEffect, useRef } from "react";
+
+import { useI18n } from "./i18n-context";
+import { Button, cx } from "./primitives";
+
+export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cx("rounded-lg border border-line bg-surface p-5 shadow-sm sm:p-6", className)}>
+      {(title || actions) && (
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          {title && <h2 className="text-lg font-semibold text-fg">{title}</h2>}
+          {actions}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function StatCard({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-line bg-surface p-5">
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-1 text-3xl font-semibold text-fg tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+type Tone = "neutral" | "success" | "warning" | "danger" | "info" | "gold";
+const tones: Record<Tone, string> = {
+  neutral: "bg-bg text-muted border-line",
+  success: "bg-success-bg text-success border-transparent",
+  warning: "bg-warning-bg text-warning border-transparent",
+  danger: "bg-danger-bg text-danger border-transparent",
+  info: "bg-blue-50 text-blue-700 border-transparent dark:bg-accent-soft dark:text-link",
+  gold: "bg-gold-50 text-navy-900 border-gold-200 dark:bg-accent-soft dark:text-gold-200",
+};
+
+export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
+  return <span className={cx("inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-medium", tones[tone])}>{children}</span>;
+}
+
+export function Alert({ tone = "info", title, children }: { tone?: Exclude<Tone, "neutral" | "gold">; title?: ReactNode; children: ReactNode }) {
+  return (
+    <div role={tone === "danger" ? "alert" : "status"} className={cx("rounded-md border px-4 py-3", tones[tone])}>
+      {title && <p className="font-semibold">{title}</p>}
+      <div className={title ? "mt-1" : undefined}>{children}</div>
+    </div>
+  );
+}
+
+export function Avatar({ name }: { name: string }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
+  return (
+    <span aria-hidden className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-50 font-semibold text-navy-900 ring-1 ring-gold-200">
+      {initials || "?"}
+    </span>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cx("animate-pulse rounded-md bg-line/60", className ?? "h-5 w-full")} />;
+}
+
+export function LoadingBlock() {
+  const { t } = useI18n();
+  return (
+    <div role="status" aria-live="polite" className="space-y-3">
+      <span className="sr-only">{t("common.loading")}</span>
+      <Skeleton className="h-6 w-1/3" />
+      <Skeleton />
+      <Skeleton className="h-5 w-2/3" />
+    </div>
+  );
+}
+
+export function EmptyState({ title, children }: { title?: ReactNode; children?: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <div className="rounded-lg border border-dashed border-line px-6 py-10 text-center">
+      <p className="font-medium text-fg">{title ?? t("common.noResults")}</p>
+      {children && <div className="mt-2 text-muted">{children}</div>}
+    </div>
+  );
+}
+
+export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div role="alert" className="rounded-lg border border-danger/40 bg-danger-bg px-6 py-6 text-center">
+      <p className="font-medium text-danger">{message ?? t("errors.generic")}</p>
+      {onRetry && (
+        <Button variant="secondary" className="mt-4" onClick={onRetry}>
+          {t("common.retry")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Accessible modal built on <dialog> (focus trap and Escape handling come from the browser). */
+export function Modal({ open, title, onClose, children, footer }: { open: boolean; title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const { t } = useI18n();
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onCancel={onClose}
+      aria-labelledby="th-modal-title"
+      className="w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-fg shadow-xl backdrop:bg-navy-900/50"
+    >
+      <div className="p-6">
+        <h2 id="th-modal-title" className="text-lg font-semibold">
+          {title}
+        </h2>
+        <div className="mt-3 space-y-4">{children}</div>
+      </div>
+      <div className="flex flex-wrap justify-end gap-3 border-t border-line px-6 py-4">
+        <Button variant="secondary" onClick={onClose}>
+          {t("common.cancel")}
+        </Button>
+        {footer}
+      </div>
+    </dialog>
+  );
+}
+
+export interface Column<T> {
+  key: string;
+  header: ReactNode;
+  cell: (row: T) => ReactNode;
+  className?: string;
+}
+
+export function DataTable<T>({ columns, rows, rowKey, caption }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; caption: string }) {
+  if (!rows.length) return <EmptyState />;
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <table className="min-w-full text-left">
+        <caption className="sr-only">{caption}</caption>
+        <thead className="bg-bg text-sm text-muted">
+          <tr>
+            {columns.map((c) => (
+              <th key={c.key} scope="col" className={cx("px-4 py-3 font-medium", c.className)}>
+                {c.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.map((row) => (
+            <tr key={rowKey(row)} className="align-top">
+              {columns.map((c) => (
+                <td key={c.key} className={cx("px-4 py-3", c.className)}>
+                  {c.cell(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (page: number) => void }) {
+  const { t } = useI18n();
+  if (totalPages <= 1) return null;
+  return (
+    <nav aria-label={t("common.pageOf", { page, total: totalPages })} className="flex items-center justify-between gap-4">
+      <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        {t("common.previous")}
+      </Button>
+      <span className="text-muted" aria-live="polite">
+        {t("common.pageOf", { page, total: totalPages })}
+      </span>
+      <Button variant="secondary" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
+        {t("common.next")}
+      </Button>
+    </nav>
+  );
+}

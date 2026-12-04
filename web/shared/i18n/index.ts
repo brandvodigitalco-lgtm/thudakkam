@@ -1,0 +1,53 @@
+import en from "./en.json";
+import ml from "./ml.json";
+
+export const locales = ["en", "ml"] as const;
+export type Locale = (typeof locales)[number];
+export const defaultLocale: Locale = "en";
+export type Dictionary = typeof en;
+export type Params = Record<string, string | number>;
+
+const dictionaries: Record<Locale, Dictionary> = { en, ml: ml as Dictionary };
+
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === "string" && (locales as readonly string[]).includes(value);
+}
+
+export function getDictionary(locale: Locale): Dictionary {
+  return dictionaries[locale] ?? dictionaries.en;
+}
+
+function lookup(dict: unknown, key: string): string | undefined {
+  let node: unknown = dict;
+  for (const part of key.split(".")) {
+    if (node && typeof node === "object" && part in (node as Record<string, unknown>)) {
+      node = (node as Record<string, unknown>)[part];
+    } else {
+      return undefined;
+    }
+  }
+  return typeof node === "string" ? node : undefined;
+}
+
+/** Translate a dotted key with {placeholder} interpolation. Falls back to English, then the key. */
+export function translate(locale: Locale, key: string, params?: Params): string {
+  const template = lookup(getDictionary(locale), key) ?? lookup(dictionaries.en, key) ?? key;
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match,
+  );
+}
+
+export function otherLocale(locale: Locale): Locale {
+  return locale === "en" ? "ml" : "en";
+}
+
+/** Replace the leading /en or /ml segment of a path. */
+export function switchLocalePath(pathname: string, target: Locale): string {
+  const parts = pathname.split("/");
+  if (isLocale(parts[1])) {
+    parts[1] = target;
+    return parts.join("/") || `/${target}`;
+  }
+  return `/${target}${pathname === "/" ? "" : pathname}`;
+}

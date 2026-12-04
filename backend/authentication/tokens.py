@@ -17,13 +17,14 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from authentication.models import User, UserSession
 from core.audit import audit
 from core.exceptions import AppError
+from core.request_meta import client_ip, describe_user_agent
 
 
 def _client_meta(request) -> dict:
     if request is None:
         return {}
     return {
-        "ip": request.META.get("REMOTE_ADDR"),
+        "ip": client_ip(request),
         "user_agent": request.META.get("HTTP_USER_AGENT", "")[:300],
     }
 
@@ -31,12 +32,15 @@ def _client_meta(request) -> dict:
 def start_session(
     user: User, amr: list[str], request=None, *, device_name: str = "", platform: str = ""
 ) -> UserSession:
+    meta = _client_meta(request)
+    if not device_name:
+        device_name = describe_user_agent(meta.get("user_agent", ""))
     return UserSession.objects.create(
         user=user,
         amr=sorted(set(amr)),
         device_name=device_name[:120],
         platform=platform[:20],
-        **_client_meta(request),
+        **meta,
     )
 
 

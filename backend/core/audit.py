@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from core.middleware import get_current_request_id
 from core.models import AuditLog
+from core.request_meta import client_ip
 
 REDACTED_KEYS = {"password", "otp", "code", "token", "secret", "refresh", "access", "recovery_codes"}
 
@@ -16,12 +17,6 @@ def _redact(data: Any) -> Any:
     if isinstance(data, list):
         return [_redact(v) for v in data]
     return data
-
-
-def client_ip(request) -> str | None:
-    if request is None:
-        return None
-    return request.META.get("REMOTE_ADDR")
 
 
 def audit(

@@ -1,0 +1,162 @@
+// @vitest-environment node
+import { NextRequest } from "next/server";
+
+import { createAuthHandlers } from "../server/auth-handler";
+import type { BffConfig } from "../server/config";
+import { createProxyHandlers } from "../server/proxy-handler";
+
+const portal: BffConfig = {
+  app: "portal",
+  workspaces: ["candidate", "guardian"],
+  accountTypes: ["candidate", "guardian"],
+  supportsMfa: false,
+  proxyAllow: ["auth/me/", "auth/sessions/"],
+  protectedPrefixes: ["/account"],
+  loginPath: "/login",
+  homePath: "/account",
+};
+
+const CSRF = "a".repeat(32);
+const tokens = { access: "acc", refresh: "ref", access_expires_in: 600, session_id: "s1" };
+
+function request(path: string, init: { method?: string; body?: unknown; cookies?: Record<string, string>; csrf?: string | null; origin?: string } = {}) {
+  const cookies = { "th-portal-csrf": CSRF, ...init.cookies };
+  const headers = new Headers({
+    host: "localhost:3001",
+    cookie: Object.entries(cookies).map(([k, v]) => `${k}=${v}`).join("; "),
+    "content-type": "application/json",
+  });
+  if (init.csrf !== null) headers.set("x-csrf-token", init.csrf ?? CSRF);
+  if (init.origin) headers.set("origin", init.origin);
+  return new NextRequest(`http://localhost:3001${path}`, {
+    method: init.method ?? "POST",
+    headers,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+}
+
+function envelope(data: unknown, status = 200) {
+  return new Response(JSON.stringify({ success: status < 400, message: "", data, error: status >= 400 ? { code: "x", details: {} } : undefined }), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+const params = (action: string) => ({ params: Promise.resolve({ action }) });
+
+describe("auth handler", () => {
+  const { POST } = createAuthHandlers(portal);
+  let calls: { url: string; init: RequestInit }[];
+
+  beforeEach(() => {
+    calls = [];
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  function stubBackend(routes: Record<string, () => Response>) {
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      const path = url.replace(/^.*\/api\/v1\//, "");
+      const route = routes[path];
+      return route ? route() : envelope(null, 404);
+    }));
+  }
+
+  it("rejects requests without a matching CSRF token", async () => {
+    stubBackend({});
+    const res = await POST(request("/api/auth/login", { body: {}, csrf: "b".repeat(32) }), params("login"));
+    expect(res.status).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("rejects cross-origin requests even with a token", async () => {
+    stubBackend({});
+    const res = await POST(request("/api/auth/login", { body: {}, origin: "https://evil.example" }), params("login"));
+    expect(res.status).toBe(403);
+  });
+
+  it("stores tokens only in HttpOnly cookies and never returns them", async () => {
+    stubBackend({
+      "auth/login/": () => envelope({ tokens }),
+      "auth/me/": () => envelope({ id: "u1", workspaces: ["candidate"] }),
+    });
+    const res = await POST(request("/api/auth/login", { body: { phone: "+919800000001", code: "123456" } }), params("login"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(JSON.stringify(body)).not.toContain("acc");
+    const setCookie = res.headers.getSetCookie().join("\n");
+    expect(setCookie).toMatch(/th-portal-access=acc;.*HttpOnly/i);
+    expect(setCookie).toMatch(/th-portal-refresh=ref;.*HttpOnly/i);
+    expect(setCookie).toMatch(/SameSite=strict/i);
+  });
+
+  it("revokes the session when the account does not belong in this app", async () => {
+    stubBackend({
+      "auth/login/": () => envelope({ tokens }),
+      "auth/me/": () => envelope({ id: "u1", workspaces: ["broker"] }),
+      "auth/logout/": () => envelope(null),
+    });
+    const res = await POST(request("/api/auth/login", { body: { phone: "+919800000001", code: "123456" } }), params("login"));
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("workspace_forbidden");
+    expect(calls.some((c) => c.url.endsWith("auth/logout/"))).toBe(true);
+    expect(res.headers.getSetCookie().join("\n")).not.toMatch(/th-portal-access=acc/);
+  });
+
+  it("refuses MFA challenges in apps without MFA support", async () => {
+    stubBackend({ "auth/login/": () => envelope({ mfa_required: true, challenge: "secret-challenge" }) });
+    const res = await POST(request("/api/auth/login", { body: {} }), params("login"));
+    expect(res.status).toBe(403);
+    expect(JSON.stringify(await res.json())).not.toContain("secret-challenge");
+  });
+
+  it("only registers allowed account types and uses the HttpOnly verification cookie", async () => {
+    stubBackend({ "auth/register/": () => envelope({ tokens }, 201), "auth/me/": () => envelope({ workspaces: ["guardian"] }) });
+    const broker = await POST(request("/api/auth/register", { body: { account_type: "broker_owner" }, cookies: { "th-portal-reg": "v" } }), params("register"));
+    expect(broker.status).toBe(400);
+    const ok = await POST(request("/api/auth/register", { body: { account_type: "guardian" }, cookies: { "th-portal-reg": "signed-token" } }), params("register"));
+    expect(ok.status).toBe(200);
+    const sent = JSON.parse(String(calls.find((c) => c.url.endsWith("auth/register/"))?.init.body));
+    expect(sent.verification_token).toBe("signed-token");
+    expect(sent.account_type).toBe("guardian");
+  });
+});
+
+describe("proxy handler", () => {
+  const handlers = createProxyHandlers(portal);
+  afterEach(() => vi.unstubAllGlobals());
+  const ctx = (...path: string[]) => ({ params: Promise.resolve({ path }) });
+
+  it("blocks paths outside the allow-list", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.GET(request("/api/backend/admin/users", { method: "GET" }), ctx("admin", "users"));
+    expect(res.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects traversal-looking segments", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.GET(request("/x", { method: "GET" }), ctx("auth", "..", "admin"));
+    expect(res.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("attaches the access token server-side and refreshes once on 401", async () => {
+    const seen: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+      const auth = (init.headers as Record<string, string>).Authorization ?? "";
+      seen.push(`${url.replace(/^.*\/api\/v1\//, "")} ${auth}`);
+      if (url.endsWith("auth/refresh/")) return envelope({ tokens: { ...tokens, access: "new-acc", refresh: "new-ref" } });
+      return auth === "Bearer new-acc" ? envelope({ id: "u1" }) : envelope(null, 401);
+    }));
+    const res = await handlers.GET(
+      request("/api/backend/auth/me", { method: "GET", cookies: { "th-portal-access": "old", "th-portal-refresh": "ref" } }),
+      ctx("auth", "me"),
+    );
+    expect(res.status).toBe(200);
+    expect(seen).toEqual(["auth/me/ Bearer old", "auth/refresh/ ", "auth/me/ Bearer new-acc"]);
+    expect(res.headers.getSetCookie().join("\n")).toMatch(/th-portal-refresh=new-ref/);
+  });
+});

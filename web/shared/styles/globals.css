@@ -1,0 +1,42 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: var(--th-font-sans);
+    font-size: 16px; /* WCAG: 16 px minimum body text */
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-fg antialiased;
+    min-height: 100vh;
+  }
+  :lang(ml) body {
+    line-height: 1.75; /* Malayalam glyphs need extra leading */
+  }
+  a {
+    @apply text-link underline-offset-2 hover:underline;
+  }
+  :focus-visible {
+    outline: 3px solid rgb(var(--th-focus));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .th-skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-fg focus:shadow-lg;
+  }
+}

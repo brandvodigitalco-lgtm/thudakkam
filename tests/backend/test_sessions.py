@@ -2,12 +2,13 @@
 
 from datetime import timedelta
 
+import pytest
 from django.utils import timezone
 
 from authentication.models import User, UserSession
 from core.models import AuditLog
 
-from .conftest import client_for, make_user, tokens_for
+from .conftest import client_for, last_code, make_user, tokens_for
 
 
 def bearer(api, access):
@@ -149,3 +150,64 @@ def test_device_token_register_and_remove(candidate_client):
 
 def test_client_for_helper_works(candidate):
     assert client_for(candidate).get("/api/v1/auth/me/").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("user_agent", "label"),
+    [
+        (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+            "Edge on Windows",
+        ),
+        (
+            "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Mobile Safari/537.36",
+            "Chrome on Android",
+        ),
+        (
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 "
+            "(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+            "Safari on iPhone",
+        ),
+        ("Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0", "Firefox on Linux"),
+        ("curl/8.5.0", ""),
+        ("", ""),
+    ],
+)
+def test_describe_user_agent(user_agent, label):
+    from core.request_meta import describe_user_agent
+
+    assert describe_user_agent(user_agent) == label
+
+
+def test_session_device_name_falls_back_to_user_agent(api, candidate):
+    from authentication.models import UserSession
+
+    phone = candidate.phone
+    api.post("/api/v1/auth/send-otp/", {"phone": phone, "purpose": "login"}, format="json")
+    res = api.post(
+        "/api/v1/auth/login/",
+        {"phone": phone, "code": last_code(phone), "platform": "web"},
+        format="json",
+        HTTP_USER_AGENT="Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+    )
+    assert res.status_code == 200
+    session = UserSession.objects.get(id=res.json()["data"]["tokens"]["session_id"])
+    assert session.device_name == "Firefox on Linux"
+    assert session.platform == "web"
+
+
+def test_explicit_device_name_wins(api, candidate):
+    from authentication.models import UserSession
+
+    phone = candidate.phone
+    api.post("/api/v1/auth/send-otp/", {"phone": phone, "purpose": "login"}, format="json")
+    res = api.post(
+        "/api/v1/auth/login/",
+        {"phone": phone, "code": last_code(phone), "device_name": "Anu's Pixel", "platform": "android"},
+        format="json",
+        HTTP_USER_AGENT="Dart/3.6 (dart:io)",
+    )
+    session = UserSession.objects.get(id=res.json()["data"]["tokens"]["session_id"])
+    assert session.device_name == "Anu's Pixel"

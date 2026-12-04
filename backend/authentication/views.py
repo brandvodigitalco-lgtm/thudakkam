@@ -16,12 +16,13 @@ from authentication.models import DeviceToken, OTPVerification, User, UserSessio
 from core import platform_settings as ps
 from core.audit import audit
 from core.exceptions import AppError, Conflict, Forbidden
+from core.request_meta import client_ip
 from core.responses import ok
 from notifications.services import notify
 
 
 def _ip(request):
-    return request.META.get("REMOTE_ADDR")
+    return client_ip(request)
 
 
 def _dev_code(code: str) -> dict:
