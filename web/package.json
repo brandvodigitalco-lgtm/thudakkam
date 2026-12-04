@@ -1,7 +1,13 @@
 {
   "name": "thudakkam-web",
   "private": true,
-  "workspaces": ["shared", "public_website", "individual_portal", "broker_dashboard", "admin_dashboard"],
+  "workspaces": [
+    "shared",
+    "public_website",
+    "individual_portal",
+    "broker_dashboard",
+    "admin_dashboard"
+  ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
@@ -12,5 +18,10 @@
     "dev:broker": "npm run dev --workspace=broker_dashboard",
     "dev:admin": "npm run dev --workspace=admin_dashboard"
   },
-  "engines": { "node": ">=20.18" }
+  "engines": {
+    "node": ">=20.18"
+  },
+  "overrides": {
+    "postcss": "8.5.33"
+  }
 }
