@@ -90,7 +90,7 @@ export function setAuthCookies(response: NextResponse, app: AppId, tokens: Token
 
 export function clearAuthCookies(response: NextResponse, app: AppId): void {
   const names = cookieNames(app);
-  for (const name of [names.access, names.refresh, names.mfa, names.registration]) {
+  for (const name of [names.access, names.refresh, names.mfa, names.registration, names.login]) {
     response.cookies.set(name, "", baseCookie(0));
   }
 }

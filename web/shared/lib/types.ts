@@ -20,7 +20,8 @@ export interface Me {
 
 export interface AuthConfig {
   allowed_phone_regions: string[];
-  password_mode: "disabled" | "optional" | "required_for_roles";
+  password_required: boolean;
+  login_identifiers: Array<"phone" | "email">;
   email_verification_enabled: boolean;
   otp_length: number;
   terms_version: string;

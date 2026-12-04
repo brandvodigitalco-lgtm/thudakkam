@@ -75,28 +75,65 @@ describe("auth handler", () => {
     expect(res.status).toBe(403);
   });
 
+  const loginStep = { otp_required: true, challenge: "login-challenge", phone_hint: "+91 ••••••• 001", expires_in: 300, resend_available_in: 30 };
+
+  it("password step keeps the login challenge in an HttpOnly cookie and asks for the OTP", async () => {
+    stubBackend({ "auth/login/": () => envelope(loginStep) });
+    const res = await POST(request("/api/auth/login", { body: { identifier: "asha@example.test", password: "pw", extra: "x" } }), params("login"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data.status).toBe("otp_required");
+    expect(JSON.stringify(body)).not.toContain("login-challenge");
+    expect(res.headers.getSetCookie().join("\n")).toMatch(/th-portal-login=login-challenge;.*HttpOnly/i);
+    const sent = JSON.parse(String(calls[0].init.body));
+    expect(sent).toEqual({ identifier: "asha@example.test", password: "pw" });
+  });
+
+  it("OTP step needs the login cookie; there is no OTP-only sign-in", async () => {
+    stubBackend({});
+    const res = await POST(request("/api/auth/login-verify", { body: { code: "123456" } }), params("login-verify"));
+    expect(res.status).toBe(401);
+    expect((await res.json()).error.code).toBe("login_challenge_invalid");
+    expect(calls).toHaveLength(0);
+  });
+
+  it("sign-in OTPs cannot be requested through send-otp", async () => {
+    stubBackend({ "auth/send-otp/": () => envelope({ resend_available_in: 30 }) });
+    await POST(request("/api/auth/send-otp", { body: { phone: "+919800000001", purpose: "login" } }), params("send-otp"));
+    expect(JSON.parse(String(calls[0].init.body)).purpose).toBe("register");
+  });
+
   it("stores tokens only in HttpOnly cookies and never returns them", async () => {
     stubBackend({
-      "auth/login/": () => envelope({ tokens }),
+      "auth/login/verify/": () => envelope({ tokens }),
       "auth/me/": () => envelope({ id: "u1", workspaces: ["candidate"] }),
     });
-    const res = await POST(request("/api/auth/login", { body: { phone: "+919800000001", code: "123456" } }), params("login"));
+    const res = await POST(
+      request("/api/auth/login-verify", { body: { code: "123456" }, cookies: { "th-portal-login": "login-challenge" } }),
+      params("login-verify"),
+    );
     expect(res.status).toBe(200);
+    const sent = JSON.parse(String(calls[0].init.body));
+    expect(sent).toMatchObject({ challenge: "login-challenge", code: "123456", platform: "web" });
     const body = await res.json();
     expect(JSON.stringify(body)).not.toContain("acc");
     const setCookie = res.headers.getSetCookie().join("\n");
     expect(setCookie).toMatch(/th-portal-access=acc;.*HttpOnly/i);
     expect(setCookie).toMatch(/th-portal-refresh=ref;.*HttpOnly/i);
     expect(setCookie).toMatch(/SameSite=strict/i);
+    expect(setCookie).toMatch(/th-portal-login=;/);
   });
 
   it("revokes the session when the account does not belong in this app", async () => {
     stubBackend({
-      "auth/login/": () => envelope({ tokens }),
+      "auth/login/verify/": () => envelope({ tokens }),
       "auth/me/": () => envelope({ id: "u1", workspaces: ["broker"] }),
       "auth/logout/": () => envelope(null),
     });
-    const res = await POST(request("/api/auth/login", { body: { phone: "+919800000001", code: "123456" } }), params("login"));
+    const res = await POST(
+      request("/api/auth/login-verify", { body: { code: "123456" }, cookies: { "th-portal-login": "c" } }),
+      params("login-verify"),
+    );
     expect(res.status).toBe(403);
     expect((await res.json()).error.code).toBe("workspace_forbidden");
     expect(calls.some((c) => c.url.endsWith("auth/logout/"))).toBe(true);
@@ -104,10 +141,30 @@ describe("auth handler", () => {
   });
 
   it("refuses MFA challenges in apps without MFA support", async () => {
-    stubBackend({ "auth/login/": () => envelope({ mfa_required: true, challenge: "secret-challenge" }) });
-    const res = await POST(request("/api/auth/login", { body: {} }), params("login"));
+    stubBackend({ "auth/login/verify/": () => envelope({ mfa_required: true, challenge: "secret-challenge" }) });
+    const res = await POST(
+      request("/api/auth/login-verify", { body: { code: "123456" }, cookies: { "th-portal-login": "c" } }),
+      params("login-verify"),
+    );
     expect(res.status).toBe(403);
     expect(JSON.stringify(await res.json())).not.toContain("secret-challenge");
+  });
+
+  it("password reset forwards only the expected fields", async () => {
+    stubBackend({ "auth/password/reset/": () => envelope(null) });
+    const res = await POST(
+      request("/api/auth/password-reset", {
+        body: { identifier: "+919800000001", sms_code: "111111", email_code: "222222", new_password: "pw", role: "super_admin" },
+      }),
+      params("password-reset"),
+    );
+    expect(res.status).toBe(200);
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      identifier: "+919800000001",
+      sms_code: "111111",
+      email_code: "222222",
+      new_password: "pw",
+    });
   });
 
   it("only registers allowed account types and uses the HttpOnly verification cookie", async () => {

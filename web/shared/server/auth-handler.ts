@@ -18,6 +18,7 @@ import { type BffConfig, cookieNames } from "./config";
 import { csrfOk } from "./csrf";
 
 const MFA_COOKIE_SECONDS = 300;
+const LOGIN_COOKIE_SECONDS = 600;
 const REGISTRATION_COOKIE_SECONDS = 900;
 
 type Body = Record<string, unknown>;
@@ -66,6 +67,24 @@ async function finishSignIn(
   const names = cookieNames(config.app);
   setShortCookie(response, names.mfa, "", 0);
   setShortCookie(response, names.registration, "", 0);
+  setShortCookie(response, names.login, "", 0);
+  return response;
+}
+
+type LoginStep = {
+  otp_required: boolean;
+  challenge: string;
+  phone_hint: string;
+  expires_in: number;
+  resend_available_in: number;
+  dev_code?: string;
+};
+
+/** Password accepted: keep the challenge server-side and tell the browser to ask for the OTP. */
+function otpRequired(result: BackendResult<LoginStep>, cookieName: string): NextResponse {
+  const { challenge, ...rest } = result.body.data;
+  const response = NextResponse.json({ success: true, message: result.body.message, data: { status: "otp_required", ...rest } });
+  setShortCookie(response, cookieName, challenge, LOGIN_COOKIE_SECONDS);
   return response;
 }
 
@@ -85,9 +104,9 @@ export function createAuthHandlers(config: BffConfig) {
 
     switch (action) {
       case "send-otp": {
-        const purpose = body.purpose === "register" ? "register" : "login";
-        if (purpose === "register" && config.accountTypes.length === 0) return fail(404, "not_found", "Not found.");
-        return json(await backend("auth/send-otp/", { method: "POST", body: { phone: body.phone, purpose }, request }));
+        // Registration only: sign-in OTPs are sent by the backend after a correct password (D-16).
+        if (config.accountTypes.length === 0) return fail(404, "not_found", "Not found.");
+        return json(await backend("auth/send-otp/", { method: "POST", body: { phone: body.phone, purpose: "register" }, request }));
       }
 
       case "verify-otp": {
@@ -131,28 +150,65 @@ export function createAuthHandlers(config: BffConfig) {
       }
 
       case "login": {
-        const result = await backend<{ tokens?: Tokens; challenge?: string; mfa_required?: boolean; mfa_setup_required?: boolean }>(
-          "auth/login/",
-          {
-            method: "POST",
-            body: { ...pick(body, ["phone", "code", "password"]), platform: "web" },
-            request,
-          },
-        );
+        // Step 1 (D-16): mobile number or email + password.
+        const result = await backend<LoginStep>("auth/login/", {
+          method: "POST",
+          body: pick(body, ["identifier", "password"]),
+          request,
+        });
         if (result.status !== 200) return json(result);
+        return otpRequired(result, names.login);
+      }
+
+      case "login-resend": {
+        const challenge = request.cookies.get(names.login)?.value;
+        if (!challenge) return fail(401, "login_challenge_invalid", "Your sign-in has expired. Please enter your password again.");
+        const result = await backend<LoginStep>("auth/login/resend/", { method: "POST", body: { challenge }, request });
+        if (result.status !== 200) return json(result);
+        return otpRequired(result, names.login);
+      }
+
+      case "login-verify": {
+        // Step 2: the mobile OTP. Then tokens, or the authenticator step for administrators.
+        const challenge = request.cookies.get(names.login)?.value;
+        if (!challenge) return fail(401, "login_challenge_invalid", "Your sign-in has expired. Please enter your password again.");
+        const result = await backend<{ tokens?: Tokens; challenge?: string; mfa_required?: boolean; mfa_setup_required?: boolean }>(
+          "auth/login/verify/",
+          { method: "POST", body: { challenge, code: body.code, platform: "web" }, request },
+        );
+        if (result.status !== 200) {
+          const response = json(result);
+          if (result.body.success === false && result.body.error?.code === "login_challenge_invalid") setShortCookie(response, names.login, "", 0);
+          return response;
+        }
         const data = result.body.data;
         if (data.tokens) return finishSignIn(request, config, data.tokens);
         if (!config.supportsMfa || !data.challenge) {
-          return fail(403, "use_admin_dashboard", "This account signs in through the admin dashboard.");
+          const response = fail(403, "use_admin_dashboard", "This account signs in through the admin dashboard.");
+          setShortCookie(response, names.login, "", 0);
+          return response;
         }
         const response = NextResponse.json({
           success: true,
           message: result.body.message,
           data: { status: data.mfa_setup_required ? "mfa_setup_required" : "mfa_required" },
         });
+        setShortCookie(response, names.login, "", 0);
         setShortCookie(response, names.mfa, data.challenge, MFA_COOKIE_SECONDS);
         return response;
       }
+
+      case "password-reset-request":
+        return json(await backend("auth/password/reset/request/", { method: "POST", body: pick(body, ["identifier"]), request }));
+
+      case "password-reset":
+        return json(
+          await backend("auth/password/reset/", {
+            method: "POST",
+            body: pick(body, ["identifier", "sms_code", "email_code", "new_password"]),
+            request,
+          }),
+        );
 
       case "mfa-setup":
       case "mfa-confirm":

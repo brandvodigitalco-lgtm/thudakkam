@@ -27,7 +27,7 @@ interface SettingsData {
   defaults: Record<string, Value>;
 }
 
-const CHOICES: Record<string, string[]> = { "auth.password_mode": ["disabled", "optional", "required_for_roles"], "i18n.default_language": ["en", "ml"] };
+const CHOICES: Record<string, string[]> = { "i18n.default_language": ["en", "ml"] };
 
 function parse(raw: string, sample: Value): Value {
   if (typeof sample === "number") return Number(raw);

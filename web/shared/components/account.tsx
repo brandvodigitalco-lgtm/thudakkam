@@ -94,7 +94,11 @@ function StepUp({ children, submitLabel, onSubmit, disabled }: { children?: Reac
       setSent(false);
       setCode("");
     } catch (err) {
-      setError(err instanceof ApiError ? (err.field("password") ?? err.field("email") ?? errorMessage(err)) : errorMessage(err));
+      setError(err instanceof ApiError ? (err.field("current_password") ??
+              err.field("new_password") ??
+              err.field("password") ??
+              err.field("email") ??
+              errorMessage(err)) : errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -127,6 +131,7 @@ export function EmailCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void }
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [email, setEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   return (
     <Card title={t("account.emailTitle")}>
       <p className="break-all">
@@ -141,17 +146,30 @@ export function EmailCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void }
           <p className="text-muted">{t("account.emailChangeIntro")}</p>
           <StepUp
             submitLabel={t("common.save")}
-            disabled={!email.includes("@")}
+            disabled={!email.includes("@") || !currentPassword}
             onSubmit={async (code) => {
-              const result = await api<Me>("/api/backend/auth/email/change", { method: "POST", body: { email, code }, locale });
+              const result = await api<Me>("/api/backend/auth/email/change", {
+                method: "POST",
+                body: { email, code, current_password: currentPassword },
+                locale,
+              });
               onSaved(result.data);
               toast(result.message);
               setEditing(false);
               setEmail("");
+              setCurrentPassword("");
             }}
           >
             <FormField label={t("account.newEmail")}>
               <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </FormField>
+            <FormField label={t("account.currentPassword")}>
+              <Input
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
             </FormField>
           </StepUp>
         </div>
@@ -160,68 +178,52 @@ export function EmailCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void }
   );
 }
 
-export function PasswordCard({ me, onChanged }: { me: Me; onChanged: () => void }) {
+/** Change password (D-16): current password + new password + a step-up code to the registered mobile. */
+export function PasswordCard({ onChanged }: { onChanged: () => void }) {
   const { t, locale } = useI18n();
   const toast = useToast();
-  const config = useApiQuery<AuthConfig>("/api/backend/auth/config");
-  const [mode, setMode] = useState<"idle" | "set" | "remove">("idle");
+  const [editing, setEditing] = useState(false);
+  const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const mismatch = confirm.length > 0 && confirm !== password;
 
-  if (config.loading) return <Card title={t("account.passwordTitle")}><LoadingBlock /></Card>;
-  if (config.error || !config.data) return <Card title={t("account.passwordTitle")}><ErrorState onRetry={config.reload} /></Card>;
-  if (config.data.password_mode === "disabled") {
-    return (
-      <Card title={t("account.passwordTitle")}>
-        <p className="text-muted">{t("account.passwordOff")}</p>
-      </Card>
-    );
-  }
   return (
     <Card title={t("account.passwordTitle")}>
       <p className="text-muted">{t("account.passwordIntro")}</p>
-      <p className="mt-2 font-medium">{me.has_password ? t("account.passwordOn") : t("account.passwordNone")}</p>
-      {mode === "idle" && (
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={() => setMode("set")}>
-            {me.has_password ? t("account.changePassword") : t("account.setPassword")}
-          </Button>
-          {me.has_password && (
-            <Button variant="ghost" onClick={() => setMode("remove")}>
-              {t("account.removePassword")}
-            </Button>
-          )}
-        </div>
-      )}
-      {mode === "set" && (
+      {!editing ? (
+        <Button variant="secondary" className="mt-4" onClick={() => setEditing(true)}>
+          {t("account.changePassword")}
+        </Button>
+      ) : (
         <div className="mt-4">
           <StepUp
             submitLabel={t("common.save")}
-            disabled={password.length < 10}
+            disabled={!current || password.length < 10 || password !== confirm}
             onSubmit={async (code) => {
-              const result = await api("/api/backend/auth/password", { method: "POST", body: { password, code }, locale });
+              const result = await api("/api/backend/auth/password", {
+                method: "POST",
+                body: { code, current_password: current, new_password: password },
+                locale,
+              });
               toast(result.message);
+              setCurrent("");
               setPassword("");
-              setMode("idle");
+              setConfirm("");
+              setEditing(false);
               onChanged();
             }}
           >
-            <FormField label={t("account.newPassword")} hint={t("account.passwordRules")}>
+            <FormField label={t("account.currentPassword")}>
+              <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+            </FormField>
+            <FormField label={t("account.newPassword")} hint={t("auth.passwordRules")}>
               <Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </FormField>
+            <FormField label={t("auth.confirmPassword")} error={mismatch ? t("auth.passwordMismatch") : undefined}>
+              <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            </FormField>
           </StepUp>
-        </div>
-      )}
-      {mode === "remove" && (
-        <div className="mt-4">
-          <StepUp
-            submitLabel={t("account.removePassword")}
-            onSubmit={async (code) => {
-              const result = await api("/api/backend/auth/password", { method: "DELETE", body: { code }, locale });
-              toast(result.message);
-              setMode("idle");
-              onChanged();
-            }}
-          />
         </div>
       )}
     </Card>

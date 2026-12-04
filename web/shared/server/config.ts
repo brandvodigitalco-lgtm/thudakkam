@@ -28,6 +28,7 @@ export function cookieNames(app: AppId) {
     access: `${prefix}access`,
     refresh: `${prefix}refresh`,
     mfa: `${prefix}mfa`,
+    login: `${prefix}login`,
     registration: `${prefix}reg`,
     csrf: `${prefix}csrf`,
     locale: "th-locale",

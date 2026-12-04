@@ -38,7 +38,7 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
         </Alert>
         <DetailsCard me={me} onSaved={setMe} />
         <EmailCard me={me} onSaved={setMe} />
-        <PasswordCard me={me} onChanged={reload} />
+        <PasswordCard onChanged={reload} />
         <SessionsCard />
       </div>
     </AppShell>

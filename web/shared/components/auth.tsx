@@ -21,7 +21,7 @@ function useCountdown(): [number, (seconds: number) => void] {
   return [remaining, setRemaining];
 }
 
-function PhoneForm({ purpose, onSent }: { purpose: "login" | "register"; onSent: (phone: string, resendIn: number) => void }) {
+function PhoneForm({ onSent }: { onSent: (phone: string, resendIn: number) => void }) {
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
   const [digits, setDigits] = useState("");
@@ -36,7 +36,7 @@ function PhoneForm({ purpose, onSent }: { purpose: "login" | "register"; onSent:
     try {
       const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", {
         method: "POST",
-        body: { phone, purpose },
+        body: { phone },
         locale,
       });
       onSent(phone, result.data.resend_available_in ?? 30);
@@ -59,8 +59,19 @@ function PhoneForm({ purpose, onSent }: { purpose: "login" | "register"; onSent:
   );
 }
 
-function ResendButton({ phone, purpose, remaining, restart }: { phone: string; purpose: "login" | "register"; remaining: number; restart: (s: number) => void }) {
-  const { t, locale } = useI18n();
+/** Countdown text, then a resend button that runs `send` and restarts the countdown. */
+function ResendButton({
+  remaining,
+  restart,
+  send,
+  label,
+}: {
+  remaining: number;
+  restart: (s: number) => void;
+  send: () => Promise<number>;
+  label?: string;
+}) {
+  const { t } = useI18n();
   const errorMessage = useErrorMessage();
   const [error, setError] = useState<string>();
   if (remaining > 0) {
@@ -77,31 +88,63 @@ function ResendButton({ phone, purpose, remaining, restart }: { phone: string; p
         onClick={async () => {
           setError(undefined);
           try {
-            const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", { method: "POST", body: { phone, purpose }, locale });
-            restart(result.data.resend_available_in ?? 30);
+            restart(await send());
           } catch (err) {
             setError(errorMessage(err));
           }
         }}
       >
-        {t("auth.resendCode")}
+        {label ?? t("auth.resendCode")}
       </Button>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
     </div>
   );
 }
 
-type SignInStep = "phone" | "code" | "mfa-setup" | "mfa-verify" | "recovery";
+function PasswordPair({
+  password,
+  confirm,
+  onPassword,
+  onConfirm,
+  label,
+  error,
+}: {
+  password: string;
+  confirm: string;
+  onPassword: (v: string) => void;
+  onConfirm: (v: string) => void;
+  label: string;
+  error?: string;
+}) {
+  const { t } = useI18n();
+  const mismatch = confirm.length > 0 && confirm !== password;
+  return (
+    <>
+      <FormField label={label} hint={t("auth.passwordRules")} error={error}>
+        <Input type="password" autoComplete="new-password" value={password} onChange={(e) => onPassword(e.target.value)} required />
+      </FormField>
+      <FormField label={t("auth.confirmPassword")} error={mismatch ? t("auth.passwordMismatch") : undefined}>
+        <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => onConfirm(e.target.value)} required />
+      </FormField>
+    </>
+  );
+}
 
-/** Mobile OTP sign-in (D-16), plus TOTP enrolment/verification when the app supports MFA. */
-export function SignInFlow({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
+type OtpStep = { status: "otp_required"; phone_hint: string; resend_available_in: number };
+type SignInStep = "credentials" | "code" | "mfa-setup" | "mfa-verify" | "recovery";
+
+/**
+ * Sign-in (D-16, final): mobile number or email + password, then a code sent to the registered mobile.
+ * Administrators then use their authenticator app (enrolled at first sign-in).
+ */
+export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me: Me) => void; forgotPasswordHref: string }) {
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
-  const [step, setStep] = useState<SignInStep>("phone");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
+  const [step, setStep] = useState<SignInStep>("credentials");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [needsPassword, setNeedsPassword] = useState(false);
+  const [phoneHint, setPhoneHint] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [remaining, restart] = useCountdown();
@@ -111,10 +154,34 @@ export function SignInFlow({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
   const [signedIn, setSignedIn] = useState<Me>();
 
+  function startOver(message?: string) {
+    setStep("credentials");
+    setCode("");
+    setPassword("");
+    setError(message);
+  }
+
   async function startMfaSetup() {
     const result = await api<{ secret: string; otpauth_uri: string }>("/api/auth/mfa-setup", { method: "POST", body: {}, locale });
     const qr = await QRCode.toDataURL(result.data.otpauth_uri, { margin: 1, width: 220 });
     setSetup({ secret: result.data.secret, qr });
+  }
+
+  async function submitCredentials(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    setBusy(true);
+    try {
+      const result = await api<OtpStep>("/api/auth/login", { method: "POST", body: { identifier: identifier.trim(), password }, locale });
+      setPhoneHint(result.data.phone_hint);
+      restart(result.data.resend_available_in ?? 30);
+      setCode("");
+      setStep("code");
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submitCode(e: FormEvent) {
@@ -122,21 +189,15 @@ export function SignInFlow({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
     setError(undefined);
     setBusy(true);
     try {
-      const result = await api<{ status: string; me?: Me }>("/api/auth/login", {
-        method: "POST",
-        body: { phone, code, ...(needsPassword ? { password } : {}) },
-        locale,
-      });
+      const result = await api<{ status: string; me?: Me }>("/api/auth/login-verify", { method: "POST", body: { code }, locale });
       if (result.data.status === "signed_in" && result.data.me) onSignedIn(result.data.me);
       else if (result.data.status === "mfa_setup_required") {
         await startMfaSetup();
         setStep("mfa-setup");
       } else if (result.data.status === "mfa_required") setStep("mfa-verify");
     } catch (err) {
-      if (err instanceof ApiError && err.code === "password_required") {
-        setNeedsPassword(true);
-        setError(t("auth.passwordHint"));
-      } else setError(errorMessage(err));
+      if (err instanceof ApiError && err.code === "login_challenge_invalid") startOver(errorMessage(err));
+      else setError(errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -156,34 +217,34 @@ export function SignInFlow({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
         setStep("recovery");
       } else onSignedIn(result.data.me);
     } catch (err) {
-      if (err instanceof ApiError && err.code === "mfa_challenge_invalid") {
-        setStep("phone");
-        setCode("");
-      }
-      setError(errorMessage(err));
+      if (err instanceof ApiError && err.code === "mfa_challenge_invalid") startOver(errorMessage(err));
+      else setError(errorMessage(err));
     } finally {
       setBusy(false);
     }
   }
 
-  if (step === "phone") {
+  if (step === "credentials") {
     return (
-      <div className="space-y-5">
+      <form onSubmit={submitCredentials} noValidate className="space-y-5">
         <div>
           <h1 className="text-2xl font-semibold">{t("auth.signInTitle")}</h1>
           <p className="mt-1 text-muted">{t("auth.signInSubtitle")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
-        <PhoneForm
-          purpose="login"
-          onSent={(p, wait) => {
-            setPhone(p);
-            restart(wait);
-            setError(undefined);
-            setStep("code");
-          }}
-        />
-      </div>
+        <FormField label={t("auth.identifierLabel")} hint={t("auth.identifierHint")}>
+          <Input autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required autoFocus />
+        </FormField>
+        <FormField label={t("auth.passwordLabel")}>
+          <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </FormField>
+        <Button type="submit" block loading={busy} disabled={!identifier.trim() || !password}>
+          {t("auth.continue")}
+        </Button>
+        <p className="text-center">
+          <a href={forgotPasswordHref}>{t("auth.forgotPassword")}</a>
+        </p>
+      </form>
     );
   }
 
@@ -191,22 +252,29 @@ export function SignInFlow({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
     return (
       <form onSubmit={submitCode} noValidate className="space-y-5">
         <h1 className="text-2xl font-semibold">{t("auth.codeLabel")}</h1>
-        {error && <Alert tone={needsPassword && !password ? "info" : "danger"}>{error}</Alert>}
-        <FormField label={t("auth.codeLabel")} hint={t("auth.codeHint", { phone: maskPhone(phone) })}>
+        {error && <Alert tone="danger">{error}</Alert>}
+        <FormField label={t("auth.codeLabel")} hint={t("auth.codeHint", { phone: phoneHint })}>
           <OTPInput value={code} onChange={(e) => setCode(e.target.value)} autoFocus required />
         </FormField>
-        {needsPassword && (
-          <FormField label={t("auth.passwordLabel")}>
-            <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </FormField>
-        )}
-        <Button type="submit" block loading={busy} disabled={code.length !== 6 || (needsPassword && !password)}>
+        <Button type="submit" block loading={busy} disabled={code.length !== 6}>
           {t("common.signIn")}
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ResendButton phone={phone} purpose="login" remaining={remaining} restart={restart} />
-          <Button variant="ghost" onClick={() => { setStep("phone"); setCode(""); setError(undefined); }}>
-            {t("auth.changeNumber")}
+          <ResendButton
+            remaining={remaining}
+            restart={restart}
+            send={async () => {
+              try {
+                const result = await api<OtpStep>("/api/auth/login-resend", { method: "POST", body: {}, locale });
+                return result.data.resend_available_in ?? 30;
+              } catch (err) {
+                if (err instanceof ApiError && err.code === "login_challenge_invalid") startOver(errorMessage(err));
+                throw err;
+              }
+            }}
+          />
+          <Button variant="ghost" onClick={() => startOver()}>
+            {t("auth.startOver")}
           </Button>
         </div>
       </form>
@@ -261,6 +329,134 @@ export function SignInFlow({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
   );
 }
 
+/**
+ * Account recovery: one code by SMS to the registered mobile AND one by email, plus a new password.
+ * Every session is signed out afterwards; signing in again still needs the password and a mobile OTP.
+ */
+export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
+  const { t, locale } = useI18n();
+  const errorMessage = useErrorMessage();
+  const [step, setStep] = useState<"identifier" | "codes" | "done">("identifier");
+  const [identifier, setIdentifier] = useState("");
+  const [smsCode, setSmsCode] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string>();
+  const [passwordError, setPasswordError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [remaining, restart] = useCountdown();
+
+  async function requestCodes(): Promise<number> {
+    const result = await api<{ resend_available_in?: number }>("/api/auth/password-reset-request", {
+      method: "POST",
+      body: { identifier: identifier.trim() },
+      locale,
+    });
+    return result.data?.resend_available_in ?? 60;
+  }
+
+  async function submitIdentifier(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    setBusy(true);
+    try {
+      restart(await requestCodes());
+      setStep("codes");
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitReset(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    setPasswordError(undefined);
+    setBusy(true);
+    try {
+      await api("/api/auth/password-reset", {
+        method: "POST",
+        body: { identifier: identifier.trim(), sms_code: smsCode, email_code: emailCode, new_password: password },
+        locale,
+      });
+      setStep("done");
+    } catch (err) {
+      const field = err instanceof ApiError ? (err.field("new_password") ?? err.field("password")) : undefined;
+      if (field) setPasswordError(field);
+      else setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (step === "done") {
+    return (
+      <div className="space-y-5">
+        <h1 className="text-2xl font-semibold">{t("auth.resetTitle")}</h1>
+        <Alert tone="success">{t("auth.resetDone")}</Alert>
+        <a href={signInHref} className="block text-center">{t("auth.backToSignIn")}</a>
+      </div>
+    );
+  }
+
+  if (step === "identifier") {
+    return (
+      <form onSubmit={submitIdentifier} noValidate className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-semibold">{t("auth.resetTitle")}</h1>
+          <p className="mt-1 text-muted">{t("auth.resetIntro")}</p>
+        </div>
+        {error && <Alert tone="danger">{error}</Alert>}
+        <FormField label={t("auth.identifierLabel")} hint={t("auth.identifierHint")}>
+          <Input autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required autoFocus />
+        </FormField>
+        <Button type="submit" block loading={busy} disabled={!identifier.trim()}>{t("auth.resetSendCodes")}</Button>
+        <a href={signInHref} className="block text-center">{t("auth.backToSignIn")}</a>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={submitReset} noValidate className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-semibold">{t("auth.resetTitle")}</h1>
+        <p className="mt-1 text-muted">{t("auth.resetCodesIntro")}</p>
+      </div>
+      {error && <Alert tone="danger">{error}</Alert>}
+      <FormField label={t("auth.smsCodeLabel")}>
+        <OTPInput value={smsCode} onChange={(e) => setSmsCode(e.target.value)} autoFocus />
+      </FormField>
+      <FormField label={t("auth.emailCodeLabel")}>
+        <OTPInput value={emailCode} onChange={(e) => setEmailCode(e.target.value)} />
+      </FormField>
+      <PasswordPair
+        label={t("auth.newPassword")}
+        password={password}
+        confirm={confirm}
+        onPassword={setPassword}
+        onConfirm={setConfirm}
+        error={passwordError}
+      />
+      <Button
+        type="submit"
+        block
+        loading={busy}
+        disabled={smsCode.length !== 6 || emailCode.length !== 6 || !password || password !== confirm}
+      >
+        {t("auth.resetSubmit")}
+      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ResendButton remaining={remaining} restart={restart} send={requestCodes} label={t("auth.resendCodes")} />
+        <Button variant="ghost" onClick={() => { setStep("identifier"); setSmsCode(""); setEmailCode(""); }}>
+          {t("auth.startOver")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 type RegisterStep = "phone" | "code" | "details";
 
 export function RegisterFlow({
@@ -290,6 +486,7 @@ export function RegisterFlow({
     account_type: accountTypes[0] as AccountType,
     preferred_language: locale,
     password: "",
+    confirm: "",
     adult: false,
     terms: false,
   });
@@ -324,7 +521,7 @@ export function RegisterFlow({
           preferred_language: form.preferred_language,
           is_adult_confirmed: form.adult,
           terms_version: config.data?.terms_version,
-          ...(form.password ? { password: form.password } : {}),
+          password: form.password,
         },
         locale,
       });
@@ -353,7 +550,7 @@ export function RegisterFlow({
           <p className="mt-1 text-muted">{t("auth.registerSubtitle")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
-        <PhoneForm purpose="register" onSent={(p, wait) => { setPhone(p); restart(wait); setError(undefined); setStep("code"); }} />
+        <PhoneForm onSent={(p, wait) => { setPhone(p); restart(wait); setError(undefined); setStep("code"); }} />
       </div>
     );
   }
@@ -368,14 +565,20 @@ export function RegisterFlow({
         </FormField>
         <Button type="submit" block loading={busy} disabled={code.length !== 6}>{t("auth.verify")}</Button>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ResendButton phone={phone} purpose="register" remaining={remaining} restart={restart} />
+          <ResendButton
+            remaining={remaining}
+            restart={restart}
+            send={async () => {
+              const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", { method: "POST", body: { phone }, locale });
+              return result.data.resend_available_in ?? 30;
+            }}
+          />
           <Button variant="ghost" onClick={() => { setStep("phone"); setCode(""); }}>{t("auth.changeNumber")}</Button>
         </div>
       </form>
     );
   }
 
-  const passwordAllowed = config.data && config.data.password_mode !== "disabled";
   return (
     <form onSubmit={register} noValidate className="space-y-5">
       <div>
@@ -411,11 +614,14 @@ export function RegisterFlow({
           <option value="ml">മലയാളം</option>
         </Select>
       </FormField>
-      {passwordAllowed && (
-        <FormField label={t("auth.passwordLabel")} optionalLabel={t("common.optional")} hint={t("account.passwordRules")} error={fieldErrors.password}>
-          <Input type="password" autoComplete="new-password" value={form.password} onChange={(e) => set("password", e.target.value)} />
-        </FormField>
-      )}
+      <PasswordPair
+        label={t("auth.createPassword")}
+        password={form.password}
+        confirm={form.confirm}
+        onPassword={(v) => set("password", v)}
+        onConfirm={(v) => set("confirm", v)}
+        error={fieldErrors.password}
+      />
       <Checkbox label={t("auth.adultConfirm")} checked={form.adult} onChange={(e) => set("adult", e.target.checked)} />
       {fieldErrors.is_adult_confirmed && <p className="text-sm text-danger" role="alert">{fieldErrors.is_adult_confirmed}</p>}
       <Checkbox
@@ -430,7 +636,9 @@ export function RegisterFlow({
         onChange={(e) => set("terms", e.target.checked)}
       />
       {fieldErrors.terms_version && <p className="text-sm text-danger" role="alert">{fieldErrors.terms_version}</p>}
-      <Button type="submit" block loading={busy} disabled={!form.full_name || !form.email || !form.adult || !form.terms || !config.data}>
+      <Button type="submit" block loading={busy} disabled={
+          !form.full_name || !form.email || !form.password || form.password !== form.confirm || !form.adult || !form.terms || !config.data
+        }>
         {t("auth.createAccount")}
       </Button>
     </form>

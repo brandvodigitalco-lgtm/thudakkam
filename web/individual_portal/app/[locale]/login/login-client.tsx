@@ -16,6 +16,7 @@ function Inner() {
   return (
     <AuthLayout homeHref={`/${locale}`}>
       <SignInFlow
+        forgotPasswordHref={`/${locale}/forgot-password`}
         onSignedIn={() => {
           router.replace(safeNext(next, locale));
           router.refresh();
