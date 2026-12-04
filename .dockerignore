@@ -1,0 +1,17 @@
+# Keep secrets, VCS data and host build output out of every image build context.
+.env
+.env.*
+!.env.example
+.git
+.github
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+mobile_app
+documentation
+tests
+dump.rdb

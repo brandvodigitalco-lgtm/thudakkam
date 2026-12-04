@@ -15,6 +15,8 @@ x-backend: &backend
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
     DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+    # The web apps' server routes (BFF) are one proxy hop in front of the backend.
+    NUM_PROXIES: "1"
   volumes:
     - ./backend:/app
   depends_on:
@@ -28,9 +30,10 @@ x-web: &web
     context: .
     dockerfile: infrastructure/docker/web.Dockerfile
   profiles: ["web"]
+  env_file: .env
   environment:
     BACKEND_URL: http://backend:8000
-  env_file: .env
+    PORT: "3000"  # every app listens on 3000 inside its container; host ports differ below
   depends_on:
     - backend
 

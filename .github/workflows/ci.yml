@@ -115,3 +115,49 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+
+  docker-stack:
+    name: Docker Compose stack (build and start from .env.example)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create .env from the template with throwaway secrets
+        run: |
+          cp .env.example .env
+          python3 - <<'PY'
+          import base64, os, re, secrets
+          text = open(".env").read()
+          for key in ("DJANGO_SECRET_KEY", "OTP_HMAC_KEY", "JWT_SIGNING_KEY"):
+              text = re.sub(rf"^{key}=change-me", f"{key}={secrets.token_urlsafe(50)}", text, flags=re.M)
+          fernet = base64.urlsafe_b64encode(os.urandom(32)).decode()
+          text = re.sub(r"^FIELD_ENCRYPTION_KEY=change-me", f"FIELD_ENCRYPTION_KEY={fernet}", text, flags=re.M)
+          assert "change-me" not in text
+          open(".env", "w").write(text)
+          PY
+      - name: Build images
+        run: docker compose --profile web build
+      - name: Start the stack
+        run: docker compose --profile web up -d
+      - name: Wait for the backend and all four web apps
+        run: |
+          for url in http://localhost:8000/readyz http://localhost:3000/en http://localhost:3001/en/login \
+                     http://localhost:3002/en/login http://localhost:3003/en/login; do
+            for attempt in $(seq 1 60); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
+              [ "$code" = "200" ] && break
+              sleep 3
+            done
+            echo "$url -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
+      - name: Seed synthetic users and check sign-in config through a web app
+        run: |
+          docker compose exec -T backend python manage.py seed_dev_data
+          curl -sf http://localhost:3001/api/auth/config | grep -q '"allowed_phone_regions"'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --profile web logs --no-color --tail=200
+      - name: Stop
+        if: always()
+        run: docker compose --profile web down -v
