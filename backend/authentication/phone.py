@@ -28,3 +28,11 @@ def normalize_phone(raw: str, *, enforce_allowed_regions: bool = True) -> str:
     ):
         raise AppError(_("Enter a valid mobile number."), code="phone_invalid")
     return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
+
+
+def try_normalize_phone(raw: str) -> str | None:
+    """Like normalize_phone but returns None instead of raising (used for sign-in identifiers)."""
+    try:
+        return normalize_phone(raw)
+    except AppError:
+        return None

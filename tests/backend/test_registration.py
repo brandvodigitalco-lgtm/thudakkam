@@ -1,11 +1,12 @@
-"""Registration: mobile OTP first, then account details (D-1, D-15, D-16)."""
+"""Registration: mobile OTP first, then account details with a mandatory password (D-1, D-15, D-16)."""
 
 import pytest
+from rest_framework.test import APIClient as APIClientFresh
 
-from authentication.models import User
+from authentication.models import User, UserSession
 from core.models import AuditLog as CoreAuditLog
 
-from .conftest import last_code, make_user, next_phone
+from .conftest import TEST_PASSWORD, last_code, make_user, next_phone, sign_in
 
 TERMS = "2026-12-01"
 
@@ -30,6 +31,7 @@ def register(api, token, **overrides):
         "preferred_language": "ml",
         "is_adult_confirmed": True,
         "terms_version": TERMS,
+        "password": TEST_PASSWORD,
         **overrides,
     }
     return api.post("/api/v1/auth/register/", body, format="json")
@@ -45,11 +47,15 @@ def test_full_registration_flow(api):
     assert user.email == "anu.mixed@example.test"  # normalised, unique case-insensitively
     assert user.phone_verified_at and user.is_adult_confirmed_at
     assert user.terms_version_accepted == TERMS
-    assert not user.has_usable_password()  # password is optional and off by default
+    assert user.has_usable_password() and user.check_password(TEST_PASSWORD)
     assert body["data"]["user"]["roles"] == ["candidate"]
     assert body["data"]["user"]["workspaces"] == ["candidate"]
     assert set(body["data"]["tokens"]) >= {"access", "refresh", "session_id"}
     assert CoreAuditLog.objects.filter(action="auth.register", target_id=str(user.id)).exists()
+    session = UserSession.objects.get(id=body["data"]["tokens"]["session_id"])
+    assert sorted(session.amr) == ["otp", "pwd"]
+    # The new account can sign in with its email, password and mobile OTP.
+    assert sign_in(APIClientFresh(), user, identifier=user.email).status_code == 200
 
 
 @pytest.mark.parametrize("account_type,workspace", [("guardian", "guardian"), ("broker_owner", "broker")])
@@ -118,20 +124,33 @@ def test_duplicate_phone(api):
     assert res.json()["error"]["code"] == "phone_taken"
 
 
-def test_password_rejected_when_password_mode_disabled(api):
-    res = register(api, verify_phone(api, next_phone()), password="A-strong-pass-2026")
+@pytest.mark.parametrize("password", [None, ""])
+def test_password_is_mandatory(api, password):
+    phone = next_phone()
+    token = verify_phone(api, phone)
+    overrides = {"password": password} if password is not None else {}
+    body = {
+        "verification_token": token,
+        "full_name": "Anu Test",
+        "email": "no-password@example.test",
+        "account_type": "candidate",
+        "is_adult_confirmed": True,
+        "terms_version": TERMS,
+        **overrides,
+    }
+    res = api.post("/api/v1/auth/register/", body, format="json")
     assert res.status_code == 400
     assert "password" in res.json()["error"]["details"]
+    assert not User.objects.filter(phone=phone).exists()
 
 
-def test_password_accepted_when_optional(api):
-    from core import platform_settings as ps
-
-    ps.set_value("auth.password_mode", "optional")
+@pytest.mark.parametrize("weak", ["short1", "password123", "1234567890123", "anu.test.example"])
+def test_weak_passwords_are_rejected(api, weak):
     phone = next_phone()
-    res = register(api, verify_phone(api, phone), password="A-strong-pass-2026")
-    assert res.status_code == 201
-    assert User.objects.get(phone=phone).has_usable_password()
+    res = register(api, verify_phone(api, phone), password=weak, email="anu.test@example.test")
+    assert res.status_code == 400
+    assert "password" in res.json()["error"]["details"]
+    assert not User.objects.filter(phone=phone).exists()
 
 
 def test_wrong_registration_code_rejected(api):
@@ -143,3 +162,10 @@ def test_wrong_registration_code_rejected(api):
     )
     assert res.status_code == 400
     assert res.json()["error"]["code"] == "otp_invalid"
+
+
+def test_production_settings_hash_passwords_with_argon2():
+    """Tests use a fast hasher; every real environment must use Argon2 first (SECURITY.md)."""
+    from config.settings import base
+
+    assert base.PASSWORD_HASHERS[0].endswith("Argon2PasswordHasher")

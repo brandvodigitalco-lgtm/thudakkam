@@ -8,7 +8,7 @@ from django.utils import timezone
 from authentication.models import User, UserSession
 from core.models import AuditLog
 
-from .conftest import client_for, last_code, make_user, tokens_for
+from .conftest import client_for, make_user, sign_in, tokens_for
 
 
 def bearer(api, access):
@@ -28,7 +28,7 @@ def test_me_returns_profile(candidate_client, candidate):
     assert res.status_code == 200
     data = res.json()["data"]
     assert data["phone"] == candidate.phone
-    assert data["has_password"] is False and data["mfa_enabled"] is False
+    assert data["has_password"] is True and data["mfa_enabled"] is False
 
 
 def test_me_update_cannot_change_phone_or_email(candidate_client, candidate):
@@ -184,14 +184,8 @@ def test_describe_user_agent(user_agent, label):
 def test_session_device_name_falls_back_to_user_agent(api, candidate):
     from authentication.models import UserSession
 
-    phone = candidate.phone
-    api.post("/api/v1/auth/send-otp/", {"phone": phone, "purpose": "login"}, format="json")
-    res = api.post(
-        "/api/v1/auth/login/",
-        {"phone": phone, "code": last_code(phone), "platform": "web"},
-        format="json",
-        HTTP_USER_AGENT="Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
-    )
+    api.credentials(HTTP_USER_AGENT="Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0")
+    res = sign_in(api, candidate, platform="web")
     assert res.status_code == 200
     session = UserSession.objects.get(id=res.json()["data"]["tokens"]["session_id"])
     assert session.device_name == "Firefox on Linux"
@@ -201,13 +195,7 @@ def test_session_device_name_falls_back_to_user_agent(api, candidate):
 def test_explicit_device_name_wins(api, candidate):
     from authentication.models import UserSession
 
-    phone = candidate.phone
-    api.post("/api/v1/auth/send-otp/", {"phone": phone, "purpose": "login"}, format="json")
-    res = api.post(
-        "/api/v1/auth/login/",
-        {"phone": phone, "code": last_code(phone), "device_name": "Anu's Pixel", "platform": "android"},
-        format="json",
-        HTTP_USER_AGENT="Dart/3.6 (dart:io)",
-    )
+    api.credentials(HTTP_USER_AGENT="Dart/3.6 (dart:io)")
+    res = sign_in(api, candidate, device_name="Anu's Pixel", platform="android")
     session = UserSession.objects.get(id=res.json()["data"]["tokens"]["session_id"])
     assert session.device_name == "Anu's Pixel"

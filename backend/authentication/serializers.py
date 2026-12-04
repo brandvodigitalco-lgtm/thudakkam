@@ -4,7 +4,8 @@ from rest_framework import serializers
 from authentication.models import DeviceToken, OTPVerification, User, UserSession
 from authentication.phone import normalize_phone
 
-PUBLIC_OTP_PURPOSES = [OTPVerification.Purpose.REGISTER, OTPVerification.Purpose.LOGIN]
+# Login OTPs are only sent after a correct password (LoginView), never on request (D-16).
+PUBLIC_OTP_PURPOSES = [OTPVerification.Purpose.REGISTER]
 
 
 class PhoneField(serializers.CharField):
@@ -35,17 +36,22 @@ class RegisterSerializer(serializers.Serializer):
     preferred_language = serializers.ChoiceField(choices=User.LanguageChoice.choices, default="en")
     is_adult_confirmed = serializers.BooleanField()
     terms_version = serializers.CharField(max_length=20)
-    password = serializers.CharField(
-        max_length=128, required=False, allow_blank=True, write_only=True, style={"input_type": "password"}
-    )
+    password = serializers.CharField(max_length=128, write_only=True, style={"input_type": "password"})
     device_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
     platform = serializers.ChoiceField(choices=["android", "ios", "web"], required=False)
 
 
 class LoginSerializer(serializers.Serializer):
-    phone = PhoneField()
+    identifier = serializers.CharField(max_length=254, help_text="Registered mobile number or email address")
+    password = serializers.CharField(max_length=128, write_only=True, style={"input_type": "password"})
+
+
+class LoginChallengeSerializer(serializers.Serializer):
+    challenge = serializers.CharField(max_length=1000)
+
+
+class LoginVerifySerializer(LoginChallengeSerializer):
     code = serializers.CharField(max_length=6, min_length=6)
-    password = serializers.CharField(max_length=128, required=False, allow_blank=True, write_only=True)
     device_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
     platform = serializers.ChoiceField(choices=["android", "ios", "web"], required=False)
 
@@ -150,12 +156,24 @@ class StepUpSerializer(serializers.Serializer):
     code = serializers.CharField(max_length=6, min_length=6, help_text="OTP sent with purpose=step_up")
 
 
-class PasswordSetSerializer(StepUpSerializer):
-    password = serializers.CharField(max_length=128, write_only=True)
+class PasswordChangeSerializer(StepUpSerializer):
+    current_password = serializers.CharField(max_length=128, write_only=True)
+    new_password = serializers.CharField(max_length=128, write_only=True)
 
 
 class EmailChangeSerializer(StepUpSerializer):
     email = serializers.EmailField(max_length=254)
+    current_password = serializers.CharField(max_length=128, write_only=True)
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    identifier = serializers.CharField(max_length=254, help_text="Registered mobile number or email address")
+
+
+class PasswordResetSerializer(PasswordResetRequestSerializer):
+    sms_code = serializers.CharField(max_length=6, min_length=6)
+    email_code = serializers.CharField(max_length=6, min_length=6)
+    new_password = serializers.CharField(max_length=128, write_only=True)
 
 
 class DeviceTokenSerializer(serializers.ModelSerializer):

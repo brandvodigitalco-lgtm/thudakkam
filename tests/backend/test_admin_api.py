@@ -191,7 +191,8 @@ def test_cms_versions_and_publish():
 def test_settings_read_and_validated_update(super_admin):
     _a, client = super_admin
     data = client.get("/api/v1/admin/settings/").json()["data"]
-    assert data["values"]["auth.password_mode"] == "disabled"
+    assert data["values"]["i18n.default_language"] == "en"
+    assert "auth.password_mode" not in data["values"]  # retired: passwords are mandatory (D-16)
 
     no_reason = client.patch(
         "/api/v1/admin/settings/", {"values": {"auth.otp_ttl_seconds": 240}}, format="json"
@@ -200,22 +201,22 @@ def test_settings_read_and_validated_update(super_admin):
 
     bad = client.patch(
         "/api/v1/admin/settings/",
-        {"values": {"auth.password_mode": "always", "auth.otp_ttl_seconds": "x", "nope": 1}, **REASON},
+        {"values": {"i18n.default_language": "fr", "auth.otp_ttl_seconds": "x", "nope": 1}, **REASON},
         format="json",
     )
     assert bad.status_code == 400
     assert set(bad.json()["error"]["details"]["values"]) == {
-        "auth.password_mode",
+        "i18n.default_language",
         "auth.otp_ttl_seconds",
         "nope",
     }
 
     good = client.patch(
-        "/api/v1/admin/settings/", {"values": {"auth.password_mode": "optional"}, **REASON}, format="json"
+        "/api/v1/admin/settings/", {"values": {"i18n.default_language": "ml"}, **REASON}, format="json"
     )
-    assert good.status_code == 200 and ps.get("auth.password_mode") == "optional"
+    assert good.status_code == 200 and ps.get("i18n.default_language") == "ml"
     log = AuditLog.objects.get(action="admin.setting_updated")
-    assert log.before == {"value": "disabled"} and log.after == {"value": "optional"}
+    assert log.before == {"value": "en"} and log.after == {"value": "ml"}
 
 
 def test_settings_super_admin_only():

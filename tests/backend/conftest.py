@@ -18,6 +18,8 @@ from authentication.services import grant_role
 from notifications.providers import ConsoleSMSProvider
 
 _phone_seq = count(1)
+# Synthetic password for test accounts (D-16: every account has one). Not used anywhere else.
+TEST_PASSWORD = "Synthetic-test-pass-2026"  # noqa: S105
 LOCALE_DIR = Path(__file__).resolve().parents[2] / "backend" / "locale"
 
 
@@ -55,7 +57,10 @@ def last_code(phone: str) -> str:
     raise AssertionError(f"No SMS sent to {phone}")
 
 
-def make_user(*roles: str, phone: str | None = None, email: str | None = None, password: str | None = None):
+def make_user(
+    *roles: str, phone: str | None = None, email: str | None = None, password: str | None = TEST_PASSWORD
+):
+    """A synthetic, active user. password=None creates a legacy account without a password."""
     phone = phone or next_phone()
     now = timezone.now()
     user = User.objects.create_user(
@@ -76,12 +81,29 @@ def make_user(*roles: str, phone: str | None = None, email: str | None = None, p
     return user
 
 
-def tokens_for(user, amr=("otp",)) -> dict:
+def start_sign_in(api, identifier: str, password: str = TEST_PASSWORD):
+    """Sign-in step 1 (identifier + password)."""
+    return api.post("/api/v1/auth/login/", {"identifier": identifier, "password": password}, format="json")
+
+
+def sign_in(api, user, *, password: str = TEST_PASSWORD, identifier: str | None = None, **extra):
+    """Both sign-in steps: password, then the mobile OTP that step 1 sent. Returns the step 2 response."""
+    first = start_sign_in(api, identifier or user.phone, password)
+    assert first.status_code == 200, first.json()
+    challenge = first.json()["data"]["challenge"]
+    return api.post(
+        "/api/v1/auth/login/verify/",
+        {"challenge": challenge, "code": last_code(user.phone), **extra},
+        format="json",
+    )
+
+
+def tokens_for(user, amr=("pwd", "otp")) -> dict:
     session = tokens.start_session(user, list(amr))
     return tokens.issue_tokens(user, session)
 
 
-def client_for(user, amr=("otp",)) -> APIClient:
+def client_for(user, amr=("pwd", "otp")) -> APIClient:
     client = APIClient()
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens_for(user, amr)['access']}")
     return client
@@ -105,7 +127,7 @@ def candidate_client(candidate):
 
 def admin_client(*roles: str) -> tuple[User, APIClient]:
     user = make_user(*roles)
-    return user, client_for(user, amr=("otp", "mfa", "totp"))
+    return user, client_for(user, amr=("pwd", "otp", "mfa", "totp"))
 
 
 @pytest.fixture

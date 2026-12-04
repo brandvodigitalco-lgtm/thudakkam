@@ -6,19 +6,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 06:04+0000\n"
+"POT-Creation-Date: 2026-12-04 07:59+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
-"Language: ml\n"
 "Language-Team: Malayalam (draft — pending native-speaker review)\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: ml\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: authentication/admin_api.py:81 authentication/views.py:279 authentication/views.py:376
-#: core/admin_api.py:141 core/admin_api.py:184 core/admin_api.py:349 core/exceptions.py:67
+#: authentication/admin_api.py:81 authentication/views.py:333
+#: authentication/views.py:458 core/admin_api.py:141 core/admin_api.py:184
+#: core/admin_api.py:349 core/exceptions.py:67
 msgid "Not found."
 msgstr "കണ്ടെത്താനായില്ല."
 
@@ -102,7 +103,8 @@ msgstr "വളരെയധികം വെരിഫിക്കേഷൻ കോ�
 msgid "Please wait before requesting another code."
 msgstr "മറ്റൊരു കോഡ് അഭ്യർത്ഥിക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക."
 
-#: authentication/otp.py:129 authentication/otp.py:147 authentication/services.py:183
+#: authentication/otp.py:129 authentication/otp.py:147
+#: authentication/services.py:318
 msgid "The verification code is incorrect or has expired."
 msgstr "വെരിഫിക്കേഷൻ കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു."
 
@@ -118,7 +120,8 @@ msgstr "വളരെയധികം തെറ്റായ ശ്രമങ്ങ�
 msgid "Authenticator verification is required."
 msgstr "ഓതന്റിക്കേറ്റർ വെരിഫിക്കേഷൻ ആവശ്യമാണ്."
 
-#: authentication/phone.py:16 authentication/phone.py:18 authentication/phone.py:29
+#: authentication/phone.py:16 authentication/phone.py:18
+#: authentication/phone.py:29
 msgid "Enter a valid mobile number."
 msgstr "സാധുവായ മൊബൈൽ നമ്പർ നൽകുക."
 
@@ -126,131 +129,150 @@ msgstr "സാധുവായ മൊബൈൽ നമ്പർ നൽകുക."
 msgid "Mobile numbers from this country are not supported yet."
 msgstr "ഈ രാജ്യത്തെ മൊബൈൽ നമ്പറുകൾ ഇപ്പോൾ പിന്തുണയ്ക്കുന്നില്ല."
 
-#: authentication/serializers.py:61
+#: authentication/serializers.py:69
 msgid "Enter the code from your authenticator app."
 msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പിലെ കോഡ് നൽകുക."
 
-#: authentication/services.py:41
+#: authentication/services.py:54
 msgid "Your verification has expired. Please verify your mobile number again."
 msgstr "നിങ്ങളുടെ വെരിഫിക്കേഷൻ കാലഹരണപ്പെട്ടു. ദയവായി മൊബൈൽ നമ്പർ വീണ്ടും സ്ഥിരീകരിക്കുക."
 
-#: authentication/services.py:118
+#: authentication/services.py:115
 msgid "Choose a valid account type."
 msgstr "സാധുവായ അക്കൗണ്ട് തരം തിരഞ്ഞെടുക്കുക."
 
-#: authentication/services.py:120
+#: authentication/services.py:117
 msgid "You must be 18 or older to use THUDAKKAM."
 msgstr "THUDAKKAM ഉപയോഗിക്കാൻ നിങ്ങൾക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ആയിരിക്കണം."
 
-#: authentication/services.py:122
+#: authentication/services.py:119
 msgid "Please accept the current terms and privacy policy."
 msgstr "ദയവായി നിലവിലെ നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുക."
 
-#: authentication/services.py:124 authentication/views.py:296
-msgid "Password sign-in is not enabled."
-msgstr "പാസ്‌വേഡ് സൈൻ ഇൻ പ്രവർത്തനക്ഷമമല്ല."
+#: authentication/services.py:121
+#
+msgid "Create a password for your account."
+msgstr "നിങ്ങളുടെ അക്കൗണ്ടിനായി ഒരു പാസ്‌വേഡ് സൃഷ്ടിക്കുക."
 
-#: authentication/services.py:130
+#: authentication/services.py:127
 msgid "This mobile number is already registered. Please sign in."
 msgstr "ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. ദയവായി സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/services.py:132 authentication/views.py:330
+#: authentication/services.py:129 authentication/views.py:410
 msgid "This email address is already registered."
 msgstr "ഈ ഇമെയിൽ വിലാസം ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
 
-#: authentication/services.py:153
+#: authentication/services.py:147
 msgid "This mobile number or email is already registered."
 msgstr "ഈ മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
 
-#: authentication/services.py:190
+#: authentication/services.py:183
+#
+msgid "The mobile number or email, or the password, is incorrect."
+msgstr "മൊബൈൽ നമ്പർ/ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്."
+
+#: authentication/services.py:189
 msgid "Too many failed attempts. Please try again later."
 msgstr "വളരെയധികം പരാജയപ്പെട്ട ശ്രമങ്ങൾ. ദയവായി പിന്നീട് ശ്രമിക്കുക."
 
-#: authentication/services.py:193
+#: authentication/services.py:204
+#
+msgid "Your sign-in has expired. Please enter your password again."
+msgstr "സൈൻ ഇൻ സമയം കഴിഞ്ഞു. ദയവായി പാസ്‌വേഡ് വീണ്ടും നൽകുക."
+
+#: authentication/services.py:236 authentication/services.py:248
+#: authentication/views.py:184
 msgid "This account is not active. Contact support for help."
 msgstr "ഈ അക്കൗണ്ട് സജീവമല്ല. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
-#: authentication/services.py:197
-msgid "Enter your password to continue."
-msgstr "തുടരാൻ നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക."
+#: authentication/services.py:285 authentication/views.py:412
+#
+msgid "Your current password is incorrect."
+msgstr "നിങ്ങളുടെ നിലവിലെ പാസ്‌വേഡ് തെറ്റാണ്."
 
-#: authentication/services.py:201
-msgid "The mobile number, code or password is incorrect."
-msgstr "മൊബൈൽ നമ്പർ, കോഡ് അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്."
-
-#: authentication/tokens.py:73 authentication/tokens.py:94
+#: authentication/tokens.py:78 authentication/tokens.py:99
 msgid "Your session has expired. Please sign in again."
 msgstr "നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു. ദയവായി വീണ്ടും സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/views.py:72
+#: authentication/views.py:75
 msgid "Please sign in first."
 msgstr "ദയവായി ആദ്യം സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/views.py:77 authentication/views.py:97
+#: authentication/views.py:80 authentication/views.py:87
 msgid "A verification code has been sent to your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
 
-#: authentication/views.py:82
+#: authentication/views.py:85
 msgid "Enter your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പർ നൽകുക."
 
-#: authentication/views.py:89 authentication/views.py:93
-msgid "If this number is registered, a verification code has been sent."
-msgstr "ഈ നമ്പർ രജിസ്റ്റർ ചെയ്തിട്ടുണ്ടെങ്കിൽ, ഒരു വെരിഫിക്കേഷൻ കോഡ് അയച്ചിട്ടുണ്ട്."
-
-#: authentication/views.py:116
+#: authentication/views.py:106
 msgid "Mobile number verified."
 msgstr "മൊബൈൽ നമ്പർ സ്ഥിരീകരിച്ചു."
 
-#: authentication/views.py:131
+#: authentication/views.py:121
 msgid "Your account has been created."
 msgstr "നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിച്ചു."
 
-#: authentication/views.py:154
+#: authentication/views.py:168
+#
+msgid "Enter the verification code sent to your mobile number."
+msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പറിലേക്ക് അയച്ച വെരിഫിക്കേഷൻ കോഡ് നൽകുക."
+
+#: authentication/views.py:186
+#
+msgid "A new verification code has been sent."
+msgstr "പുതിയ വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
+
+#: authentication/views.py:208
 msgid "Verify with your authenticator app to continue."
 msgstr "തുടരാൻ നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുക."
 
-#: authentication/views.py:155 authentication/views.py:203
+#: authentication/views.py:209 authentication/views.py:257
 msgid "Signed in successfully."
 msgstr "വിജയകരമായി സൈൻ ഇൻ ചെയ്തു."
 
-#: authentication/views.py:167
+#: authentication/views.py:221
 msgid "Scan the QR code with your authenticator app."
 msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് QR കോഡ് സ്കാൻ ചെയ്യുക."
 
-#: authentication/views.py:186
+#: authentication/views.py:240
 msgid "Authenticator set up. Store your recovery codes safely."
 msgstr "ഓതന്റിക്കേറ്റർ സജ്ജീകരിച്ചു. നിങ്ങളുടെ റിക്കവറി കോഡുകൾ സുരക്ഷിതമായി സൂക്ഷിക്കുക."
 
-#: authentication/views.py:227
+#: authentication/views.py:281
 msgid "Signed out."
 msgstr "സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:242
+#: authentication/views.py:296
 msgid "Signed out of all devices."
 msgstr "എല്ലാ ഉപകരണങ്ങളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:257
+#: authentication/views.py:311
 msgid "Your details have been updated."
 msgstr "നിങ്ങളുടെ വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു."
 
-#: authentication/views.py:281
+#: authentication/views.py:335
 msgid "The session has been signed out."
 msgstr "സെഷൻ സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:305
-msgid "Your password has been saved."
-msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് സേവ് ചെയ്തു."
+#: authentication/views.py:363
+#
+msgid "Your password has been changed. Other devices have been signed out."
+msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് മാറ്റി. മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:313
-msgid "A password is required for your account type."
-msgstr "നിങ്ങളുടെ അക്കൗണ്ട് തരത്തിന് പാസ്‌വേഡ് ആവശ്യമാണ്."
+#: authentication/views.py:383
+msgid ""
+"If an account matches, we have sent one code to its mobile number and "
+"another to its email."
+msgstr "ഒരു അക്കൗണ്ട് പൊരുത്തപ്പെടുന്നുവെങ്കിൽ, അതിന്റെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു കോഡും ഇമെയിലിലേക്ക് മറ്റൊരു കോഡും അയച്ചിട്ടുണ്ട്."
 
-#: authentication/views.py:318
-msgid "Your password has been removed."
-msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് നീക്കം ചെയ്തു."
+#: authentication/views.py:398
+#
+msgid "Your password has been reset. Please sign in with your new password."
+msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് പുനഃസജ്ജമാക്കി. പുതിയ പാസ്‌വേഡ് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/views.py:345
+#: authentication/views.py:427
 msgid "Your email address has been updated."
 msgstr "നിങ്ങളുടെ ഇമെയിൽ വിലാസം അപ്ഡേറ്റ് ചെയ്തു."
 
@@ -313,11 +335,11 @@ msgstr "പേജ് കണ്ടെത്താനായില്ല."
 #: notifications/templates_registry.py:8
 #, python-brace-format
 msgid ""
-"{code} is your THUDAKKAM verification code. It expires in {minutes} minutes. Do not share it with"
-" anyone."
+"{code} is your THUDAKKAM verification code. It expires in {minutes} minutes. "
+"Do not share it with anyone."
 msgstr ""
-"{code} ആണ് നിങ്ങളുടെ THUDAKKAM വെരിഫിക്കേഷൻ കോഡ്. ഇത് {minutes} മിനിറ്റിനുള്ളിൽ കാലഹരണപ്പെടും. "
-"ആരുമായും പങ്കിടരുത്."
+"{code} ആണ് നിങ്ങളുടെ THUDAKKAM വെരിഫിക്കേഷൻ കോഡ്. ഇത് {minutes} മിനിറ്റിനുള്ളിൽ "
+"കാലഹരണപ്പെടും. ആരുമായും പങ്കിടരുത്."
 
 #: notifications/templates_registry.py:10
 msgid "Welcome to THUDAKKAM"
@@ -333,10 +355,12 @@ msgstr "നിങ്ങളുടെ അക്കൗണ്ടിൽ പുതി�
 
 #: notifications/templates_registry.py:14
 #, python-brace-format
-msgid "Your THUDAKKAM account was signed in on {device}. If this wasn't you, sign out all sessions now."
+msgid ""
+"Your THUDAKKAM account was signed in on {device}. If this wasn't you, sign "
+"out all sessions now."
 msgstr ""
-"{device}-ൽ നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്തു. ഇത് നിങ്ങളല്ലെങ്കിൽ, ഇപ്പോൾ എല്ലാ "
-"സെഷനുകളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്യുക."
+"{device}-ൽ നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്തു. ഇത് നിങ്ങളല്ലെങ്കിൽ, ഇപ്പോൾ "
+"എല്ലാ സെഷനുകളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്യുക."
 
 #: notifications/templates_registry.py:16
 msgid "Password updated"
@@ -360,7 +384,8 @@ msgstr "അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു"
 
 #: notifications/templates_registry.py:21
 msgid "Your THUDAKKAM account has been suspended. Contact support for help."
-msgstr "നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+msgstr ""
+"നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
 #: notifications/templates_registry.py:22
 msgid "Account reactivated"
@@ -369,4 +394,3 @@ msgstr "അക്കൗണ്ട് വീണ്ടും സജീവമാക�
 #: notifications/templates_registry.py:23
 msgid "Your THUDAKKAM account is active again."
 msgstr "നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് വീണ്ടും സജീവമാണ്."
-

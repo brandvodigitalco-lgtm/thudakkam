@@ -2,14 +2,12 @@
 
 from authentication.models import MFADevice, UserSession
 
-from .conftest import last_code, make_user, totp_now
+from .conftest import make_user, sign_in, totp_now
 
 
 def otp_login(api, user):
-    api.post("/api/v1/auth/send-otp/", {"phone": user.phone, "purpose": "login"}, format="json")
-    return api.post(
-        "/api/v1/auth/login/", {"phone": user.phone, "code": last_code(user.phone)}, format="json"
-    )
+    """Password + mobile OTP; privileged accounts then get an authenticator challenge."""
+    return sign_in(api, user)
 
 
 def enrol(api, user):

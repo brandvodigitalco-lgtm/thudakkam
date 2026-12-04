@@ -66,10 +66,11 @@ def revoke_session(session: UserSession, reason: str) -> None:
         session.save(update_fields=["revoked_at", "revoked_reason", "updated_at"])
 
 
-def revoke_all_sessions(user: User, reason: str) -> int:
-    return UserSession.objects.filter(user=user, revoked_at__isnull=True).update(
-        revoked_at=timezone.now(), revoked_reason=reason
-    )
+def revoke_all_sessions(user: User, reason: str, *, keep_session_id=None) -> int:
+    sessions = UserSession.objects.filter(user=user, revoked_at__isnull=True)
+    if keep_session_id is not None:
+        sessions = sessions.exclude(id=keep_session_id)
+    return sessions.update(revoked_at=timezone.now(), revoked_reason=reason)
 
 
 def rotate_refresh(raw: str, request=None) -> dict:

@@ -123,13 +123,12 @@ def test_send_otp_rate_limit_returns_429_with_retry_after(api):
     assert "Retry-After" in res.headers
 
 
-def test_login_otp_does_not_reveal_unregistered_numbers(api, candidate):
-    unknown = next_phone()
-    a = api.post("/api/v1/auth/send-otp/", {"phone": unknown, "purpose": "login"}, format="json")
-    b = api.post("/api/v1/auth/send-otp/", {"phone": candidate.phone, "purpose": "login"}, format="json")
-    assert a.status_code == b.status_code == 200
-    assert a.json()["message"] == b.json()["message"]
-    assert not [m for m in ConsoleSMSProvider.outbox if m["to"] == unknown]
+@pytest.mark.parametrize("purpose", ["login", "password_reset"])
+def test_login_and_reset_otps_cannot_be_requested_directly(api, candidate, purpose):
+    """Login OTPs are sent only after a correct password (D-16); reset codes only via recovery."""
+    res = api.post("/api/v1/auth/send-otp/", {"phone": candidate.phone, "purpose": purpose}, format="json")
+    assert res.status_code == 400
+    assert not [m for m in ConsoleSMSProvider.outbox if m["to"] == candidate.phone]
 
 
 def test_step_up_otp_requires_authentication(api):

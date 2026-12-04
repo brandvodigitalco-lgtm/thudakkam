@@ -14,8 +14,6 @@ CACHE_SECONDS = 60
 DEFAULTS: dict[str, Any] = {
     # Authentication (D-1, D-15, D-16)
     "auth.allowed_phone_regions": ["IN"],
-    "auth.password_mode": "disabled",  # disabled | optional | required_for_roles
-    "auth.password_required_roles": [],
     "auth.require_email_verification": False,
     "auth.otp_ttl_seconds": 300,
     "auth.otp_max_attempts": 5,
@@ -24,6 +22,8 @@ DEFAULTS: dict[str, Any] = {
     "auth.otp_send_limit_per_phone_day": 10,
     "auth.otp_send_limit_per_ip_hour": 10,
     "auth.registration_token_ttl_seconds": 900,
+    # Time to enter the mobile OTP after the password step of sign-in (D-16).
+    "auth.login_challenge_ttl_seconds": 600,
     "auth.max_failed_logins": 5,
     "auth.lockout_minutes": 15,
     "auth.admin_idle_timeout_minutes": 30,
@@ -36,7 +36,7 @@ DEFAULTS: dict[str, Any] = {
 }
 
 ALLOWED_VALUES: dict[str, set] = {
-    "auth.password_mode": {"disabled", "optional", "required_for_roles"},
+    "i18n.default_language": {"en", "ml"},
 }
 
 

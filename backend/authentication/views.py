@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -45,7 +46,8 @@ class AuthConfigView(APIView):
         return ok(
             {
                 "allowed_phone_regions": ps.get("auth.allowed_phone_regions"),
-                "password_mode": ps.get("auth.password_mode"),
+                "password_required": True,
+                "login_identifiers": ["phone", "email"],
                 "email_verification_enabled": ps.get("auth.require_email_verification"),
                 "otp_length": 6,
                 "terms_version": ps.get("auth.terms_version"),
@@ -81,19 +83,6 @@ class SendOTPView(AuthThrottleMixin, APIView):
         phone = ser.validated_data.get("phone")
         if not phone:
             raise AppError(_("Enter your mobile number."), code="validation_error")
-        if purpose == OTPVerification.Purpose.LOGIN:
-            user = User.objects.filter(phone=phone).first()
-            if user is None or not user.is_active:
-                # Same response whether or not the number is registered (prevents enumeration),
-                # but still count it against the send limits.
-                otp._check_send_limits(phone, _ip(request))
-                return ok(meta, _("If this number is registered, a verification code has been sent."))
-            _record, code = otp.issue_otp(phone, purpose, user=user, ip=_ip(request), device=device)
-            return ok(
-                {**meta, **_dev_code(code)},
-                _("If this number is registered, a verification code has been sent."),
-            )
-
         _record, code = otp.issue_otp(phone, purpose, ip=_ip(request), device=device)
         return ok({**meta, **_dev_code(code)}, _("A verification code has been sent to your mobile number."))
 
@@ -134,7 +123,34 @@ class RegisterView(AuthThrottleMixin, APIView):
         )
 
 
+def _otp_meta() -> dict:
+    return {
+        "expires_in": ps.get("auth.otp_ttl_seconds"),
+        "resend_available_in": ps.get("auth.otp_resend_cooldown_seconds"),
+    }
+
+
+def _mask_phone(phone: str) -> str:
+    return f"{phone[:3]} ••••• {phone[-3:]}" if len(phone) > 6 else "•••"
+
+
+def _send_login_otp(request, user: User, challenge: str) -> dict:
+    device = request.META.get("HTTP_X_DEVICE_ID", "")
+    _record, code = otp.issue_otp(
+        user.phone, OTPVerification.Purpose.LOGIN, user=user, ip=_ip(request), device=device
+    )
+    return {
+        "otp_required": True,
+        "challenge": challenge,
+        "phone_hint": _mask_phone(user.phone),
+        **_otp_meta(),
+        **_dev_code(code),
+    }
+
+
 class LoginView(AuthThrottleMixin, APIView):
+    """Sign-in step 1 (D-16): mobile number or email + password. Then a mobile OTP is sent."""
+
     permission_classes = [AllowAny]
     authentication_classes: list = []
 
@@ -142,11 +158,48 @@ class LoginView(AuthThrottleMixin, APIView):
     def post(self, request):
         ser = s.LoginSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
+        user, challenge = services.start_login(
+            identifier=ser.validated_data["identifier"],
+            password=ser.validated_data["password"],
+            request=request,
+        )
+        return ok(
+            _send_login_otp(request, user, challenge),
+            _("Enter the verification code sent to your mobile number."),
+        )
+
+
+class LoginResendView(AuthThrottleMixin, APIView):
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(request=s.LoginChallengeSerializer)
+    def post(self, request):
+        ser = s.LoginChallengeSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        challenge = ser.validated_data["challenge"]
+        user = services.read_login_challenge(challenge)
+        if not user.is_active:
+            raise Forbidden(
+                _("This account is not active. Contact support for help."), code="account_suspended"
+            )
+        return ok(_send_login_otp(request, user, challenge), _("A new verification code has been sent."))
+
+
+class LoginVerifyView(AuthThrottleMixin, APIView):
+    """Sign-in step 2: the mobile OTP. Tokens, or an authenticator challenge for administrators."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(request=s.LoginVerifySerializer)
+    def post(self, request):
+        ser = s.LoginVerifySerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
         data = ser.validated_data
-        result = services.login(
-            phone=data["phone"],
+        result = services.complete_login(
+            challenge=data["challenge"],
             code=data["code"],
-            password=data.get("password", ""),
             request=request,
             device_name=data.get("device_name", ""),
             platform=data.get("platform", ""),
@@ -287,36 +340,62 @@ def _step_up(request, code: str) -> None:
 
 
 class PasswordView(APIView):
-    """Optional password factor (D-16). Only available when auth.password_mode allows it."""
+    """Change the password (D-16: every account has one). Needs the current password and a
+    step-up OTP; every other signed-in device is signed out."""
 
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=s.PasswordSetSerializer)
+    @extend_schema(request=s.PasswordChangeSerializer)
     def post(self, request):
-        if not services.password_allowed():
-            raise Forbidden(_("Password sign-in is not enabled."), code="password_disabled")
-        ser = s.PasswordSetSerializer(data=request.data)
+        ser = s.PasswordChangeSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        services.check_password_policy(ser.validated_data["password"], request.user)
+        services.check_password_policy(ser.validated_data["new_password"], request.user)
         _step_up(request, ser.validated_data["code"])
-        request.user.set_password(ser.validated_data["password"])
-        request.user.save(update_fields=["password", "updated_at"])
-        audit("auth.password_set", actor=request.user, target=request.user, request=request)
+        revoked = services.change_password(
+            request.user,
+            current_password=ser.validated_data["current_password"],
+            new_password=ser.validated_data["new_password"],
+            request=request,
+        )
         notify(request.user, "security", "security.password_changed.title", "security.password_changed.body")
-        return ok(None, _("Your password has been saved."))
+        return ok(
+            {"other_sessions_signed_out": revoked},
+            _("Your password has been changed. Other devices have been signed out."),
+        )
 
-    @extend_schema(request=s.StepUpSerializer)
-    def delete(self, request):
-        ser = s.StepUpSerializer(data=request.data)
+
+class PasswordResetRequestView(AuthThrottleMixin, APIView):
+    """Account recovery step 1: send a code to the registered mobile AND to the email address."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(request=s.PasswordResetRequestSerializer)
+    def post(self, request):
+        ser = s.PasswordResetRequestSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        required_roles = set(ps.get("auth.password_required_roles"))
-        if ps.get("auth.password_mode") == "required_for_roles" and required_roles & request.user.role_codes:
-            raise Forbidden(_("A password is required for your account type."), code="password_required")
-        _step_up(request, ser.validated_data["code"])
-        request.user.set_unusable_password()
-        request.user.save(update_fields=["password", "updated_at"])
-        audit("auth.password_removed", actor=request.user, target=request.user, request=request)
-        return ok(None, _("Your password has been removed."))
+        codes = services.request_password_reset(identifier=ser.validated_data["identifier"], request=request)
+        data = _otp_meta()
+        if codes and settings.ENVIRONMENT == "development" and settings.SMS_PROVIDER == "console":
+            data["dev_codes"] = codes
+        return ok(
+            data,
+            _("If an account matches, we have sent one code to its mobile number and another to its email."),
+        )
+
+
+class PasswordResetView(AuthThrottleMixin, APIView):
+    """Account recovery step 2: both codes + a new password. Signs out every device."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(request=s.PasswordResetSerializer)
+    def post(self, request):
+        ser = s.PasswordResetSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        services.reset_password(request=request, **ser.validated_data)
+        return ok(None, _("Your password has been reset. Please sign in with your new password."))
 
 
 class EmailChangeView(APIView):
@@ -329,6 +408,8 @@ class EmailChangeView(APIView):
         email = ser.validated_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exclude(id=request.user.id).exists():
             raise Conflict(_("This email address is already registered."), code="email_taken")
+        if not request.user.check_password(ser.validated_data["current_password"]):
+            raise ValidationError({"current_password": [_("Your current password is incorrect.")]})
         _step_up(request, ser.validated_data["code"])
         old = request.user.email
         request.user.email = email

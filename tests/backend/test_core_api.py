@@ -114,7 +114,9 @@ def test_otp_sms_sent_in_users_language(api):
     user = make_user()
     user.preferred_language = "ml"
     user.save(update_fields=["preferred_language"])
-    api.post("/api/v1/auth/send-otp/", {"phone": user.phone, "purpose": "login"}, format="json")
+    from .conftest import start_sign_in
+
+    assert start_sign_in(api, user.phone).status_code == 200
     assert "വെരിഫിക്കേഷൻ കോഡ്" in ConsoleSMSProvider.outbox[-1]["message"]
 
 

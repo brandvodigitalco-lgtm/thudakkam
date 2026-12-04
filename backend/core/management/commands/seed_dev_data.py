@@ -1,4 +1,11 @@
-"""Synthetic development users for every role. Refuses to run outside development/test."""
+"""Synthetic development users for every role. Refuses to run outside development/test.
+
+Every account needs a password (D-16). The password comes from --password, else the
+DEV_SEED_PASSWORD environment variable, else a random one printed once. There is no password in
+source code."""
+
+import os
+import secrets
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -24,10 +31,19 @@ SYNTHETIC_USERS = [
 class Command(BaseCommand):
     help = "Create synthetic users for local development (never real personal data)"
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--password",
+            help="Password for the synthetic users (default: $DEV_SEED_PASSWORD, else a random one)",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
         if settings.ENVIRONMENT not in {"development", "test"}:
             raise CommandError("seed_dev_data only runs when ENVIRONMENT is development or test")
+        given = options.get("password") or os.environ.get("DEV_SEED_PASSWORD", "")
+        password = given or secrets.token_urlsafe(12)
+        set_count = 0
         now = timezone.now()
         for phone, email, name, roles in SYNTHETIC_USERS:
             user, created = User.objects.get_or_create(
@@ -40,15 +56,22 @@ class Command(BaseCommand):
                     "terms_version_accepted": "2026-12-01",
                 },
             )
-            if created:
-                user.set_unusable_password()
+            # New users, users without a password, and every user when a password was given.
+            if created or given or not user.has_usable_password():
+                user.set_password(password)
                 user.save(update_fields=["password"])
+                set_count += 1
             for role in roles:
                 grant_role(user, role)
             self.stdout.write(f"{'created' if created else 'exists '} {phone} {', '.join(roles)}")
+        if set_count and not given:
+            self.stdout.write(f"Password set for {set_count} synthetic user(s): {password}")
+        elif set_count:
+            self.stdout.write(f"Password set for {set_count} synthetic user(s) from the supplied value.")
         self.stdout.write(
             self.style.SUCCESS(
-                "Synthetic users ready. Sign in with mobile OTP; with the console SMS provider the code "
-                "appears in the backend log and in the dev_code field of the send-otp response."
+                "Synthetic users ready. Sign in with the mobile number or email and the password, then the "
+                "mobile OTP; with the console SMS provider the code appears in the backend log and in the "
+                "dev_code field of the response."
             )
         )

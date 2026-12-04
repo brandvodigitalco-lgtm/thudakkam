@@ -185,6 +185,7 @@ class OTPVerification(BaseModel):
         GUARDIAN_INVITE = "guardian_invite"
         BROKER_INVITE = "broker_invite"
         STEP_UP = "step_up"
+        PASSWORD_RESET = "password_reset"  # noqa: S105 - an OTP purpose name, not a secret
 
     channel = models.CharField(max_length=10, choices=Channel.choices, default=Channel.SMS)
     destination = models.CharField(max_length=254, help_text="E.164 phone or lower-cased email")
