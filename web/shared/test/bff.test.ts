@@ -85,7 +85,7 @@ describe("auth handler", () => {
     expect(body.data.status).toBe("otp_required");
     expect(JSON.stringify(body)).not.toContain("login-challenge");
     expect(res.headers.getSetCookie().join("\n")).toMatch(/th-portal-login=login-challenge;.*HttpOnly/i);
-    const sent = JSON.parse(String(calls[0].init.body));
+    const sent = JSON.parse(String(calls[0]?.init.body));
     expect(sent).toEqual({ identifier: "asha@example.test", password: "pw" });
   });
 
@@ -100,7 +100,7 @@ describe("auth handler", () => {
   it("sign-in OTPs cannot be requested through send-otp", async () => {
     stubBackend({ "auth/send-otp/": () => envelope({ resend_available_in: 30 }) });
     await POST(request("/api/auth/send-otp", { body: { phone: "+919800000001", purpose: "login" } }), params("send-otp"));
-    expect(JSON.parse(String(calls[0].init.body)).purpose).toBe("register");
+    expect(JSON.parse(String(calls[0]?.init.body)).purpose).toBe("register");
   });
 
   it("stores tokens only in HttpOnly cookies and never returns them", async () => {
@@ -113,7 +113,7 @@ describe("auth handler", () => {
       params("login-verify"),
     );
     expect(res.status).toBe(200);
-    const sent = JSON.parse(String(calls[0].init.body));
+    const sent = JSON.parse(String(calls[0]?.init.body));
     expect(sent).toMatchObject({ challenge: "login-challenge", code: "123456", platform: "web" });
     const body = await res.json();
     expect(JSON.stringify(body)).not.toContain("acc");
@@ -159,7 +159,7 @@ describe("auth handler", () => {
       params("password-reset"),
     );
     expect(res.status).toBe(200);
-    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
       identifier: "+919800000001",
       sms_code: "111111",
       email_code: "222222",

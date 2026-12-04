@@ -40,6 +40,11 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(apiClientProvider)),
 );
 
+/// Public sign-up/sign-in settings (terms version, password length).
+final authConfigProvider = FutureProvider.autoDispose<AuthConfig>(
+  (ref) => ref.watch(authRepositoryProvider).config(),
+);
+
 // ---------------------------------------------------------------- locale
 
 const supportedLanguages = ['en', 'ml'];

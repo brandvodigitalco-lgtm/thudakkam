@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../domain/models.dart';
 import '../services/api_client.dart';
 
-/// Identity and account operations: OTP, registration, sign-in, profile basics
-/// and device sessions. The single source of truth for "who is signed in".
+/// Identity and account operations: OTP, registration, sign-in (password +
+/// mobile OTP, D-16), account recovery, profile basics and device sessions. The single source of truth for "who is signed in".
 class AuthRepository {
   AuthRepository(this._api, {String? platform})
     : _platform = platform ?? _detectPlatform();
@@ -54,6 +54,7 @@ class AuthRepository {
     required AccountType accountType,
     required String preferredLanguage,
     required String termsVersion,
+    required String password,
   }) async {
     final res = await _api.post(
       'auth/register/',
@@ -66,6 +67,7 @@ class AuthRepository {
         'preferred_language': preferredLanguage,
         'is_adult_confirmed': true,
         'terms_version': termsVersion,
+        'password': password,
         'device_name': _deviceName,
         'platform': _platform,
       },
@@ -76,31 +78,50 @@ class AuthRepository {
     );
   }
 
-  /// Mobile OTP is always required (D-16). Throws [ApiException] on failure,
-  /// including `use_admin_dashboard` for admin accounts and
-  /// `workspace_forbidden` for accounts this app does not serve.
-  Future<LoginOutcome> login({
-    required String phone,
-    required String code,
-    String password = '',
+  /// Sign-in step 1 (D-16): registered mobile number or email + password.
+  /// On success the server sends a code to the registered mobile; nothing is
+  /// signed in yet. Wrong or unknown credentials fail with the generic
+  /// `credentials_invalid`.
+  Future<LoginChallenge> startLogin({
+    required String identifier,
+    required String password,
   }) async {
-    final ApiResponse res;
-    try {
-      res = await _api.post(
-        'auth/login/',
-        auth: false,
-        body: {
-          'phone': phone,
-          'code': code,
-          if (password.isNotEmpty) 'password': password,
-          'device_name': _deviceName,
-          'platform': _platform,
-        },
-      );
-    } on ApiException catch (e) {
-      if (e.code == 'password_required') return const PasswordRequired();
-      rethrow;
-    }
+    final res = await _api.post(
+      'auth/login/',
+      auth: false,
+      body: {'identifier': identifier.trim(), 'password': password},
+    );
+    return LoginChallenge.fromJson(res.map);
+  }
+
+  /// Sends a new sign-in code for the same challenge (after the cool-down).
+  Future<LoginChallenge> resendLoginCode(String challenge) async {
+    final res = await _api.post(
+      'auth/login/resend/',
+      auth: false,
+      body: {'challenge': challenge},
+    );
+    return LoginChallenge.fromJson(res.map);
+  }
+
+  /// Sign-in step 2: the mobile OTP. Throws [ApiException] on failure,
+  /// including `login_challenge_invalid` (start again), `use_admin_dashboard`
+  /// for admin accounts and `workspace_forbidden` for accounts this app does
+  /// not serve.
+  Future<Me> completeLogin({
+    required String challenge,
+    required String code,
+  }) async {
+    final res = await _api.post(
+      'auth/login/verify/',
+      auth: false,
+      body: {
+        'challenge': challenge,
+        'code': code,
+        'device_name': _deviceName,
+        'platform': _platform,
+      },
+    );
     final data = res.map;
     if (data['mfa_required'] == true || data['mfa_setup_required'] == true) {
       // Admin accounts need an authenticator, which only the admin dashboard
@@ -108,7 +129,43 @@ class AuthRepository {
       throw const ApiException(status: 403, code: 'use_admin_dashboard');
     }
     await _api.saveTokens((data['tokens'] as Map).cast<String, dynamic>());
-    return SignedIn(await _requireMobileWorkspace(await _fetchMe()));
+    return _requireMobileWorkspace(await _fetchMe());
+  }
+
+  /// Account recovery step 1: the server sends one code by SMS to the
+  /// registered mobile and another to the email address. The response looks
+  /// the same whether or not an account matches.
+  Future<OtpSent> requestPasswordReset(String identifier) async {
+    final res = await _api.post(
+      'auth/password/reset/request/',
+      auth: false,
+      body: {'identifier': identifier.trim()},
+    );
+    return OtpSent(
+      resendAvailableIn:
+          (res.map['resend_available_in'] as num?)?.toInt() ?? 30,
+    );
+  }
+
+  /// Account recovery step 2: both codes + a new password. Every session is
+  /// signed out; the user then signs in with the new password and an OTP.
+  Future<String> resetPassword({
+    required String identifier,
+    required String smsCode,
+    required String emailCode,
+    required String newPassword,
+  }) async {
+    final res = await _api.post(
+      'auth/password/reset/',
+      auth: false,
+      body: {
+        'identifier': identifier.trim(),
+        'sms_code': smsCode,
+        'email_code': emailCode,
+        'new_password': newPassword,
+      },
+    );
+    return res.message;
   }
 
   /// Restores the signed-in user from stored tokens, or returns null.

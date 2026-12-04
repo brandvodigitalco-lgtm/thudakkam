@@ -25,6 +25,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _code = TextEditingController();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
   AccountType? _accountType;
   String? _language;
   bool _adult = false;
@@ -33,7 +35,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   void dispose() {
-    for (final c in [_phone, _code, _name, _email]) {
+    for (final c in [_phone, _code, _name, _email, _password, _confirm]) {
       c.dispose();
     }
     super.dispose();
@@ -59,6 +61,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         _vm.submit(
           fullName: _name.text,
           email: _email.text,
+          password: _password.text,
           accountType: _accountType!,
           preferredLanguage:
               _language ?? ref.read(localeProvider)?.languageCode ?? 'en',
@@ -186,6 +189,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
         validator: (v) =>
             _emailPattern.hasMatch((v ?? '').trim()) ? null : l10n.emailInvalid,
+      ),
+      const SizedBox(height: 16),
+      NewPasswordFields(
+        password: _password,
+        confirm: _confirm,
+        label: l10n.createPassword,
+        minLength: state.passwordMinLength,
+        errorText: state.fieldErrors['password'],
       ),
       const SizedBox(height: 20),
       FormField<AccountType>(

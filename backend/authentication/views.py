@@ -47,6 +47,7 @@ class AuthConfigView(APIView):
             {
                 "allowed_phone_regions": ps.get("auth.allowed_phone_regions"),
                 "password_required": True,
+                "password_min_length": services.password_min_length(),
                 "login_identifiers": ["phone", "email"],
                 "email_verification_enabled": ps.get("auth.require_email_verification"),
                 "otp_length": 6,

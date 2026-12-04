@@ -80,81 +80,102 @@ void main() {
     expect(find.text('A New Beginning. A Perfect Companion.'), findsOneWidget);
   });
 
-  testWidgets('sign in with mobile OTP lands on the account screen', (
+  /// D-16: identifier + password, then the mobile OTP.
+  Future<void> signIn(
+    WidgetTester tester, {
+    String identifier = '9876543210',
+    String password = 'Synthetic-pass-2026',
+    String code = '123456',
+  }) async {
+    await tapText(tester, 'Sign in');
+    await enter(tester, 'Mobile number or email', identifier);
+    await enter(tester, 'Password', password);
+    await tapText(tester, 'Continue');
+    await enter(tester, 'Verification code', code);
+    await tapText(tester, 'Sign in');
+  }
+
+  testWidgets(
+    'sign in with password + mobile OTP lands on the account screen',
+    (tester) async {
+      final h = Harness();
+      installHappyPath(h.backend);
+      await h.start(tester);
+
+      await tapText(tester, 'Sign in');
+      await enter(tester, 'Mobile number or email', 'asha@example.test');
+      await enter(tester, 'Password', 'Synthetic-pass-2026');
+      await tapText(tester, 'Continue');
+
+      final step1 = h.backend.requestsTo('auth/login/').single.data as Map;
+      expect(step1, {
+        'identifier': 'asha@example.test',
+        'password': 'Synthetic-pass-2026',
+      });
+      expect(h.backend.requestsTo('auth/send-otp/'), isEmpty);
+      expect(await h.tokens.read(), isNull); // password alone signs nobody in
+      expect(
+        find.text('Enter the 6-digit code sent to +91 ••••••• 210.'),
+        findsOneWidget,
+      );
+
+      await enter(tester, 'Verification code', '123456');
+      await tapText(tester, 'Sign in');
+
+      final step2 =
+          h.backend.requestsTo('auth/login/verify/').single.data as Map;
+      expect(step2['challenge'], 'login-challenge');
+      expect(step2['code'], '123456');
+      expect(find.text('Welcome, Asha Test'), findsOneWidget);
+      expect(find.text('Candidate'), findsOneWidget);
+      expect(find.text('Chrome on Windows'), findsOneWidget);
+      expect(find.text('This device'), findsOneWidget);
+      expect((await h.tokens.read())!.access, 'access-1');
+    },
+  );
+
+  testWidgets('both fields are required before any request', (tester) async {
+    final h = Harness();
+    installHappyPath(h.backend);
+    await h.start(tester);
+
+    await tapText(tester, 'Sign in');
+    await tapText(tester, 'Continue');
+
+    expect(find.text('Enter your mobile number or email.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
+    expect(h.backend.requestsTo('auth/login/'), isEmpty);
+  });
+
+  testWidgets('wrong credentials show the server message and send no code', (
     tester,
   ) async {
     final h = Harness();
     installHappyPath(h.backend);
-    await h.start(tester);
-
-    await tapText(tester, 'Sign in');
-    await enter(tester, 'Mobile number', '98765 43210');
-    expect(find.text('9876543210'), findsOneWidget); // only digits are kept
-    await tapText(tester, 'Send code');
-
-    final sendBody = h.backend.requestsTo('auth/send-otp/').single.data as Map;
-    expect(sendBody, {'phone': '+919876543210', 'purpose': 'login'});
-    expect(
-      find.text('Enter the 6-digit code sent to +91 98765 43210.'),
-      findsOneWidget,
+    h.backend.on(
+      'POST',
+      'auth/login/',
+      (_, _) => failure(
+        400,
+        'credentials_invalid',
+        message: 'The mobile number or email, or the password, is incorrect.',
+      ),
     );
-
-    await enter(tester, 'Verification code', '123456');
-    await tapText(tester, 'Sign in');
-
-    expect(find.text('Welcome, Asha Test'), findsOneWidget);
-    expect(find.text('Candidate'), findsOneWidget);
-    expect(find.text('Chrome on Windows'), findsOneWidget);
-    expect(find.text('This device'), findsOneWidget);
-    expect((await h.tokens.read())!.access, 'access-1');
-  });
-
-  testWidgets('invalid number is caught before any request', (tester) async {
-    final h = Harness();
-    installHappyPath(h.backend);
     await h.start(tester);
 
     await tapText(tester, 'Sign in');
-    await enter(tester, 'Mobile number', '12345');
-    await tapText(tester, 'Send code');
+    await enter(tester, 'Mobile number or email', '9876543210');
+    await enter(tester, 'Password', 'wrong-pass-1');
+    await tapText(tester, 'Continue');
 
     expect(
-      find.text('Enter a valid 10-digit Indian mobile number.'),
+      find.text('The mobile number or email, or the password, is incorrect.'),
       findsOneWidget,
     );
-    expect(h.backend.requestsTo('auth/send-otp/'), isEmpty);
-  });
-
-  testWidgets('accounts with a password are asked for it after the code', (
-    tester,
-  ) async {
-    final h = Harness();
-    installHappyPath(h.backend);
-    h.backend.on('POST', 'auth/login/', (_, body) {
-      return body['password'] == 'correct horse battery'
-          ? ok({'tokens': tokensJson()})
-          : failure(
-              403,
-              'password_required',
-              message: 'Enter your password to continue.',
-            );
-    });
-    await h.start(tester);
-
-    await tapText(tester, 'Sign in');
-    await enter(tester, 'Mobile number', '9876543210');
-    await tapText(tester, 'Send code');
-    await enter(tester, 'Verification code', '123456');
-    await tapText(tester, 'Sign in');
-
-    expect(find.byKey(const ValueKey('password')), findsOneWidget);
-    await tester.enterText(
-      find.byKey(const ValueKey('password')),
-      'correct horse battery',
+    expect(
+      find.widgetWithText(TextFormField, 'Verification code'),
+      findsNothing,
     );
-    await tapText(tester, 'Sign in');
-
-    expect(find.text('Welcome, Asha Test'), findsOneWidget);
   });
 
   testWidgets(
@@ -164,7 +185,7 @@ void main() {
       installHappyPath(h.backend);
       h.backend.on(
         'POST',
-        'auth/login/',
+        'auth/login/verify/',
         (_, _) => failure(
           400,
           'otp_invalid',
@@ -173,19 +194,45 @@ void main() {
       );
       await h.start(tester);
 
-      await tapText(tester, 'Sign in');
-      await enter(tester, 'Mobile number', '9876543210');
-      await tapText(tester, 'Send code');
-      await enter(tester, 'Verification code', '000000');
-      await tapText(tester, 'Sign in');
+      await signIn(tester, code: '000000');
 
       expect(
         find.text('The verification code is incorrect or has expired.'),
         findsOneWidget,
       );
+      // Still on the code step: the user can try again.
+      expect(
+        find.widgetWithText(TextFormField, 'Verification code'),
+        findsOneWidget,
+      );
       expect(await h.tokens.read(), isNull);
     },
   );
+
+  testWidgets('an expired sign-in returns to the password step', (
+    tester,
+  ) async {
+    final h = Harness();
+    installHappyPath(h.backend);
+    h.backend.on(
+      'POST',
+      'auth/login/verify/',
+      (_, _) => failure(
+        400,
+        'login_challenge_invalid',
+        message: 'Your sign-in has expired. Please enter your password again.',
+      ),
+    );
+    await h.start(tester);
+
+    await signIn(tester);
+
+    expect(
+      find.text('Your sign-in has expired. Please enter your password again.'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextFormField, 'Password'), findsOneWidget);
+  });
 
   testWidgets('broker accounts are told to use the broker website', (
     tester,
@@ -194,17 +241,68 @@ void main() {
     installHappyPath(h.backend, roles: ['broker_owner']);
     await h.start(tester);
 
-    await tapText(tester, 'Sign in');
-    await enter(tester, 'Mobile number', '9876543210');
-    await tapText(tester, 'Send code');
-    await enter(tester, 'Verification code', '123456');
-    await tapText(tester, 'Sign in');
+    await signIn(tester);
 
     expect(
       find.textContaining('Broker accounts use the THUDAKKAM broker website'),
       findsOneWidget,
     );
     expect(await h.tokens.read(), isNull);
+  });
+
+  testWidgets('forgot password: both codes and a new password', (tester) async {
+    final h = Harness();
+    installHappyPath(h.backend);
+    await h.start(tester);
+
+    await tapText(tester, 'Sign in');
+    await tapText(tester, 'Forgot your password?');
+    await enter(tester, 'Mobile number or email', 'asha@example.test');
+    await tapText(tester, 'Send codes');
+
+    await enter(tester, 'Code sent to your mobile', '111111');
+    await enter(tester, 'Code sent to your email', '222222');
+    await enter(tester, 'New password', 'A-brand-new-pass-2027');
+    await enter(tester, 'Confirm password', 'A-different-pass-2027');
+    await tapText(tester, 'Reset password');
+    expect(find.text('The passwords do not match.'), findsOneWidget);
+    expect(h.backend.requestsTo('auth/password/reset/'), isEmpty);
+
+    await enter(tester, 'Confirm password', 'A-brand-new-pass-2027');
+    await tapText(tester, 'Reset password');
+
+    expect(h.backend.requestsTo('auth/password/reset/').single.data, {
+      'identifier': 'asha@example.test',
+      'sms_code': '111111',
+      'email_code': '222222',
+      'new_password': 'A-brand-new-pass-2027',
+    });
+    expect(
+      find.text(
+        'Your password has been reset. Please sign in with your new password.',
+      ),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Back to sign in');
+    expect(find.widgetWithText(TextFormField, 'Password'), findsOneWidget);
+  });
+
+  testWidgets('registration: invalid number is caught before any request', (
+    tester,
+  ) async {
+    final h = Harness();
+    installHappyPath(h.backend);
+    await h.start(tester);
+
+    await tapText(tester, 'Create account');
+    await enter(tester, 'Mobile number', '12345');
+    await tapText(tester, 'Send code');
+
+    expect(
+      find.text('Enter a valid 10-digit Indian mobile number.'),
+      findsOneWidget,
+    );
+    expect(h.backend.requestsTo('auth/send-otp/'), isEmpty);
   });
 
   testWidgets('registration: verify number, require consent, create account', (
@@ -239,8 +337,16 @@ void main() {
 
     await enter(tester, 'Full name', 'Asha Test');
     await enter(tester, 'Email address', 'asha@example.test');
+    await enter(tester, 'Create a password', 'short');
     await tapText(tester, 'A parent or guardian');
     await tapText(tester, 'Create account');
+
+    // Password too short, confirmation missing, consent boxes unchecked:
+    // nothing is sent yet.
+    expect(find.text('Use at least 10 characters.'), findsOneWidget);
+    expect(find.text('The passwords do not match.'), findsOneWidget);
+    await enter(tester, 'Create a password', 'Synthetic-pass-2026');
+    await enter(tester, 'Confirm password', 'Synthetic-pass-2026');
 
     // Consent boxes are unchecked: nothing is sent yet.
     expect(
@@ -264,6 +370,7 @@ void main() {
     expect(body['verification_token'], 'vt-1');
     expect(body['account_type'], 'guardian');
     expect(body['is_adult_confirmed'], isTrue);
+    expect(body['password'], 'Synthetic-pass-2026');
     expect(find.text('Welcome, Asha Test'), findsOneWidget);
     expect(find.textContaining('As a guardian'), findsOneWidget);
   });

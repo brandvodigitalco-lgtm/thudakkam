@@ -2,7 +2,9 @@
 /// by the repositories; widgets never see raw JSON.
 library;
 
-enum OtpPurpose { register, login }
+/// OTPs the app requests directly. Sign-in codes are sent by the server only
+/// after a correct password (D-16), so there is no `login` purpose here.
+enum OtpPurpose { register }
 
 enum AccountType { candidate, guardian }
 
@@ -47,15 +49,15 @@ class Me {
 }
 
 class AuthConfig {
-  const AuthConfig({required this.passwordMode, required this.termsVersion});
+  const AuthConfig({required this.termsVersion, this.passwordMinLength = 10});
 
   factory AuthConfig.fromJson(Map<String, dynamic> json) => AuthConfig(
-    passwordMode: json['password_mode'] as String,
     termsVersion: json['terms_version'] as String,
+    passwordMinLength: (json['password_min_length'] as num?)?.toInt() ?? 10,
   );
 
-  final String passwordMode;
   final String termsVersion;
+  final int passwordMinLength;
 }
 
 class OtpSent {
@@ -88,18 +90,24 @@ class DeviceSession {
   final bool current;
 }
 
-/// The result of a sign-in attempt that did not fail outright.
-sealed class LoginOutcome {
-  const LoginOutcome();
-}
+/// Step 1 of sign-in succeeded (correct password): the server has sent a code
+/// to the registered mobile. The [challenge] is held in memory only.
+class LoginChallenge {
+  const LoginChallenge({
+    required this.challenge,
+    required this.phoneHint,
+    required this.resendAvailableIn,
+  });
 
-class SignedIn extends LoginOutcome {
-  const SignedIn(this.me);
+  factory LoginChallenge.fromJson(Map<String, dynamic> json) => LoginChallenge(
+    challenge: json['challenge'] as String,
+    phoneHint: (json['phone_hint'] as String?) ?? '',
+    resendAvailableIn: (json['resend_available_in'] as num?)?.toInt() ?? 30,
+  );
 
-  final Me me;
-}
+  final String challenge;
 
-/// The account has a password as an extra factor (D-16); ask for it and retry.
-class PasswordRequired extends LoginOutcome {
-  const PasswordRequired();
+  /// Masked number, e.g. `+91 ••••••• 210`.
+  final String phoneHint;
+  final int resendAvailableIn;
 }

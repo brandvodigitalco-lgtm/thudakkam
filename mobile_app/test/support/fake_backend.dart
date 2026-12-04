@@ -97,7 +97,7 @@ Map<String, dynamic> meJson({
     if (roles.contains('guardian')) 'guardian',
     if (roles.contains('broker_owner')) 'broker',
   ],
-  'has_password': false,
+  'has_password': true,
   'mfa_enabled': false,
   'created_at': '2026-12-01T10:00:00Z',
 };
@@ -109,7 +109,15 @@ Map<String, dynamic> tokensJson([String suffix = '1']) => {
   'session_id': 'session-$suffix',
 };
 
-/// Routes shared by most tests: OTP, config, me and sessions.
+Map<String, dynamic> loginStepJson() => {
+  'otp_required': true,
+  'challenge': 'login-challenge',
+  'phone_hint': '+91 ••••••• 210',
+  'expires_in': 300,
+  'resend_available_in': 30,
+};
+
+/// Routes shared by most tests: OTP, config, sign-in, recovery, me, sessions.
 void installHappyPath(
   FakeBackend backend, {
   List<String> roles = const ['candidate'],
@@ -123,10 +131,29 @@ void installHappyPath(
     ..on(
       'GET',
       'auth/config/',
-      (_, _) => ok({'password_mode': 'disabled', 'terms_version': '2026-11'}),
+      (_, _) => ok({
+        'password_required': true,
+        'password_min_length': 10,
+        'terms_version': '2026-11',
+      }),
     )
     ..on('GET', 'auth/me/', (_, _) => ok(meJson(roles: roles)))
-    ..on('POST', 'auth/login/', (_, _) => ok({'tokens': tokensJson()}))
+    ..on('POST', 'auth/login/', (_, _) => ok(loginStepJson()))
+    ..on('POST', 'auth/login/resend/', (_, _) => ok(loginStepJson()))
+    ..on('POST', 'auth/login/verify/', (_, _) => ok({'tokens': tokensJson()}))
+    ..on(
+      'POST',
+      'auth/password/reset/request/',
+      (_, _) => ok({'expires_in': 600, 'resend_available_in': 30}),
+    )
+    ..on(
+      'POST',
+      'auth/password/reset/',
+      (_, _) => ok(
+        null,
+        message: 'Your password has been reset. Please sign in with your new password.',
+      ),
+    )
     ..on('POST', 'auth/logout/', (_, _) => ok(null, message: 'Signed out.'))
     ..on(
       'GET',

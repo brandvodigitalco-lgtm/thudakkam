@@ -168,4 +168,5 @@ def test_auth_config_is_public(api):
     assert data["allowed_phone_regions"] == ["IN"]
     assert data["password_required"] is True
     assert data["login_identifiers"] == ["phone", "email"]
+    assert data["password_min_length"] == 10
     assert data["languages"] == ["en", "ml"]

@@ -339,11 +339,15 @@ class OtpField extends StatelessWidget {
     required this.controller,
     required this.helper,
     this.errorText,
+    this.label,
   });
 
   final TextEditingController controller;
   final String helper;
   final String? errorText;
+
+  /// Defaults to "Verification code".
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -358,7 +362,7 @@ class OtpField extends StatelessWidget {
       ],
       style: const TextStyle(fontSize: 22, letterSpacing: 6),
       decoration: InputDecoration(
-        labelText: l10n.codeLabel,
+        labelText: label ?? l10n.codeLabel,
         helperText: helper,
         errorText: errorText,
       ),
@@ -374,10 +378,14 @@ class ResendButton extends StatefulWidget {
     super.key,
     required this.availableAt,
     required this.onPressed,
+    this.label,
   });
 
   final DateTime availableAt;
   final VoidCallback? onPressed;
+
+  /// Defaults to "Resend code".
+  final String? label;
 
   @override
   State<ResendButton> createState() => _ResendButtonState();
@@ -417,7 +425,62 @@ class _ResendButtonState extends State<ResendButton> {
     }
     return TextButton(
       onPressed: widget.onPressed,
-      child: Text(context.l10n.resendCode),
+      child: Text(widget.label ?? context.l10n.resendCode),
+    );
+  }
+}
+
+/// A new password and its confirmation (D-16: every account has a password).
+/// Length follows the server's `password_min_length`; the server still runs
+/// its full password checks and reports problems through [errorText].
+class NewPasswordFields extends StatelessWidget {
+  const NewPasswordFields({
+    super.key,
+    required this.password,
+    required this.confirm,
+    required this.label,
+    this.minLength = 10,
+    this.errorText,
+  });
+
+  final TextEditingController password;
+  final TextEditingController confirm;
+  final String label;
+  final int minLength;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          key: const ValueKey('new-password'),
+          controller: password,
+          obscureText: true,
+          autofillHints: const [AutofillHints.newPassword],
+          decoration: InputDecoration(
+            labelText: label,
+            helperText: l10n.passwordRules(minLength),
+            helperMaxLines: 3,
+            errorText: errorText,
+            errorMaxLines: 3,
+          ),
+          validator: (v) => (v ?? '').length < minLength
+              ? l10n.passwordTooShort(minLength)
+              : null,
+        ),
+        const SizedBox(height: 16),
+        TextFormField(
+          key: const ValueKey('confirm-password'),
+          controller: confirm,
+          obscureText: true,
+          autofillHints: const [AutofillHints.newPassword],
+          decoration: InputDecoration(labelText: l10n.confirmPassword),
+          validator: (v) => v != password.text ? l10n.passwordMismatch : null,
+        ),
+      ],
     );
   }
 }

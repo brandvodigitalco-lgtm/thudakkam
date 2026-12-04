@@ -7,6 +7,7 @@ Password recovery needs a code sent by SMS AND a code sent by email."""
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core import signing
@@ -75,6 +76,14 @@ def redeem_verification_token(token: str, purpose: str) -> OTPVerification:
 
 
 # ------------------------------------------------------------------ password policy (D-16)
+
+
+def password_min_length() -> int:
+    """The minimum length enforced by AUTH_PASSWORD_VALIDATORS, for clients to show."""
+    for validator in settings.AUTH_PASSWORD_VALIDATORS:
+        if validator["NAME"].endswith("MinimumLengthValidator"):
+            return int(validator.get("OPTIONS", {}).get("min_length", 8))
+    return 0
 
 
 def check_password_policy(password: str, user: User | None = None) -> None:

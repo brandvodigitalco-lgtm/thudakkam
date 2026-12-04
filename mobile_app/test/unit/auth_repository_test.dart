@@ -23,32 +23,64 @@ void main() {
     installHappyPath(backend);
   });
 
-  test(
-    'login stores tokens, sends device details and returns the user',
-    () async {
-      final outcome = await repo.login(phone: '+919876543210', code: '123456');
+  test('sign-in step 1 sends identifier + password and returns a challenge; '
+      'nothing is signed in yet', () async {
+    final next = await repo.startLogin(
+      identifier: ' asha@example.test ',
+      password: 'Synthetic-pass-2026',
+    );
 
-      expect(outcome, isA<SignedIn>());
-      expect((outcome as SignedIn).me.fullName, 'Asha Test');
-      expect((await tokens.read())!.access, 'access-1');
-      final body = backend.requestsTo('auth/login/').single.data as Map;
-      expect(body['device_name'], 'THUDAKKAM app (Android)');
-      expect(body['platform'], 'android');
-      expect(body.containsKey('password'), isFalse);
-    },
-  );
+    expect(next.challenge, 'login-challenge');
+    expect(next.phoneHint, '+91 ••••••• 210');
+    expect(await tokens.read(), isNull);
+    final body = backend.requestsTo('auth/login/').single.data as Map;
+    expect(body, {
+      'identifier': 'asha@example.test',
+      'password': 'Synthetic-pass-2026',
+    });
+  });
 
-  test('password_required asks for the password instead of failing', () async {
+  test('wrong credentials surface the generic error', () async {
     backend.on(
       'POST',
       'auth/login/',
-      (_, _) => failure(403, 'password_required'),
+      (_, _) => failure(400, 'credentials_invalid'),
     );
+    await expectLater(
+      repo.startLogin(identifier: '9876543210', password: 'wrong-pass-1'),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.code,
+          'code',
+          'credentials_invalid',
+        ),
+      ),
+    );
+  });
 
-    final outcome = await repo.login(phone: '+919876543210', code: '123456');
+  test(
+    'sign-in step 2 stores tokens, sends device details and returns the user',
+    () async {
+      final me = await repo.completeLogin(
+        challenge: 'login-challenge',
+        code: '123456',
+      );
 
-    expect(outcome, isA<PasswordRequired>());
-    expect(await tokens.read(), isNull);
+      expect(me.fullName, 'Asha Test');
+      expect((await tokens.read())!.access, 'access-1');
+      final body = backend.requestsTo('auth/login/verify/').single.data as Map;
+      expect(body['challenge'], 'login-challenge');
+      expect(body['code'], '123456');
+      expect(body['device_name'], 'THUDAKKAM app (Android)');
+      expect(body['platform'], 'android');
+    },
+  );
+
+  test('resend posts the challenge', () async {
+    final next = await repo.resendLoginCode('login-challenge');
+    expect(next.resendAvailableIn, 30);
+    final body = backend.requestsTo('auth/login/resend/').single.data as Map;
+    expect(body, {'challenge': 'login-challenge'});
   });
 
   test(
@@ -56,12 +88,12 @@ void main() {
     () async {
       backend.on(
         'POST',
-        'auth/login/',
+        'auth/login/verify/',
         (_, _) => ok({'mfa_required': true, 'challenge': 'c'}),
       );
 
       await expectLater(
-        repo.login(phone: '+919876543210', code: '123456'),
+        repo.completeLogin(challenge: 'login-challenge', code: '123456'),
         throwsA(
           isA<ApiException>().having(
             (e) => e.code,
@@ -80,7 +112,7 @@ void main() {
       installHappyPath(backend, roles: ['broker_owner']);
 
       await expectLater(
-        repo.login(phone: '+919876543210', code: '123456'),
+        repo.completeLogin(challenge: 'login-challenge', code: '123456'),
         throwsA(
           isA<ApiException>().having(
             (e) => e.code,
@@ -93,6 +125,26 @@ void main() {
       expect(await tokens.read(), isNull);
     },
   );
+
+  test('password reset sends both codes and the new password', () async {
+    await repo.requestPasswordReset('asha@example.test');
+    final message = await repo.resetPassword(
+      identifier: 'asha@example.test',
+      smsCode: '111111',
+      emailCode: '222222',
+      newPassword: 'A-brand-new-pass-2027',
+    );
+    expect(message, contains('reset'));
+    expect(backend.requestsTo('auth/password/reset/request/').single.data, {
+      'identifier': 'asha@example.test',
+    });
+    expect(backend.requestsTo('auth/password/reset/').single.data, {
+      'identifier': 'asha@example.test',
+      'sms_code': '111111',
+      'email_code': '222222',
+      'new_password': 'A-brand-new-pass-2027',
+    });
+  });
 
   test('register sends consent fields and stores tokens', () async {
     backend.on(
@@ -111,6 +163,7 @@ void main() {
       accountType: AccountType.guardian,
       preferredLanguage: 'ml',
       termsVersion: '2026-11',
+      password: 'Synthetic-pass-2026',
     );
 
     expect(me.isGuardian, isTrue);
@@ -119,6 +172,7 @@ void main() {
     expect(body['is_adult_confirmed'], isTrue);
     expect(body['terms_version'], '2026-11');
     expect(body['verification_token'], 'vt');
+    expect(body['password'], 'Synthetic-pass-2026');
     expect((await tokens.read())!.refresh, 'refresh-1');
   });
 

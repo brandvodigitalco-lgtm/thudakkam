@@ -44,10 +44,9 @@
   "verify": "Verify",
   "changeNumber": "Change number",
   "passwordLabel": "Password",
-  "passwordHint": "Your account uses a password in addition to the SMS code.",
   "passwordRequired": "Enter your password.",
   "signInTitle": "Sign in",
-  "signInSubtitle": "Use your registered mobile number.",
+  "signInSubtitle": "Enter your mobile number or email and your password. We will then send a code to your mobile.",
   "registerTitle": "Create your account",
   "registerSubtitle": "Start by verifying your mobile number.",
   "detailsTitle": "Your details",
@@ -121,5 +120,42 @@
       }
     }
   },
-  "unknownDevice": "Unknown device"
+  "unknownDevice": "Unknown device",
+  "identifierLabel": "Mobile number or email",
+  "identifierHint": "Use the mobile number or email address you registered with.",
+  "identifierRequired": "Enter your mobile number or email.",
+  "startOver": "Start again",
+  "forgotPassword": "Forgot your password?",
+  "createPassword": "Create a password",
+  "confirmPassword": "Confirm password",
+  "passwordMismatch": "The passwords do not match.",
+  "passwordRules": "At least {length} characters. Avoid common words and personal details.",
+  "@passwordRules": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordTooShort": "Use at least {length} characters.",
+  "@passwordTooShort": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "newPassword": "New password",
+  "resetTitle": "Reset your password",
+  "resetIntro": "Enter your mobile number or email. We will send one code to your mobile and another to your email address.",
+  "resetSendCodes": "Send codes",
+  "resetCodesIntro": "Enter both codes and choose a new password. Every device will be signed out.",
+  "smsCodeLabel": "Code sent to your mobile",
+  "smsCodeHint": "The 6-digit code from the SMS.",
+  "emailCodeLabel": "Code sent to your email",
+  "emailCodeHint": "The 6-digit code from the email.",
+  "resetSubmit": "Reset password",
+  "resetDone": "Your password has been reset. Please sign in with your new password.",
+  "resendCodes": "Send new codes",
+  "backToSignIn": "Back to sign in"
 }

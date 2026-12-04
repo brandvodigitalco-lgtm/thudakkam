@@ -16,6 +16,7 @@ class RegisterState {
     this.fieldErrors = const {},
     this.resendAvailableAt,
     this.termsVersion,
+    this.passwordMinLength = 10,
   });
 
   final RegisterStep step;
@@ -30,6 +31,9 @@ class RegisterState {
   /// Current terms version from `auth/config/`; must be accepted to register.
   final String? termsVersion;
 
+  /// From `auth/config/`; the server applies its full password rules.
+  final int passwordMinLength;
+
   RegisterState copyWith({
     RegisterStep? step,
     String? phone,
@@ -39,6 +43,7 @@ class RegisterState {
     Map<String, String>? fieldErrors,
     DateTime? resendAvailableAt,
     String? termsVersion,
+    int? passwordMinLength,
   }) => RegisterState(
     step: step ?? this.step,
     phone: phone ?? this.phone,
@@ -47,10 +52,11 @@ class RegisterState {
     fieldErrors: fieldErrors ?? (clearError ? const {} : this.fieldErrors),
     resendAvailableAt: resendAvailableAt ?? this.resendAvailableAt,
     termsVersion: termsVersion ?? this.termsVersion,
+    passwordMinLength: passwordMinLength ?? this.passwordMinLength,
   );
 }
 
-/// Registration: mobile number → SMS code → details. The verification token
+/// Registration: mobile number → SMS code → details and password (D-16). The verification token
 /// from step 2 lives only in this view model's memory.
 class RegisterViewModel extends Notifier<RegisterState> {
   String? _verificationToken;
@@ -111,6 +117,7 @@ class RegisterViewModel extends Notifier<RegisterState> {
         busy: false,
         step: RegisterStep.details,
         termsVersion: config.termsVersion,
+        passwordMinLength: config.passwordMinLength,
       );
     } catch (e) {
       state = state.copyWith(busy: false, error: e);
@@ -122,6 +129,7 @@ class RegisterViewModel extends Notifier<RegisterState> {
     required String email,
     required AccountType accountType,
     required String preferredLanguage,
+    required String password,
   }) async {
     final token = _verificationToken;
     final terms = state.termsVersion;
@@ -137,6 +145,7 @@ class RegisterViewModel extends Notifier<RegisterState> {
             accountType: accountType,
             preferredLanguage: preferredLanguage,
             termsVersion: terms,
+            password: password,
           );
       ref.read(sessionProvider.notifier).signedIn(me);
       state = state.copyWith(busy: false);
@@ -154,6 +163,7 @@ class RegisterViewModel extends Notifier<RegisterState> {
           for (final f in const [
             'full_name',
             'email',
+            'password',
             'terms_version',
             'is_adult_confirmed',
           ])

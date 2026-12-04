@@ -21,6 +21,7 @@ export interface Me {
 export interface AuthConfig {
   allowed_phone_regions: string[];
   password_required: boolean;
+  password_min_length: number;
   login_identifiers: Array<"phone" | "email">;
   email_verification_enabled: boolean;
   otp_length: number;
