@@ -1,7 +1,7 @@
 # THUDAKKAM — API Specification
 
-> Status: **Updated for approved decisions D-1, D-3, D-10, D-15, D-16 (2026-12-01)** · Source: PDF §11 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
-> This is the contract outline. The generated OpenAPI 3 document (drf-spectacular) becomes the source of truth once implemented, served at `/api/v1/schema/` with Swagger UI at `/api/v1/docs/` (disabled or auth-protected in production).
+> Status: **Updated for approved decisions D-1, D-3, D-10, D-15, D-16 (2026-12-01); Phase 1 endpoints implemented (2026-12-04)** · Source: PDF §11 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
+> This is the contract outline. For implemented endpoints the generated OpenAPI 3 document (drf-spectacular) is the source of truth: `/api/v1/schema/`, Swagger UI at `/api/v1/docs/`. Both are public only when `API_DOCS_PUBLIC=true` (development); otherwise only administrators who have completed MFA can open them.
 
 ## 1. Conventions
 
@@ -10,7 +10,7 @@
 | Base path | `/api/v1/` — breaking changes go to `/api/v2/` |
 | Format | JSON, UTF-8. File uploads `multipart/form-data`. |
 | Auth | `Authorization: Bearer <access JWT>`. Access token 10 min; refresh token 14 days, **rotated on every refresh**, old token blacklisted; reuse of a blacklisted refresh token revokes the whole session family. |
-| Web clients | Tokens stored in `HttpOnly; Secure; SameSite=Strict` cookies via a Next.js server route (BFF); CSRF token required for cookie-authenticated state-changing requests. Mobile stores tokens in Keychain/Keystore. |
+| Web clients | Browsers never call the backend directly. Each Next.js app has server routes (the BFF, §1.1) that call the backend with bearer tokens and keep those tokens in `HttpOnly; Secure; SameSite=Strict` cookies. Mobile stores tokens in Keychain/Keystore. |
 | Language | `Accept-Language: en` or `ml`; messages and validation errors returned in that language. |
 | Identifiers | UUIDs in paths; candidate profiles in public contexts use `profile_code`. |
 | Pagination | Cursor pagination for feeds/chat (`?cursor=`), page pagination for admin tables (`?page=&page_size=`, max 100). |
@@ -58,37 +58,53 @@ Error:
 | 422 | `limit_reached` (plan usage) |
 | 429 | `rate_limited`, `otp_rate_limited` |
 
+### 1.1 Web BFF (backend-for-frontend)
+
+Each web app exposes a small same-origin API under `/api/` that the browser calls instead of the backend:
+
+| BFF route | Purpose |
+|---|---|
+| `GET /api/auth/config`; `POST /api/auth/send-otp`, `/verify-otp`, `/register`, `/login`, `/mfa-setup`, `/mfa-confirm`, `/mfa-verify`, `/logout` | Auth flows. Tokens returned by the backend are stored in HttpOnly cookies and removed from the response body. The registration `verification_token` is also kept in an HttpOnly cookie. |
+| `GET/POST/PATCH/DELETE /api/backend/<path>` | Authenticated pass-through to `/api/v1/<path>`, limited to a per-app allow-list of path prefixes (for example the portal cannot reach `admin/`). The access token is attached server-side and refreshed once on a `401`. |
+
+Rules enforced by the BFF on every state-changing request: a double-submit CSRF token (cookie `…-csrf` must equal header `x-csrf-token`, compared in constant time) and an `Origin` that matches the app's host. Each app accepts only its own workspaces (portal: candidate and guardian; broker dashboard: broker roles; admin dashboard: privileged roles with MFA). A user without a matching workspace has their new session revoked and sees an explanation. In production cookies use the `__Host-` prefix. The backend still applies every permission check; the BFF is an extra layer, not the authority.
+
+The BFF forwards the browser's `User-Agent` (for device names), `Accept-Language`, `X-Request-ID` and `X-Forwarded-For`. The backend trusts `X-Forwarded-For` only for `NUM_PROXIES` hops.
+
 ## 2. Endpoints
 
 Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every protected endpoint additionally applies object-level and field-level checks described in SECURITY.md.
 
+**✅ = implemented in Phase 1.** Rows without the mark are the planned contract for later phases and may change when built.
+
 ### 2.1 Authentication — `authentication`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| POST | `/auth/send-otp/` | public | `{phone, purpose}` — purposes `register`, `login`, `phone_change`, `step_up`; `channel` defaults to `sms` (`email` reserved for later, D-15). Rate-limited per phone, IP, device; 30-s resend cool-down |
-| POST | `/auth/verify-otp/` | public | Verify registration/phone-change OTP → short-lived `verification_token` |
-| POST | `/auth/register/` | public | `{verification_token, full_name, email (required, unique), account_type (candidate \| guardian \| broker), preferred_language, is_adult_confirmed, terms_version [, password if password_mode allows]}` → account active + tokens. `409 email_taken` / `phone_taken` |
-| POST | `/auth/login/` | public | **Primary login (D-16):** `{phone, otp}` (+ `password` when the user's `password_mode` requires it) → tokens, or `mfa_required` challenge for privileged roles. OTP is always required |
-| POST | `/auth/mfa/verify/` | public (challenge) | TOTP code → tokens |
-| POST | `/auth/mfa/setup/` · `/auth/mfa/confirm/` | user | Enrol TOTP (mandatory for privileged roles) |
-| POST | `/auth/refresh/` | public (refresh token) | Rotate refresh token |
-| POST | `/auth/logout/` | user | Blacklist refresh token |
-| POST | `/auth/logout-all/` | user | Revoke all sessions |
-| POST | `/auth/password/set/` | user (recent OTP step-up) | Set or change optional password — only when `password_mode` ≠ `disabled` (D-16) |
-| DELETE | `/auth/password/` | user (recent OTP step-up) | Remove optional password (if not role-required) |
-| POST | `/auth/email/change/` | user (OTP step-up) | Change email (must stay unique) |
-| GET | `/auth/config/` | public | Public auth settings: allowed phone regions, password mode, email-OTP enabled |
-| GET | `/auth/me/` | user | Account, roles, workspaces, language |
-| PATCH | `/auth/me/` | user | Update name, email, language |
-| GET | `/auth/sessions/` | user | Active sessions/devices |
-| POST | `/devices/` · DELETE `/devices/{id}/` | user | Register / remove push token |
+| POST | `/auth/send-otp/` ✅ | public (`step_up`: user) | `{phone, purpose}` — purposes `register`, `login`, `step_up` (implemented); `phone_change` later. SMS only for now; an email channel is reserved for later (D-15). Rate-limited per phone and IP; 30-s resend cool-down. Returns `expires_in` and `resend_available_in` (seconds); in development with the console provider only, also `dev_code` |
+| POST | `/auth/verify-otp/` ✅ | public | Verify a registration OTP → short-lived `verification_token` (15 min) |
+| POST | `/auth/register/` ✅ | public | `{verification_token, full_name, email (required, unique), account_type (candidate \| guardian \| broker_owner), preferred_language, is_adult_confirmed, terms_version [, device_name, platform (android \| ios \| web)]}` → account active (phone verified) + tokens; consent records for 18+ and terms. `409 email_taken` / `phone_taken`. A password can be added afterwards with `/auth/password/` |
+| POST | `/auth/login/` ✅ | public | **Primary login (D-16):** `{phone, otp}` (+ `password` when the user's `password_mode` requires it) → tokens, or `mfa_required` challenge for privileged roles. OTP is always required |
+| POST | `/auth/mfa/verify/` ✅ | public (challenge) | TOTP code or one recovery code → tokens |
+| POST | `/auth/mfa/setup/` · `/auth/mfa/confirm/` ✅ | setup challenge | Enrol TOTP (mandatory for privileged roles at first sign-in); confirm returns tokens and 8 one-time recovery codes |
+| POST | `/auth/refresh/` ✅ | public (refresh token) | Rotate refresh token; reuse of an old one revokes the session |
+| POST | `/auth/logout/` ✅ | user | Blacklist refresh token, end this session |
+| POST | `/auth/logout-all/` ✅ | user | Revoke all sessions |
+| POST | `/auth/password/` ✅ | user (`step_up` OTP `code`) | Set or change the optional password — only when `password_mode` ≠ `disabled` (D-16) |
+| DELETE | `/auth/password/` ✅ | user (`step_up` OTP `code`) | Remove the optional password (refused when the user's role requires one) |
+| POST | `/auth/email/change/` ✅ | user (`step_up` OTP `code`) | Change email (must stay unique) |
+| GET | `/auth/config/` ✅ | public | Public auth settings: allowed phone regions, password mode, terms version |
+| GET | `/auth/me/` ✅ | user | Account, roles, workspaces, language, whether a password is set |
+| PATCH | `/auth/me/` ✅ | user | Update name and preferred language (email changes use `/auth/email/change/`) |
+| GET | `/auth/sessions/` ✅ | user | Active sessions with device label (from `device_name`, else derived from the User-Agent, e.g. "Chrome on Windows"), platform, last activity, `is_current` |
+| DELETE | `/auth/sessions/{id}/` ✅ | user | Sign out one device |
+| POST | `/devices/` · DELETE `/devices/{id}/` ✅ | user | Register / remove a push token (the push provider itself — FCM — is not connected yet) |
 
 ### 2.2 Reference data & CMS — `core`
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/reference/countries/` `/reference/locations/?country=&parent=` `/reference/languages/` `/reference/religions/` `/reference/communities/?religion=` `/reference/sub-communities/?community=` `/reference/nakshatras/` `/reference/rashis/` | public | Localised option lists (religion/community/sub-community/horoscope lists are for **optional** fields, D-3) |
-| GET | `/cms/pages/{slug}/` | public | Published CMS page in requested locale |
-| GET | `/i18n/{namespace}/` | public | Admin-managed translation strings |
+| GET | ✅ `/reference/countries/` `/reference/locations/?country=&parent=` `/reference/languages/` `/reference/religions/` `/reference/communities/?religion=` `/reference/sub-communities/?community=` `/reference/nakshatras/` `/reference/rashis/` | public | Localised option lists (religion/community/sub-community/horoscope lists are for **optional** fields, D-3) |
+| GET | `/cms/pages/{slug}/` ✅ | public | Published CMS page in requested locale (falls back to English) |
+| GET | `/i18n/{namespace}/` ✅ | public | Admin-managed translation strings |
 
 ### 2.3 Candidate profiles — `candidates`
 | Method | Path | Auth | Purpose |
@@ -240,14 +256,14 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | POST | `/appeals/` | user | Appeal a decision on own account/profile |
 
 ### 2.15 Admin — `/api/v1/admin/…` (`moderation` + owning apps)
-All require a privileged role **and** completed MFA (`amr` claim). Every mutating call requires `reason_code` (and `reason_text` for reject/suspend/refund) and writes `audit_logs` + `moderation_decisions` where applicable.
+All require a privileged role **and** completed MFA (`amr` claim). `super_admin` may call every admin endpoint. Every mutating call takes `reason_code` (required for suspend, reactivate and role changes; defaults to `admin_edit` for content edits) and optional `reason_text`, and writes `audit_logs` (+ `moderation_decisions` where applicable, from Phase 3). Opening a user's detail record is itself audited; the user list masks phone and email.
 
 | Method | Path | Roles | Purpose |
 |---|---|---|---|
-| GET | `/admin/dashboard/` | all admin | KPIs |
-| GET | `/admin/users/` · GET/PATCH `/admin/users/{id}/` | support_admin, super_admin | Search users, view, notes |
-| POST | `/admin/users/{id}/suspend/` · `/reactivate/` | moderator, super_admin | Suspend / reactivate |
-| POST/DELETE | `/admin/users/{id}/roles/` | super_admin | Grant / revoke roles |
+| GET | `/admin/dashboard/` ✅ | all admin | KPIs (Phase 1: users by status and role, registrations in the last 7 and 30 days) |
+| GET | `/admin/users/` · GET `/admin/users/{id}/` ✅ | support_admin, moderator, super_admin | Search and filter users (masked contact details); audited detail view. Admin notes (PATCH) later |
+| POST | `/admin/users/{id}/suspend/` · `/reactivate/` ✅ | moderator, super_admin | Suspend (revokes all sessions immediately) / reactivate |
+| POST · DELETE | `/admin/users/{id}/roles/` · `/admin/users/{id}/roles/{role}/` ✅ | super_admin | Grant / revoke roles |
 | GET | `/admin/profiles/queue/` | moderator | Profile approval queue |
 | GET | `/admin/profiles/{id}/` | moderator | Review view (no identity docs) |
 | POST | `/admin/profiles/{id}/decision/` | moderator | `approve` / `reject` / `request_info` / `escalate` |
@@ -266,16 +282,16 @@ All require a privileged role **and** completed MFA (`amr` claim). Every mutatin
 | GET | `/admin/subscriptions/` `/admin/payments/` `/admin/invoices/` | finance_admin | Billing views |
 | POST | `/admin/refunds/` · POST `/admin/refunds/{id}/decision/` | finance_admin | Refunds |
 | POST | `/admin/payments/reconcile/` | finance_admin | Trigger reconciliation |
-| GET/POST/PATCH | `/admin/cms/pages/` | support_admin, super_admin | CMS |
-| GET/POST/PATCH | `/admin/reference/{type}/` | super_admin | Countries, locations, languages, religions, communities |
-| GET/PATCH | `/admin/translations/` | support_admin, super_admin | EN/ML strings |
+| GET/POST · POST | `/admin/cms/pages/` · `/admin/cms/pages/{id}/publish/` ✅ | support_admin, super_admin | CMS drafts and publishing (versioned) |
+| GET/POST · PATCH | `/admin/reference/{type}/` · `/admin/reference/{type}/{id}/` ✅ | super_admin | Countries, locations, languages, religions, communities, sub-communities, nakshatras, rashis |
+| GET/POST · PATCH | `/admin/translations/` · `/admin/translations/{id}/` ✅ | support_admin, super_admin | EN/ML strings |
 | POST | `/admin/notifications/broadcast/` | super_admin | Announcement (audited) |
 | GET | `/admin/analytics/{report}/` | super_admin, finance_admin (revenue) | Funnel, retention, matches, broker activity, revenue, moderation |
-| GET | `/admin/audit-logs/` | super_admin | Audit log search |
-| GET/PATCH | `/admin/settings/` | super_admin | Platform settings (auth: allowed phone regions, password mode, email OTP; matching: ranking weights, recommendation volume/freshness — cannot alter individual eligibility, D-10) |
+| GET | `/admin/audit-logs/` ✅ | super_admin | Audit log search and filters |
+| GET/PATCH | `/admin/settings/` ✅ | super_admin | Platform settings (auth: allowed phone regions, password mode, email OTP; matching: ranking weights, recommendation volume/freshness — cannot alter individual eligibility, D-10) |
 
 ### 2.16 Health
-`GET /healthz` (liveness) · `GET /readyz` (DB + Redis) — outside `/api/v1/`, no auth, no data.
+✅ `GET /healthz` (liveness) · `GET /readyz` (database + cache) — outside `/api/v1/`, no auth, no data.
 
 ## 3. Critical server-side invariants (from PDF §11)
 

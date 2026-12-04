@@ -1,6 +1,6 @@
 # THUDAKKAM — System Architecture
 
-> Status: **Updated for approved decisions D-1, D-3, D-10, D-14, D-15, D-16 (2026-12-01)** · Source: PDF §9 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
+> Status: **Updated for approved decisions D-1, D-3, D-10, D-14, D-15, D-16 (2026-12-01) and A-1; Phase 1 as built (2026-12-04)** · Source: PDF §9 + Master Prompt + [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
 > All diagrams are conceptual (PDF Appendix C).
 
 ## 1. Architecture style
@@ -64,8 +64,8 @@ flowchart LR
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Mobile | Flutter 3.x, Dart, layered architecture (UI / logic / data), Riverpod (state), go_router, dio, flutter_localizations (ARB files EN/ML), flutter_secure_storage, firebase_messaging | Shared codebase for Android/iOS; Flutter agent skills in `.agents/skills/` guide conventions |
-| Web | Next.js (App Router), React, TypeScript, Tailwind CSS, next-intl (EN/ML) | 4 apps + `web/shared` package via npm workspaces |
+| Mobile | Flutter 3.50 (Dart 3.14), Material via the `material_ui` package, layered architecture (UI / data / domain), Riverpod 3 (view models), go_router, dio, flutter_localizations + ARB files (EN/ML), flutter_secure_storage, shared_preferences, url_launcher; firebase_messaging planned | Shared codebase for Android/iOS (§14.2); Flutter agent skills in `.agents/skills/` guide conventions |
+| Web | Next.js 15 (App Router), React 19, TypeScript 5.9, Tailwind CSS 3.4, small in-house i18n module (EN/ML JSON dictionaries), Vitest | 4 apps + `web/shared` package via npm workspaces; server-side BFF auth (§14.1) |
 | Backend | Python 3.12+, Django 5.2 LTS, Django REST Framework, drf-spectacular (OpenAPI 3), SimpleJWT, Django Channels | |
 | Realtime | Django Channels + Redis channel layer, served by Daphne/Uvicorn (ASGI) | |
 | Database | PostgreSQL 16 | UUID PKs, constraints, partial indexes, `pg_trgm` for name/search |
@@ -74,27 +74,30 @@ flowchart LR
 | Notifications | FCM (push), email provider, SMS provider | Provider interfaces, swappable |
 | Payments | Provider-agnostic adapter + webhook processor | Provider not yet selected (D-6) |
 | Infra | Docker, Docker Compose (local), AWS (ECS Fargate or equivalent, RDS, ElastiCache, S3, CloudFront, WAF, Secrets Manager, KMS), Terraform | Recommended region `ap-south-1` Mumbai for the India launch; final D-8 |
-| CI/CD | GitHub Actions | Test → build images → deploy staging → manual approval → production |
+| CI/CD | GitHub Actions | Phase 1: lint, tests, builds and dependency audits on every push/PR (`.github/workflows/ci.yml`). Phase 7: build images → deploy staging → manual approval → production |
 
 ## 3. Repository structure
 
-Requested structure, with the **proposed additions marked ★** (see PROJECT_PLAN §6 — need approval).
+Requested structure; the additions marked ★ were approved as A-1. Folders for later phases exist as empty Django apps or are created when their phase starts.
 
 ```
 thudakkam/
 ├── mobile_app/                      Flutter application
 │   ├── lib/
-│   │   ├── app/                     router, theme (brand_tokens.g.dart generated from web/shared/brand), DI
-│   │   ├── core/                    api client, auth/token storage, errors
+│   │   ├── app/                     config, providers (DI), router, theme
+│   │   │                            (brand_tokens.g.dart generated from web/shared/brand)
+│   │   ├── data/services/           ApiClient (dio), TokenStore, LanguageStore
+│   │   ├── data/repositories/       AuthRepository (later: profiles, matches, chat…)
+│   │   ├── domain/                  models, phone helpers
 │   │   ├── l10n/                    app_en.arb, app_ml.arb
-│   │   ├── features/                auth, onboarding, profile, discover,
-│   │   │                            interests, messages, guardian, settings
-│   │   └── shared/widgets/          design-system widgets
-│   └── test/
+│   │   └── ui/                      core/ (shared widgets) and features/ (onboarding, auth,
+│   │                                account; later profile, discover, interests, messages…)
+│   └── test/                        unit/, widget/, support/fake_backend.dart
 │
 ├── web/
 │   ├── package.json                 npm workspaces root
-│   ├── shared/ ★                    design system, Tailwind preset, i18n, API client
+│   ├── shared/ ★                    design system components, Tailwind preset, i18n,
+│   │   │                            API client, BFF server code (server/), tests
 │   │   └── brand/                   tokens.json + logo assets — single brand source (D-14)
 │   ├── public_website/              marketing site, pricing, help, legal pages (CMS)
 │   ├── individual_portal/           candidate + guardian workspaces
@@ -131,8 +134,9 @@ thudakkam/
 ├── documentation/                   this documentation set
 ├── tests/                           cross-app integration, API, permission, security tests
 │   ├── backend/                     pytest (unit tests also live beside each app)
-│   └── e2e/                         Playwright tests for web apps
-├── .github/workflows/ ★             CI/CD
+│   └── e2e/                         Playwright smoke test for the web apps
+├── scripts/                         check_i18n.py, generate_brand_tokens.py
+├── .github/ ★                       workflows/ci.yml, dependabot.yml
 ├── docker-compose.yml
 ├── README.md
 └── .env.example
@@ -210,14 +214,14 @@ Checkout creates a `pending` subscription and transaction → user pays at provi
 | Layer | Approach |
 |---|---|
 | Backend | Django i18n (`gettext`) for API messages and validation errors, selected via `Accept-Language` or user `preferred_language`. Reference data (incl. nakshatras, rashis, sub-communities) has `name_en` / `name_ml`. Admin-editable strings in `translation_strings` (CMS, notification templates, SMS templates — DLT-registered text for India). Locales `en-IN`, `ml-IN`; display time zone `Asia/Kolkata`; storage UTC. |
-| Web | next-intl with `en.json` / `ml.json` in `web/shared/i18n`; locale-prefixed routes (`/en/…`, `/ml/…`); Malayalam-capable font (Noto Sans Malayalam / Manjari) |
+| Web | `en.json` / `ml.json` dictionaries with a typed lookup in `web/shared/i18n` (no third-party i18n library needed yet); locale-prefixed routes (`/en/…`, `/ml/…`); Malayalam-capable font stack (Noto Sans Malayalam) |
 | Mobile | `flutter_localizations` + ARB files; language picker on first launch and in settings |
 | Notifications | Templates per locale, rendered in the recipient's preferred language |
-| QA | CI check fails if a key exists in `en` but not `ml` |
+| QA | `scripts/check_i18n.py` (in CI) fails if a key or placeholder exists in one language but not the other — backend `.po`, web JSON and mobile ARB. Malayalam texts are drafts until a native speaker reviews them |
 
 ## 7. Design system (logo palette, D-14 revised 2026-12-04)
 
-All values below live in **one file**, `web/shared/brand/tokens.json`, together with logo assets in `web/shared/brand/assets/`. A generator script writes them to CSS variables (consumed by the shared Tailwind preset in all four web apps) and to `mobile_app/lib/app/theme/brand_tokens.g.dart`. No component hard-codes a colour, font or logo path, so the final brand identity can replace the provisional one globally by editing tokens/assets and rebuilding. Runtime brand data used in emails and notifications (logo URL, support contacts) is in `platform_settings.brand`.
+All values below live in **one file**, `web/shared/brand/tokens.json`, together with logo assets in `web/shared/brand/`. A generator script writes them to CSS variables (consumed by the shared Tailwind preset in all four web apps) and to `mobile_app/lib/app/theme/brand_tokens.g.dart`. No component hard-codes a colour, font or logo path, so the final brand identity can replace the provisional one globally by editing tokens/assets and rebuilding. Runtime brand data used in emails and notifications (logo URL, support contacts) is in `platform_settings.brand`.
 
 | Token | Value |
 |---|---|
@@ -226,8 +230,8 @@ All values below live in **one file**, `web/shared/brand/tokens.json`, together 
 | Surface | Ivory `#FBF8F3`, white |
 | Text | `#1F1A24` primary, `#5B5563` secondary |
 | States | Success `#2E7D5B`, warning `#B7791F`, danger `#B42318`, info `#2F6FB0` |
-| Type | Latin: Inter / Plus Jakarta Sans; Malayalam: Noto Sans Malayalam; min body 16px (older users) |
-| Radius / spacing | 8 / 12 / 16 px radius; 4-px spacing scale |
+| Type | Noto Sans / Noto Sans Malayalam (body), Noto Serif / Noto Serif Malayalam (display); min body 16px (older users) |
+| Radius / spacing | 6 / 10 / 16 px radius and pill; 4-px spacing scale |
 | Accessibility | WCAG 2.1 AA contrast, 44 px touch targets, visible focus, screen-reader labels, dark mode supported |
 
 Components: Button (primary/secondary/ghost/danger, loading), Input/Select/OTP input/Date, Form field with error text, Card (profile card, stat card), Modal/Sheet, Toast, Tabs, Badge (status/verification), Avatar with photo-privacy blur, Skeleton loaders, Empty state, Error state, Pagination, Data table (admin/broker).
@@ -291,7 +295,7 @@ sequenceDiagram
 
 - OTP is required on **every** login. Password, when `password_mode` enables it, is an additional factor checked after a valid OTP; it never replaces OTP.
 - Privileged admin roles add TOTP MFA on top of OTP.
-- Email OTP (`channel=email`) is implemented behind a setting so it can be enabled later without migrations.
+- The OTP model and service already support an email channel (`channel=email`), so email OTP can be switched on later without a migration. It is not exposed through the API yet.
 
 ## 13. Matching model (D-3, D-10)
 
@@ -300,3 +304,27 @@ sequenceDiagram
 3. **Ranking (soft):** configurable weights (`ranking_weights`) over preference matches, profile completeness, verification, recent activity and user feedback. Optional fields (religion, community, sub-community, nakshatra, rashi) contribute only if the viewer set a preference for them; a blank field on a candidate is neutral, never a penalty.
 4. **Explanation:** each recommendation returns `reasons[]` (e.g. "Matches your age and location preferences", "Both speak Malayalam") — never a claim of compatibility or marriage success.
 5. **Admin limits:** admins tune weights, daily recommendation counts and freshness; they cannot change who is eligible for a given user.
+
+## 14. Client architecture (as built in Phase 1)
+
+### 14.1 Web apps and the BFF
+
+```mermaid
+flowchart LR
+  B[Browser] -- "same-origin fetch\nHttpOnly cookies + CSRF header" --> N[Next.js app server\nBFF routes /api/auth, /api/backend]
+  N -- "Bearer access token\nUser-Agent, Accept-Language,\nX-Forwarded-For, X-Request-ID" --> D[Django /api/v1]
+```
+
+- Pages are React server and client components. Client components call only their own app's `/api/…` routes through `web/shared/lib/api.ts`, which adds the CSRF header and unwraps the response envelope.
+- The BFF (`web/shared/server/`) holds tokens in HttpOnly cookies, refreshes the access token shortly before expiry or once on a `401`, forwards only allow-listed backend paths, and enforces the app's workspaces. Middleware redirects signed-out users away from protected pages. Details: API_SPECIFICATION §1.1 and SECURITY §6.2.
+- Each app is configured in one place (`BffConfig`: workspaces, account types it may register, MFA support, proxy allow-list, protected pages).
+- Shared UI primitives (buttons, fields, OTP input, banners, layout shells) live in `web/shared/components` and read only brand tokens.
+
+### 14.2 Mobile app
+
+- **Layers.** UI (screens + Riverpod `Notifier` view models) → data (repositories → services) → domain models. Screens never call dio directly.
+- **Session.** `SessionController` restores the session at launch (`GET /auth/me/`). A network failure keeps the stored tokens and shows a retry instead of signing the user out. `ApiClient` refreshes the access token once on a `401` behind a single-flight lock; if refresh fails, tokens are cleared and the app returns to the welcome screen with an explanation.
+- **Navigation.** go_router with redirects computed by a pure function of session state and language choice (`redirectFor`), unit-tested.
+- **Workspaces.** The app serves candidates and guardians. Broker and admin accounts are refused after sign-in (their new session is revoked) and directed to the right website.
+- **Configuration.** Build-time `--dart-define` values (API, public site, portal and broker URLs). Release builds refuse a non-https API URL.
+- **Not yet included.** Push notifications (FCM needs a Firebase project — an external integration requiring approval), store signing and final bundle IDs.

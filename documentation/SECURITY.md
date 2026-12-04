@@ -1,6 +1,6 @@
 # THUDAKKAM — Security & Privacy Design
 
-> Status: **Draft for approval** · Source: PDF §14 + Master Prompt security requirements.
+> Status: **Draft for approval; Phase 1 controls implemented (2026-12-04, see §6)** · Source: PDF §14 + Master Prompt security requirements.
 > Not legal advice. A qualified legal review (UAE PDPL, India DPDP Act & Rules, GDPR where relevant, consumer protection, app-store policies, age assurance) is required before launch.
 
 ## 1. Principles
@@ -29,7 +29,7 @@
 | Input validation | DRF serializers, strict types, length limits, enum checks; rich text sanitised (bleach) |
 | SQL injection | Django ORM only; no raw SQL without parameter binding and review |
 | XSS | React escaping by default; no `dangerouslySetInnerHTML` except sanitised CMS; strict Content-Security-Policy |
-| CSRF | Cookie-authenticated web calls use CSRF tokens + `SameSite=Strict`; bearer-token mobile calls are not cookie-based |
+| CSRF | Cookie-authenticated web calls (to the BFF) use a double-submit token + `Origin` check + `SameSite=Strict`; the BFF calls the backend with bearer tokens, and mobile calls are bearer-only |
 | HTTP headers | HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none |
 | CORS | Explicit allow-list of the four web origins per environment |
 | File uploads | Size limits (photos 8 MB, docs 10 MB), MIME sniffing + extension allow-list (JPEG/PNG/WebP/HEIC; PDF for docs), image re-encoding to strip EXIF/GPS, malware scan before the file becomes visible, randomised storage keys |
@@ -40,7 +40,7 @@
 | Payment webhooks | Provider signature verification with constant-time compare; timestamp tolerance; unique `(provider, event_id)`; processing in a transaction; reconciliation job |
 | Audit logging | `audit_logs` insert-only; actor, role, action, target, reason, redacted before/after, IP, request ID |
 | Logging hygiene | No message bodies, OTPs, passwords, tokens, document data, or full phone/email in logs |
-| Dependency security | Pinned dependencies, `pip-audit` / `npm audit`, Dependabot, container image scanning |
+| Dependency security | Pinned dependencies and lockfiles; CI fails on known vulnerabilities in production dependencies (`pip-audit`, `npm audit --omit=dev --audit-level=high`); weekly Dependabot updates for pip, npm, pub, Actions and Docker; container image scanning in Phase 7 (policy in §6.4) |
 | Backup & recovery | RDS PITR, S3 versioning, encrypted backups, quarterly restore drill, documented incident response |
 
 ## 3. Threat review checklist
@@ -77,3 +77,51 @@ Users can view/correct profile data, export their data, withdraw consents, pause
 ## 5. Analytics privacy
 
 Aggregated/pseudonymised analytics; no message contents or document values in events; restricted raw-event access; documented retention; no automated decisions with legal effect without human review.
+
+## 6. Phase 1 implementation notes
+
+### 6.1 Implemented controls
+
+| Control | Where |
+|---|---|
+| Mobile OTP on every login; optional password only as an extra factor (D-16); generic errors; temporary account lockout after repeated wrong codes or passwords (`auth.lockout_minutes`) | `backend/authentication/services.py`, tests in `test_login.py` |
+| OTP hashed with HMAC (`OTP_HMAC_KEY`), 5-min expiry, 5 attempts, single use, 3 sends / 10 min / phone, per-IP limit, 30-s resend cool-down | `backend/authentication/otp.py`, `test_otp.py` |
+| JWT access 10 min / refresh 14 days with rotation and blacklist; one `UserSession` per sign-in; reuse of a rotated refresh token revokes that session; logout, logout-all, per-device revoke; suspension revokes every session immediately | `backend/authentication/tokens.py`, `test_sessions.py` |
+| TOTP MFA required for all privileged roles before any admin API call (`amr` claim); 8 hashed one-time recovery codes; TOTP secret encrypted with `FIELD_ENCRYPTION_KEY` | `backend/authentication/mfa.py`, `permissions.py`, `test_mfa.py` |
+| Every URL pattern must declare permissions — a test enumerates all routes and fails otherwise; role × endpoint matrix | `test_permissions_audit.py` |
+| Audit log and consent records are insert-only in the application: model `save`/`delete` and queryset `update`/`delete` raise. Database-level enforcement is listed in §6.5 | `backend/core/models.py`, `test_immutability.py` |
+| Admin user list masks phone and email; the full record is only on the detail endpoint, and each view is audited | `backend/authentication/admin_api.py` |
+| Console SMS provider (writes OTPs to the log) and the `dev_code` echo work only when `ENVIRONMENT` is development/test; `seed_dev_data` refuses to run elsewhere | `backend/notifications/providers.py`, `backend/authentication/views.py` |
+| No default credentials: the first super admin is created with `create_super_admin`, has no password and must enrol TOTP at first sign-in | `backend/authentication/management/commands/create_super_admin.py` |
+| Release mobile builds refuse a non-https API URL; Android disables backups (`allowBackup=false`); cleartext only to the emulator host in debug builds | `mobile_app/lib/app/config.dart`, `android/app/src/` |
+
+### 6.2 Web session design (BFF)
+
+- Browsers never hold a token in JavaScript. Each Next.js app's server routes call the backend and store access/refresh tokens in `HttpOnly; Secure; SameSite=Strict` cookies, with the `__Host-` prefix in production (host-only, path `/`, cannot be set by a subdomain). The registration verification token and the MFA challenge token are also HttpOnly cookies.
+- State-changing BFF requests need a double-submit CSRF token (constant-time compare) and an `Origin` matching the app's host.
+- The authenticated proxy only forwards to a per-app allow-list of backend path prefixes and rejects traversal-looking segments; the admin API is reachable only through the admin dashboard.
+- Each app accepts only its own workspaces. If, for example, a broker signs in on the candidate portal, the new session is revoked at once and the cookies are not set.
+- Security headers on every page: CSP, `X-Frame-Options: DENY` and `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, no `X-Powered-By`. **Known gap:** the CSP allows `'unsafe-inline'` scripts because Next.js injects inline bootstrap scripts; a nonce-based CSP is a Phase 7 hardening item.
+
+### 6.3 Mobile token storage
+
+Tokens are stored only in flutter_secure_storage — Android Keystore-backed encrypted storage, iOS Keychain with `first_unlock_this_device` (not synced to iCloud or restored to another device). They are never logged or written to shared preferences. The access token is refreshed once on a `401` behind a single-flight lock, because refresh tokens rotate and a parallel refresh with a used token would revoke the session. Sign-out always clears local tokens, even when offline.
+
+### 6.4 Dependency audit policy and accepted risks
+
+- CI fails on any known vulnerability of severity high or above in production dependencies (backend `prod.txt`, web dependencies excluding dev).
+- Dev-only findings are reviewed when they appear and either fixed or recorded here with a reason and a review date.
+
+| Finding | Status |
+|---|---|
+| PostCSS (bundled in Next.js) advisory | Fixed: npm override to 8.5.33 |
+| Vite / Vitest dev-server advisories | Fixed: Vitest 4.1.12, Vite 7.3.8 |
+| `cross-spawn` 7.0.6 (critical, via ESLint, dev-only) | **Accepted until 2026-12-12.** It affects Windows command-line argument handling only; it runs in lint tooling on developer machines and Linux CI, never in production. The fixed release (7.1.x) was published on 2026-11-28; we wait two weeks before adopting new releases of build tooling, then upgrade. |
+
+### 6.5 Open items before production
+
+1. **Client IPs behind proxies.** Rate limits and audit logs use `X-Forwarded-For`, trusting exactly `NUM_PROXIES` hops (`core/request_meta.client_ip`). The web BFF forwards the header it received. In production, the load balancer must overwrite or append the client address and `NUM_PROXIES` must equal the real number of hops in front of Django (load balancer + BFF), confirmed during Phase 7 deployment. A web app exposed directly to the internet without a proxy would let a client choose its own apparent IP for rate-limit purposes.
+2. **Forgot password.** Not implemented. Resetting a password with only a phone OTP would reduce sign-in to one factor for users who chose a password. Needs a product-owner decision (for example, reset by email link plus phone OTP).
+3. **Database-level immutability** for audit and consent tables (revoke `UPDATE`/`DELETE` from the application's database role, or triggers), **nonce-based CSP** (§6.2), **container image scanning**, **WAF rules** and **secrets in AWS Secrets Manager** are Phase 7 items.
+4. **Real SMS provider** needs TRAI DLT registration of the sender ID and templates before Indian launch.
+5. **Legal review** of the terms, privacy policy, consent texts and retention periods (see the note at the top of this document).
