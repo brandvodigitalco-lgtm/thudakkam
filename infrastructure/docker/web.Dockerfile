@@ -1,6 +1,6 @@
 # THUDAKKAM web apps (Next.js). Build context: repository root.
 # docker build -f infrastructure/docker/web.Dockerfile --build-arg APP=admin_dashboard .
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /repo/web
 COPY web/package.json web/package-lock.json* ./
 COPY web/shared/package.json ./shared/
@@ -15,7 +15,7 @@ ARG APP
 COPY web/ ./
 RUN npm run build --workspace=${APP}
 
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 ARG APP
 ENV NODE_ENV=production
 WORKDIR /repo/web
