@@ -36,7 +36,9 @@
     "add": "Add",
     "remove": "Remove",
     "signedInAs": "Signed in as {name}",
-    "menu": "Menu"
+    "menu": "Menu",
+    "delete": "Delete",
+    "notSpecified": "Not specified"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -46,7 +48,8 @@
     "notFound": "We could not find that page.",
     "workspace_forbidden": "This account cannot use this application. Please use the correct THUDAKKAM app for your account.",
     "use_admin_dashboard": "This account signs in through the THUDAKKAM admin dashboard.",
-    "csrf_failed": "Your page has expired. Please refresh and try again."
+    "csrf_failed": "Your page has expired. Please refresh and try again.",
+    "invitation_invalid": "This invitation is not valid. It may have expired or been cancelled."
   },
   "auth": {
     "phoneLabel": "Mobile number",
@@ -143,9 +146,11 @@
     "lastActive": "Last active {when}",
     "unknownDevice": "Unknown device",
     "roles": "Account type",
-    "nextRelease": "Profile creation, matches and interests open in the next release. Your account is ready.",
-    "guardianNote": "As a guardian you will be able to help a family member once they give their consent.",
-    "currentPassword": "Current password"
+    "nextRelease": "The full profile builder and discovery open in the next release. Family features are available now.",
+    "currentPassword": "Current password",
+    "workspaces": "Your workspaces",
+    "candidateWorkspaceHint": "Family links, suggestions, interests and your profile history.",
+    "guardianWorkspaceHint": "Help a family member with their search, with their consent."
   },
   "broker": {
     "title": "Broker dashboard",
@@ -290,5 +295,458 @@
     "footerPrivacy": "Privacy Policy",
     "footerRights": "© {year} THUDAKKAM. All rights reserved.",
     "pageUnavailable": "This page is not available yet. Please check back soon."
+  },
+  "family": {
+    "done": "Done.",
+    "card": {
+      "age": "{age} yrs",
+      "shortlisted": "Shortlisted"
+    },
+    "notifications": {
+      "markAll": "Mark all as read",
+      "allRead": "All notifications marked as read.",
+      "unread": "Unread"
+    },
+    "history": {
+      "by": "by {name}",
+      "viaSuggestion": "Accepted suggestion"
+    },
+    "relationship": {
+      "father": "Father",
+      "mother": "Mother",
+      "legal_guardian": "Legal guardian",
+      "other": "Other family member"
+    },
+    "status": {
+      "pending": "Pending",
+      "awaiting_candidate": "Waiting for candidate",
+      "sent": "Sent",
+      "submitted": "Submitted for review",
+      "approved": "Approved",
+      "accepted": "Accepted",
+      "active": "Active",
+      "rejected": "Rejected",
+      "declined": "Declined",
+      "dismissed": "Dismissed",
+      "withdrawn": "Withdrawn",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "discarded": "Discarded",
+      "revoked": "Ended by candidate",
+      "left": "Left",
+      "conflict": "Out of date",
+      "unavailable": "No longer available",
+      "draft": "Draft",
+      "changes_required": "Changes requested",
+      "paused": "Paused"
+    }
+  },
+  "scopes": {
+    "view_profile": {
+      "title": "View profile",
+      "description": "See the profile details and photos, including pending ones."
+    },
+    "edit_profile": {
+      "title": "Edit profile",
+      "description": "Change the profile sections you choose. Every change is recorded in your history."
+    },
+    "manage_photos": {
+      "title": "Manage photos",
+      "description": "Upload photos and remove the ones they uploaded. New photos are checked by a moderator."
+    },
+    "manage_preferences": {
+      "title": "Manage partner preferences",
+      "description": "Change who you are matched with."
+    },
+    "search_matches": {
+      "title": "Search matches",
+      "description": "Search on your behalf, within your own preferences."
+    },
+    "manage_shortlist": {
+      "title": "Manage shortlist",
+      "description": "Add profiles to and remove them from your shortlist."
+    },
+    "suggest_matches": {
+      "title": "Suggest matches",
+      "description": "Suggest profiles for you to review. Nothing is sent unless you approve."
+    },
+    "send_interest": {
+      "title": "Prepare interests",
+      "description": "Prepare an interest for you to approve. It is sent only after you approve it."
+    },
+    "view_interest_status": {
+      "title": "View interest status",
+      "description": "See whether interests are sent, accepted or declined. Never conversations or contact details."
+    },
+    "coordinate_family": {
+      "title": "Family coordination",
+      "description": "Read and write shared family notes."
+    }
+  },
+  "profile": {
+    "chooseParentFirst": "Choose the option above first",
+    "noChanges": "You have not changed anything.",
+    "section": {
+      "identity": "Basic details",
+      "personal": "Personal",
+      "religion": "Religion and community",
+      "location": "Location",
+      "education_career": "Education and career",
+      "about": "About",
+      "family": "Family",
+      "horoscope": "Horoscope"
+    },
+    "field": {
+      "display_name": "Display name",
+      "gender": "Gender",
+      "date_of_birth": "Date of birth",
+      "marital_status": "Marital status",
+      "height_cm": "Height (cm)",
+      "diet": "Diet",
+      "mother_tongue": "Mother tongue",
+      "religion": "Religion",
+      "community": "Community",
+      "sub_community": "Sub-community",
+      "current_country": "Country",
+      "current_state": "State",
+      "city": "City",
+      "education_level": "Education",
+      "field_of_study": "Field of study",
+      "occupation": "Occupation",
+      "employer_type": "Employment",
+      "about": "About",
+      "family_type": "Family type",
+      "father_occupation": "Father's occupation",
+      "mother_occupation": "Mother's occupation",
+      "siblings": "Siblings",
+      "about_family": "About the family",
+      "nakshatra": "Nakshatra",
+      "rashi": "Rashi",
+      "photo_added": "Photo added",
+      "photo_removed": "Photo removed",
+      "primary_photo": "Main photo changed",
+      "seeking_genders": "Looking for",
+      "age_min": "Minimum age",
+      "age_max": "Maximum age",
+      "height_min_cm": "Minimum height",
+      "height_max_cm": "Maximum height",
+      "marital_statuses": "Marital status",
+      "countries": "Countries",
+      "religions": "Religions",
+      "communities": "Communities",
+      "mother_tongues": "Mother tongues",
+      "nakshatras": "Nakshatras",
+      "must_have": "Must match",
+      "include_unspecified": "Include profiles without this detail",
+      "about_partner": "About the partner you are looking for"
+    },
+    "opt": {
+      "woman": "Woman",
+      "man": "Man",
+      "never_married": "Never married",
+      "divorced": "Divorced",
+      "widowed": "Widowed",
+      "awaiting_divorce": "Awaiting divorce",
+      "annulled": "Annulled",
+      "veg": "Vegetarian",
+      "non_veg": "Non-vegetarian",
+      "eggetarian": "Eggetarian",
+      "vegan": "Vegan",
+      "high_school": "High school",
+      "diploma": "Diploma",
+      "bachelors": "Bachelor's degree",
+      "masters": "Master's degree",
+      "doctorate": "Doctorate",
+      "other": "Other",
+      "private": "Private sector",
+      "government": "Government",
+      "business": "Business",
+      "self_employed": "Self-employed",
+      "not_working": "Not working",
+      "nuclear": "Nuclear family",
+      "joint": "Joint family"
+    }
+  },
+  "prefs": {
+    "seeking": "Looking for",
+    "ageMin": "Minimum age",
+    "ageMax": "Maximum age",
+    "heightMin": "Minimum height (cm)",
+    "heightMax": "Maximum height (cm)",
+    "maritalStatuses": "Marital status",
+    "countries": "Countries",
+    "religions": "Religions",
+    "communities": "Communities",
+    "mother_tongues": "Mother tongues",
+    "nakshatras": "Nakshatras",
+    "mustHave": "Must match",
+    "mustHaveHint": "Ticked items are strict filters. Others are preferences only.",
+    "includeUnspecified": "Include profiles that left these blank",
+    "includeUnspecifiedHint": "Many members choose not to share these details.",
+    "aboutPartner": "About the partner you are looking for",
+    "filter": {
+      "height": "Height",
+      "religions": "Religion",
+      "communities": "Community",
+      "mother_tongues": "Mother tongue",
+      "nakshatras": "Nakshatra"
+    }
+  },
+  "guardian": {
+    "workspace": "Family workspace",
+    "withdraw": "Withdraw",
+    "locked": "not permitted",
+    "lockedTitle": "Not permitted",
+    "lockedBody": "The candidate has not given you the “{scope}” permission. Only they can change this.",
+    "nav": {
+      "overview": "Overview",
+      "candidates": "Linked candidates",
+      "invitations": "Invitations",
+      "notifications": "Notifications",
+      "settings": "Account settings"
+    },
+    "tab": {
+      "overview": "Overview",
+      "profile": "Profile",
+      "photos": "Photos",
+      "preferences": "Preferences",
+      "discovery": "Discover",
+      "suggestions": "Match suggestions",
+      "shortlist": "Shortlist",
+      "interests": "Interests",
+      "family": "Family notes",
+      "permissions": "Permissions"
+    },
+    "overview": {
+      "title": "Welcome, {name}",
+      "intro": "Help your family member with their search. You can do only what they allow.",
+      "ownership": "The candidate owns their profile. They decide on every interest, and they can change or remove your access at any time.",
+      "linked": "Linked candidates",
+      "pendingInvitations": "Pending invitations",
+      "pendingSuggestions": "Suggestions awaiting review",
+      "unread": "Unread notifications",
+      "getStarted": "Get started",
+      "getStartedBody": "Invite your family member. They must accept, then choose what you may help with."
+    },
+    "candidates": {
+      "linkedOn": "Linked {date}",
+      "allowed": "You may:",
+      "noScopes": "No permissions yet.",
+      "noScopesLong": "The candidate has accepted your invitation but has not given you any permissions yet.",
+      "open": "Open",
+      "showEnded": "Show ended links"
+    },
+    "invitations": {
+      "send": "Invite a family member",
+      "sendButton": "Send invitation",
+      "sent": "Invitation sent.",
+      "list": "Your invitations",
+      "explain": "We send a private link. Only the person with this mobile number or email can accept, and accepting gives you no access until they choose your permissions.",
+      "channel": "Send by",
+      "channel_phone": "Mobile number (SMS)",
+      "channel_email": "Email",
+      "phoneHint": "Indian numbers: 10 digits. Other countries: include the + and country code.",
+      "relationship": "Your relationship to them",
+      "message": "Personal message",
+      "sentOn": "Sent {date}",
+      "expires": "Expires {date}",
+      "resend": "Resend",
+      "cancel": "Cancel invitation",
+      "resendIntro": "For privacy we do not store the full number or email. Enter it again to resend."
+    },
+    "workspaceOverview": {
+      "profile": "Profile",
+      "completeness": "{pct}% complete",
+      "missing": "Still needed before review",
+      "awaiting": "Waiting for candidate's approval",
+      "sent": "Interests sent",
+      "received": "Interests received",
+      "connections": "Mutual matches",
+      "pendingSuggestions": "Your pending suggestions"
+    },
+    "profile": {
+      "editExplain": "You can edit the sections the candidate allowed. For other details, send a suggestion — the candidate decides.",
+      "viewOnlyExplain": "You can view this profile. To change anything, send a suggestion — the candidate decides.",
+      "suggest": "Suggest a change",
+      "sendSuggestion": "Send suggestion",
+      "suggestExplain": "Nothing changes until the candidate accepts your suggestion.",
+      "noteForCandidate": "Note for the candidate",
+      "saved": "Profile updated. The candidate has been notified.",
+      "suggestionSent": "Suggestion sent to the candidate.",
+      "mySuggestions": "Suggestions you sent"
+    },
+    "photos": {
+      "explain": "New photos are checked by a moderator before other members can see them. You can remove only photos you uploaded.",
+      "upload": "Upload photo",
+      "uploaded": "Photo uploaded. It will be visible after review.",
+      "primary": "Main photo",
+      "byCandidate": "Added by the candidate",
+      "byYou": "Added by you",
+      "byFamily": "Added by family"
+    },
+    "preferences": {
+      "explain": "These preferences decide who the candidate is matched with. Every change is recorded and the candidate is notified.",
+      "saved": "Preferences updated."
+    },
+    "discovery": {
+      "explain": "Results use the candidate's own preferences, and both sides must match each other. Filters can only narrow the results.",
+      "filters": "Filters",
+      "any": "Any",
+      "search": "Search",
+      "clear": "Clear filters"
+    },
+    "suggestions": {
+      "suggest": "Suggest to candidate",
+      "send": "Send suggestion",
+      "sent": "Suggestion sent to the candidate.",
+      "explain": "The candidate will see {name} in their suggestions and decide. No interest is sent unless they approve.",
+      "listExplain": "Suggestions you made. If the candidate approves one, an interest is sent from them."
+    },
+    "shortlist": {
+      "add": "Add to shortlist",
+      "added": "Added to shortlist.",
+      "remove": "Remove",
+      "addedBy": "Added by {name}"
+    },
+    "interests": {
+      "explain": "You can see the status of interests only — never conversations or contact details. Only the candidate accepts or declines.",
+      "prepare": "Prepare interest",
+      "preparedByFamily": "Prepared by family",
+      "direction_sent": "Sent",
+      "direction_received": "Received"
+    },
+    "family": {
+      "add": "Add a family note",
+      "note": "Note",
+      "post": "Post note",
+      "explain": "Visible to the candidate and every family member they allowed to coordinate."
+    },
+    "permissions": {
+      "title": "What you may do",
+      "explain": "Only the candidate can change these permissions. A change applies immediately.",
+      "granted": "Allowed since {date}",
+      "notGranted": "Not allowed",
+      "sections": "Sections",
+      "neverTitle": "Never possible for family members",
+      "never": {
+        "interests": "Accept or decline interests",
+        "conversations": "Read private conversations",
+        "contact": "See or share contact details",
+        "account": "Change the password, mobile number, email or sign-in settings",
+        "privacy": "Change privacy, consent or verification",
+        "deletion": "Delete or pause the account"
+      }
+    },
+    "leave": {
+      "title": "Leave this family link",
+      "body": "You will lose all access straight away. The candidate is told.",
+      "button": "Leave",
+      "confirm": "Yes, leave",
+      "confirmBody": "Stop helping {name}? To help again, they will need to accept a new invitation.",
+      "done": "You have left this family link."
+    },
+    "settings": {
+      "profile": "Family member details",
+      "city": "City",
+      "about": "About you"
+    }
+  },
+  "candidate": {
+    "workspace": "My matrimony",
+    "nav": {
+      "family": "Family",
+      "suggestions": "Family suggestions",
+      "interests": "Interests",
+      "notes": "Family notes",
+      "history": "Profile history",
+      "notifications": "Notifications",
+      "account": "Account"
+    },
+    "family": {
+      "intro": "Invite family to help, choose exactly what each person may do, and change it at any time.",
+      "guardians": "Family members helping you"
+    },
+    "invitations": {
+      "title": "Invitations from family",
+      "from": "{name} ({relationship}) wants to help with your search",
+      "acceptExplain": "Accepting links your accounts but gives no access. You then choose exactly what they may do.",
+      "accept": "Accept",
+      "reject": "Decline",
+      "accepted": "Accepted. Now choose what they may help with.",
+      "rejected": "Invitation declined.",
+      "verifiedOnly": "Invitations appear here when they were sent to your verified mobile number or email. Otherwise, open the link in the message.",
+      "landingTitle": "Family invitation",
+      "notCandidate": "Family invitations are for candidates. Sign in with the candidate account the invitation was sent to."
+    },
+    "permissions": {
+      "manage": "Manage permissions",
+      "close": "Close",
+      "explain": "Tick what this person may do. Each family member has separate permissions. Changes apply immediately.",
+      "requires": "Also needs “{scope}”.",
+      "sections": "Sections they may edit",
+      "identityNote": "Basic details (name, gender, date of birth, marital status) can only be changed by you.",
+      "chooseSection": "Choose at least one section, or untick “Edit profile”.",
+      "save": "Save permissions",
+      "saved": "Permissions updated.",
+      "noneYet": "No permissions given yet. This person cannot see or do anything until you choose."
+    },
+    "revoke": {
+      "title": "End this family link",
+      "body": "Removes all their access immediately. Their past changes stay in your history.",
+      "button": "End link",
+      "confirm": "Yes, end link",
+      "confirmBody": "End the family link with {name}? They lose access straight away.",
+      "done": "Family link ended."
+    },
+    "activity": {
+      "title": "Family activity",
+      "explain": "Everything family members did on your behalf.",
+      "action": {
+        "profile.edited": "edited your profile",
+        "preferences.edited": "edited your preferences",
+        "photo.uploaded": "uploaded a photo",
+        "photo.removed": "removed a photo",
+        "suggestion.created": "suggested a profile change",
+        "match.suggested": "suggested a match",
+        "shortlist.added": "added to your shortlist",
+        "shortlist.removed": "removed from your shortlist",
+        "interest.prepared": "prepared an interest for your approval",
+        "family.note_added": "added a family note"
+      }
+    },
+    "suggestions": {
+      "profileTitle": "Suggested profile changes",
+      "profileExplain": "Nothing changes unless you accept.",
+      "matchTitle": "Suggested matches",
+      "matchExplain": "Approving sends an interest from you. Dismissing tells only the family member who suggested it.",
+      "from": "Suggested by {name}",
+      "accept": "Accept change",
+      "reject": "Reject",
+      "accepted": "Your profile has been updated.",
+      "approve": "Approve and send interest",
+      "approved": "Interest sent.",
+      "dismiss": "Dismiss"
+    },
+    "interests": {
+      "box_awaiting": "Awaiting your approval",
+      "box_received": "Received",
+      "box_sent": "Sent",
+      "explain_awaiting": "Family members prepared these. The other person sees nothing until you approve.",
+      "explain_received": "Only you can accept or decline.",
+      "explain_sent": "Interests sent from your profile.",
+      "approve": "Approve and send",
+      "approved": "Interest sent.",
+      "discard": "Discard",
+      "accept": "Accept",
+      "acceptedMsg": "Interest accepted. You are now a mutual match.",
+      "decline": "Decline",
+      "chatNote": "Chat opens in a later release, and only between mutual matches."
+    },
+    "notes": {
+      "explain": "Shared with family members you allowed to coordinate."
+    },
+    "history": {
+      "explain": "Every change to your profile, photos and preferences — by you, your family or a moderator."
+    }
   }
 }

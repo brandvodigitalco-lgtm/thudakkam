@@ -232,11 +232,27 @@ Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)
 
 ### 3.5 Guardian — `guardians`
 
-**guardian_invitations** — `candidate_profile_id` FK (the draft), `invited_by_user_id` FK, `invitee_phone`, `token_hash`, `expires_at`, `status` (`pending`, `accepted`, `rejected`, `expired`, `cancelled`), `responded_at`.
+> **As built (Phase 3, 2026-12-04, migration `guardians.0001_initial`).** Supersedes the earlier draft of this section. Provisional values are listed in [PHASE_3_REPORT.md](PHASE_3_REPORT.md) §5 (P3D).
 
-**candidate_guardians** — `candidate_profile_id` FK, `guardian_user_id` FK, `relationship` (`father`, `mother`, `sibling`, `relative`, `other`), `status` (`pending_candidate`, `active`, `revoked`, `expired`), `granted_at`, `revoked_at`, `revoked_by`, `expires_at NULL`. Unique active `(candidate_profile_id, guardian_user_id)`.
+**guardian_profiles** — `user_id` 1:1, `city`, `country_id` FK NULL, `about`. Created on first use of the guardian workspace.
 
-**guardian_permissions** — `candidate_guardian_id` FK, `scope` (see §4), `fields` jsonb NULL (for `edit_profile_fields`), `granted_at`, `revoked_at NULL`. Unique active `(candidate_guardian_id, scope)`.
+**guardian_invitations** — `guardian_id` FK users, `channel` (`phone`, `email`), `contact_hash` (HMAC-SHA256 with a key derived from `SECRET_KEY`; the raw number or email is **never stored**), `contact_masked`, `relationship_type`, `message` (≤300), `token_hash` (SHA-256 of a 256-bit random token; rotated on resend), `status` (`pending`, `accepted`, `rejected`, `cancelled`, `expired`), `expires_at`, `last_sent_at`, `resend_count`, `responded_at`, `responded_by_id` FK NULL. Partial unique: one pending invitation per `(guardian, contact_hash)`.
+
+**candidate_guardians** — `candidate_profile_id` FK, `guardian_id` FK users, `invitation_id` FK NULL, `relationship_type` (`father`, `mother`, `legal_guardian`, `other`), `status` (`active`, `revoked` = ended by the candidate, `left` = ended by the guardian), `linked_at`, `ended_at`, `ended_by_id`. Partial unique: one active link per `(candidate_profile, guardian)`. A new invitation creates a new row; ended rows are kept for history.
+
+**guardian_permissions** — one row per grant: `relationship_id` FK, `scope` (§4), `fields` jsonb (section list, `edit_profile` only), `granted_by_id`, `granted_at`, `revoked_at NULL`, `revoked_by_id`. Partial unique: one unrevoked row per `(relationship, scope)`. A change of sections revokes the old row and inserts a new one, so the table is the permission history.
+
+**profile_change_suggestions** — `relationship_id`, `candidate_profile_id`, `suggested_by_id`, `area` (`profile`, `preferences`), `changes` jsonb, `note`, `base_version`, `status` (`pending`, `accepted`, `rejected`, `withdrawn`, `conflict`), `decided_at`.
+
+**guardian_match_suggestions** — `relationship_id`, `candidate_profile_id`, `suggested_profile_id`, `suggested_by_id`, `note`, `status` (`pending`, `approved`, `dismissed`, `withdrawn`, `unavailable`), `interest_id` FK NULL (set on approval), `decided_at`. Partial unique pending `(candidate_profile, suggested_profile)`.
+
+**family_notes** — `candidate_profile_id`, `author_id`, `about_profile_id` NULL, `body` (≤1000).
+
+**guardian_activity** (immutable, `ImmutableModel`) — `relationship_id`, `candidate_profile_id`, `actor_id`, `action`, `target_type`, `target_id`, `details` jsonb. Shown to the candidate (SEC-08.06).
+
+Consent: accepting an invitation writes a `consent_records` row with scopes `["relationship"]` (no data access); every grant, change and revocation writes another row (`grantee_type=guardian`).
+
+**Related minimum-Phase-2 tables (as built):** `candidate_profiles` (sections stored as columns — P3D-6 — plus `version` for optimistic locking), `partner_preferences` (+5 M2M link tables), `profile_privacy_settings`, `profile_photos` (`uploaded_by_id`, `moderation_status`, one main photo per profile), `profile_changes` (immutable history of every field change with `actor_role` and `suggestion_id`), and in `matchmaking`: `interest_requests` (statuses incl. `awaiting_candidate` and `discarded` for guardian-prepared interests; `source`, `initiated_by_id`, `approved_by_id`; partial unique open pair), `match_connections` (ordered pair), `shortlists` (`added_by_id`), `blocked_users`.
 
 ### 3.6 Broker — `brokers`
 
@@ -328,20 +344,22 @@ Seed (illustrative, admin-editable, final prices = D-2):
 
 ## 4. Permission scopes (guardian & broker)
 
-| Scope code | Guardian default | Broker default | Notes |
+> **Guardian scopes as built (Phase 3).** Accepting an invitation grants **none** of them; the candidate grants each one, per guardian. Broker scopes are designed in Phase 4 and reuse the same delegation check.
+
+| Scope code | Allows (guardian) | Requires | Notes |
 |---|---|---|---|
-| `view_profile` | after authorisation | after consent | |
-| `edit_profile_fields` | selected fields; candidate reviews changes | selected fields | `fields` list required |
-| `manage_photos` | off | off | |
-| `search_shortlist` | optional | optional | |
-| `suggest_match` | optional | n/a (suggestions are core broker flow) | candidate approves before interest |
-| `send_interest_on_behalf` | optional, candidate confirmation recommended | off | |
-| `view_interest_status` | optional | status metadata only | |
-| `coordinate_introduction` | optional | optional | |
-| `read_private_chat` | **never available** | **never available** | master prompt: no private chat access for brokers; guardian off by default — plan disables entirely |
-| `view_identity_documents` | **never available** | **never available** | |
-| `share_contact_details` | **candidate only** | **candidate only** | |
-| `submit_identity` / `delete_account` / final consent | **candidate only** | **candidate only** | |
+| `view_profile` | Read the full profile and all photos (incl. pending) | — | Never credentials, contact details or privacy settings |
+| `edit_profile` | Edit the sections listed in `fields` (any of personal, religion, location, education_career, about, family, horoscope) | `view_profile` | Identity (name, gender, DOB, marital status) is never directly editable — suggestions only (P3D-4) |
+| `manage_photos` | Upload photos (pending moderation); delete own uploads | `view_profile` | |
+| `manage_preferences` | Edit partner preferences | — | |
+| `search_matches` | Search as the candidate within the candidate's preferences and mutual eligibility | — | Can never widen the candidate's preferences |
+| `manage_shortlist` | Add to / remove from the shared shortlist | `search_matches` | |
+| `suggest_matches` | Suggest profiles; candidate approves (→ interest from the candidate) or dismisses | `search_matches` | |
+| `send_interest` | **Prepare** an interest that waits for candidate approval | `search_matches` | P3D-3: nothing is sent until the candidate approves |
+| `view_interest_status` | Status metadata of interests | — | No conversations, no contact details, no accept/decline |
+| `coordinate_family` | Read/write shared family notes | — | |
+
+Candidate-only (no scope exists, so no grant can enable them): accept/decline interests, privacy settings, consent decisions, credentials and sign-in settings, verification, account deletion, contact sharing, private conversations, identity documents.
 
 ## 5. Status models and allowed transitions
 

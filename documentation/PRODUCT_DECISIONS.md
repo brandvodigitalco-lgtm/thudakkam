@@ -17,7 +17,7 @@
 | D-2 | Final prices, limits, trials, premium at MVP | ⏳ Open (Phase 6) | |
 | D-3 | Horoscope, nakshatra, rashi, sub-community | ✅ Approved — optional; never affects completeness, submission or approval | 2026-12-01, final 2026-12-04 |
 | D-4 | Identity documents per country; selfie/liveness | ⏳ Open (Phase 2) | |
-| D-5 | Parent-created profiles: draft before candidate acceptance? | ⏳ Open (Phase 3) | |
+| D-5 | Parent-created profiles: draft before candidate acceptance? | ⏳ Open (Phase 3) — not built; guardians invite existing candidate accounts. Phase 3 provisional choices P3D-1 … P3D-14 are listed in [PHASE_3_REPORT.md](PHASE_3_REPORT.md) §5 | |
 | D-6 | Payment provider(s), app-store billing strategy | ⏳ Open (Phase 6) | |
 | D-7 | Broker exclusivity, contract duration, client transfer | ⏳ Open (Phase 4) | |
 | D-8 | Hosting region / data residency | ⏳ Open (Phase 7; staging earlier) | |

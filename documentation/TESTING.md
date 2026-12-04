@@ -6,12 +6,13 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 ## 1. Summary
 
-| Suite | Command (from) | Tests at end of Phase 1 |
+| Suite | Command (from) | Tests at end of Phase 3 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 302 |
-| Web shared package (Vitest) | `npm run test` (`web/`) | 22 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 541 |
+| Web shared package (Vitest) | `npm run test` (`web/`) | 29 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
+| Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 27 checks |
 
 Static checks, also in CI:
 
@@ -103,6 +104,16 @@ DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/web_smoke.js
 Set `PUBLIC_URL`, `PORTAL_URL`, `BROKER_URL` or `ADMIN_URL` to test other addresses. Screenshots and the synthetic admin's authenticator secret are written to `E2E_OUT` (default: a `thudakkam-e2e` folder in the system temp directory). Keep that folder between runs: once the admin has enrolled, the test needs the saved secret. The script exits non-zero if any check fails.
 
 If a run fails with `otp_rate_limited`, the per-phone send limit was reached by earlier runs — that is the limiter working. Clear the local cache as described in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md#6-troubleshooting).
+
+## 5a. Guardian ⇄ candidate end-to-end test (Phase 3)
+
+`tests/e2e/family_flow.js` runs the consent flow in two browser sessions on the portal: guardian invites → candidate accepts (zero permissions) → tabs locked → candidate grants scopes (dependencies auto-ticked, one section excluded) → guardian edits a granted section, cannot edit identity (UI and API) and sends a suggestion → candidate accepts it → history → discovery, shortlist, match suggestion, prepared interest → candidate approves → guardian sees status only → Malayalam → no horizontal scroll at 390 px → candidate ends the link → the guardian's next request is refused.
+
+Prerequisites are those of §5, plus `seed_dev_data` run after the Phase 3 migrations (it creates two approved synthetic profiles). The script tidies up its own earlier runs, so it can be repeated. The auth endpoints allow 20 requests per minute per IP (`THROTTLE_AUTH`), so leave about a minute between back-to-back E2E runs; a `429` on `login/verify` means the limiter is working.
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/family_flow.js
+```
 
 ## 6. Writing new tests
 

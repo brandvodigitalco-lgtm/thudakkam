@@ -1,0 +1,575 @@
+"use client";
+
+import {
+  Alert,
+  AppShell,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Modal,
+  SignOutButton,
+  api,
+  useApiQuery,
+  useErrorMessage,
+  useI18n,
+  FormField,
+  Textarea,
+} from "@thudakkam/shared/components";
+import type { Me } from "@thudakkam/shared/lib/types";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
+
+import { ChangeHistory, MemberCardView, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
+import type { Activity, CandidateInvitation, CandidateLink, ChangeSuggestion, FamilyNote, Interest, MatchSuggestion, Scope } from "./types";
+import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
+import { NotesList } from "./workspace";
+
+export function CandidateShell({ me, children }: { me: Me; children: ReactNode }) {
+  const { t, locale } = useI18n();
+  const base = `/${locale}/candidate`;
+  const nav = [
+    { href: `${base}/family`, label: t("candidate.nav.family") },
+    { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions") },
+    { href: `${base}/interests`, label: t("candidate.nav.interests") },
+    { href: `${base}/family/notes`, label: t("candidate.nav.notes") },
+    { href: `${base}/history`, label: t("candidate.nav.history") },
+    { href: `${base}/notifications`, label: t("candidate.nav.notifications") },
+    { href: `/${locale}/account`, label: t("candidate.nav.account") },
+  ];
+  return (
+    <AppShell logoHref={`${base}/family`} logoSubtitle={t("candidate.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+      {children}
+    </AppShell>
+  );
+}
+
+/* ------------------------------------------------------------------ invitations */
+
+function InvitationRow({ inv, token, onDone }: { inv: CandidateInvitation; token?: string; onDone: (accepted: CandidateLink | null) => void }) {
+  const { t, locale } = useI18n();
+  const { run, busy } = useMutation();
+  return (
+    <li className="space-y-3 rounded-md border border-line bg-surface p-4">
+      <p className="font-medium">{t("candidate.invitations.from", { name: inv.guardian_name, relationship: t(`family.relationship.${inv.relationship_type}`) })}</p>
+      {inv.message && <p className="whitespace-pre-line text-sm italic text-muted">“{inv.message}”</p>}
+      <p className="text-sm text-muted">{t("guardian.invitations.expires", { date: fmtDate(inv.expires_at, locale) })}</p>
+      <Alert tone="info">{t("candidate.invitations.acceptExplain")}</Alert>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          loading={busy === "accept"}
+          onClick={async () => {
+            const r = await run("accept", `/api/backend/candidate/family/invitations/${inv.id}/accept`, "POST", { token: token ?? "" }, t("candidate.invitations.accepted"));
+            if (r) onDone(r.data as CandidateLink);
+          }}
+        >
+          {t("candidate.invitations.accept")}
+        </Button>
+        <Button
+          variant="secondary"
+          loading={busy === "reject"}
+          onClick={async () => (await run("reject", `/api/backend/candidate/family/invitations/${inv.id}/reject`, "POST", { token: token ?? "" }, t("candidate.invitations.rejected"))) && onDone(null)}
+        >
+          {t("candidate.invitations.reject")}
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+/* ------------------------------------------------------------------ permission editor */
+
+type Grants = Record<string, string[]>; // scope -> sections (edit_profile only)
+
+function grantsOf(link: CandidateLink): Grants {
+  return Object.fromEntries(link.scopes.map((s) => [s.scope, s.fields ?? []]));
+}
+
+/** Toggling keeps dependencies consistent: granting a scope also grants what it needs;
+ * removing a scope removes the scopes that depend on it. The backend enforces the same rule. */
+function toggleScope(grants: Grants, scope: Scope, on: boolean): Grants {
+  const next = { ...grants };
+  if (on) {
+    next[scope] = scope === "edit_profile" ? [...EDITABLE_SECTIONS] : [];
+    const needs = SCOPE_REQUIRES[scope];
+    if (needs && !(needs in next)) next[needs] = [];
+  } else {
+    delete next[scope];
+    for (const [child, parent] of Object.entries(SCOPE_REQUIRES)) if (parent === scope) delete next[child];
+  }
+  return next;
+}
+
+function PermissionEditor({ link, onSaved }: { link: CandidateLink; onSaved: (link: CandidateLink) => void }) {
+  const { t } = useI18n();
+  const { run, busy } = useMutation();
+  const [grants, setGrants] = useState<Grants>(() => grantsOf(link));
+  useEffect(() => setGrants(grantsOf(link)), [link]);
+  const dirty = JSON.stringify(grants) !== JSON.stringify(grantsOf(link));
+  const noSections = grants.edit_profile !== undefined && grants.edit_profile.length === 0;
+
+  async function save() {
+    const body = { grants: Object.entries(grants).map(([scope, fields]) => ({ scope, fields: scope === "edit_profile" ? fields : [] })) };
+    const r = await run("save", `/api/backend/candidate/family/guardians/${link.id}/permissions`, "PUT", body, t("candidate.permissions.saved"));
+    if (r) onSaved(r.data as CandidateLink);
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted">{t("candidate.permissions.explain")}</p>
+      <ul className="divide-y divide-line">
+        {SCOPES.map((scope) => {
+          const needs = SCOPE_REQUIRES[scope];
+          return (
+            <li key={scope} className="py-3">
+              <Checkbox
+                label={<span className="font-medium">{t(`scopes.${scope}.title`)}</span>}
+                hint={
+                  <>
+                    {t(`scopes.${scope}.description`)}
+                    {needs && <span className="block">{t("candidate.permissions.requires", { scope: t(`scopes.${needs}.title`) })}</span>}
+                  </>
+                }
+                checked={scope in grants}
+                onChange={(e) => setGrants(toggleScope(grants, scope, e.target.checked))}
+              />
+              {scope === "edit_profile" && scope in grants && (
+                <fieldset className="ml-8 mt-2">
+                  <legend className="mb-1 text-sm font-medium">{t("candidate.permissions.sections")}</legend>
+                  <div className="grid gap-1 sm:grid-cols-2">
+                    {EDITABLE_SECTIONS.map((section) => (
+                      <Checkbox
+                        key={section}
+                        label={t(`profile.section.${section}`)}
+                        checked={(grants.edit_profile ?? []).includes(section)}
+                        onChange={(e) => {
+                          const current = grants.edit_profile ?? [];
+                          const fields = e.target.checked ? [...current, section] : current.filter((f) => f !== section);
+                          setGrants({ ...grants, edit_profile: fields });
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-1 text-xs text-muted">{t("candidate.permissions.identityNote")}</p>
+                </fieldset>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={save} disabled={!dirty || noSections} loading={busy === "save"}>
+          {t("candidate.permissions.save")}
+        </Button>
+        {dirty && (
+          <Button variant="ghost" onClick={() => setGrants(grantsOf(link))}>
+            {t("common.cancel")}
+          </Button>
+        )}
+      </div>
+      {noSections && <p className="text-sm text-danger">{t("candidate.permissions.chooseSection")}</p>}
+    </div>
+  );
+}
+
+function GuardianCard({ link, onChanged }: { link: CandidateLink; onChanged: () => void }) {
+  const { t, locale } = useI18n();
+  const { run, busy } = useMutation();
+  const [current, setCurrent] = useState(link);
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => setCurrent(link), [link]);
+  return (
+    <Card
+      title={current.guardian.full_name}
+      actions={
+        current.status === "active" ? (
+          <Button variant="secondary" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+            {open ? t("candidate.permissions.close") : t("candidate.permissions.manage")}
+          </Button>
+        ) : (
+          <StatusBadge status={current.status} />
+        )
+      }
+    >
+      <p className="text-sm text-muted">
+        {t(`family.relationship.${current.relationship_type}`)} · {t("guardian.candidates.linkedOn", { date: fmtDate(current.linked_at, locale) })}
+      </p>
+      {current.scopes.length === 0 ? (
+        <Alert tone="warning">{t("candidate.permissions.noneYet")}</Alert>
+      ) : (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {current.scopes.map((s) => (
+            <li key={s.scope}>
+              <Badge tone="gold">{t(`scopes.${s.scope}.title`)}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+      {open && current.status === "active" && (
+        <div className="mt-4 space-y-6 border-t border-line pt-4">
+          <PermissionEditor link={current} onSaved={(l) => { setCurrent(l); onChanged(); }} />
+          <div className="rounded-md border border-danger/30 p-4">
+            <p className="font-medium">{t("candidate.revoke.title")}</p>
+            <p className="mb-3 text-sm text-muted">{t("candidate.revoke.body")}</p>
+            <Button variant="secondary" onClick={() => setConfirm(true)}>
+              {t("candidate.revoke.button")}
+            </Button>
+          </div>
+        </div>
+      )}
+      <Modal
+        open={confirm}
+        title={t("candidate.revoke.title")}
+        onClose={() => setConfirm(false)}
+        footer={
+          <Button
+            loading={busy === "revoke"}
+            onClick={async () => {
+              if (await run("revoke", `/api/backend/candidate/family/guardians/${current.id}/revoke`, "POST", {}, t("candidate.revoke.done"))) {
+                setConfirm(false);
+                onChanged();
+              }
+            }}
+          >
+            {t("candidate.revoke.confirm")}
+          </Button>
+        }
+      >
+        <p>{t("candidate.revoke.confirmBody", { name: current.guardian.full_name })}</p>
+      </Modal>
+    </Card>
+  );
+}
+
+function ActivityLog() {
+  const { t, locale } = useI18n();
+  const { query, pager } = usePaged<Activity>("/api/backend/candidate/family/activity");
+  return (
+    <Card title={t("candidate.activity.title")}>
+      <p className="mb-3 text-sm text-muted">{t("candidate.activity.explain")}</p>
+      <QueryView query={query} empty={(d) => d.length === 0}>
+        {(rows) => (
+          <ol className="space-y-2">
+            {rows.map((a) => {
+              const key = `candidate.activity.action.${a.action}`;
+              const label = t(key);
+              return (
+                <li key={a.id} className="text-sm">
+                  <span className="font-medium">{a.guardian}</span> — {label === key ? a.action : label}
+                  {Array.isArray(a.details?.fields) && `: ${(a.details.fields as string[]).map((f) => t(`profile.field.${f}`)).join(", ")}`}
+                  {typeof a.details?.profile_code === "string" && ` (${a.details.profile_code})`}
+                  <span className="text-muted"> · {fmtDate(a.created_at, locale)}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </QueryView>
+      <div className="mt-3">{pager}</div>
+    </Card>
+  );
+}
+
+export function FamilyPage() {
+  const { t } = useI18n();
+  const invitations = useApiQuery<CandidateInvitation[]>("/api/backend/candidate/family/invitations");
+  const [includeEnded, setIncludeEnded] = useState(false);
+  const guardians = useApiQuery<{ guardians: CandidateLink[] }>(`/api/backend/candidate/family/guardians${includeEnded ? "?include_ended=1" : ""}`);
+  return (
+    <div className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-2xl font-semibold">{t("candidate.nav.family")}</h1>
+        <p className="text-muted">{t("candidate.family.intro")}</p>
+      </header>
+      <Card title={t("candidate.invitations.title")}>
+        <QueryView query={invitations} empty={(d) => d.length === 0}>
+          {(rows) => (
+            <ul className="space-y-3">
+              {rows.map((inv) => (
+                <InvitationRow key={inv.id} inv={inv} onDone={() => { invitations.reload(); guardians.reload(); }} />
+              ))}
+            </ul>
+          )}
+        </QueryView>
+        <p className="mt-3 text-sm text-muted">{t("candidate.invitations.verifiedOnly")}</p>
+      </Card>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold">{t("candidate.family.guardians")}</h2>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={includeEnded} onChange={(e) => setIncludeEnded(e.target.checked)} className="h-5 w-5" />
+            {t("guardian.candidates.showEnded")}
+          </label>
+        </div>
+        <QueryView query={guardians} empty={(d) => d.guardians.length === 0}>
+          {(data) => (
+            <div className="space-y-4">
+              {data.guardians.map((g) => (
+                <GuardianCard key={g.id} link={g} onChanged={guardians.reload} />
+              ))}
+            </div>
+          )}
+        </QueryView>
+      </section>
+      <ActivityLog />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ suggestions */
+
+export function SuggestionsPage() {
+  const { t, locale } = useI18n();
+  const show = useDisplayValue();
+  const changes = usePaged<ChangeSuggestion>("/api/backend/candidate/family/suggestions?status=pending");
+  const matches = usePaged<MatchSuggestion>("/api/backend/candidate/family/match-suggestions");
+  const { run, busy } = useMutation();
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{t("candidate.nav.suggestions")}</h1>
+      <Card title={t("candidate.suggestions.profileTitle")}>
+        <p className="mb-3 text-sm text-muted">{t("candidate.suggestions.profileExplain")}</p>
+        <QueryView query={changes.query} empty={(d) => d.length === 0}>
+          {(rows) => (
+            <ul className="space-y-3">
+              {rows.map((s) => (
+                <li key={s.id} className="space-y-2 rounded-md border border-line bg-surface p-4">
+                  <p className="text-sm text-muted">
+                    {t("candidate.suggestions.from", { name: s.suggested_by })} · {fmtDate(s.created_at, locale)}
+                  </p>
+                  <dl className="space-y-1">
+                    {Object.entries(s.changes).map(([field, value]) => (
+                      <div key={field} className="flex flex-wrap gap-2">
+                        <dt className="font-medium">{t(`profile.field.${field}`)}:</dt>
+                        <dd>{show(field, value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {s.note && <p className="text-sm italic text-muted">“{s.note}”</p>}
+                  <div className="flex flex-wrap gap-2">
+                    <Button loading={busy === `a-${s.id}`} onClick={async () => { await run(`a-${s.id}`, `/api/backend/candidate/family/suggestions/${s.id}/accept`, "POST", {}, t("candidate.suggestions.accepted")); changes.query.reload(); }}>
+                      {t("candidate.suggestions.accept")}
+                    </Button>
+                    <Button variant="secondary" loading={busy === `r-${s.id}`} onClick={async () => (await run(`r-${s.id}`, `/api/backend/candidate/family/suggestions/${s.id}/reject`, "POST", {})) && changes.query.reload()}>
+                      {t("candidate.suggestions.reject")}
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </QueryView>
+        <div className="mt-3">{changes.pager}</div>
+      </Card>
+      <Card title={t("candidate.suggestions.matchTitle")}>
+        <p className="mb-3 text-sm text-muted">{t("candidate.suggestions.matchExplain")}</p>
+        <QueryView query={matches.query} empty={(d) => d.length === 0}>
+          {(rows) => (
+            <div className="grid gap-4 lg:grid-cols-2">
+              {rows.map((s) => (
+                <MemberCardView
+                  key={s.id}
+                  card={s.profile}
+                  actions={
+                    s.status === "pending" ? (
+                      <>
+                        <Button loading={busy === `ap-${s.id}`} onClick={async () => (await run(`ap-${s.id}`, `/api/backend/candidate/family/match-suggestions/${s.id}/approve`, "POST", {}, t("candidate.suggestions.approved"))) && matches.query.reload()}>
+                          {t("candidate.suggestions.approve")}
+                        </Button>
+                        <Button variant="secondary" loading={busy === `d-${s.id}`} onClick={async () => (await run(`d-${s.id}`, `/api/backend/candidate/family/match-suggestions/${s.id}/dismiss`, "POST", {})) && matches.query.reload()}>
+                          {t("candidate.suggestions.dismiss")}
+                        </Button>
+                      </>
+                    ) : (
+                      <span className="flex items-center gap-2 text-sm text-muted">
+                        <StatusBadge status={s.status} /> {s.interest_status && <StatusBadge status={s.interest_status} />}
+                      </span>
+                    )
+                  }
+                  footer={
+                    <p className="mt-2 text-sm text-muted">
+                      {t("candidate.suggestions.from", { name: s.suggested_by })}
+                      {s.note && <span className="block italic">“{s.note}”</span>}
+                    </p>
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </QueryView>
+        <div className="mt-3">{matches.pager}</div>
+      </Card>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ interests */
+
+const BOXES = ["awaiting", "received", "sent"] as const;
+
+export function InterestsPage() {
+  const { t, locale } = useI18n();
+  const [box, setBox] = useState<(typeof BOXES)[number]>("awaiting");
+  const { query, pager } = usePaged<Interest>(`/api/backend/candidate/interests?box=${box}`);
+  const { run, busy } = useMutation();
+  const act = (id: string, action: string, msg?: string) => async () => (await run(`${action}-${id}`, `/api/backend/candidate/interests/${id}/${action}`, "POST", {}, msg)) && query.reload();
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{t("candidate.nav.interests")}</h1>
+      <div role="tablist" className="flex flex-wrap gap-2">
+        {BOXES.map((b) => (
+          <Button key={b} role="tab" aria-selected={box === b} variant={box === b ? "primary" : "secondary"} onClick={() => setBox(b)}>
+            {t(`candidate.interests.box_${b}`)}
+          </Button>
+        ))}
+      </div>
+      <Alert tone="info">{t(`candidate.interests.explain_${box}`)}</Alert>
+      <QueryView query={query} empty={(d) => d.length === 0}>
+        {(rows) => (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {rows.map((i) => (
+              <MemberCardView
+                key={i.id}
+                card={i.profile}
+                actions={
+                  <>
+                    <span className="mr-auto flex flex-wrap items-center gap-2 text-sm text-muted">
+                      <StatusBadge status={i.status} />
+                      {i.prepared_by_family && <Badge tone="gold">{t("guardian.interests.preparedByFamily")}</Badge>}
+                      {fmtDate(i.sent_at ?? i.created_at, locale)}
+                    </span>
+                    {i.status === "awaiting_candidate" && (
+                      <>
+                        <Button loading={busy === `approve-${i.id}`} onClick={act(i.id, "approve", t("candidate.interests.approved"))}>
+                          {t("candidate.interests.approve")}
+                        </Button>
+                        <Button variant="secondary" loading={busy === `discard-${i.id}`} onClick={act(i.id, "discard")}>
+                          {t("candidate.interests.discard")}
+                        </Button>
+                      </>
+                    )}
+                    {i.direction === "received" && i.status === "sent" && (
+                      <>
+                        <Button loading={busy === `accept-${i.id}`} onClick={act(i.id, "accept", t("candidate.interests.acceptedMsg"))}>
+                          {t("candidate.interests.accept")}
+                        </Button>
+                        <Button variant="secondary" loading={busy === `decline-${i.id}`} onClick={act(i.id, "decline")}>
+                          {t("candidate.interests.decline")}
+                        </Button>
+                      </>
+                    )}
+                    {i.direction === "sent" && i.status === "sent" && (
+                      <Button variant="ghost" loading={busy === `withdraw-${i.id}`} onClick={act(i.id, "withdraw")}>
+                        {t("guardian.withdraw")}
+                      </Button>
+                    )}
+                  </>
+                }
+              />
+            ))}
+          </div>
+        )}
+      </QueryView>
+      {pager}
+      <p className="text-sm text-muted">{t("candidate.interests.chatNote")}</p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ notes / history */
+
+export function NotesPage() {
+  const { t, locale } = useI18n();
+  const { query, pager } = usePaged<FamilyNote>("/api/backend/candidate/family/notes");
+  const { run, busy } = useMutation();
+  const [body, setBody] = useState("");
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{t("candidate.nav.notes")}</h1>
+      <Card title={t("guardian.family.add")}>
+        <form
+          className="space-y-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await run("note", "/api/backend/candidate/family/notes", "POST", { body })) {
+              setBody("");
+              query.reload();
+            }
+          }}
+        >
+          <p className="text-sm text-muted">{t("candidate.notes.explain")}</p>
+          <FormField label={t("guardian.family.note")}>
+            <Textarea value={body} maxLength={1000} required onChange={(e) => setBody(e.target.value)} className="min-h-20" />
+          </FormField>
+          <Button type="submit" loading={busy === "note"}>
+            {t("guardian.family.post")}
+          </Button>
+        </form>
+      </Card>
+      <NotesList query={query} locale={locale} />
+      {pager}
+    </div>
+  );
+}
+
+export function HistoryPage() {
+  const { t } = useI18n();
+  return (
+    <div className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-2xl font-semibold">{t("candidate.nav.history")}</h1>
+        <p className="text-muted">{t("candidate.history.explain")}</p>
+      </header>
+      <ChangeHistory endpoint="/api/backend/candidate/profile/history" />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ invitation link landing */
+
+export function InvitationLanding({ token, me }: { token: string; me: Me }) {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const errorMessage = useErrorMessage();
+  const [state, setState] = useState<{ inv?: CandidateInvitation; error?: string; loading: boolean }>({ loading: true });
+  const isCandidate = me.roles.includes("candidate");
+
+  useEffect(() => {
+    if (!token || !isCandidate) {
+      setState({ loading: false });
+      return;
+    }
+    // Remove the secret token from the address bar and history once read.
+    window.history.replaceState(null, "", window.location.pathname);
+    api<CandidateInvitation>("/api/backend/candidate/family/invitations/resolve", { method: "POST", body: { token }, locale })
+      .then((r) => setState({ inv: r.data, loading: false }))
+      .catch((e: unknown) => setState({ error: errorMessage(e), loading: false }));
+  }, [token, isCandidate, locale, errorMessage]);
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <h1 className="text-2xl font-semibold">{t("candidate.invitations.landingTitle")}</h1>
+      {!isCandidate ? (
+        <Alert tone="warning">{t("candidate.invitations.notCandidate")}</Alert>
+      ) : state.loading ? (
+        <p className="text-muted">{t("common.loading")}</p>
+      ) : state.inv ? (
+        <ul>
+          <InvitationRow inv={state.inv} token={token} onDone={() => router.push(`/${locale}/candidate/family`)} />
+        </ul>
+      ) : (
+        <Alert tone="danger">{state.error ?? t("errors.invitation_invalid")}</Alert>
+      )}
+      <Link href={`/${locale}/candidate/family`} className="text-link">
+        {t("candidate.nav.family")}
+      </Link>
+    </div>
+  );
+}
+
+export function CandidateNotifications() {
+  const { t } = useI18n();
+  return <Notifications endpoint="/api/backend/notifications" title={t("candidate.nav.notifications")} />;
+}

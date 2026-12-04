@@ -7,5 +7,5 @@ export * from "./layout";
 export * from "./primitives";
 export * from "./toast";
 export * from "./account";
-export { ApiError, api } from "../lib/api";
+export { ApiError, api, upload } from "../lib/api";
 export type { ApiResult } from "../lib/api";

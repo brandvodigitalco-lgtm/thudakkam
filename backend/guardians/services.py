@@ -576,7 +576,7 @@ def guardian_edit_profile(rel: CandidateGuardian, guardian, changes: dict, *, ex
             "guardian.profile.edited.title",
             "guardian.profile.edited.body",
             params={"name": guardian.full_name},
-            data={"path": "/candidate/profile/history"},
+            data={"path": "/candidate/history"},
         )
     return changed
 
@@ -601,7 +601,7 @@ def guardian_edit_preferences(
             "guardian.preferences.edited.title",
             "guardian.preferences.edited.body",
             params={"name": guardian.full_name},
-            data={"path": "/candidate/profile/history"},
+            data={"path": "/candidate/history"},
         )
     return changed
 
@@ -732,7 +732,7 @@ def suggest_match(rel, guardian, target: CandidateProfile, *, note: str = "", re
         "guardian.match.suggested.title",
         "guardian.match.suggested.body",
         params={"name": guardian.full_name},
-        data={"path": "/candidate/family/matches", "suggestion_id": str(suggestion.pk)},
+        data={"path": "/candidate/family/suggestions", "suggestion_id": str(suggestion.pk)},
     )
     return suggestion
 

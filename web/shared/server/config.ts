@@ -13,6 +13,10 @@ export interface BffConfig {
   supportsMfa: boolean;
   /** Backend path prefixes (relative to /api/v1/) that the authenticated proxy may reach. */
   proxyAllow: string[];
+  /** Paths (relative to /api/v1/, full match) that accept multipart photo uploads. */
+  uploadPaths?: RegExp[];
+  /** Paths (full match) whose GET response is a file streamed back as-is (e.g. photos). */
+  binaryPaths?: RegExp[];
   /** Page paths (after the locale) that require a session. */
   protectedPrefixes: string[];
   loginPath: string;

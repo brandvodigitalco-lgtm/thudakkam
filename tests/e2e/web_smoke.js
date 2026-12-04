@@ -80,7 +80,7 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL((u) => u.pathname === "/en/account", { timeout: 15000 });
   check("register → account", await page.getByRole("heading", { name: /Welcome, Synthetic Tester/ }).isVisible());
-  check("guardian note shown", await page.getByText(/As a guardian/).isVisible());
+  check("family workspace link shown", await page.getByRole("link", { name: /Family workspace/ }).isVisible());
   await page.getByText("Chrome on Linux").first().waitFor({ timeout: 10000 });
   await page.screenshot({ path: `${OUT}/02-account.png`, fullPage: true });
   const cookies = await ctx.cookies();

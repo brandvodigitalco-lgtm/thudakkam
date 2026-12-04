@@ -13,6 +13,7 @@ import {
   useI18n,
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
+import Link from "next/link";
 import { useState } from "react";
 
 export function AccountClient({ initialMe }: { initialMe: Me }) {
@@ -32,10 +33,21 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
             ))}
           </p>
         </header>
-        <Alert tone="info">
-          {t("account.nextRelease")}
-          {me.workspaces.includes("guardian") && <span className="mt-1 block">{t("account.guardianNote")}</span>}
-        </Alert>
+        <nav aria-label={t("account.workspaces")} className="grid gap-4 sm:grid-cols-2">
+          {me.workspaces.includes("candidate") && (
+            <Link href={`/${locale}/candidate/family`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
+              <span className="block font-semibold text-fg">{t("candidate.workspace")}</span>
+              <span className="text-sm text-muted">{t("account.candidateWorkspaceHint")}</span>
+            </Link>
+          )}
+          {me.workspaces.includes("guardian") && (
+            <Link href={`/${locale}/guardian`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
+              <span className="block font-semibold text-fg">{t("guardian.workspace")}</span>
+              <span className="text-sm text-muted">{t("account.guardianWorkspaceHint")}</span>
+            </Link>
+          )}
+        </nav>
+        <Alert tone="info">{t("account.nextRelease")}</Alert>
         <DetailsCard me={me} onSaved={setMe} />
         <EmailCard me={me} onSaved={setMe} />
         <PasswordCard onChanged={reload} />

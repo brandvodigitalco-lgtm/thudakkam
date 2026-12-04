@@ -66,7 +66,9 @@ Each web app exposes a small same-origin API under `/api/` that the browser call
 | BFF route | Purpose |
 |---|---|
 | `GET /api/auth/config`; `POST /api/auth/send-otp` (registration only), `/verify-otp`, `/register`, `/login`, `/login-resend`, `/login-verify`, `/password-reset-request`, `/password-reset`, `/mfa-setup`, `/mfa-confirm`, `/mfa-verify`, `/logout` | Auth flows. Tokens returned by the backend are stored in HttpOnly cookies and removed from the response body. The registration `verification_token`, the sign-in `challenge` and the admin MFA challenge are also kept in short-lived HttpOnly cookies, so the browser never sees them. |
-| `GET/POST/PATCH/DELETE /api/backend/<path>` | Authenticated pass-through to `/api/v1/<path>`, limited to a per-app allow-list of path prefixes (for example the portal cannot reach `admin/`). The access token is attached server-side and refreshed once on a `401`. |
+| `GET/POST/PUT/PATCH/DELETE /api/backend/<path>` | Authenticated pass-through to `/api/v1/<path>`, limited to a per-app allow-list of path prefixes (for example the portal cannot reach `admin/`). The access token is attached server-side and refreshed once on a `401`. |
+| `POST /api/backend/<upload path>` (multipart) | Phase 3: photo uploads are passed through unchanged **only** on paths in the app's `uploadPaths` (portal: `candidate/photos/`, `guardians/candidates/{id}/photos/`). Bodies over 10 MB are refused with `413` before the backend is contacted. CSRF rules apply. |
+| `GET /api/backend/photos/{id}` (binary) | Phase 3: streams an image after the backend's per-request authorisation check; responses carry `Cache-Control: private` and `X-Content-Type-Options: nosniff`. Unauthorised photos return `404`. |
 
 Rules enforced by the BFF on every state-changing request: a double-submit CSRF token (cookie `…-csrf` must equal header `x-csrf-token`, compared in constant time) and an `Origin` that matches the app's host. Each app accepts only its own workspaces (portal: candidate and guardian; broker dashboard: broker roles; admin dashboard: privileged roles with MFA). A user without a matching workspace has their new session revoked and sees an explanation. In production cookies use the `__Host-` prefix. The backend still applies every permission check; the BFF is an extra layer, not the authority.
 
@@ -162,20 +164,57 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | POST | `/connections/{id}/end/` | participant | End connection (locks chat) |
 | GET/POST | `/blocks/` · DELETE `/blocks/{id}/` | candidate | Block / unblock |
 
-### 2.7 Guardians — `guardians`
-| Method | Path | Auth | Purpose |
+### 2.7 Guardians — `guardians` ✅ (Phase 3, as built)
+
+> Supersedes the earlier draft. All guardian routes need the `guardian` role and run the five-condition delegation check (`guardians.access.authorize`) on **every** request. A link that is not the caller's returns `404`. Missing scope: `403 permission_missing`. Section outside the grant: `403 action_out_of_scope`. Ended link or inactive candidate: `403 delegation_inactive`. `{rel}` is the guardian–candidate link id. Lists are paginated (`meta.page`, `meta.total_pages`). Scopes: DATABASE_SCHEMA §4.
+
+**Guardian side — `/api/v1/guardians/`**
+
+| Method | Path | Scope | Purpose |
 |---|---|---|---|
-| POST | `/guardians/candidates/` | guardian | Create private candidate draft (minimum details) |
-| POST | `/guardians/invitations/` | guardian | Invite candidate by phone |
-| GET | `/guardians/invitations/{token}/` | public (token) | Invitation preview after OTP |
-| POST | `/guardians/invitations/{id}/accept/` | candidate (OTP-verified) | Accept with chosen scopes (consent record) |
-| POST | `/guardians/invitations/{id}/reject/` | candidate | Reject |
-| GET | `/guardians/candidates/` | guardian | Candidates I can assist + my scopes |
-| GET | `/profiles/me/guardians/` | candidate | My guardians |
-| PATCH | `/guardians/permissions/{link_id}/` | candidate | Change scopes (consent record) |
-| POST | `/guardians/permissions/{link_id}/revoke/` | candidate | Revoke immediately |
-| POST | `/guardians/suggestions/` | guardian (`suggest_match`) | Suggest a match to candidate |
-| POST | `/guardians/suggestions/{id}/respond/` | candidate | Approve (→ interest) / decline |
+| GET/PATCH | `me/` | — | Guardian details (city, country, about) |
+| GET | `overview/` | — | Linked candidates, pending invitations, pending suggestions, unread count |
+| GET/POST | `invitations/` | — | List / create (`channel` phone\|email, `contact`, `relationship_type`, `message`). Codes: `cannot_invite_self`, `invitation_pending`, `already_linked`, `invitation_limit` |
+| GET | `invitations/{id}/` | — | Own invitation (masked contact only) |
+| POST | `invitations/{id}/resend/` | — | Requires the contact again (`contact_mismatch`, `resend_cooldown`, `resend_limit`); rotates the token |
+| POST | `invitations/{id}/cancel/` | — | Cancel pending |
+| GET | `candidates/` `?include_ended=1` | — | Linked candidates with active scopes |
+| GET | `candidates/{rel}/` | — | Overview; summaries included only for granted scopes |
+| POST | `candidates/{rel}/leave/` | — | Guardian ends the link |
+| GET · PATCH | `candidates/{rel}/profile/` | `view_profile` · `edit_profile` (+sections) | Profile incl. `editable_sections`; PATCH with `version` (`edit_conflict` on stale version); identity fields → `403 suggestion_only`; unknown fields → `403 field_not_editable` |
+| GET · PATCH | `candidates/{rel}/preferences/` | `manage_preferences` | Partner preferences, with `version` |
+| GET · POST | `candidates/{rel}/suggestions/` | profile: `view_profile`; preferences: `manage_preferences` | Profile change suggestions (`area`, `changes`, `note`) |
+| POST | `candidates/{rel}/suggestions/{id}/withdraw/` | — (own) | Withdraw pending |
+| GET · POST | `candidates/{rel}/photos/` | `view_profile`/`manage_photos` · `manage_photos` | List (with `uploaded_by_me`) / multipart upload (`image`) |
+| DELETE | `candidates/{rel}/photos/{id}/` | `manage_photos` | Own uploads only (`not_uploader`) |
+| GET | `candidates/{rel}/search/` | `search_matches` | Search as the candidate (mutual eligibility, candidate's preferences; filters only narrow) |
+| GET | `candidates/{rel}/profiles/{id}/` | `search_matches` | Privacy-filtered member card |
+| GET · POST | `candidates/{rel}/match-suggestions/` | `suggest_matches` | List / suggest (`profile_id`, `note`) |
+| POST | `candidates/{rel}/match-suggestions/{id}/withdraw/` | `suggest_matches` | Withdraw pending |
+| GET · POST | `candidates/{rel}/shortlist/` | `manage_shortlist` | Shared shortlist (shows who added) / add |
+| DELETE | `candidates/{rel}/shortlist/{id}/` | `manage_shortlist` | Remove |
+| GET · POST | `candidates/{rel}/interests/` | `view_interest_status` · `send_interest` | Status metadata only / prepare an interest (`awaiting_candidate`) |
+| GET · POST | `candidates/{rel}/family-notes/` | `coordinate_family` | Family notes |
+| GET | `notifications/` | — | Guardian notifications (`guardian.*`) |
+
+**Candidate side — `/api/v1/candidate/family/`** (role `candidate`, own profile only)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `invitations/` | Pending invitations addressed to the verified phone (or verified email) |
+| POST | `invitations/resolve/` | Look up an invitation from a link token (`{token}`); every failure is `404 invitation_invalid` |
+| POST | `invitations/{id}/accept/` · `/reject/` | Accept (link with **zero** scopes, consent record) or reject; `{token}` when opened from a link |
+| GET | `guardians/` `?include_ended=1` | Guardians with active scopes |
+| GET | `guardians/{rel}/` | One guardian with permission history |
+| PUT | `guardians/{rel}/permissions/` | Replace this guardian's grants: `{grants:[{scope, fields}]}`; codes `invalid_scope`, `invalid_fields`, `scope_dependency`; returns `changes` (granted/modified/revoked) |
+| DELETE | `guardians/{rel}/permissions/{scope}/` | Revoke one scope (dependants cascade) |
+| POST | `guardians/{rel}/revoke/` | End the link immediately |
+| GET | `activity/` `?relationship=` | Everything guardians did (immutable log) |
+| GET | `suggestions/` `?status=` · POST `suggestions/{id}/accept\|reject/` | Profile change suggestions (`conflict` if the profile changed meanwhile) |
+| GET | `match-suggestions/` · POST `match-suggestions/{id}/approve\|dismiss/` | Approve sends the interest **from the candidate** |
+| GET/POST | `notes/` | Family notes |
+
+**Minimum Phase 2 routes used by Phase 3 (as built, `/api/v1/`)** — they replace the planned paths in §2.3, §2.5 and §2.6 for now: `candidate/profile/` (GET/PATCH with `version`), `candidate/profile/submit/`, `candidate/profile/history/`, `candidate/preferences/`, `candidate/privacy/` (candidate only, consent-recorded), `candidate/photos/` (+ `{id}/`, `{id}/primary/`), `photos/{id}/` (authorised file), `candidate/search/`, `candidate/profiles/{id}/`, `candidate/interests/` `?box=received|sent|awaiting|all` (+ `{id}/accept|decline|withdraw|approve|discard/` — accept/decline recipient only), `candidate/connections/` (`chat_available: false` until Phase 5), `candidate/shortlist/`, `candidate/blocks/`, `notifications/` (+ `{id}/read/`, `read-all/`), `admin/profiles/…` and `admin/photos/…` (moderator + MFA).
 
 ### 2.8 Brokers — `brokers`
 | Method | Path | Auth | Purpose |

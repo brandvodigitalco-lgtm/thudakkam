@@ -388,7 +388,12 @@ class DelegatePhotoListView(APIView):
             d = authorize(request.user, rel_id, Scope.MANAGE_PHOTOS)
         except Forbidden:
             d = authorize(request.user, rel_id, Scope.VIEW_PROFILE)
-        return ok([photo_data(p) for p in d.profile.photos.select_related("profile")])
+        return ok(
+            [
+                {**photo_data(p), "uploaded_by_me": p.uploaded_by_id == request.user.pk}
+                for p in d.profile.photos.select_related("profile")
+            ]
+        )
 
     def post(self, request, rel_id):
         d = authorize(request.user, rel_id, Scope.MANAGE_PHOTOS)
@@ -407,9 +412,9 @@ class DelegatePhotoListView(APIView):
             "guardian.photo.added.title",
             "guardian.photo.added.body",
             params={"name": request.user.full_name},
-            data={"path": "/candidate/photos"},
+            data={"path": "/candidate/history"},
         )
-        return ok(photo_data(photo), status=201)
+        return ok({**photo_data(photo), "uploaded_by_me": True}, status=201)
 
 
 @extend_schema(tags=TAG)

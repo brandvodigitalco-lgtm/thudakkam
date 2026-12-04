@@ -64,6 +64,7 @@ class Command(BaseCommand):
             for role in roles:
                 grant_role(user, role)
             self.stdout.write(f"{'created' if created else 'exists '} {phone} {', '.join(roles)}")
+        self._seed_profiles(now)
         if set_count and not given:
             self.stdout.write(f"Password set for {set_count} synthetic user(s): {password}")
         elif set_count:
@@ -75,3 +76,44 @@ class Command(BaseCommand):
                 "dev_code field of the response."
             )
         )
+
+    def _seed_profiles(self, now):
+        """Approved synthetic profiles for the two seed candidates so discovery, shortlists and
+        interests can be tried locally. Never overwrites a profile someone has already filled in."""
+        from datetime import date
+
+        from candidates.models import CandidateProfile
+        from candidates.services import compute_completeness, get_or_create_profile, preferences_of
+        from core.models import Country
+
+        india = Country.objects.filter(iso2="IN").first()
+        if india is None:
+            self.stdout.write("skipped profiles: run seed_reference_data first")
+            return
+        samples = {
+            "+919000000001": ("woman", date(1997, 5, 14), "Kochi", ["man"]),
+            "+919000000002": ("man", date(1995, 9, 2), "Thrissur", ["woman"]),
+        }
+        for phone, (gender, dob, city, seeking) in samples.items():
+            user = User.objects.filter(phone=phone).first()
+            if user is None:
+                continue
+            profile = get_or_create_profile(user)
+            if profile.gender:
+                continue
+            profile.gender = gender
+            profile.date_of_birth = dob
+            profile.marital_status = "never_married"
+            profile.current_country = india
+            profile.city = city
+            profile.occupation = "Software engineer"
+            profile.education_level = "bachelors"
+            profile.about = "Synthetic development profile."
+            profile.status = CandidateProfile.Status.APPROVED
+            profile.submitted_at = profile.approved_at = now
+            profile.completeness_pct = compute_completeness(profile)
+            profile.save()
+            prefs = preferences_of(profile)
+            prefs.seeking_genders = seeking
+            prefs.save(update_fields=["seeking_genders"])
+            self.stdout.write(f"profile  {phone} approved (synthetic)")

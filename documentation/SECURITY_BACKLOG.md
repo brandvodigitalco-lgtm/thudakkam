@@ -624,7 +624,7 @@ Design: PRIVACY_AND_DATA_PROTECTION §2–§7. The classes are: **public**, **pr
 - **Tests:** ST-DATA-06 · **Docs:** PRIVACY_AND_DATA_PROTECTION §9
 
 #### SEC-04.10 Consent revocation propagation
-`P0` · Phase 3–5 · Complexity M · Module `core.consent`, `guardians`, `brokers`, `matchmaking` · Depends SEC-08.01 · Status Partial (immutable consent ledger)
+`P0` · Phase 3–5 · Complexity M · Module `core.consent`, `guardians`, `brokers`, `matchmaking` · Depends SEC-08.01 · Status Partial (ledger; guardian revocation immediate and tested in Phase 3; contact sharing, marketing and WebSocket parts pending)
 - **What:** Withdrawing consent takes effect on the next request.
 - **Implement:** Withdrawal of guardian or broker access, contact sharing or marketing consent applies immediately: permission checks read live state, related caches are invalidated, WebSocket subscriptions are dropped, and a ledger entry is written.
 - **Accept:** a request one second after revocation is denied.
@@ -991,7 +991,7 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 5. Disclosure of the requested data is permitted.
 
 #### SEC-08.01 Delegation authorisation service (five-condition check)
-`P0` · Phase 2 (design and data model) / 3 (merged before the first guardian endpoint) · Complexity L · Module `backend/core/delegation.py` (shared by `guardians` and `brokers`) · Depends SEC-03.12 · Status Not started
+`P0` · Phase 2 (design and data model) / 3 (merged before the first guardian endpoint) · Complexity L · Module `backend/core/delegation.py` (shared by `guardians` and `brokers`) · Depends SEC-03.12 · Status Implemented for guardians, tested (Phase 3: `guardians.access.authorize`, wrapped by `core.delegation.authorize_delegate`); broker use pending (Phase 4)
 - **What:** One function, `authorize_delegate(actor, candidate, action, fields=None)`, evaluates all five conditions against live database state. It denies by default and returns the allowed field set.
 - **Implement:**
   - Every guardian and broker view and service calls it; no direct queryset access.
@@ -1000,7 +1000,7 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-DLG-01 · **Docs:** SECURITY_ARCHITECTURE §5, DATABASE_SCHEMA §4
 
 #### SEC-08.02 Immediate revocation
-`P0` · Phase 3–4 · Complexity M · Module `guardians`, `brokers`, `core.delegation` · Depends SEC-08.01 · Status Not started
+`P0` · Phase 3–4 · Complexity M · Module `guardians`, `brokers`, `core.delegation` · Depends SEC-08.01 · Status Implemented for guardians, tested (no permission cache; WebSocket part pending Phase 5; brokers Phase 4)
 - **What:** Revocation takes effect on the delegate's next request.
 - **Implement:** No permission caching beyond one request, or cache invalidation on revoke; pending delegate actions are cancelled; WebSocket subscriptions are dropped; the candidate and delegate are notified; audited.
 - **Accept:** a delegate request immediately after revocation fails.
@@ -1031,14 +1031,14 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-DLG-04 · **Docs:** API_SPECIFICATION §2.10
 
 #### SEC-08.06 Candidate-visible delegate activity log
-`P1` · Phase 3–4 · Complexity S · Module `core.audit`, `guardians`, `brokers` · Depends SEC-04.07 · Status Not started
+`P1` · Phase 3–4 · Complexity S · Module `core.audit`, `guardians`, `brokers` · Depends SEC-04.07 · Status Implemented for guardians, tested (`guardian_activity` + `/candidate/family/activity/`)
 - **What:** Candidates see who did what on their behalf.
 - **Implement:** A list built from audit entries, filtered to the candidate.
 - **Accept:** each delegate action appears in the list.
 - **Tests:** ST-DLG-06 · **Docs:** API_SPECIFICATION
 
 #### SEC-08.07 Candidate-only actions
-`P0` · Phase 3–4 · Complexity S · Module `guardians`, `brokers`, `matchmaking` · Depends SEC-08.01 · Status Not started
+`P0` · Phase 3–4 · Complexity S · Module `guardians`, `brokers`, `matchmaking` · Depends SEC-08.01 · Status Implemented for guardians, tested (candidate-only actions have no scope; brokers Phase 4)
 - **What:** Some actions can only ever be taken by the candidate.
 - **Implement:** Hard-coded denial for delegates on: accept or revoke a delegation, delete the account, change the mobile number, email or password, accept a mutual connection for chat, and disclose contact details.
 - **Accept:** each action returns 403 for guardians and brokers.

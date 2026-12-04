@@ -5,7 +5,7 @@
  */
 import { type NextRequest, NextResponse } from "next/server";
 
-import { backend, clearAuthCookies, errorResult, refreshTokens, setAuthCookies } from "./backend";
+import { MAX_UPLOAD_BYTES, backend, backendRaw, clearAuthCookies, errorResult, refreshTokens, setAuthCookies } from "./backend";
 import { type BffConfig, cookieNames } from "./config";
 import { csrfOk } from "./csrf";
 
@@ -27,6 +27,14 @@ export function createProxyHandlers(config: BffConfig) {
     }
     const path = `${segments.join("/")}/`;
     if (!config.proxyAllow.some((prefix) => path.startsWith(prefix))) return reply(404, "not_found", "Not found.");
+
+    const contentType = request.headers.get("content-type") ?? "";
+    const isUpload = request.method === "POST" && contentType.startsWith("multipart/form-data");
+    const isBinary = request.method === "GET" && (config.binaryPaths ?? []).some((re) => re.test(path));
+    if (isUpload || isBinary) {
+      if (isUpload && !(config.uploadPaths ?? []).some((re) => re.test(path))) return reply(404, "not_found", "Not found.");
+      return raw(request, path, isUpload, contentType);
+    }
 
     let body: unknown = undefined;
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -56,5 +64,41 @@ export function createProxyHandlers(config: BffConfig) {
     return response;
   }
 
-  return { GET: handle, POST: handle, PATCH: handle, DELETE: handle };
+  async function raw(request: NextRequest, path: string, isUpload: boolean, contentType: string): Promise<NextResponse> {
+    let payload: ArrayBuffer | undefined;
+    if (isUpload) {
+      const declared = Number(request.headers.get("content-length") ?? "0");
+      if (declared > MAX_UPLOAD_BYTES) {
+        return NextResponse.json(errorResult(413, "photo_too_large", "The photo is too large.").body, { status: 413 });
+      }
+      payload = await request.arrayBuffer();
+      if (payload.byteLength > MAX_UPLOAD_BYTES) {
+        return NextResponse.json(errorResult(413, "photo_too_large", "The photo is too large.").body, { status: 413 });
+      }
+    }
+    const call = (access?: string) =>
+      backendRaw(path, { method: request.method, access, request, body: payload, contentType: isUpload ? contentType : undefined });
+    let access = request.cookies.get(names.access)?.value;
+    const refresh = request.cookies.get(names.refresh)?.value;
+    let upstream = await call(access);
+    let rotated = null;
+    if (upstream.status === 401 && refresh) {
+      rotated = await refreshTokens(refresh, request);
+      if (rotated) {
+        access = rotated.access;
+        upstream = await call(access);
+      }
+    }
+    const headers = new Headers();
+    const type = upstream.headers.get("content-type");
+    if (type) headers.set("content-type", type);
+    headers.set("cache-control", upstream.headers.get("cache-control") ?? "private, no-store");
+    headers.set("x-content-type-options", "nosniff");
+    const response = new NextResponse(upstream.body, { status: upstream.status, headers });
+    if (rotated) setAuthCookies(response, config.app, rotated);
+    else if (upstream.status === 401) clearAuthCookies(response, config.app);
+    return response;
+  }
+
+  return { GET: handle, POST: handle, PUT: handle, PATCH: handle, DELETE: handle };
 }

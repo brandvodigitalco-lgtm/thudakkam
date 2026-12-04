@@ -72,6 +72,36 @@ export async function backend<T = unknown>(path: string, call: BackendCall = {})
   }
 }
 
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+/** Raw pass-through for photo uploads (multipart) and photo downloads (binary). The path must
+ *  already be allow-listed by the caller; the access token is attached server-side. */
+export async function backendRaw(
+  path: string,
+  call: { method: string; access?: string; request?: NextRequest; body?: ArrayBuffer; contentType?: string },
+): Promise<Response> {
+  if (!SAFE_PATH.test(path) || path.includes("..") || path.startsWith("/")) {
+    return new Response(null, { status: 400 });
+  }
+  const headers: Record<string, string> = { ...forwardedHeaders(call.request) };
+  if (call.contentType) headers["Content-Type"] = call.contentType;
+  if (call.access) headers.Authorization = `Bearer ${call.access}`;
+  try {
+    return await fetch(`${backendUrl()}/api/v1/${path}`, {
+      method: call.method,
+      headers,
+      body: call.body,
+      cache: "no-store",
+      redirect: "manual",
+    });
+  } catch {
+    return new Response(JSON.stringify(errorResult(503, "backend_unavailable", "The service is temporarily unavailable.").body), {
+      status: 503,
+      headers: { "content-type": "application/json" },
+    });
+  }
+}
+
 export function errorResult<T>(status: number, code: string, message: string): BackendResult<T> {
   return { status, body: { success: false, message, data: null as T, error: { code, details: {} } } };
 }

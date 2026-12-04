@@ -199,13 +199,17 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 | C-10 | Individual portal + mobile screens for all of the above | P0 |
 
 ### Phase 3 — Guardian system
-| ID | Item | P |
-|---|---|---|
-| G-01 | Guardian registration/workspace, add candidate details (private draft) | P0 |
-| G-02 | Candidate invitation (secure token + OTP), review, accept/reject | P0 |
-| G-03 | Granular permission scopes + consent records, field-level enforcement | P0 |
-| G-04 | Guardian search/shortlist/suggest (candidate approval before interest) | P1 |
-| G-05 | Revocation with immediate effect; family coordination notes | P0 |
+
+> Built 2026-12-04 as P3-01 … P3-10 — see [PHASE_3_REPORT.md](PHASE_3_REPORT.md), including the provisional decisions P3D-1 … P3D-14 awaiting approval.
+
+| ID | Item | P | Status |
+|---|---|---|---|
+| G-01 | Guardian registration/workspace, add candidate details (private draft) | P0 | ✅ Registration and workspace. ⏳ Private draft **not built** — waits for D-5 |
+| G-02 | Candidate invitation (secure token + OTP), review, accept/reject | P0 | ✅ (candidate signs in with password + OTP; token or verified-contact match) |
+| G-03 | Granular permission scopes + consent records, field-level enforcement | P0 | ✅ 10 scopes, section-level edit grants, consent ledger |
+| G-04 | Guardian search/shortlist/suggest (candidate approval before interest) | P1 | ✅ |
+| G-05 | Revocation with immediate effect; family coordination notes | P0 | ✅ |
+| G-06 | Mobile (Flutter) guardian and candidate family screens | P1 | ⏳ Not started (APIs ready) |
 
 ### Phase 4 — Broker system
 | ID | Item | P |

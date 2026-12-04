@@ -253,6 +253,6 @@ def moderate_profile(profile: CandidateProfile, *, decision: str, reason: str, a
             "profile.review",
             f"profile.{decision}.title",
             f"profile.{decision}.body",
-            data={"path": "/candidate/profile"},
+            data={"path": "/candidate/history"},
         )
     return profile

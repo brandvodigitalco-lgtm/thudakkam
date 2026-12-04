@@ -217,3 +217,102 @@ describe("proxy handler", () => {
     expect(res.headers.getSetCookie().join("\n")).toMatch(/th-portal-refresh=new-ref/);
   });
 });
+
+describe("proxy handler: PUT, uploads and binary files", () => {
+  const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  const photoId = "0b6a3c3e-1f2a-4c55-9f0e-2d7c9b1e4a10";
+  // Mirrors individual_portal/bff.config.ts for the Phase 3 routes.
+  const handlers = createProxyHandlers({
+    ...portal,
+    proxyAllow: ["candidate/", "guardians/", "photos/"],
+    uploadPaths: [/^candidate\/photos\/$/, new RegExp(`^guardians/candidates/${UUID}/photos/$`)],
+    binaryPaths: [new RegExp(`^photos/${UUID}/$`)],
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const ctx = (...path: string[]) => ({ params: Promise.resolve({ path }) });
+  const signedIn = { "th-portal-access": "acc" };
+
+  function multipart(path: string, bytes: number, init: { csrf?: string | null; declared?: number } = {}) {
+    const boundary = "----thudakkam";
+    const body = `--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="a.png"\r\nContent-Type: image/png\r\n\r\n${"x".repeat(bytes)}\r\n--${boundary}--\r\n`;
+    const headers = new Headers({
+      host: "localhost:3001",
+      cookie: `th-portal-csrf=${CSRF}; th-portal-access=acc`,
+      "content-type": `multipart/form-data; boundary=${boundary}`,
+    });
+    if (init.declared !== undefined) headers.set("content-length", String(init.declared));
+    if (init.csrf !== null) headers.set("x-csrf-token", init.csrf ?? CSRF);
+    return new NextRequest(`http://localhost:3001${path}`, { method: "POST", headers, body });
+  }
+
+  it("forwards PUT with its JSON body", async () => {
+    const fetchMock = vi.fn(async () => envelope({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const grants = { grants: [{ scope: "view_profile", fields: [] }] };
+    const res = await handlers.PUT(
+      request("/api/backend/candidate/family/guardians/x/permissions", { method: "PUT", body: grants, cookies: signedIn }),
+      ctx("candidate", "family", "guardians", photoId, "permissions"),
+    );
+    expect(res.status).toBe(200);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/api\/v1\/candidate\/family\/guardians\/.+\/permissions\/$/);
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(String(init.body))).toEqual(grants);
+  });
+
+  it("passes multipart uploads through unchanged on allow-listed upload paths", async () => {
+    const fetchMock = vi.fn(async () => envelope({ id: photoId }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.POST(multipart("/api/backend/candidate/photos", 100), ctx("candidate", "photos"));
+    expect(res.status).toBe(201);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const headers = init.headers as Record<string, string>;
+    expect(headers["Content-Type"]).toMatch(/^multipart\/form-data; boundary=----thudakkam$/);
+    expect(headers.Authorization).toBe("Bearer acc");
+    expect(new TextDecoder().decode(init.body as ArrayBuffer)).toContain('name="image"');
+  });
+
+  it("refuses multipart bodies on paths that do not accept uploads", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.POST(multipart("/api/backend/candidate/profile", 10), ctx("candidate", "profile"));
+    expect(res.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects oversized uploads before contacting the backend", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.POST(multipart("/api/backend/candidate/photos", 10, { declared: 50 * 1024 * 1024 }), ctx("candidate", "photos"));
+    expect(res.status).toBe(413);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("requires the CSRF token for uploads", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.POST(multipart("/api/backend/candidate/photos", 10, { csrf: null }), ctx("candidate", "photos"));
+    expect(res.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("streams photo bytes with private caching and nosniff, never as JSON", async () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    const fetchMock = vi.fn(async () => new Response(png, { status: 200, headers: { "content-type": "image/png", "cache-control": "private, max-age=300" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.GET(request(`/api/backend/photos/${photoId}`, { method: "GET", cookies: signedIn }), ctx("photos", photoId));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/png");
+    expect(res.headers.get("cache-control")).toBe("private, max-age=300");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(png);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer acc");
+  });
+
+  it("passes the backend's 404 through for photos the user may not see", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => envelope(null, 404)));
+    const res = await handlers.GET(request(`/api/backend/photos/${photoId}`, { method: "GET", cookies: signedIn }), ctx("photos", photoId));
+    expect(res.status).toBe(404);
+  });
+});

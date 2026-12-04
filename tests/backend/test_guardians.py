@@ -502,6 +502,9 @@ def test_guardian_photo_upload_with_scope_and_cannot_delete_candidate_photo():
         )
         .json()["data"]["id"]
     )
+    listed = {p["id"]: p for p in g.get(f"/api/v1/guardians/candidates/{rel.pk}/photos/").json()["data"]}
+    assert listed[up.json()["data"]["id"]]["uploaded_by_me"] is True
+    assert listed[own]["uploaded_by_me"] is False and listed[own]["uploaded_by_self"] is True
     assert g.delete(f"/api/v1/guardians/candidates/{rel.pk}/photos/{own}/").status_code == 403
     assert (
         g.delete(f"/api/v1/guardians/candidates/{rel.pk}/photos/{up.json()['data']['id']}/").status_code

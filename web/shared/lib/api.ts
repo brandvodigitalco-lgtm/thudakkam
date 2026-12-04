@@ -30,7 +30,7 @@ function readCookie(name: string): string | undefined {
 }
 
 export interface ApiOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   locale?: string;
   signal?: AbortSignal;
@@ -77,6 +77,31 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
       payload?.error?.code ?? "server_error",
       (payload?.error?.details as Record<string, unknown>) ?? {},
     );
+  }
+  return { data: payload.data, message: payload.message, meta: payload.meta };
+}
+
+/** Upload a file (multipart) through the BFF; only allow-listed upload paths are accepted. */
+export async function upload<T = unknown>(path: string, field: string, file: File, locale?: string): Promise<ApiResult<T>> {
+  const form = new FormData();
+  form.append(field, file);
+  const headers: Record<string, string> = { Accept: "application/json", [CSRF_HEADER]: readCookie(csrfCookieName()) ?? "" };
+  if (locale) headers["Accept-Language"] = locale;
+  let response: Response;
+  try {
+    response = await fetch(path, { method: "POST", headers, body: form, credentials: "same-origin", cache: "no-store" });
+  } catch {
+    throw new ApiError("network", 0, "network_error");
+  }
+  let payload: Envelope<T> | null = null;
+  try {
+    payload = (await response.json()) as Envelope<T>;
+  } catch {
+    payload = null;
+  }
+  if (!response.ok || !payload || payload.success === false) {
+    throw new ApiError(payload?.message || response.statusText || "error", response.status, payload?.error?.code ?? "server_error",
+      (payload?.error?.details as Record<string, unknown>) ?? {});
   }
   return { data: payload.data, message: payload.message, meta: payload.meta };
 }
