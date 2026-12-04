@@ -1,7 +1,10 @@
+import pytest
 from django.core import mail
+from django.core.exceptions import ImproperlyConfigured
 from django.utils import translation
 
 from notifications.models import Notification, NotificationPreference
+from notifications.providers import ConsoleSMSProvider
 from notifications.services import notify
 from notifications.templates_registry import render
 
@@ -31,3 +34,13 @@ def test_render_otp_template_in_both_languages():
     assert "123456" in render("otp.sms", "en", {"code": "123456", "minutes": 5})
     with translation.override("ml"):
         assert "123456" in render("otp.sms", "ml", {"code": "123456", "minutes": 5})
+
+
+@pytest.mark.parametrize("environment", ["staging", "production"])
+def test_console_sms_provider_refuses_outside_development(settings, environment):
+    """The console provider writes OTP codes to the log, so it must never send in staging/production."""
+    settings.ENVIRONMENT = environment
+    sent_before = len(ConsoleSMSProvider.outbox)
+    with pytest.raises(ImproperlyConfigured):
+        ConsoleSMSProvider().send("+919000000001", "Your code is 123456")
+    assert len(ConsoleSMSProvider.outbox) == sent_before

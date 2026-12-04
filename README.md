@@ -2,40 +2,87 @@
 
 *A New Beginning. A Perfect Companion.* · by Brandvo Digital Co.
 
-THUDAKKAM is a consent-led, adult-only matrimony platform for Kerala, the UAE/GCC and the worldwide diaspora, in English and Malayalam. It has four workspaces: candidates, parents/guardians, marriage brokers and platform administrators.
+THUDAKKAM is a consent-led, adult-only (18+) matrimony platform for Kerala, the UAE/GCC and the worldwide diaspora, in English and Malayalam. It has four workspaces: candidates, parents/guardians, marriage brokers and platform administrators.
 
 ## Project status
 
-**Phase 0 (analysis and planning) is complete.** Product decisions D-1, D-3, D-10, D-14, D-15 and D-16 were approved on 2026-12-01: India-first launch (INR, +91), mobile OTP login with mandatory email, optional horoscope/sub-caste fields, preference-driven mutual matching, and the provisional purple-and-gold brand. Phase 1 (Foundation) is planned and awaiting the go-ahead. No application code has been written yet.
+**Phase 1 (Foundation) is complete** — see [documentation/PHASE_1_REPORT.md](documentation/PHASE_1_REPORT.md).
+
+Working today: registration and sign-in with mobile OTP plus mandatory email (D-15, D-16), an optional password factor, authenticator-app MFA for administrators, device sessions, roles, audit logs, admin user management, reference data, CMS pages, admin-managed translations and platform settings. These are available through the API, the four web apps and the Flutter app (candidates and guardians).
+
+Profiles, matching, interests, chat, guardian/broker delegation, verification and payments start in Phase 2 and later ([DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md)). The apps do not show buttons for features that are not built yet.
+
+## Quick start (local, synthetic data only)
+
+```bash
+cp .env.example .env        # then fill in the secrets as the file explains
+```
+
+```bash
+docker compose up -d                  # Postgres, Redis, Mailpit, backend, Celery
+```
+
+```bash
+docker compose --profile web up -d    # plus the four web apps
+```
+
+```bash
+docker compose exec backend python manage.py seed_dev_data   # synthetic users for every role
+```
+
+| Service | URL |
+|---|---|
+| Public website | http://localhost:3000 |
+| Candidate & guardian portal | http://localhost:3001 |
+| Broker dashboard | http://localhost:3002 |
+| Admin dashboard | http://localhost:3003 |
+| API docs (dev only) | http://localhost:8000/api/v1/docs/ |
+| Mailpit (caught email) | http://localhost:8025 |
+
+OTP codes are printed in the backend log (`docker compose logs -f backend`). The console SMS provider refuses to run outside development and test.
+
+To run each part without Docker, or to run the mobile app, see [documentation/DEVELOPMENT_SETUP.md](documentation/DEVELOPMENT_SETUP.md). For tests, see [documentation/TESTING.md](documentation/TESTING.md).
+
+## Stack
+
+Flutter 3.50 (mobile) · Next.js 15 + React 19 + TypeScript + Tailwind (web) · Django 5.2 + DRF (backend) · PostgreSQL 16 · Redis 7 + Celery · AWS S3 (later phases) · Docker · GitHub Actions.
+
+## Repository structure
+
+```
+mobile_app/        Flutter app for candidates and guardians
+web/               npm workspaces: public_website, individual_portal, broker_dashboard,
+                   admin_dashboard and shared (design system, BFF auth, API client)
+backend/           Django project: config, core, authentication, notifications and the
+                   domain apps (candidates, guardians, brokers, matchmaking, messaging,
+                   verification, subscriptions, payments, moderation — filled in later phases)
+infrastructure/    docker (Dockerfiles); aws and deployment come in Phase 7
+scripts/           check_i18n.py, generate_brand_tokens.py
+tests/backend/     backend test suite (pytest)
+documentation/     planning, design and phase reports
+.github/           CI workflow and Dependabot
+```
+
+## Documentation
 
 | Document | Contents |
 |---|---|
-| [documentation/PRODUCT_DECISIONS.md](documentation/PRODUCT_DECISIONS.md) | Product-owner decision log (binding) |
-| [documentation/PHASE_1_IMPLEMENTATION_PLAN.md](documentation/PHASE_1_IMPLEMENTATION_PLAN.md) | Phase 1 scope, steps, migrations, tests, acceptance criteria |
-| [documentation/PROJECT_PLAN.md](documentation/PROJECT_PLAN.md) | Requirements analysis, gaps, open decisions, integrations, prioritised backlog |
-| [documentation/SYSTEM_ARCHITECTURE.md](documentation/SYSTEM_ARCHITECTURE.md) | Architecture, tech stack, folder structure, i18n, design system, environments |
-| [documentation/DATABASE_SCHEMA.md](documentation/DATABASE_SCHEMA.md) | ERD, every table, permission scopes, status models |
-| [documentation/API_SPECIFICATION.md](documentation/API_SPECIFICATION.md) | `/api/v1/` conventions and endpoints |
-| [documentation/DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phases 0–7, Phase 1 detailed plan, milestones |
-| [documentation/SECURITY.md](documentation/SECURITY.md) | Security controls, threat review, privacy and retention |
+| [PHASE_1_REPORT.md](documentation/PHASE_1_REPORT.md) | What Phase 1 delivered, test results, open issues |
+| [PRODUCT_DECISIONS.md](documentation/PRODUCT_DECISIONS.md) | Product-owner decision log (binding) |
+| [DEVELOPMENT_SETUP.md](documentation/DEVELOPMENT_SETUP.md) | Run the backend, web apps and mobile app locally |
+| [TESTING.md](documentation/TESTING.md) | Test suites, CI, synthetic data rules |
+| [SYSTEM_ARCHITECTURE.md](documentation/SYSTEM_ARCHITECTURE.md) | Architecture, stack, web BFF, mobile client, i18n, design system |
+| [API_SPECIFICATION.md](documentation/API_SPECIFICATION.md) | `/api/v1/` conventions and endpoints (implemented and planned) |
+| [DATABASE_SCHEMA.md](documentation/DATABASE_SCHEMA.md) | ERD, tables, permission scopes, status models |
+| [SECURITY.md](documentation/SECURITY.md) | Security controls, threat review, privacy, dependency policy |
+| [DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) | Phases 0–7 and milestones |
+| [PROJECT_PLAN.md](documentation/PROJECT_PLAN.md) | Requirements analysis, gaps, open decisions, backlog |
+| [PHASE_1_IMPLEMENTATION_PLAN.md](documentation/PHASE_1_IMPLEMENTATION_PLAN.md) | The approved Phase 1 plan |
 
-The product specification is the *THUDAKKAM Full Product and System Design Report v1.0* (23 November 2026).
+The product specification is the *THUDAKKAM Full Product and System Design Report v1.0* (23 November 2026). The brand uses the blue-and-gold logo palette (D-14, revised).
 
-## Planned stack
+## Ground rules
 
-Flutter (mobile) · Next.js + TypeScript + Tailwind (web) · Django + DRF + Channels (backend) · PostgreSQL · Redis + Celery · AWS S3 · Docker · GitHub Actions.
-
-## Planned structure
-
-```
-mobile_app/        Flutter app (candidate + guardian)
-web/               public_website, individual_portal, broker_dashboard, admin_dashboard
-backend/           Django: config, authentication, candidates, guardians, brokers,
-                   matchmaking, messaging, verification, subscriptions, payments,
-                   notifications, moderation
-infrastructure/    docker, aws, deployment
-documentation/     planning and design documents
-tests/             integration, API, permission, security and e2e tests
-```
-
-Setup, run and test instructions will be added in Phase 1.
+- Never commit secrets or `.env`. Use synthetic test data only; never load production personal data locally.
+- Database changes go through Django migrations.
+- Product decisions are the product owner's; see the decision log before changing behaviour.
