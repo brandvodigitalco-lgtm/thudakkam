@@ -12,7 +12,7 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 | Web shared package (Vitest) | `npm run test` (`web/`) | 29 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
-| Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 27 checks |
+| Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 28 checks |
 
 Static checks, also in CI:
 
@@ -109,7 +109,7 @@ If a run fails with `otp_rate_limited`, the per-phone send limit was reached by 
 
 `tests/e2e/family_flow.js` runs the consent flow in two browser sessions on the portal: guardian invites → candidate accepts (zero permissions) → tabs locked → candidate grants scopes (dependencies auto-ticked, one section excluded) → guardian edits a granted section, cannot edit identity (UI and API) and sends a suggestion → candidate accepts it → history → discovery, shortlist, match suggestion, prepared interest → candidate approves → guardian sees status only → Malayalam → no horizontal scroll at 390 px → candidate ends the link → the guardian's next request is refused.
 
-Prerequisites are those of §5, plus `seed_dev_data` run after the Phase 3 migrations (it creates two approved synthetic profiles). The script tidies up its own earlier runs, so it can be repeated. The auth endpoints allow 20 requests per minute per IP (`THROTTLE_AUTH`), so leave about a minute between back-to-back E2E runs; a `429` on `login/verify` means the limiter is working.
+Prerequisites are those of §5, plus `seed_dev_data` run after the Phase 3 migrations (it creates two approved synthetic profiles). The script tidies up its own earlier runs, so it can be repeated. The auth endpoints allow 20 requests per minute per IP (`THROTTLE_AUTH`), so leave about a minute between back-to-back E2E runs; a `429` on `login/verify` means the limiter is working. Each run also uses one sign-in OTP per seed user against the per-phone limits (3 per 10 minutes, 10 per day); `no dev_code` means that limit was reached — clear the local cache as in DEVELOPMENT_SETUP §6.
 
 ```bash
 DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/family_flow.js

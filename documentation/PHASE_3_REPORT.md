@@ -14,7 +14,7 @@ A family member (guardian) can now register, invite a candidate, and, **only aft
 | Backend | Apps `candidates`, `matchmaking` (minimum Phase 2) and `guardians` (Phase 3): 3 migrations, 22 tables (including 5 preference link tables), 63 routes under `/api/v1/guardians/` and `/api/v1/candidate/` |
 | Web (individual portal) | Guardian dashboard: 5 pages plus a per-candidate workspace with 10 tabs. Candidate family area: 6 pages plus the invitation-link landing page. All in English and Malayalam, responsive down to 390 px |
 | Web BFF | PUT support; multipart photo uploads on allow-listed paths; authorised binary streaming of photos |
-| Tests | 541 backend tests (70 Phase 3 + 25 minimum Phase 2), 29 web unit tests, a new 27-check browser end-to-end test of the whole consent flow |
+| Tests | 541 backend tests (70 Phase 3 + 25 minimum Phase 2), 29 web unit tests, a new 28-check browser end-to-end test of the whole consent flow |
 
 ## 2. Backlog status
 
@@ -112,8 +112,8 @@ SEC-08.01/02/07 are implemented **for guardians only**; the broker side is Phase
 | Web typecheck, lint, production build | Passed for all five workspaces / the portal build lists all 15 new routes |
 | `ruff check`, `ruff format --check` | Passed |
 | EN/ML parity (`scripts/check_i18n.py`) | Passed — backend 196, web 624, mobile 109 strings |
-| Phase 3 browser E2E (`tests/e2e/family_flow.js`) | **27/27 checks** — invitation → zero-scope acceptance → locked tabs → scope grant with dependencies → section edit → identity suggestion (direct edit refused with `suggestion_only`) → candidate accepts → history → discovery → shortlist → match suggestion → prepared interest → candidate approves → guardian sees status only → Malayalam → no horizontal scroll at 390 px → revocation blocks the next request. Safe to re-run |
-| Phase 1 browser smoke (`tests/e2e/web_smoke.js`) | Re-run after the account-page change; see §9 |
+| Phase 3 browser E2E (`tests/e2e/family_flow.js`) | **28/28 checks** — invitation → zero-scope acceptance → locked tabs → scope grant with dependencies → section edit → identity suggestion (direct edit refused with `suggestion_only`) → candidate accepts → history → discovery → shared shortlist → match suggestion → prepared interest → candidate approves → guardian sees status only → Malayalam → no horizontal scroll at 390 px → revocation blocks the next request. Safe to re-run |
+| Phase 1 browser smoke (`tests/e2e/web_smoke.js`) | **23/23 checks** after the account-page change |
 | Flutter | Not changed in Phase 3 |
 
 ## 8. Not implemented / known limitations
@@ -142,7 +142,7 @@ Then sign in at `http://localhost:3001` as `guardian@example.test` (guardian) an
 DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/family_flow.js
 ```
 
-The auth endpoints allow 20 requests per minute per IP, so wait about a minute between back-to-back E2E runs.
+The auth endpoints allow 20 requests per minute per IP, so wait about a minute between back-to-back E2E runs. Each run also sends one sign-in OTP per seed user, which counts towards the per-phone limits (3 per 10 minutes, 10 per day); in a local development database you can clear the cache as described in DEVELOPMENT_SETUP §6.
 
 ## 10. Architecture changes (rule 13)
 
