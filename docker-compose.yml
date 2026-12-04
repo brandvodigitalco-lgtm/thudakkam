@@ -1,0 +1,104 @@
+# Local development stack. Synthetic data only — never load production personal data.
+#   cp .env.example .env   (fill in secrets)
+#   docker compose up -d                 # backend services
+#   docker compose --profile web up -d   # plus the four Next.js apps
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: infrastructure/docker/backend.Dockerfile
+    args:
+      REQUIREMENTS: dev
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://thudakkam:thudakkam@postgres:5432/thudakkam
+    REDIS_URL: redis://redis:6379/0
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+  volumes:
+    - ./backend:/app
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+x-web: &web
+  build: &web-build
+    context: .
+    dockerfile: infrastructure/docker/web.Dockerfile
+  profiles: ["web"]
+  environment:
+    BACKEND_URL: http://backend:8000
+  env_file: .env
+  depends_on:
+    - backend
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: thudakkam
+      POSTGRES_USER: thudakkam
+      POSTGRES_PASSWORD: thudakkam
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thudakkam -d thudakkam"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["8025:8025", "1025:1025"]
+
+  backend:
+    <<: *backend
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_reference_data &&
+             daphne -b 0.0.0.0 -p 8000 config.asgi:application"
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    <<: *backend
+    command: celery -A config worker -l info
+
+  beat:
+    <<: *backend
+    command: celery -A config beat -l info
+
+  public_website:
+    <<: *web
+    build: { <<: *web-build, args: { APP: public_website } }
+    ports: ["3000:3000"]
+
+  individual_portal:
+    <<: *web
+    build: { <<: *web-build, args: { APP: individual_portal } }
+    ports: ["3001:3000"]
+
+  broker_dashboard:
+    <<: *web
+    build: { <<: *web-build, args: { APP: broker_dashboard } }
+    ports: ["3002:3000"]
+
+  admin_dashboard:
+    <<: *web
+    build: { <<: *web-build, args: { APP: admin_dashboard } }
+    ports: ["3003:3000"]
+
+volumes:
+  pgdata:

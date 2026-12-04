@@ -1,0 +1,34 @@
+"""All admin endpoints live under /api/v1/admin/ and require a privileged role + MFA."""
+
+from django.urls import path
+
+from authentication import admin_api as users
+from core import admin_api as core_admin
+
+urlpatterns = [
+    path("dashboard/", core_admin.AdminDashboard.as_view(), name="admin-dashboard"),
+    path("users/", users.AdminUserList.as_view(), name="admin-users"),
+    path("users/<uuid:user_id>/", users.AdminUserDetail.as_view(), name="admin-user"),
+    path("users/<uuid:user_id>/suspend/", users.AdminUserSuspend.as_view(), name="admin-user-suspend"),
+    path(
+        "users/<uuid:user_id>/reactivate/", users.AdminUserReactivate.as_view(), name="admin-user-reactivate"
+    ),
+    path("users/<uuid:user_id>/roles/", users.AdminUserRoles.as_view(), name="admin-user-roles"),
+    path(
+        "users/<uuid:user_id>/roles/<str:role_code>/",
+        users.AdminUserRoleRevoke.as_view(),
+        name="admin-user-role",
+    ),
+    path("audit-logs/", core_admin.AdminAuditLogList.as_view(), name="admin-audit-logs"),
+    path("reference/<slug:kind>/", core_admin.AdminReferenceList.as_view(), name="admin-reference"),
+    path(
+        "reference/<slug:kind>/<uuid:pk>/",
+        core_admin.AdminReferenceDetail.as_view(),
+        name="admin-reference-detail",
+    ),
+    path("translations/", core_admin.AdminTranslationList.as_view(), name="admin-translations"),
+    path("translations/<uuid:pk>/", core_admin.AdminTranslationDetail.as_view(), name="admin-translation"),
+    path("cms/pages/", core_admin.AdminCMSPageList.as_view(), name="admin-cms-pages"),
+    path("cms/pages/<uuid:pk>/publish/", core_admin.AdminCMSPagePublish.as_view(), name="admin-cms-publish"),
+    path("settings/", core_admin.AdminSettings.as_view(), name="admin-settings"),
+]
