@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from candidates import fields as F
 from candidates.models import CandidateProfile, PartnerPreferences, ProfileChange, ProfilePrivacySettings
 from core.audit import audit
-from core.exceptions import AppError, Conflict
+from core.exceptions import AppError, Conflict, Forbidden
 
 
 class EditConflict(Conflict):
@@ -216,7 +216,19 @@ def submit_profile(profile: CandidateProfile, *, actor, request=None) -> Candida
     return profile
 
 
-def moderate_profile(profile: CandidateProfile, *, decision: str, reason: str, actor, request=None):
+def moderate_profile(
+    profile: CandidateProfile,
+    *,
+    decision: str,
+    reason: str,
+    actor,
+    request=None,
+    version: int | None = None,
+    actor_role: str = "moderator",
+):
+    """Approve, request changes or reject a submitted profile. Transaction-safe: the row is locked,
+    the status re-checked and an optional `version` compared, so two reviewers cannot both decide."""
+    from candidates.models import ProfileReview
     from notifications.services import notify
 
     allowed = {
@@ -226,33 +238,50 @@ def moderate_profile(profile: CandidateProfile, *, decision: str, reason: str, a
     }
     if decision not in allowed:
         raise AppError(_("Choose a valid decision."), code="invalid_decision")
-    if profile.status != CandidateProfile.Status.SUBMITTED:
-        raise AppError(_("Only submitted profiles can be reviewed."), code="invalid_state")
+    reason = (reason or "").strip()
     if decision != "approve" and not reason:
         raise AppError(_("Give a reason for this decision."), code="reason_required")
-    before = profile.status
-    profile.status = allowed[decision]
-    profile.status_reason_text = reason
-    if decision == "approve":
-        profile.approved_at = timezone.now()
-    profile.version += 1
-    profile.save()
-    audit(
-        f"profile.{decision}",
-        actor=actor,
-        actor_role="moderator",
-        target=profile,
-        before={"status": before},
-        after={"status": profile.status},
-        reason_text=reason,
-        request=request,
-    )
-    if profile.owner_user_id:
-        notify(
-            profile.owner_user,
-            "profile.review",
-            f"profile.{decision}.title",
-            f"profile.{decision}.body",
-            data={"path": "/candidate/history"},
+    with transaction.atomic():
+        profile = CandidateProfile.objects.select_for_update().get(pk=profile.pk)
+        if profile.status != CandidateProfile.Status.SUBMITTED:
+            raise Conflict(_("Only submitted profiles can be reviewed."), code="invalid_state")
+        if version is not None and int(version) != profile.version:
+            raise Conflict(
+                _("This profile changed while you were reviewing it. Reload it."), code="version_conflict"
+            )
+        if profile.owner_user_id == actor.pk:
+            raise Forbidden(_("You cannot review your own profile."), code="self_action_forbidden")
+        before = profile.status
+        profile.status = allowed[decision]
+        profile.status_reason_text = reason
+        if decision == "approve":
+            profile.approved_at = timezone.now()
+        reviewed_version = profile.version
+        profile.version += 1
+        profile.save()
+        ProfileReview.objects.create(
+            profile=profile,
+            reviewer=actor,
+            decision=decision,
+            reason=reason,
+            profile_version=reviewed_version,
         )
+        audit(
+            f"profile.{decision}",
+            actor=actor,
+            actor_role=actor_role,
+            target=profile,
+            before={"status": before},
+            after={"status": profile.status},
+            reason_text=reason,
+            request=request,
+        )
+        if profile.owner_user_id:
+            notify(
+                profile.owner_user,
+                "profile.review",
+                f"profile.{decision}.title",
+                f"profile.{decision}.body",
+                data={"path": "/candidate/profile"},
+            )
     return profile

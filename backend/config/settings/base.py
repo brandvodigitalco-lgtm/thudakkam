@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "subscriptions",
     "payments",
     "moderation",
+    "support",
 ]
 
 MIDDLEWARE = [
@@ -134,6 +135,17 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Identity documents (Phase 5): a private folder outside MEDIA_ROOT, never served by URL.
+# Production overrides this with a separate private S3 bucket (settings/prod.py).
+IDENTITY_DOCUMENTS_ROOT = BASE_DIR / "private" / "identity"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "identity_documents": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": IDENTITY_DOCUMENTS_ROOT, "base_url": None},
+    },
+}
 
 # Cache / Redis — used for OTP throttles, rate limits and settings cache.
 REDIS_URL = env("REDIS_URL", "")

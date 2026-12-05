@@ -39,5 +39,17 @@ STORAGES = {
         },
     },
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    # Separate private bucket with its own KMS key (CLOUD_INFRASTRUCTURE §8). Files are streamed
+    # through the API to the assigned reviewer only, so no pre-signed URLs are issued.
+    "identity_documents": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": env("AWS_IDENTITY_DOCS_BUCKET", required=True),
+            "default_acl": None,
+            "querystring_auth": True,
+            "querystring_expire": 60,
+            "file_overwrite": False,
+        },
+    },
 }
 AWS_S3_REGION_NAME = env("AWS_REGION", "ap-south-1")

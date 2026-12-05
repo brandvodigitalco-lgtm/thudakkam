@@ -1,7 +1,7 @@
 """Admin broker management (/api/v1/admin/brokers/..., /admin/plans/...).
 
 Every route requires a privileged role AND a session that completed authenticator MFA
-(HasAdminRole → IsPrivilegedWithMFA). Reviewers see broker business details and usage
+(HasAdminPermission → IsPrivilegedWithMFA). Reviewers see broker business details and usage
 counts, never candidate profile data, contact details or messages. Every decision is audited.
 """
 
@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 
-from authentication.permissions import HasAdminRole
+from authentication.permissions import HasAdminPermission
 from brokers import services
 from brokers.models import BrokerActivity, BrokerClient, BrokerProfile, BrokerReport
 from brokers.serializers import (
@@ -34,10 +34,10 @@ from core.responses import ok
 from subscriptions import services as subs
 from subscriptions.models import Plan, PlanPrice
 
-REVIEWERS = HasAdminRole("verification_officer", "support_admin")
-VIEWERS = HasAdminRole("verification_officer", "support_admin", "finance_admin")
-FINANCE = HasAdminRole("finance_admin")
-SUPPORT = HasAdminRole("support_admin")
+REVIEWERS = HasAdminPermission("brokers.decide")
+VIEWERS = HasAdminPermission("brokers.view")
+FINANCE = HasAdminPermission("plans.manage")
+SUPPORT = HasAdminPermission("brokers.reports")
 TAG = ["admin"]
 
 

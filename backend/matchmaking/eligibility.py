@@ -141,7 +141,14 @@ def _base_queryset(viewer: CandidateProfile, prefs: PartnerPreferences):
         )
         .exclude(pk=viewer.pk)
         .exclude(pk__in=blocked_ids(viewer))
+        .exclude(owner_user_id__in=_hidden_owner_ids())
     )
+
+
+def _hidden_owner_ids():
+    from moderation.services import hidden_owner_ids
+
+    return hidden_owner_ids()
 
 
 def eligible_profiles_for(viewer: CandidateProfile, extra: Q | None = None) -> list[CandidateProfile]:

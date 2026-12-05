@@ -27,6 +27,11 @@ urlpatterns = [
     ),
     path("auth/password/reset/", views.PasswordResetView.as_view(), name="auth-password-reset"),
     path("auth/email/change/", views.EmailChangeView.as_view(), name="auth-email-change"),
+    path(
+        "account/deletion-request/",
+        views.AccountDeletionRequestView.as_view(),
+        name="account-deletion-request",
+    ),
     path("devices/", views.DeviceTokenView.as_view(), name="devices"),
     path("devices/<uuid:device_id>/", views.DeviceTokenDeleteView.as_view(), name="device-delete"),
 ]

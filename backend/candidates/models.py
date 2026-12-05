@@ -311,3 +311,23 @@ class ProfileChange(ImmutableModel):
     class Meta:
         db_table = "profile_changes"
         indexes = [models.Index(fields=["profile", "-created_at"], name="profile_change_recent_idx")]
+
+
+class ProfileReview(ImmutableModel):
+    """Append-only record of each moderation decision on a profile (Phase 5). The candidate sees
+    the decision and reason; the reviewer is visible to admins only."""
+
+    class Decision(models.TextChoices):
+        APPROVE = "approve"
+        REQUEST_CHANGES = "request_changes"
+        REJECT = "reject"
+
+    profile = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name="reviews")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    decision = models.CharField(max_length=20, choices=Decision.choices)
+    reason = models.CharField(max_length=500, blank=True)
+    profile_version = models.PositiveIntegerField()
+
+    class Meta:
+        db_table = "profile_reviews"
+        indexes = [models.Index(fields=["profile", "-created_at"], name="profile_review_recent_idx")]

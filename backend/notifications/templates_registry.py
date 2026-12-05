@@ -28,6 +28,64 @@ TEMPLATES = {
     "profile.request_changes.body": _("Our team asked for some changes before your profile can be approved."),
     "profile.reject.title": _("Profile not approved"),
     "profile.reject.body": _("Your profile could not be approved. Open THUDAKKAM to see the reason."),
+    # Identity verification (Phase 5)
+    "verification.approve.title": _("Your identity is verified"),
+    "verification.approve.body": _("Thank you. Our team has verified your identity document."),
+    "verification.reject.title": _("Identity verification not approved"),
+    "verification.reject.body": _("We could not verify your identity. Open THUDAKKAM to see the reason."),
+    "verification.request_resubmission.title": _("Please upload your document again"),
+    "verification.request_resubmission.body": _(
+        "We need a clearer copy of your identity document. Open THUDAKKAM to see what to change."
+    ),
+    # Reports and moderation (Phase 5) — never names the reporter or the other member
+    "report.received.title": _("We received your report"),
+    "report.received.body": _(
+        "Thank you. Our team will review it. We do not tell the other member who reported them."
+    ),
+    "report.closed.title": _("Your report has been reviewed"),
+    "report.closed.body": _(
+        "Our team has reviewed your report and taken any action needed. Thank you for helping."
+    ),
+    "moderation.warning.title": _("A warning on your account"),
+    "moderation.warning.body": _(
+        "Our team found that your account broke the community guidelines. Repeated problems can lead to suspension."
+    ),
+    "moderation.restrict_interests.title": _("Sending interests is paused"),
+    "moderation.restrict_interests.body": _(
+        "After a review, sending interests has been paused on your account. Contact support if you need help."
+    ),
+    "moderation.hide_from_discovery.title": _("Your profile is hidden from search"),
+    "moderation.hide_from_discovery.body": _(
+        "After a review, your profile is not shown in search for now. Contact support if you need help."
+    ),
+    "moderation.temporary_suspension.title": _("Account suspended for a time"),
+    "moderation.temporary_suspension.body": _(
+        "After a review, your account is suspended until {date}. Contact support if you need help."
+    ),
+    "account.deactivated.title": _("Account deactivated"),
+    "account.deactivated.body": _("Your THUDAKKAM account has been deactivated. Contact support for help."),
+    "account.recovery.title": _("Account recovery started"),
+    "account.recovery.body": _(
+        "Our support team started account recovery. You have been signed out. Use the codes we sent to your "
+        'mobile and email on the "Forgot your password?" page to choose a new password.'
+    ),
+    "account.deletion_declined.title": _("Account deletion request"),
+    "account.deletion_declined.body": _(
+        "We could not complete your deletion request yet. Open THUDAKKAM to see why."
+    ),
+    # Support cases (Phase 5)
+    "support.received.title": _("Support request received"),
+    "support.received.body": _('We received your request "{subject}". Our team will reply soon.'),
+    "support.reply.title": _("New reply from support"),
+    "support.reply.body": _('Support replied to your request "{subject}".'),
+    "support.status.title": _("Support request updated"),
+    "support.status.open.body": _('Your request "{subject}" is open again.'),
+    "support.status.in_progress.body": _('Our team is working on your request "{subject}".'),
+    "support.status.waiting_on_user.body": _(
+        'Support needs more information about "{subject}". Please reply.'
+    ),
+    "support.status.resolved.body": _('Your request "{subject}" has been resolved.'),
+    "support.status.closed.body": _('Your request "{subject}" has been closed.'),
     # Interests
     "interest.received.title": _("New interest"),
     "interest.received.body": _("{name} is interested in your profile."),

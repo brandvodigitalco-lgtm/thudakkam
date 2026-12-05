@@ -30,18 +30,27 @@ class IsPrivilegedWithMFA(BasePermission):
         return True
 
 
-def HasAdminRole(*codes: str):  # noqa: N802 - reads like a class at call sites
-    """IsPrivilegedWithMFA plus one of the given admin roles (super_admin always allowed)."""
-    allowed = set(codes) | {"super_admin"}
+def HasAdminPermission(*perms: str):  # noqa: N802 - reads like a class at call sites
+    """IsPrivilegedWithMFA plus at least one of the given admin permissions. Permissions come from
+    the configurable role matrix (authentication.admin_permissions) and are re-read per request."""
+    from authentication.admin_permissions import CATALOGUE
 
-    class _HasAdminRole(IsPrivilegedWithMFA):
+    unknown = set(perms) - set(CATALOGUE)
+    if unknown or not perms:
+        raise ValueError(f"Unknown admin permission(s): {sorted(unknown) or 'none given'}")
+
+    class _HasAdminPermission(IsPrivilegedWithMFA):
+        required = frozenset(perms)
+
         def has_permission(self, request, view) -> bool:
+            from authentication.admin_permissions import admin_permissions_for
+
             return super().has_permission(request, view) and bool(
-                request.user.role_codes.intersection(allowed)
+                admin_permissions_for(request.user).intersection(self.required)
             )
 
-    _HasAdminRole.__name__ = f"HasAdminRole({','.join(sorted(allowed))})"
-    return _HasAdminRole
+    _HasAdminPermission.__name__ = f"HasAdminPermission({','.join(sorted(perms))})"
+    return _HasAdminPermission
 
 
 class _HasWorkspaceRole(BasePermission):
@@ -67,3 +76,16 @@ class IsBroker(_HasWorkspaceRole):
     additionally requires an approved broker profile — see brokers.access."""
 
     role = "broker_owner"
+
+
+class IsMember(BasePermission):
+    """An active candidate, guardian or broker account (reports, support cases)."""
+
+    def has_permission(self, request, view) -> bool:
+        user = request.user
+        return bool(
+            user
+            and user.is_authenticated
+            and user.status == "active"
+            and user.role_codes.intersection({"candidate", "guardian", "broker_owner"})
+        )

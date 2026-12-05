@@ -55,6 +55,19 @@ DEFAULTS: dict[str, Any] = {
     "broker.max_active_per_candidate": 1,
     "broker.max_service_areas": 10,
     "broker.actions_per_minute": 60,
+    # Identity verification (Phase 5, provisional — PHASE_5_REPORT P5D-*; document list is D-4)
+    "verification.enabled": True,
+    "verification.document_types": ["passport", "driving_licence", "voter_id", "pan_card"],
+    "verification.max_document_mb": 8,
+    "verification.submissions_per_day": 3,
+    # 0 keeps documents until retention (D-12) is decided.
+    "verification.purge_documents_after_days": 0,
+    # Reports and moderation (Phase 5, provisional)
+    "moderation.reports_per_day": 5,
+    "moderation.malicious_report_limit": 3,
+    "moderation.max_temporary_days": 90,
+    # Support cases (Phase 5, provisional)
+    "support.cases_per_day": 5,
 }
 
 ALLOWED_VALUES: dict[str, set] = {
@@ -99,6 +112,11 @@ def validate(key: str, value: Any) -> Any:
         supported = phonenumbers.SUPPORTED_REGIONS
         if not value or any(not isinstance(r, str) or r not in supported for r in value):
             raise SettingError("auth.allowed_phone_regions must list valid ISO region codes")
+    if key == "verification.document_types":
+        from verification.models import DOCUMENT_TYPES
+
+        if not value or any(v not in DOCUMENT_TYPES for v in value) or len(set(value)) != len(value):
+            raise SettingError(f"verification.document_types must list values from {list(DOCUMENT_TYPES)}")
     if key == "profile.gender_options":
         if not value or any(not isinstance(g, str) or not g.isidentifier() or len(g) > 20 for g in value):
             raise SettingError("profile.gender_options must list short lower-case codes")

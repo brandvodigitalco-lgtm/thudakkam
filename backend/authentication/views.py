@@ -1,11 +1,11 @@
 """Authentication endpoints (API_SPECIFICATION.md §2.1)."""
 
 from django.conf import settings
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.throttling import ScopedRateThrottle
@@ -13,7 +13,8 @@ from rest_framework.views import APIView
 
 from authentication import mfa, otp, services, tokens
 from authentication import serializers as s
-from authentication.models import DeviceToken, OTPVerification, User, UserSession
+from authentication.models import AccountDeletionRequest, DeviceToken, OTPVerification, User, UserSession
+from authentication.permissions import IsMember
 from core import platform_settings as ps
 from core.audit import audit
 from core.exceptions import AppError, Conflict, Forbidden
@@ -458,3 +459,66 @@ class DeviceTokenDeleteView(APIView):
         if not updated:
             raise AppError(_("Not found."), code="not_found", status_code=404)
         return ok(None)
+
+
+# ------------------------------------------------------------------ account deletion (Phase 5)
+
+
+class DeletionRequestSerializer(serializers.Serializer):
+    current_password = serializers.CharField(max_length=128, trim_whitespace=False)
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+
+def _deletion_data(req) -> dict | None:
+    if req is None:
+        return None
+    return {
+        "id": str(req.pk),
+        "status": req.status,
+        "created_at": req.created_at,
+        "decided_at": req.decided_at,
+        "decision_note": req.decision_note if req.status == req.Status.DECLINED else "",
+    }
+
+
+class AccountDeletionRequestView(APIView):
+    """A member asks for their account to be deleted. Support processes the request
+    (admin `users.deletion`); the member can cancel it while it is pending."""
+
+    permission_classes = [IsMember]
+
+    def get(self, request):
+        req = AccountDeletionRequest.objects.filter(user=request.user).order_by("-created_at").first()
+        return ok(_deletion_data(req))
+
+    @extend_schema(request=DeletionRequestSerializer)
+    def post(self, request):
+        ser = DeletionRequestSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        if not request.user.check_password(ser.validated_data["current_password"]):
+            raise ValidationError({"current_password": [_("Your current password is incorrect.")]})
+        try:
+            with transaction.atomic():
+                req = AccountDeletionRequest.objects.create(
+                    user=request.user, reason=ser.validated_data["reason"].strip()
+                )
+                audit("account.deletion_requested", actor=request.user, target=request.user, request=request)
+        except IntegrityError:
+            raise Conflict(
+                _("Your deletion request is already being processed."), code="deletion_pending"
+            ) from None
+        return ok(_deletion_data(req), _("We have received your request to delete your account."), status=201)
+
+    def delete(self, request):
+        with transaction.atomic():
+            req = (
+                AccountDeletionRequest.objects.select_for_update()
+                .filter(user=request.user, status=AccountDeletionRequest.Status.PENDING)
+                .first()
+            )
+            if req is None:
+                raise AppError(_("There is no pending request."), code="not_found", status_code=404)
+            req.status = AccountDeletionRequest.Status.CANCELLED
+            req.save(update_fields=["status", "updated_at"])
+            audit("account.deletion_cancelled", actor=request.user, target=request.user, request=request)
+        return ok(_deletion_data(req), _("Your deletion request has been cancelled."))

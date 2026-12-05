@@ -6,6 +6,9 @@ from authentication import admin_api as users
 from brokers import admin_api as brokers
 from candidates import admin_api as profiles
 from core import admin_api as core_admin
+from moderation import admin_api as moderation
+from support import admin_api as support
+from verification import admin_api as verification
 
 urlpatterns = [
     path("dashboard/", core_admin.AdminDashboard.as_view(), name="admin-dashboard"),
@@ -17,9 +20,26 @@ urlpatterns = [
     ),
     path("users/<uuid:user_id>/roles/", users.AdminUserRoles.as_view(), name="admin-user-roles"),
     path(
+        "users/<uuid:user_id>/deactivate/", users.AdminUserDeactivate.as_view(), name="admin-user-deactivate"
+    ),
+    path("users/<uuid:user_id>/recovery/", users.AdminUserRecovery.as_view(), name="admin-user-recovery"),
+    path("users/<uuid:user_id>/history/", users.AdminUserHistory.as_view(), name="admin-user-history"),
+    path("deletion-requests/", users.AdminDeletionRequestList.as_view(), name="admin-deletion-requests"),
+    path(
+        "deletion-requests/<uuid:pk>/decision/",
+        users.AdminDeletionRequestDecision.as_view(),
+        name="admin-deletion-request-decision",
+    ),
+    path(
         "users/<uuid:user_id>/roles/<str:role_code>/",
         users.AdminUserRoleRevoke.as_view(),
         name="admin-user-role",
+    ),
+    path("roles/", users.AdminRoleList.as_view(), name="admin-roles"),
+    path(
+        "roles/<str:role_code>/permissions/",
+        users.AdminRolePermissions.as_view(),
+        name="admin-role-permissions",
     ),
     path("audit-logs/", core_admin.AdminAuditLogList.as_view(), name="admin-audit-logs"),
     path("reference/<slug:kind>/", core_admin.AdminReferenceList.as_view(), name="admin-reference"),
@@ -34,6 +54,7 @@ urlpatterns = [
     path("cms/pages/<uuid:pk>/publish/", core_admin.AdminCMSPagePublish.as_view(), name="admin-cms-publish"),
     path("settings/", core_admin.AdminSettings.as_view(), name="admin-settings"),
     path("profiles/", profiles.AdminProfileList.as_view(), name="admin-profiles"),
+    path("profiles/<uuid:pk>/", profiles.AdminProfileDetail.as_view(), name="admin-profile"),
     path(
         "profiles/<uuid:pk>/decision/", profiles.AdminProfileDecision.as_view(), name="admin-profile-decision"
     ),
@@ -54,4 +75,39 @@ urlpatterns = [
         brokers.AdminPlanPriceDeactivate.as_view(),
         name="admin-plan-price-deactivate",
     ),
+    path("verification/", verification.AdminVerificationList.as_view(), name="admin-verification"),
+    path(
+        "verification/<uuid:pk>/",
+        verification.AdminVerificationDetail.as_view(),
+        name="admin-verification-case",
+    ),
+    path(
+        "verification/<uuid:pk>/assign/",
+        verification.AdminVerificationAssign.as_view(),
+        name="admin-verification-assign",
+    ),
+    path(
+        "verification/<uuid:pk>/decision/",
+        verification.AdminVerificationDecision.as_view(),
+        name="admin-verification-decision",
+    ),
+    path(
+        "verification/<uuid:pk>/documents/<uuid:document_id>/",
+        verification.AdminVerificationDocument.as_view(),
+        name="admin-verification-document",
+    ),
+    path("reports/", moderation.AdminReportList.as_view(), name="admin-reports"),
+    path("reports/<uuid:pk>/", moderation.AdminReportDetail.as_view(), name="admin-report"),
+    path("reports/<uuid:pk>/take/", moderation.AdminReportTake.as_view(), name="admin-report-take"),
+    path("reports/<uuid:pk>/close/", moderation.AdminReportClose.as_view(), name="admin-report-close"),
+    path("moderation/actions/", moderation.AdminModerationActions.as_view(), name="admin-moderation-actions"),
+    path(
+        "moderation/actions/<uuid:pk>/lift/",
+        moderation.AdminModerationActionLift.as_view(),
+        name="admin-moderation-action-lift",
+    ),
+    path("support/", support.AdminSupportList.as_view(), name="admin-support"),
+    path("support/<uuid:pk>/", support.AdminSupportDetail.as_view(), name="admin-support-case"),
+    path("support/<uuid:pk>/update/", support.AdminSupportUpdate.as_view(), name="admin-support-update"),
+    path("support/<uuid:pk>/messages/", support.AdminSupportMessage.as_view(), name="admin-support-messages"),
 ]

@@ -47,7 +47,14 @@ def relationship_level(viewer: CandidateProfile, target: CandidateProfile) -> st
 
 
 def _check_can_send(from_profile: CandidateProfile, to_profile: CandidateProfile):
+    from moderation.services import is_restricted
+
     ensure_can_discover(from_profile)
+    if from_profile.owner_user_id and is_restricted(from_profile.owner_user_id, "restrict_interests"):
+        raise Forbidden(
+            _("Sending interests is paused on this account. Contact support for help."),
+            code="interests_restricted",
+        )
     if not is_eligible(from_profile, to_profile):
         raise AppError(_("This profile is not available."), code="profile_unavailable", status_code=404)
     privacy = getattr(to_profile, "privacy", None)

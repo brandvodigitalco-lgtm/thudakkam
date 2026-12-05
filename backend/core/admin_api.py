@@ -10,7 +10,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics, serializers
 
 from authentication.models import PRIVILEGED_ROLES, User, UserRole
-from authentication.permissions import HasAdminRole, IsPrivilegedWithMFA
+from authentication.permissions import HasAdminPermission
 from core import models
 from core import platform_settings as ps
 from core.audit import audit
@@ -42,7 +42,7 @@ class ReasonMixin(serializers.Serializer):
 
 
 class AdminDashboard(generics.GenericAPIView):
-    permission_classes = [IsPrivilegedWithMFA]
+    permission_classes = [HasAdminPermission("dashboard.view")]
 
     def get(self, request):
         now = timezone.now()
@@ -98,7 +98,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
 
 
 class AdminAuditLogList(generics.ListAPIView):
-    permission_classes = [HasAdminRole()]
+    permission_classes = [HasAdminPermission("audit.view")]
     serializer_class = AuditLogSerializer
 
     def get_queryset(self):
@@ -143,7 +143,7 @@ def _reference_model(kind: str):
 
 
 class AdminReferenceList(generics.GenericAPIView):
-    permission_classes = [HasAdminRole()]
+    permission_classes = [HasAdminPermission("reference.manage")]
 
     def get(self, request, kind: str):
         model = _reference_model(kind)
@@ -175,7 +175,7 @@ class AdminReferenceList(generics.GenericAPIView):
 
 
 class AdminReferenceDetail(generics.GenericAPIView):
-    permission_classes = [HasAdminRole()]
+    permission_classes = [HasAdminPermission("reference.manage")]
 
     def patch(self, request, kind: str, pk):
         model = _reference_model(kind)
@@ -224,7 +224,7 @@ class TranslationSerializer(ReasonMixin, serializers.ModelSerializer):
 
 
 class AdminTranslationList(generics.ListCreateAPIView):
-    permission_classes = [HasAdminRole("support_admin")]
+    permission_classes = [HasAdminPermission("content.manage")]
     serializer_class = TranslationSerializer
 
     def get_queryset(self):
@@ -257,7 +257,7 @@ class AdminTranslationList(generics.ListCreateAPIView):
 
 
 class AdminTranslationDetail(generics.UpdateAPIView):
-    permission_classes = [HasAdminRole("support_admin")]
+    permission_classes = [HasAdminPermission("content.manage")]
     serializer_class = TranslationSerializer
     queryset = models.TranslationString.objects.all()
     http_method_names = ["patch"]
@@ -306,7 +306,7 @@ class CMSPageAdminSerializer(ReasonMixin, serializers.ModelSerializer):
 
 
 class AdminCMSPageList(generics.ListCreateAPIView):
-    permission_classes = [HasAdminRole("support_admin")]
+    permission_classes = [HasAdminPermission("content.manage")]
     serializer_class = CMSPageAdminSerializer
 
     def get_queryset(self):
@@ -341,7 +341,7 @@ class AdminCMSPageList(generics.ListCreateAPIView):
 
 
 class AdminCMSPagePublish(generics.GenericAPIView):
-    permission_classes = [HasAdminRole("support_admin")]
+    permission_classes = [HasAdminPermission("content.manage")]
 
     def post(self, request, pk):
         page = models.CMSPage.objects.filter(pk=pk).first()
@@ -374,7 +374,7 @@ class SettingsUpdateSerializer(serializers.Serializer):
 
 
 class AdminSettings(generics.GenericAPIView):
-    permission_classes = [HasAdminRole()]
+    permission_classes = [HasAdminPermission("settings.manage")]
 
     def get(self, request):
         return ok({"values": ps.all_settings(), "defaults": ps.DEFAULTS})

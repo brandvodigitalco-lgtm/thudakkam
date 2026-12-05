@@ -241,6 +241,11 @@ def start_login(*, identifier: str, password: str, request=None) -> tuple[User, 
         _register_failure(user)
         audit("auth.login_failed", actor=None, target=user, reason_code="bad_password", request=request)
         raise _credentials_invalid()
+    if user.status == User.Status.SUSPENDED:
+        from moderation.services import lift_expired
+
+        if lift_expired(user):  # a temporary suspension may have ended
+            user.refresh_from_db()
     if not user.is_active:
         raise Forbidden(_("This account is not active. Contact support for help."), code="account_suspended")
     return user, create_login_challenge(user)

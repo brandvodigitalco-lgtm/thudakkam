@@ -83,6 +83,7 @@ class MeSerializer(serializers.ModelSerializer):
     has_password = serializers.SerializerMethodField()
     mfa_enabled = serializers.SerializerMethodField()
     workspaces = serializers.SerializerMethodField()
+    admin_permissions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -96,6 +97,7 @@ class MeSerializer(serializers.ModelSerializer):
             "status",
             "roles",
             "workspaces",
+            "admin_permissions",
             "has_password",
             "mfa_enabled",
             "created_at",
@@ -104,6 +106,14 @@ class MeSerializer(serializers.ModelSerializer):
 
     def get_roles(self, obj) -> list[str]:
         return sorted(obj.role_codes)
+
+    def get_admin_permissions(self, obj) -> list[str]:
+        """Drives the admin dashboard's navigation only; every endpoint checks again."""
+        if not obj.is_privileged:
+            return []
+        from authentication.admin_permissions import admin_permissions_for
+
+        return sorted(admin_permissions_for(obj))
 
     def get_has_password(self, obj) -> bool:
         return obj.has_usable_password()

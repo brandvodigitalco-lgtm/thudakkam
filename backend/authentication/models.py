@@ -137,6 +137,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def invalidate_role_cache(self) -> None:
         self.__dict__.pop("role_codes", None)
+        self.__dict__.pop("_admin_permissions", None)
 
 
 class Role(BaseModel):
@@ -168,6 +169,48 @@ class UserRole(BaseModel):
                 fields=["user", "role"],
                 condition=models.Q(revoked_at__isnull=True),
                 name="uniq_active_user_role",
+            )
+        ]
+
+
+class RolePermission(BaseModel):
+    """Which admin permissions an admin role holds (Phase 5). Codes come from
+    authentication.admin_permissions.CATALOGUE; super_admin needs no rows."""
+
+    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="permissions")
+    permission = models.CharField(max_length=60)
+    granted_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        db_table = "role_permissions"
+        ordering = ["role__code", "permission"]
+        constraints = [models.UniqueConstraint(fields=["role", "permission"], name="uniq_role_permission")]
+
+
+class AccountDeletionRequest(BaseModel):
+    """A member's request to delete their account (Phase 5). Completing it hides the account at
+    once; purging or anonymising the data after the grace period waits for retention decision D-12
+    (PRIVACY_AND_DATA_PROTECTION §6), so `purge_after` is recorded but nothing is purged yet."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        CANCELLED = "cancelled"
+        COMPLETED = "completed"
+        DECLINED = "declined"
+
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="deletion_requests")
+    reason = models.CharField(max_length=500, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    decided_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.CharField(max_length=500, blank=True)
+    purge_after = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "account_deletion_requests"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"], condition=models.Q(status="pending"), name="uniq_pending_deletion_request"
             )
         ]
 
