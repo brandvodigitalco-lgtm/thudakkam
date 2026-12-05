@@ -1,10 +1,18 @@
-/** Mirrors backend permissions (core/admin_api.py, authentication/admin_api.py). The backend
- * remains the authority — this only decides what to show. super_admin can do everything. */
+/** What the admin UI shows is driven by the permission codes returned by /auth/me/
+ * (`admin_permissions`), which come from the role → permission table the super admin manages.
+ * The backend re-checks every request — this only decides what to show. */
+import type { Me } from "@thudakkam/shared/lib/types";
+
 export type Area =
   | "dashboard"
   | "users"
+  | "userContact"
   | "userActions"
+  | "userDeactivate"
+  | "userRecovery"
+  | "deletion"
   | "roles"
+  | "permissions"
   | "audit"
   | "reference"
   | "translations"
@@ -13,39 +21,70 @@ export type Area =
   | "brokers"
   | "brokerActions"
   | "brokerReports"
-  | "plans";
+  | "plans"
+  | "profiles"
+  | "photos"
+  | "verification"
+  | "verificationDocs"
+  | "reports"
+  | "moderation"
+  | "support"
+  | "supportManage"
+  | "notifications";
 
+/** Each area needs any one of the listed permission codes (authentication/admin_permissions.py). */
 const RULES: Record<Area, string[]> = {
-  dashboard: ["moderator", "verification_officer", "finance_admin", "support_admin"],
-  users: ["support_admin", "moderator"],
-  userActions: ["moderator"],
-  roles: [],
-  audit: [],
-  reference: [],
-  translations: ["support_admin"],
-  cms: ["support_admin"],
-  settings: [],
-  // Mirrors brokers/admin_api.py: VIEWERS, REVIEWERS, SUPPORT, FINANCE.
-  brokers: ["verification_officer", "support_admin", "finance_admin"],
-  brokerActions: ["verification_officer", "support_admin"],
-  brokerReports: ["support_admin"],
-  plans: ["finance_admin"],
+  dashboard: ["dashboard.view"],
+  users: ["users.view"],
+  userContact: ["users.view_contact"],
+  userActions: ["users.suspend"],
+  userDeactivate: ["users.deactivate"],
+  userRecovery: ["users.recovery"],
+  deletion: ["users.deletion"],
+  roles: ["roles.manage"],
+  permissions: ["permissions.manage"],
+  audit: ["audit.view"],
+  reference: ["reference.manage"],
+  translations: ["content.manage"],
+  cms: ["content.manage"],
+  settings: ["settings.manage"],
+  brokers: ["brokers.view"],
+  brokerActions: ["brokers.decide"],
+  brokerReports: ["brokers.reports"],
+  plans: ["plans.manage"],
+  profiles: ["profiles.review"],
+  photos: ["photos.review"],
+  verification: ["verification.review"],
+  verificationDocs: ["verification.documents"],
+  reports: ["reports.review", "moderation.act"],
+  moderation: ["moderation.act"],
+  support: ["support.view"],
+  supportManage: ["support.manage"],
+  notifications: ["notifications.manage"],
 };
 
-export function can(roles: string[], area: Area): boolean {
-  return roles.includes("super_admin") || RULES[area].some((r) => roles.includes(r));
+export function can(me: Pick<Me, "admin_permissions">, ...areas: Area[]): boolean {
+  const perms = me.admin_permissions ?? [];
+  return areas.some((area) => RULES[area].some((code) => perms.includes(code)));
 }
 
-export const NAV: { area: Area; path: string; label: string }[] = [
-  { area: "dashboard", path: "/dashboard", label: "admin.nav_dashboard" },
-  { area: "users", path: "/users", label: "admin.nav_users" },
-  { area: "brokers", path: "/brokers", label: "admin.nav_brokers" },
-  { area: "plans", path: "/plans", label: "admin.nav_plans" },
-  { area: "audit", path: "/audit", label: "admin.nav_audit" },
-  { area: "reference", path: "/reference", label: "admin.nav_reference" },
-  { area: "translations", path: "/translations", label: "admin.nav_translations" },
-  { area: "cms", path: "/cms", label: "admin.nav_cms" },
-  { area: "settings", path: "/settings", label: "admin.nav_settings" },
+export const NAV: { areas: Area[]; path: string; label: string }[] = [
+  { areas: ["dashboard"], path: "/dashboard", label: "admin.nav_dashboard" },
+  { areas: ["profiles", "photos"], path: "/profiles", label: "admin.nav_profiles" },
+  { areas: ["verification"], path: "/verification", label: "admin.nav_verification" },
+  { areas: ["reports"], path: "/reports", label: "admin.nav_reports" },
+  { areas: ["support"], path: "/support", label: "admin.nav_support" },
+  { areas: ["users"], path: "/users", label: "admin.nav_users" },
+  { areas: ["deletion"], path: "/deletion-requests", label: "admin.nav_deletion" },
+  { areas: ["brokers"], path: "/brokers", label: "admin.nav_brokers" },
+  { areas: ["plans"], path: "/plans", label: "admin.nav_plans" },
+  { areas: ["notifications"], path: "/notifications", label: "admin.nav_notifications" },
+  { areas: ["roles", "permissions"], path: "/roles", label: "admin.nav_roles" },
+  { areas: ["audit"], path: "/audit", label: "admin.nav_audit" },
+  { areas: ["reference"], path: "/reference", label: "admin.nav_reference" },
+  { areas: ["translations"], path: "/translations", label: "admin.nav_translations" },
+  { areas: ["cms"], path: "/cms", label: "admin.nav_cms" },
+  { areas: ["settings"], path: "/settings", label: "admin.nav_settings" },
 ];
 
 export const REASON_CODES = ["policy_violation", "user_request", "safety_concern", "fraud_suspected", "resolved", "other"];

@@ -16,6 +16,8 @@ export interface Me {
   has_password: boolean;
   mfa_enabled: boolean;
   created_at: string;
+  /** Admin permission codes for privileged accounts (empty for members). */
+  admin_permissions?: string[];
 }
 
 export interface AuthConfig {
@@ -27,6 +29,8 @@ export interface AuthConfig {
   otp_length: number;
   terms_version: string;
   languages: string[];
+  registration_enabled?: boolean;
+  maintenance?: { active: boolean; message_en: string; message_ml: string };
 }
 
 export interface PageMeta {

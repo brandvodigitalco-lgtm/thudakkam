@@ -20,14 +20,16 @@ import {
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { UserHistory } from "@/components/accounts";
 import { can } from "@/components/access";
 import { PageTitle, RequireArea, useAdmin } from "@/components/admin-shell";
+import { UserModeration } from "@/components/moderation";
 import { ReasonFields } from "@/components/reason-fields";
 import { type AdminUser, statusTone } from "@/components/users";
 
 const GRANTABLE = ["broker_staff", "moderator", "verification_officer", "finance_admin", "support_admin", "super_admin", "candidate", "guardian", "broker_owner"];
 
-type Action = { kind: "suspend" | "reactivate" } | { kind: "grant"; role: string } | { kind: "revoke"; role: string };
+type Action = { kind: "suspend" | "reactivate" | "deactivate" | "recovery" } | { kind: "grant"; role: string } | { kind: "revoke"; role: string };
 
 export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -57,7 +59,17 @@ export default function UserDetailPage() {
     const reason = { reason_code: reasonCode, reason_text: reasonText };
     try {
       const base = `/api/backend/admin/users/${user.data.id}`;
+      if ((action.kind === "deactivate" || action.kind === "recovery") && !reasonText.trim()) {
+        setError(t("admin.ops.reasonRequired"));
+        return;
+      }
       let result: ApiResult<AdminUser>;
+      if (action.kind === "recovery") {
+        const r = await api(`${base}/recovery`, { method: "POST", body: reason, locale });
+        toast(r.message);
+        setAction(null);
+        return;
+      }
       if (action.kind === "grant") {
         result = await api<AdminUser>(`${base}/roles`, { method: "POST", body: { ...reason, role: action.role }, locale });
       } else if (action.kind === "revoke") {
@@ -80,6 +92,8 @@ export default function UserDetailPage() {
   const title =
     action?.kind === "suspend" ? t("admin.suspendTitle")
     : action?.kind === "reactivate" ? t("admin.reactivateTitle")
+    : action?.kind === "deactivate" ? t("admin.acct.deactivateTitle")
+    : action?.kind === "recovery" ? t("admin.acct.recoveryTitle")
     : action?.kind === "grant" ? `${t("admin.grantRole")}: ${t(`roles.${action.role}`)}`
     : action?.kind === "revoke" ? `${t("admin.revokeRole")}: ${t(`roles.${action.role}`)}`
     : "";
@@ -92,6 +106,7 @@ export default function UserDetailPage() {
       {u && (
         <div className="space-y-6">
           <Alert tone="info">{t("admin.viewAudited")}</Alert>
+          {!can(admin, "userContact") && <p className="text-sm text-muted">{t("admin.acct.contactHidden")}</p>}
           <Card title={u.full_name} actions={<Badge tone={statusTone(u.status)}>{t(`status.${u.status}`)}</Badge>}>
             <dl className="grid gap-4 sm:grid-cols-2">
               <div><dt className="text-sm text-muted">{t("account.phone")}</dt><dd className="tabular-nums">{u.phone}</dd></div>
@@ -104,13 +119,23 @@ export default function UserDetailPage() {
             {u.locked_until && new Date(u.locked_until) > new Date() && (
               <p className="mt-4 text-warning">{t("admin.lockedUntil", { when: formatDate(u.locked_until) })}</p>
             )}
-            {can(admin.roles, "userActions") && u.id !== admin.id && (
+            {u.id !== admin.id && (
               <div className="mt-6 flex flex-wrap gap-3">
-                {u.status === "suspended" ? (
+                {u.status === "suspended" && can(admin, "userActions") && (
                   <Button key="reactivate" onClick={() => open({ kind: "reactivate" })}>{t("admin.reactivate")}</Button>
-                ) : u.status === "active" ? (
+                )}
+                {u.status === "deactivated" && can(admin, "userDeactivate") && (
+                  <Button key="reactivate-d" onClick={() => open({ kind: "reactivate" })}>{t("admin.reactivate")}</Button>
+                )}
+                {u.status === "active" && can(admin, "userActions") && (
                   <Button key="suspend" variant="danger" onClick={() => open({ kind: "suspend" })}>{t("admin.suspend")}</Button>
-                ) : null}
+                )}
+                {(u.status === "active" || u.status === "suspended") && can(admin, "userDeactivate") && (
+                  <Button key="deactivate" variant="secondary" onClick={() => open({ kind: "deactivate" })}>{t("admin.acct.deactivate")}</Button>
+                )}
+                {u.status === "active" && can(admin, "userRecovery") && (
+                  <Button key="recovery" variant="secondary" onClick={() => open({ kind: "recovery" })}>{t("admin.acct.recovery")}</Button>
+                )}
               </div>
             )}
           </Card>
@@ -120,13 +145,13 @@ export default function UserDetailPage() {
               {u.roles.map((role) => (
                 <li key={role} className="flex items-center justify-between gap-3 py-2">
                   <span>{t(`roles.${role}`)}</span>
-                  {can(admin.roles, "roles") && !(u.id === admin.id && role === "super_admin") && (
+                  {can(admin, "roles") && !(u.id === admin.id && role === "super_admin") && (
                     <Button variant="ghost" onClick={() => open({ kind: "revoke", role })}>{t("admin.revokeRole")}</Button>
                   )}
                 </li>
               ))}
             </ul>
-            {can(admin.roles, "roles") && (
+            {can(admin, "roles") && (
               <div className="mt-4 flex flex-wrap items-end gap-3">
                 <div className="min-w-56">
                   <FormField label={t("admin.grantRole")}>
@@ -142,6 +167,9 @@ export default function UserDetailPage() {
               </div>
             )}
           </Card>
+
+          {can(admin, "reports") && !u.roles.some((r) => ["super_admin", "moderator", "verification_officer", "finance_admin", "support_admin"].includes(r)) && <UserModeration userId={u.id} />}
+          <UserHistory userId={u.id} />
         </div>
       )}
 
@@ -150,12 +178,14 @@ export default function UserDetailPage() {
         title={title}
         onClose={() => setAction(null)}
         footer={
-          <Button variant={action?.kind === "suspend" ? "danger" : "primary"} loading={busy} onClick={run}>
+          <Button variant={action?.kind === "suspend" || action?.kind === "deactivate" ? "danger" : "primary"} loading={busy} onClick={run}>
             {t("common.confirm")}
           </Button>
         }
       >
         {action?.kind === "suspend" && <p className="text-muted">{t("admin.suspendIntro")}</p>}
+        {action?.kind === "deactivate" && <p className="text-muted">{t("admin.acct.deactivateIntro")}</p>}
+        {action?.kind === "recovery" && <p className="text-muted">{t("admin.acct.recoveryIntro")}</p>}
         {error && <Alert tone="danger">{error}</Alert>}
         <ReasonFields code={reasonCode} text={reasonText} onCode={setReasonCode} onText={setReasonText} />
       </Modal>

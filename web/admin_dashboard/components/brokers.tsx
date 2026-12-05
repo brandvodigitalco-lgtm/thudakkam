@@ -154,7 +154,7 @@ export function BrokersListPage() {
   return (
     <RequireArea area="brokers">
       <PageTitle intro={t("admin.brokers.intro")}>{t("admin.nav_brokers")}</PageTitle>
-      {can(admin.roles, "brokerReports") && (
+      {can(admin, "brokerReports") && (
         <p className="mb-4">
           <Link href={`/${locale}/brokers/reports`}>{t("admin.brokers.reportsLink")}</Link>
         </p>
@@ -331,7 +331,7 @@ export function BrokerDetailPage({ id }: { id: string }) {
                 {b.decision_reason}
               </Alert>
             )}
-            {can(admin.roles, "brokerActions") && <DecisionPanel broker={b} onDone={query.reload} />}
+            {can(admin, "brokerActions") && <DecisionPanel broker={b} onDone={query.reload} />}
             <Card title={t("broker.application.business")}>
               <dl className="grid gap-3 sm:grid-cols-2">
                 <div>

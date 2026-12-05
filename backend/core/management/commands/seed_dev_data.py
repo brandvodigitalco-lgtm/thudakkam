@@ -18,6 +18,7 @@ from authentication.services import grant_role
 SYNTHETIC_USERS = [
     ("+919000000001", "candidate.one@example.test", "Anu Candidate", [RoleCode.CANDIDATE]),
     ("+919000000002", "candidate.two@example.test", "Arjun Candidate", [RoleCode.CANDIDATE]),
+    ("+919000000010", "candidate.three@example.test", "Asha Candidate", [RoleCode.CANDIDATE]),
     ("+919000000003", "guardian@example.test", "Sreedevi Guardian", [RoleCode.GUARDIAN]),
     ("+919000000004", "broker@example.test", "Joseph Broker", [RoleCode.BROKER_OWNER]),
     ("+919000000005", "moderator@example.test", "Meera Moderator", [RoleCode.MODERATOR]),
@@ -79,8 +80,8 @@ class Command(BaseCommand):
         )
 
     def _seed_profiles(self, now):
-        """Approved synthetic profiles for the two seed candidates so discovery, shortlists and
-        interests can be tried locally. Never overwrites a profile someone has already filled in."""
+        """Synthetic profiles: two approved (discovery, shortlists, interests) and one submitted and
+        waiting for review (the admin approval queue). Never overwrites a profile already filled in."""
         from datetime import date
 
         from candidates.models import CandidateProfile
@@ -91,11 +92,13 @@ class Command(BaseCommand):
         if india is None:
             self.stdout.write("skipped profiles: run seed_reference_data first")
             return
+        approved, submitted = CandidateProfile.Status.APPROVED, CandidateProfile.Status.SUBMITTED
         samples = {
-            "+919000000001": ("woman", date(1997, 5, 14), "Kochi", ["man"]),
-            "+919000000002": ("man", date(1995, 9, 2), "Thrissur", ["woman"]),
+            "+919000000001": ("woman", date(1997, 5, 14), "Kochi", ["man"], approved),
+            "+919000000002": ("man", date(1995, 9, 2), "Thrissur", ["woman"], approved),
+            "+919000000010": ("woman", date(1998, 1, 20), "Kozhikode", ["man"], submitted),
         }
-        for phone, (gender, dob, city, seeking) in samples.items():
+        for phone, (gender, dob, city, seeking, status) in samples.items():
             user = User.objects.filter(phone=phone).first()
             if user is None:
                 continue
@@ -110,14 +113,15 @@ class Command(BaseCommand):
             profile.occupation = "Software engineer"
             profile.education_level = "bachelors"
             profile.about = "Synthetic development profile."
-            profile.status = CandidateProfile.Status.APPROVED
-            profile.submitted_at = profile.approved_at = now
+            profile.status = status
+            profile.submitted_at = now
+            profile.approved_at = now if status == approved else None
             profile.completeness_pct = compute_completeness(profile)
             profile.save()
             prefs = preferences_of(profile)
             prefs.seeking_genders = seeking
             prefs.save(update_fields=["seeking_genders"])
-            self.stdout.write(f"profile  {phone} approved (synthetic)")
+            self.stdout.write(f"profile  {phone} {status} (synthetic)")
 
     def _seed_broker(self, now):
         """An approved synthetic broker profile so the broker dashboard can be tried locally. It is

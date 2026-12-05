@@ -16,7 +16,7 @@ export function useAdmin(): Me {
 
 export function AdminShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, locale } = useI18n();
-  const nav = NAV.filter((item) => can(me.roles, item.area)).map((item) => ({ href: `/${locale}${item.path}`, label: t(item.label) }));
+  const nav = NAV.filter((item) => can(me, ...item.areas)).map((item) => ({ href: `/${locale}${item.path}`, label: t(item.label) }));
   return (
     <AdminContext.Provider value={me}>
       <AppShell logoHref={`/${locale}/dashboard`} logoSubtitle="Admin" nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
@@ -27,17 +27,27 @@ export function AdminShell({ me, children }: { me: Me; children: ReactNode }) {
 }
 
 /** Renders children only if the signed-in admin may use the area. */
-export function RequireArea({ area, children }: { area: Area; children: ReactNode }) {
+export function RequireArea({ area, children }: { area: Area | Area[]; children: ReactNode }) {
   const me = useAdmin();
   const { t } = useI18n();
-  return can(me.roles, area) ? <>{children}</> : <ErrorState message={t("errors.forbidden")} />;
+  const areas = Array.isArray(area) ? area : [area];
+  return can(me, ...areas) ? <>{children}</> : <ErrorState message={t("errors.forbidden")} />;
 }
 
-export function PageTitle({ children, intro }: { children: ReactNode; intro?: ReactNode }) {
+/** True if the signed-in admin holds a permission for any of the areas. */
+export function useCan(): (...areas: Area[]) => boolean {
+  const me = useAdmin();
+  return (...areas: Area[]) => can(me, ...areas);
+}
+
+export function PageTitle({ children, intro, actions }: { children: ReactNode; intro?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-6">
-      <h1 className="text-2xl font-semibold">{children}</h1>
-      {intro && <p className="mt-1 max-w-3xl text-muted">{intro}</p>}
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-semibold">{children}</h1>
+        {intro && <p className="mt-1 max-w-3xl text-muted">{intro}</p>}
+      </div>
+      {actions}
     </header>
   );
 }

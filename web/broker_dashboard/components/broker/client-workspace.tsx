@@ -7,6 +7,7 @@ import {
   MemberCardView,
   ProfileSections,
   QueryView,
+  ReportButton,
   SearchFilters,
   type SearchForm,
   SectionForm,
@@ -334,6 +335,7 @@ function DiscoveryTab({ base, canSubmit }: { base: string; canSubmit: boolean })
                   <>
                     <SaveSuggestion base={base} card={card} onDone={query.reload} />
                     {canSubmit && !card.latest_interest_status && <SubmitInterest base={base} card={card} onDone={query.reload} />}
+                    <ReportButton profileId={card.id} name={card.display_name} />
                   </>
                 }
               />

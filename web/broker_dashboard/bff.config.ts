@@ -5,7 +5,7 @@ export const bff: BffConfig = {
   workspaces: ["broker"],
   accountTypes: ["broker_owner"],
   supportsMfa: false,
-  proxyAllow: ["brokers/", "reference/", "notifications/", "auth/me/", "auth/config/", "auth/sessions/", "auth/send-otp/", "auth/password/", "auth/email/change/", "auth/logout-all/"],
+  proxyAllow: ["brokers/", "reports/", "support/", "account/", "reference/", "notifications/", "auth/me/", "auth/config/", "auth/sessions/", "auth/send-otp/", "auth/password/", "auth/email/change/", "auth/logout-all/"],
   protectedPrefixes: ["/dashboard"],
   loginPath: "/login",
   homePath: "/dashboard",

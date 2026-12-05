@@ -1,6 +1,7 @@
 """Member reporting endpoints (/api/v1/reports/). The reporter sees their own reports' status
 only — never moderator notes or actions taken against the other member."""
 
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
@@ -21,7 +22,7 @@ class ReportCreateSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if bool(attrs.get("profile_id")) == bool(attrs.get("user_id")):
-            raise serializers.ValidationError({"profile_id": ["Give either a profile or an account."]})
+            raise serializers.ValidationError({"profile_id": [_("Give either a profile or an account.")]})
         return attrs
 
 
@@ -54,6 +55,5 @@ class MemberReportView(APIView):
         ser = ReportCreateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         report = services.create_report(request.user, request=request, **ser.validated_data)
-        from django.utils.translation import gettext as _
 
         return ok(own_report(report), _("Thank you. Our team will review your report."), status=201)

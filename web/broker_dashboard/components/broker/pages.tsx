@@ -23,7 +23,7 @@ import {
   useToast,
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
-import { Notifications, QueryView, StatusBadge, fmtDate, useMutation, usePaged } from "@thudakkam/shared/profile";
+import { DeletionRequestCard, MyReports, Notifications, QueryView, StatusBadge, SupportCaseDetail, SupportCases, fmtDate, useMutation, usePaged } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
@@ -449,6 +449,7 @@ export function AccountPage() {
       <EmailCard me={me} onSaved={setMe} />
       <PasswordCard onChanged={reloadMe} />
       <SessionsCard />
+      <DeletionRequestCard />
     </div>
   );
 }
@@ -461,6 +462,37 @@ export function NotificationsPage() {
     <div className="space-y-6">
       <PageTitle>{t("broker.nav.notifications")}</PageTitle>
       <Notifications endpoint="/api/backend/brokers/notifications" title={t("broker.nav.notifications")} />
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ support and reports
+
+export function SupportPage() {
+  const { t, locale } = useI18n();
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageTitle>{t("safety.nav.support")}</PageTitle>
+      <SupportCases base={`/${locale}/dashboard/support`} />
+    </div>
+  );
+}
+
+export function SupportCasePage({ id }: { id: string }) {
+  const { locale } = useI18n();
+  return (
+    <div className="mx-auto max-w-3xl">
+      <SupportCaseDetail id={id} backHref={`/${locale}/dashboard/support`} />
+    </div>
+  );
+}
+
+export function ReportsPage() {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageTitle>{t("safety.nav.reports")}</PageTitle>
+      <MyReports />
     </div>
   );
 }

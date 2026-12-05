@@ -9,6 +9,7 @@
 
 from django.db.models import Q
 from django.http import HttpResponse
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
@@ -93,7 +94,7 @@ def _case_detail(case: VerificationCase, viewer) -> dict:
 def _get(pk) -> VerificationCase:
     case = VerificationCase.objects.select_related("user", "assigned_to", "decided_by").filter(pk=pk).first()
     if case is None:
-        raise AppError("Not found.", code="not_found", status_code=404)
+        raise AppError(_("Not found."), code="not_found", status_code=404)
     return case
 
 

@@ -1,6 +1,7 @@
 """Member support endpoints (/api/v1/support/cases/...). Members see only their own cases and
 never internal notes or which admin handles the case."""
 
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
@@ -46,7 +47,7 @@ def member_case(case: SupportCase, *, messages: bool = False) -> dict:
 def _own(request, pk) -> SupportCase:
     case = SupportCase.objects.filter(pk=pk, requester=request.user).first()
     if case is None:
-        raise AppError("Not found.", code="not_found", status_code=404)
+        raise AppError(_("Not found."), code="not_found", status_code=404)
     return case
 
 

@@ -7,6 +7,7 @@ no access to private conversations.
 
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
@@ -111,7 +112,7 @@ def _get(pk) -> Report:
         .first()
     )
     if report is None:
-        raise AppError("Not found.", code="not_found", status_code=404)
+        raise AppError(_("Not found."), code="not_found", status_code=404)
     return report
 
 

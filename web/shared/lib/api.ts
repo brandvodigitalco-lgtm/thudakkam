@@ -85,6 +85,11 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
 export async function upload<T = unknown>(path: string, field: string, file: File, locale?: string): Promise<ApiResult<T>> {
   const form = new FormData();
   form.append(field, file);
+  return uploadForm<T>(path, form, locale);
+}
+
+/** Send a multipart form (several files and text fields) through the BFF upload path. */
+export async function uploadForm<T = unknown>(path: string, form: FormData, locale?: string): Promise<ApiResult<T>> {
   const headers: Record<string, string> = { Accept: "application/json", [CSRF_HEADER]: readCookie(csrfCookieName()) ?? "" };
   if (locale) headers["Accept-Language"] = locale;
   let response: Response;

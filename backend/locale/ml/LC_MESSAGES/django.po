@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 07:17+0000\n"
+"POT-Creation-Date: 2026-12-05 07:46+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
 "Language-Team: Malayalam (draft — pending native-speaker review)\n"
@@ -19,11 +19,13 @@ msgstr ""
 
 #: authentication/admin_api.py:90 authentication/admin_api.py:319
 #: authentication/admin_api.py:609 authentication/views.py:345
-#: authentication/views.py:470 core/admin_api.py:214 core/admin_api.py:257
-#: core/admin_api.py:422 core/admin_api.py:571 core/exceptions.py:67
-#: moderation/services.py:205 moderation/services.py:324
-#: moderation/services.py:384 notifications/admin_api.py:87
+#: authentication/views.py:470 core/admin_api.py:220 core/admin_api.py:263
+#: core/admin_api.py:428 core/admin_api.py:579 core/exceptions.py:67
+#: moderation/admin_api.py:115 moderation/services.py:205
+#: moderation/services.py:324 moderation/services.py:384
+#: notifications/admin_api.py:87 support/admin_api.py:70
 #: support/services.py:92 support/services.py:111 support/services.py:126
+#: support/views.py:50 verification/admin_api.py:97
 #: verification/services.py:161 verification/services.py:178
 #: verification/services.py:227
 msgid "Not found."
@@ -686,8 +688,8 @@ msgstr "ഈ ബ്രോക്കർ ബന്ധം ഇതിനകം അവ�
 
 # | msgid "This account is not active."
 #: brokers/services.py:763 brokers/services.py:805 guardians/services.py:712
-#: matchmaking/services.py:62 matchmaking/services.py:158
-#: matchmaking/services.py:205 matchmaking/services.py:249
+#: matchmaking/services.py:61 matchmaking/services.py:157
+#: matchmaking/services.py:204 matchmaking/services.py:248
 msgid "This profile is not available."
 msgstr "ഈ പ്രൊഫൈൽ ലഭ്യമല്ല."
 
@@ -882,38 +884,38 @@ msgstr "ഇംഗ്ലീഷ്"
 msgid "Malayalam"
 msgstr "മലയാളം"
 
-#: core/admin_api.py:247 core/admin_api.py:277
+#: core/admin_api.py:253 core/admin_api.py:283
 msgid "Saved."
 msgstr "സേവ് ചെയ്തു."
 
-#: core/admin_api.py:403
+#: core/admin_api.py:409
 msgid "Another edit was saved at the same time. Please try again."
 msgstr "അതേ സമയം മറ്റൊരു മാറ്റം സേവ് ചെയ്തു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
 
-#: core/admin_api.py:437
+#: core/admin_api.py:443
 msgid "Page published."
 msgstr "പേജ് പ്രസിദ്ധീകരിച്ചു."
 
-#: core/admin_api.py:474
+#: core/admin_api.py:482
 msgid "Only a super admin can change this setting."
 msgstr "ഈ ക്രമീകരണം മാറ്റാൻ സൂപ്പർ അഡ്മിന് മാത്രമേ കഴിയൂ."
 
-#: core/admin_api.py:527
+#: core/admin_api.py:535
 msgid "Settings saved."
 msgstr "ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു."
 
 # | msgid "This account is not active."
 # | msgid "This family link is no longer active."
-#: core/admin_api.py:573
+#: core/admin_api.py:581
 msgid "This setting no longer exists."
 msgstr "ഈ ക്രമീകരണം ഇപ്പോൾ നിലവിലില്ല."
 
-#: core/admin_api.py:576
+#: core/admin_api.py:584
 msgid "The setting has changed since then. Roll back the latest change first."
 msgstr ""
 "അതിനുശേഷം ക്രമീകരണം മാറിയിട്ടുണ്ട്. ആദ്യം ഏറ്റവും പുതിയ മാറ്റം പിൻവലിക്കുക."
 
-#: core/admin_api.py:586
+#: core/admin_api.py:595
 msgid "The previous value has been restored."
 msgstr "മുമ്പത്തെ മൂല്യം പുനഃസ്ഥാപിച്ചു."
 
@@ -952,7 +954,8 @@ msgstr "ഈ സൗകര്യം ഇപ്പോൾ ഓഫാണ്. ദയവ�
 #: core/middleware.py:98
 msgid "THUDAKKAM is undergoing maintenance. Please try again soon."
 msgstr ""
-"THUDAKKAM അറ്റകുറ്റപ്പണിയിലാണ്. ദയവായി അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക."
+"THUDAKKAM അറ്റകുറ്റപ്പണിയിലാണ്. ദയവായി അൽപ്പസമയത്തിനുശേഷം വീണ്ടും "
+"ശ്രമിക്കുക."
 
 #: core/views.py:72
 msgid "Choose a country."
@@ -1020,8 +1023,8 @@ msgstr "കുറഞ്ഞത് ഒരു മാറ്റമെങ്കില�
 msgid "The candidate is already connected with this member."
 msgstr "ഉദ്യോഗാർത്ഥി ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
-#: guardians/services.py:718 matchmaking/services.py:78
-#: matchmaking/services.py:143
+#: guardians/services.py:718 matchmaking/services.py:77
+#: matchmaking/services.py:142
 msgid "An interest to this member is already open."
 msgstr "ഈ അംഗത്തിനുള്ള ഒരു താൽപ്പര്യം ഇതിനകം തുറന്നിരിക്കുന്നു."
 
@@ -1062,49 +1065,49 @@ msgid "Choose whom you are looking for in partner preferences first."
 msgstr ""
 "ആദ്യം പങ്കാളി മുൻഗണനകളിൽ നിങ്ങൾ ആരെയാണ് തിരയുന്നതെന്ന് തിരഞ്ഞെടുക്കുക."
 
-#: matchmaking/services.py:58
+#: matchmaking/services.py:57
 msgid "Sending interests is paused on this account. Contact support for help."
 msgstr ""
 "ഈ അക്കൗണ്ടിൽ താൽപ്പര്യം അയയ്ക്കുന്നത് താൽക്കാലികമായി നിർത്തിയിരിക്കുന്നു. "
 "സഹായത്തിന് സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
-#: matchmaking/services.py:65
+#: matchmaking/services.py:64
 msgid "This member is not accepting interests right now."
 msgstr "ഈ അംഗം ഇപ്പോൾ താൽപ്പര്യങ്ങൾ സ്വീകരിക്കുന്നില്ല."
 
-#: matchmaking/services.py:67
+#: matchmaking/services.py:66
 msgid "You are already connected with this member."
 msgstr "നിങ്ങൾ ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
 # | msgid "This mobile number is already registered. Please sign in."
-#: matchmaking/services.py:72 matchmaking/services.py:163
+#: matchmaking/services.py:71 matchmaking/services.py:162
 msgid "This member has already sent you an interest. Respond to it instead."
 msgstr ""
 "ഈ അംഗം ഇതിനകം നിങ്ങൾക്ക് താൽപ്പര്യം അയച്ചിട്ടുണ്ട്. പകരം അതിന് മറുപടി നൽകുക."
 
-#: matchmaking/services.py:86
+#: matchmaking/services.py:85
 msgid "You have reached today's interest limit. Try again tomorrow."
 msgstr "ഇന്നത്തെ താൽപ്പര്യ പരിധി എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
 
-#: matchmaking/services.py:152 matchmaking/services.py:180
+#: matchmaking/services.py:151 matchmaking/services.py:179
 msgid "This interest is no longer awaiting your approval."
 msgstr "ഈ താൽപ്പര്യം ഇനി നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നില്ല."
 
-#: matchmaking/services.py:197
+#: matchmaking/services.py:196
 msgid "This interest can no longer be answered."
 msgstr "ഈ താൽപ്പര്യത്തിന് ഇനി മറുപടി നൽകാനാകില്ല."
 
-#: matchmaking/services.py:237
+#: matchmaking/services.py:236
 msgid "Only an open interest can be withdrawn."
 msgstr "തുറന്ന താൽപ്പര്യം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
 # | msgid "This email address is already registered."
-#: matchmaking/services.py:254
+#: matchmaking/services.py:253
 msgid "This profile is already in the shortlist."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം ഷോർട്ട്‌ലിസ്റ്റിലുണ്ട്."
 
 # | msgid "You cannot remove your own super admin role."
-#: matchmaking/services.py:262
+#: matchmaking/services.py:261
 msgid "You cannot block yourself."
 msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ബ്ലോക്ക് ചെയ്യാനാകില്ല."
 
@@ -1194,6 +1197,10 @@ msgstr "ഈ നിയന്ത്രണം ഇതിനകം സജീവമാ
 msgid "This action is not active."
 msgstr "ഈ നടപടി സജീവമല്ല."
 
+#: moderation/views.py:25
+msgid "Give either a profile or an account."
+msgstr "ഒരു പ്രൊഫൈലോ അക്കൗണ്ടോ നൽകുക."
+
 #: moderation/views.py:59
 msgid "Thank you. Our team will review your report."
 msgstr "നന്ദി. ഞങ്ങളുടെ ടീം നിങ്ങളുടെ റിപ്പോർട്ട് പരിശോധിക്കും."
@@ -1207,12 +1214,12 @@ msgstr "ഈ സന്ദേശം ഇവിടെ തിരുത്താനാ
 msgid "Enter the text."
 msgstr "വാചകം നൽകുക."
 
-#: notifications/admin_api.py:112
+#: notifications/admin_api.py:114
 #, python-brace-format
 msgid "Use exactly these placeholders: {names}"
 msgstr "ഈ പ്ലേസ്‌ഹോൾഡറുകൾ കൃത്യമായി ഉപയോഗിക്കുക: {names}"
 
-#: notifications/admin_api.py:186
+#: notifications/admin_api.py:222
 msgid "Announcement sent."
 msgstr "പ്രഖ്യാപനം അയച്ചു."
 

@@ -13,6 +13,7 @@ import {
   useI18n,
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
+import { DeletionRequestCard, MaintenanceBanner } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -24,6 +25,7 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
   return (
     <AppShell logoHref={`/${locale}/account`} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <div className="mx-auto max-w-3xl space-y-6">
+        <MaintenanceBanner />
         <header className="space-y-2">
           <h1 className="text-2xl font-semibold">{t("account.welcome", { name: me.full_name })}</h1>
           <p className="flex flex-wrap items-center gap-2 text-muted">
@@ -46,6 +48,14 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
               <span className="text-sm text-muted">{t("account.brokersHint")}</span>
             </Link>
           )}
+          <Link href={`/${locale}/support`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
+            <span className="block font-semibold text-fg">{t("safety.nav.support")}</span>
+            <span className="text-sm text-muted">{t("safety.support.hint")}</span>
+          </Link>
+          <Link href={`/${locale}/account/reports`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
+            <span className="block font-semibold text-fg">{t("safety.nav.reports")}</span>
+            <span className="text-sm text-muted">{t("safety.report.hint")}</span>
+          </Link>
           {me.workspaces.includes("guardian") && (
             <Link href={`/${locale}/guardian`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
               <span className="block font-semibold text-fg">{t("guardian.workspace")}</span>
@@ -58,6 +68,7 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
         <EmailCard me={me} onSaved={setMe} />
         <PasswordCard onChanged={reload} />
         <SessionsCard />
+        <DeletionRequestCard />
       </div>
     </AppShell>
   );

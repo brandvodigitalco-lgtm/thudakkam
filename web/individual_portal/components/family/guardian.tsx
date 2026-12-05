@@ -24,7 +24,7 @@ import type { Me } from "@thudakkam/shared/lib/types";
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useState } from "react";
 
-import { Notifications, QueryView, StatusBadge, fmtDate, useMutation, usePaged } from "./common";
+import { Notifications, QueryView, StatusBadge, fmtDate, useMutation, usePaged, MaintenanceBanner } from "./common";
 import type { GuardianInvitation, GuardianLink } from "./types";
 
 export function GuardianShell({ me, children }: { me: Me; children: ReactNode }) {
@@ -36,9 +36,11 @@ export function GuardianShell({ me, children }: { me: Me; children: ReactNode })
     { href: `${base}/invitations`, label: t("guardian.nav.invitations") },
     { href: `${base}/notifications`, label: t("guardian.nav.notifications") },
     { href: `${base}/settings`, label: t("guardian.nav.settings") },
+    { href: `/${locale}/support`, label: t("safety.nav.support") },
   ];
   return (
     <AppShell logoHref={base} logoSubtitle={t("guardian.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+      <MaintenanceBanner />
       {children}
     </AppShell>
   );

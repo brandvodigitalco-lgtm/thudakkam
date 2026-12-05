@@ -21,7 +21,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { ChangeHistory, MemberCardView, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
+import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
 import type { Activity, CandidateInvitation, CandidateLink, ChangeSuggestion, FamilyNote, Interest, MatchSuggestion, Scope } from "./types";
 import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
 import { NotesList } from "./workspace";
@@ -30,6 +30,8 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
   const { t, locale } = useI18n();
   const base = `/${locale}/candidate`;
   const nav = [
+    { href: `${base}/profile`, label: t("safety.nav.profile") },
+    { href: `${base}/verification`, label: t("safety.nav.verification") },
     { href: `${base}/family`, label: t("candidate.nav.family") },
     { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions") },
     { href: `${base}/brokers`, label: t("candidate.nav.brokers") },
@@ -37,10 +39,12 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `${base}/family/notes`, label: t("candidate.nav.notes") },
     { href: `${base}/history`, label: t("candidate.nav.history") },
     { href: `${base}/notifications`, label: t("candidate.nav.notifications") },
+    { href: `/${locale}/support`, label: t("safety.nav.support") },
     { href: `/${locale}/account`, label: t("candidate.nav.account") },
   ];
   return (
     <AppShell logoHref={`${base}/family`} logoSubtitle={t("candidate.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+      <MaintenanceBanner />
       {children}
     </AppShell>
   );
@@ -466,6 +470,7 @@ export function InterestsPage() {
                         {t("guardian.withdraw")}
                       </Button>
                     )}
+                    <ReportButton profileId={i.profile.id} name={i.profile.display_name} />
                   </>
                 }
               />

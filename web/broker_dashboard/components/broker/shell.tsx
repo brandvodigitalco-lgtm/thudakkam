@@ -2,7 +2,7 @@
 
 import { AppShell, SignOutButton, useApiQuery, useI18n } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
-import { QueryView } from "@thudakkam/shared/profile";
+import { MaintenanceBanner, QueryView } from "@thudakkam/shared/profile";
 import { usePathname } from "next/navigation";
 import { createContext, type ReactNode, useContext } from "react";
 
@@ -38,15 +38,20 @@ export function BrokerShell({ me, children }: { me: Me; children: ReactNode }) {
         { href: `${base}/invitations`, label: t("broker.nav.invitations") },
         { href: `${base}/plan`, label: t("broker.nav.plan") },
         { href: `${base}/notifications`, label: t("broker.nav.notifications") },
+        { href: `${base}/support`, label: t("safety.nav.support") },
+        { href: `${base}/reports`, label: t("safety.nav.reports") },
         { href: `${base}/account`, label: t("broker.nav.account") },
       ]
     : [
         { href: base, label: t("broker.nav.application") },
+        { href: `${base}/support`, label: t("safety.nav.support") },
         { href: `${base}/account`, label: t("broker.nav.account") },
       ];
-  const onAccount = pathname?.endsWith("/dashboard/account");
+  // Account and support pages stay open while the application is pending, so a broker can get help.
+  const onAccount = pathname?.endsWith("/dashboard/account") || pathname?.includes("/dashboard/support");
   return (
     <AppShell logoHref={base} logoSubtitle={t("broker.title")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+      <MaintenanceBanner />
       <QueryView query={query}>
         {(broker) => (
           <BrokerContext.Provider value={{ me, broker, reload: query.reload }}>

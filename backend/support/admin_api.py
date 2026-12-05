@@ -2,6 +2,7 @@
 notes; `support.manage` assigns, changes status or priority, replies and adds internal notes."""
 
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
@@ -66,7 +67,7 @@ def case_detail(case: SupportCase) -> dict:
 def _get(pk) -> SupportCase:
     case = SupportCase.objects.select_related("requester", "assigned_to").filter(pk=pk).first()
     if case is None:
-        raise AppError("Not found.", code="not_found", status_code=404)
+        raise AppError(_("Not found."), code="not_found", status_code=404)
     return case
 
 

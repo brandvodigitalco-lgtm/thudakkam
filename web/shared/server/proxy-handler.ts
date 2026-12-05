@@ -69,11 +69,11 @@ export function createProxyHandlers(config: BffConfig) {
     if (isUpload) {
       const declared = Number(request.headers.get("content-length") ?? "0");
       if (declared > MAX_UPLOAD_BYTES) {
-        return NextResponse.json(errorResult(413, "photo_too_large", "The photo is too large.").body, { status: 413 });
+        return NextResponse.json(errorResult(413, "file_too_large", "The file is too large.").body, { status: 413 });
       }
       payload = await request.arrayBuffer();
       if (payload.byteLength > MAX_UPLOAD_BYTES) {
-        return NextResponse.json(errorResult(413, "photo_too_large", "The photo is too large.").body, { status: 413 });
+        return NextResponse.json(errorResult(413, "file_too_large", "The file is too large.").body, { status: 413 });
       }
     }
     const call = (access?: string) =>

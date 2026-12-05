@@ -33,4 +33,26 @@ describe("app BFF allowlists", () => {
     expect(admin.supportsMfa).toBe(true);
     expect(admin.protectedPrefixes).toEqual(expect.arrayContaining(["/brokers", "/plans"]));
   });
+
+  it("Phase 5: member support, reports and deletion requests in portal and broker apps", () => {
+    for (const app of [portal, broker]) {
+      for (const path of ["reports/", "support/cases/", "account/deletion-request/"]) expect(allows(app.proxyAllow, path)).toBe(true);
+      expect(allows(app.proxyAllow, "admin/support/")).toBe(false);
+    }
+    expect(allows(broker.proxyAllow, "candidate/verification/")).toBe(false);
+    expect(portal.protectedPrefixes).toContain("/support");
+  });
+
+  it("identity documents upload only through the candidate route and stream only in admin", () => {
+    const id = "0f1e2d3c-4b5a-4968-8776-655443322110";
+    const uploads = (cfg: typeof portal, path: string) => (cfg.uploadPaths ?? []).some((re) => re.test(path));
+    const binary = (cfg: typeof portal, path: string) => (cfg.binaryPaths ?? []).some((re) => re.test(path));
+    expect(uploads(portal, "candidate/verification/")).toBe(true);
+    expect(uploads(broker, "candidate/verification/")).toBe(false);
+    expect(binary(admin, `admin/verification/${id}/documents/${id}/`)).toBe(true);
+    expect(binary(admin, `admin/photos/${id}/file/`)).toBe(true);
+    expect(binary(portal, `admin/verification/${id}/documents/${id}/`)).toBe(false);
+    expect(allows(portal.proxyAllow, `admin/verification/${id}/`)).toBe(false);
+    expect(admin.protectedPrefixes).toEqual(expect.arrayContaining(["/verification", "/reports", "/support", "/roles"]));
+  });
 });

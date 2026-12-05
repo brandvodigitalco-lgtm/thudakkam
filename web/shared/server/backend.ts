@@ -72,7 +72,9 @@ export async function backend<T = unknown>(path: string, call: BackendCall = {})
   }
 }
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+/** Whole multipart request cap at the BFF. Identity verification sends a front and a back image
+ *  (each limited to `verification.max_document_mb` by the backend), so the cap allows two. */
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 /** Raw pass-through for photo uploads (multipart) and photo downloads (binary). The path must
  *  already be allow-listed by the caller; the access token is attached server-side. */
