@@ -47,7 +47,7 @@ def _candidate(user) -> dict | None:
     from candidates.models import CandidateProfile
     from candidates.serializers import PrivacySerializer, photo_data, preferences_data, profile_data
     from candidates.services import preferences_of
-    from matchmaking.models import BlockedProfile, InterestRequest, MatchConnection, Shortlist
+    from matchmaking.models import BlockedProfile, InterestRequest, MatchConnection, RecentlyViewed, Shortlist
     from messaging.models import Message
     from messaging.services import body_of
 
@@ -91,6 +91,12 @@ def _candidate(user) -> dict | None:
             for e in Shortlist.objects.filter(owner_profile=profile)
             .select_related("profile")
             .order_by("created_at")
+        ],
+        "recently_viewed": [
+            {"profile_code": r.profile.profile_code, "last_viewed_at": _iso(r.last_viewed_at)}
+            for r in RecentlyViewed.objects.filter(viewer=profile)
+            .select_related("profile")
+            .order_by("-last_viewed_at")
         ],
         "blocked_profiles": [
             {"profile_code": b.blocked.profile_code, "blocked_at": _iso(b.created_at)}

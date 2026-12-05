@@ -42,6 +42,17 @@ DEFAULTS: dict[str, Any] = {
     # Interests (P2D-1, provisional)
     "interests.daily_limit": 10,
     "interests.expiry_days": 30,
+    "discovery.recently_viewed_max": 50,
+    "discovery.compare_max": 3,
+    # Recommendations (D-10: admins configure ranking only, never eligibility).
+    "recommendations.daily_count": 20,
+    "recommendations.min_completeness": 60,
+    "recommendations.freshness_days": 30,
+    "recommendations.weight_preferences": 40,
+    "recommendations.weight_completeness": 20,
+    "recommendations.weight_verified": 15,
+    "recommendations.weight_activity": 15,
+    "recommendations.weight_photo": 10,
     # Parent & guardian system (Phase 3, provisional — PHASE_3_REPORT decisions P3D-*)
     "guardian.invitation_expiry_days": 7,
     "guardian.invitation_resend_cooldown_minutes": 10,
@@ -69,6 +80,8 @@ DEFAULTS: dict[str, Any] = {
     "moderation.reports_per_day": 5,
     "moderation.malicious_report_limit": 3,
     "moderation.max_temporary_days": 90,
+    "moderation.appeal_window_days": 30,
+    "admin.access_review_inactive_days": 90,
     # Support cases (Phase 5, provisional)
     "support.cases_per_day": 5,
     # Platform-wide switches (Phase 5). Maintenance mode answers member API calls with 503;
@@ -134,6 +147,9 @@ GROUPS = {
     "photos": "profiles",
     "verification": "profiles",
     "interests": "matching",
+    "discovery": "matching",
+    "recommendations": "matching",
+    "admin": "security",
     "features": "features",
     "platform": "platform",
     "guardian": "family",
@@ -170,6 +186,18 @@ ALLOWED_VALUES: dict[str, set] = {
 }
 
 INT_RANGES: dict[str, tuple[int, int]] = {
+    "discovery.recently_viewed_max": (10, 200),
+    "discovery.compare_max": (2, 4),
+    "recommendations.daily_count": (5, 100),
+    "recommendations.min_completeness": (0, 100),
+    "recommendations.freshness_days": (1, 365),
+    "recommendations.weight_preferences": (0, 100),
+    "recommendations.weight_completeness": (0, 100),
+    "recommendations.weight_verified": (0, 100),
+    "recommendations.weight_activity": (0, 100),
+    "recommendations.weight_photo": (0, 100),
+    "moderation.appeal_window_days": (7, 365),
+    "admin.access_review_inactive_days": (14, 365),
     "billing.order_expiry_minutes": (5, 1440),
     "billing.checkout_attempts_per_10min": (1, 100),
     "billing.grace_period_days": (0, 30),

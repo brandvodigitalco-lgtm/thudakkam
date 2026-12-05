@@ -8,7 +8,7 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 | Suite | Command (from) | Tests at end of Phase 8 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 1114 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 1171 |
 | Web shared package (Vitest) | `npm run test` (`web/`) | 35 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 24 checks |

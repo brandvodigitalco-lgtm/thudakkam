@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from authentication import access_review
 from authentication import admin_api as users
 from brokers import admin_api as brokers
 from candidates import admin_api as profiles
@@ -39,6 +40,7 @@ urlpatterns = [
         name="admin-user-role",
     ),
     path("roles/", users.AdminRoleList.as_view(), name="admin-roles"),
+    path("access-review/", access_review.AdminAccessReview.as_view(), name="admin-access-review"),
     path(
         "roles/<str:role_code>/permissions/",
         users.AdminRolePermissions.as_view(),
@@ -129,6 +131,11 @@ urlpatterns = [
         "moderation/actions/<uuid:pk>/lift/",
         moderation.AdminModerationActionLift.as_view(),
         name="admin-moderation-action-lift",
+    ),
+    path("appeals/", moderation.AdminAppealList.as_view(), name="admin-appeals"),
+    path("appeals/<uuid:pk>/", moderation.AdminAppealDetail.as_view(), name="admin-appeal"),
+    path(
+        "appeals/<uuid:pk>/decision/", moderation.AdminAppealDecision.as_view(), name="admin-appeal-decision"
     ),
     path("support/", support.AdminSupportList.as_view(), name="admin-support"),
     path("support/<uuid:pk>/", support.AdminSupportDetail.as_view(), name="admin-support-case"),

@@ -2473,3 +2473,79 @@ msgstr "ഇന്ന് അനുവദനീയമായ പരമാവധി 
 #: authentication/views.py
 msgid "Your data is ready."
 msgstr "നിങ്ങളുടെ ഡാറ്റ തയ്യാറാണ്."
+
+# Backend audit: pause, end connection, compare, recently viewed, appeals, access review
+
+msgid "The access review was recorded."
+msgstr "ആക്സസ് അവലോകനം രേഖപ്പെടുത്തി."
+
+msgid "Only an approved profile can be paused."
+msgstr "അംഗീകരിച്ച പ്രൊഫൈൽ മാത്രമേ താൽക്കാലികമായി നിർത്താൻ കഴിയൂ."
+
+msgid "This profile is not paused."
+msgstr "ഈ പ്രൊഫൈൽ താൽക്കാലികമായി നിർത്തിയിട്ടില്ല."
+
+msgid "Your profile is paused. Resume it to search and send interests."
+msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ താൽക്കാലികമായി നിർത്തിയിരിക്കുന്നു. തിരയാനും താൽപ്പര്യം അയയ്ക്കാനും അത് പുനരാരംഭിക്കുക."
+
+msgid "This connection has already ended."
+msgstr "ഈ ബന്ധം ഇതിനകം അവസാനിച്ചു."
+
+msgid "Your recently viewed list was cleared."
+msgstr "നിങ്ങൾ അടുത്തിടെ കണ്ട പ്രൊഫൈലുകളുടെ പട്ടിക മായ്ച്ചു."
+
+msgid "Give profile IDs separated by commas."
+msgstr "പ്രൊഫൈൽ ഐഡികൾ കോമ ഇട്ട് വേർതിരിച്ച് നൽകുക."
+
+#, python-brace-format
+msgid "Choose between 2 and {max} profiles to compare."
+msgstr "താരതമ്യം ചെയ്യാൻ 2 മുതൽ {max} വരെ പ്രൊഫൈലുകൾ തിരഞ്ഞെടുക്കുക."
+
+msgid "The connection has ended."
+msgstr "ബന്ധം അവസാനിച്ചു."
+
+msgid "Explain your appeal in at least 20 characters."
+msgstr "നിങ്ങളുടെ അപ്പീൽ കുറഞ്ഞത് 20 അക്ഷരങ്ങളിൽ വിശദീകരിക്കുക."
+
+msgid "There is no profile rejection to appeal."
+msgstr "അപ്പീൽ നൽകാൻ പ്രൊഫൈൽ നിരസിക്കൽ ഒന്നുമില്ല."
+
+msgid "Choose what you are appealing."
+msgstr "എന്തിനെതിരെയാണ് അപ്പീൽ എന്ന് തിരഞ്ഞെടുക്കുക."
+
+msgid "The time to appeal this decision has passed."
+msgstr "ഈ തീരുമാനത്തിനെതിരെ അപ്പീൽ നൽകാനുള്ള സമയം കഴിഞ്ഞു."
+
+msgid "You have already appealed this decision."
+msgstr "ഈ തീരുമാനത്തിനെതിരെ നിങ്ങൾ ഇതിനകം അപ്പീൽ നൽകിയിട്ടുണ്ട്."
+
+msgid "This appeal has already been decided."
+msgstr "ഈ അപ്പീലിൽ ഇതിനകം തീരുമാനമെടുത്തു."
+
+msgid "An appeal must be decided by someone other than the original decision-maker."
+msgstr "ആദ്യ തീരുമാനമെടുത്തയാളല്ലാത്ത മറ്റൊരാളാണ് അപ്പീലിൽ തീരുമാനമെടുക്കേണ്ടത്."
+
+msgid "Choose the decision to appeal."
+msgstr "അപ്പീൽ നൽകേണ്ട തീരുമാനം തിരഞ്ഞെടുക്കുക."
+
+msgid "Your appeal was received. We will tell you the outcome."
+msgstr "നിങ്ങളുടെ അപ്പീൽ ലഭിച്ചു. ഫലം ഞങ്ങൾ അറിയിക്കും."
+
+msgid "Appeal decided"
+msgstr "അപ്പീലിൽ തീരുമാനമായി"
+
+msgid "We reviewed your appeal and the original decision stands."
+msgstr "നിങ്ങളുടെ അപ്പീൽ ഞങ്ങൾ പരിശോധിച്ചു; ആദ്യ തീരുമാനം നിലനിൽക്കുന്നു."
+
+msgid "Appeal accepted"
+msgstr "അപ്പീൽ അംഗീകരിച്ചു"
+
+msgid "We reviewed your appeal and reversed the original decision."
+msgstr "നിങ്ങളുടെ അപ്പീൽ ഞങ്ങൾ പരിശോധിച്ചു; ആദ്യ തീരുമാനം പിൻവലിച്ചു."
+
+msgid "Connection ended"
+msgstr "ബന്ധം അവസാനിച്ചു"
+
+#, python-brace-format
+msgid "{name} ended your connection. The conversation is closed."
+msgstr "{name} നിങ്ങളുമായുള്ള ബന്ധം അവസാനിപ്പിച്ചു. സംഭാഷണം അടച്ചു."

@@ -12,14 +12,15 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
 
+from authentication.admin_permissions import admin_permissions_for
 from authentication.models import PRIVILEGED_ROLES
 from authentication.permissions import HasAdminPermission
 from candidates.models import CandidateProfile
 from core.exceptions import AppError
 from core.pagination import paginate
 from core.responses import ok
-from moderation import services
-from moderation.models import ModerationAction, Report
+from moderation import appeals, services
+from moderation.models import Appeal, ModerationAction, Report
 
 REVIEW = HasAdminPermission("reports.review")
 ACT = HasAdminPermission("moderation.act")
@@ -238,3 +239,88 @@ class AdminModerationActionLift(APIView):
         )
         record = ModerationAction.objects.select_related("created_by").get(pk=record.pk)
         return ok(action_row(record))
+
+
+# ------------------------------------------------------------------ appeals
+
+APPEALS = HasAdminPermission("moderation.act", "profiles.review")
+
+
+def _appeal_kinds(user) -> list[str]:
+    perms = admin_permissions_for(user)
+    return [kind for kind, perm in appeals.PERMISSION_FOR_KIND.items() if perm in perms]
+
+
+def appeal_row(appeal: Appeal) -> dict:
+    action = appeal.moderation_action
+    return {
+        "id": str(appeal.pk),
+        "kind": appeal.kind,
+        "status": appeal.status,
+        "member": _person(appeal.user),
+        "profile_code": appeal.profile.profile_code if appeal.profile_id else None,
+        "moderation_action": action_row(action) if action else None,
+        "statement": appeal.statement,
+        "decided_by": _person(appeal.decided_by) if appeal.decided_by_id else None,
+        "decision_reason": appeal.decision_reason,
+        "created_at": appeal.created_at,
+        "decided_at": appeal.decided_at,
+    }
+
+
+def _appeals_for(user):
+    return Appeal.objects.filter(kind__in=_appeal_kinds(user)).select_related(
+        "user", "profile", "decided_by", "moderation_action__created_by", "moderation_action__target_user"
+    )
+
+
+@extend_schema(tags=["admin"])
+class AdminAppealList(APIView):
+    """Moderators see appeals against moderation actions; profile reviewers see appeals against
+    profile rejections. Oldest open first."""
+
+    permission_classes = [APPEALS]
+
+    def get(self, request):
+        qs = _appeals_for(request.user)
+        status = request.query_params.get("status", "open")
+        if status in Appeal.Status.values:
+            qs = qs.filter(status=status)
+        return paginate(request, self, qs.order_by("created_at"), appeal_row)
+
+
+@extend_schema(tags=["admin"])
+class AdminAppealDetail(APIView):
+    permission_classes = [APPEALS]
+
+    def get(self, request, pk):
+        appeal = _appeals_for(request.user).filter(pk=pk).first()
+        if appeal is None:
+            raise AppError(_("Not found."), code="not_found", status_code=404)
+        return ok(appeal_row(appeal))
+
+
+class AppealDecisionSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=[("uphold", "uphold"), ("overturn", "overturn")])
+    reason = serializers.CharField(max_length=1000, allow_blank=True)
+
+
+@extend_schema(tags=["admin"])
+class AdminAppealDecision(APIView):
+    permission_classes = [APPEALS]
+
+    @extend_schema(request=AppealDecisionSerializer)
+    def post(self, request, pk):
+        if not _appeals_for(request.user).filter(pk=pk).exists():
+            raise AppError(_("Not found."), code="not_found", status_code=404)
+        ser = AppealDecisionSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        appeal = appeals.decide(
+            pk,
+            decision=ser.validated_data["decision"],
+            reason=ser.validated_data["reason"],
+            actor=request.user,
+            actor_role=_role(request.user),
+            request=request,
+        )
+        return ok(appeal_row(_appeals_for(request.user).get(pk=appeal.pk)))

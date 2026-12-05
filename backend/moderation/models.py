@@ -10,6 +10,7 @@
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 from core.models import BaseModel
 
@@ -107,3 +108,58 @@ class ModerationAction(BaseModel):
     class Meta:
         db_table = "moderation_actions"
         indexes = [models.Index(fields=["target_user", "action", "lifted_at"])]
+
+
+class Appeal(BaseModel):
+    """A member's appeal against a moderation action or a profile rejection (PRD §6 "appeal and
+    support escalation paths"; verification states "appeal or resubmission path").
+
+    One appeal per moderation action, and one open appeal per profile at a time. The decision is
+    made by an admin other than the one who took the original decision. Overturning a liftable
+    action lifts it; overturning a profile rejection returns the profile to "changes required" so
+    the member can correct and resubmit it. The member never sees who decided."""
+
+    class Kind(models.TextChoices):
+        MODERATION_ACTION = "moderation_action"
+        PROFILE_REJECTION = "profile_rejection"
+
+    class Status(models.TextChoices):
+        OPEN = "open"
+        UPHELD = "upheld"
+        OVERTURNED = "overturned"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="appeals")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    moderation_action = models.ForeignKey(
+        ModerationAction, null=True, blank=True, on_delete=models.PROTECT, related_name="appeals"
+    )
+    profile = models.ForeignKey(
+        "candidates.CandidateProfile", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    statement = models.CharField(max_length=2000)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN, db_index=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_reason = models.CharField(max_length=1000, blank=True)
+
+    class Meta:
+        db_table = "moderation_appeals"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["moderation_action"],
+                condition=Q(moderation_action__isnull=False),
+                name="one_appeal_per_action",
+            ),
+            models.UniqueConstraint(
+                fields=["profile"],
+                condition=Q(status="open", kind="profile_rejection"),
+                name="one_open_profile_appeal",
+            ),
+            models.CheckConstraint(
+                condition=(Q(kind="moderation_action") & Q(moderation_action__isnull=False))
+                | (Q(kind="profile_rejection") & Q(moderation_action__isnull=True)),
+                name="appeal_kind_matches_target",
+            ),
+        ]

@@ -542,3 +542,16 @@ All are created by migrations. ★ marks tables whose rows cannot be updated or 
 
 Retention for `verification_documents` and for accounts with status `deleted` waits for D-12 (PHASE_5_REPORT P5D-4, P5D-9).
 
+
+## 11. Backend audit tables (as built, 2026-12-05)
+
+Both migrations are additive and reversible (`matchmaking/0003_recently_viewed`, `moderation/0002_appeals`); verified by migrating to zero and back on a scratch database.
+
+Recommendations (`GET /candidate/recommendations/`) add no table: ranking is computed on read from existing tables, and its weights are platform settings.
+
+| Table | Purpose | Key constraints |
+|---|---|---|
+| `recently_viewed_profiles` | the viewer's own recently viewed list (viewer profile, viewed profile, `last_viewed_at`) | unique (viewer, profile); viewer ≠ profile; index (viewer, −last_viewed_at); cascades with either profile |
+| `moderation_appeals` | appeals against a moderation action or a profile rejection: appellant, kind, action or profile, statement, status `open`/`upheld`/`overturned`, decider, decision time and reason | one appeal per moderation action; one open profile-rejection appeal per profile; kind must match its target |
+
+`candidate_profiles.status` already allowed `paused`; nothing set it until the pause endpoint (no schema change).

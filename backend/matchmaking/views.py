@@ -1,8 +1,12 @@
 """Candidate discovery, interests, connections, shortlist and blocks (/api/v1/candidate/...).
 Accepting or declining an interest exists only here, for the receiving candidate."""
 
+import uuid
+
 from django.db.models import Q
 from django.http import Http404
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
@@ -11,12 +15,15 @@ from authentication.permissions import IsCandidate
 from candidates.models import CandidateProfile
 from candidates.serializers import member_card, preload_member_cards
 from candidates.services import get_or_create_profile
+from core import platform_settings as ps
 from core.pagination import paginate
 from core.responses import ok
 from guardians.serializers import interest_data, iso
 from matchmaking import services
+from matchmaking.compatibility import explain
 from matchmaking.eligibility import eligible_profiles_for, ensure_can_discover, is_eligible
-from matchmaking.models import InterestRequest, MatchConnection, Shortlist
+from matchmaking.models import InterestRequest, MatchConnection, RecentlyViewed, Shortlist
+from matchmaking.recommendations import recommend
 from matchmaking.search import SearchSerializer, search_q
 from matchmaking.services import Relations, relationship_level
 from subscriptions import entitlements
@@ -82,8 +89,93 @@ class MemberProfileView(APIView):
 
     def get(self, request, profile_id):
         viewer = me(request)
+        prefs = ensure_can_discover(viewer)
+        target = visible_target(viewer, profile_id)
+        RecentlyViewed.objects.update_or_create(
+            viewer=viewer, profile=target, defaults={"last_viewed_at": timezone.now()}
+        )
+        card = card_with_flags(viewer, target)
+        card["compatibility"] = explain(prefs, card)
+        return ok(card)
+
+
+@extend_schema(tags=["discovery"])
+class RecommendationsView(APIView):
+    """Ranked, explained recommendations within the viewer's mutual eligibility (PRD §12, D-10).
+    Each card carries `reasons` and `compatibility`; no numeric score is returned."""
+
+    permission_classes = [IsCandidate]
+
+    def get(self, request):
+        viewer = me(request)
+        return ok(recommend(viewer, lambda profiles: cards_with_flags(viewer, profiles)))
+
+
+@extend_schema(tags=["discovery"])
+class RecentlyViewedView(APIView):
+    """The viewer's own recently viewed profiles, newest first. A profile that is no longer
+    mutually eligible (hidden, paused, blocked, preferences changed) drops out of the list."""
+
+    permission_classes = [IsCandidate]
+
+    def get(self, request):
+        viewer = me(request)
         ensure_can_discover(viewer)
-        return ok(card_with_flags(viewer, visible_target(viewer, profile_id)))
+        rows = list(
+            RecentlyViewed.objects.filter(viewer=viewer)
+            .order_by("-last_viewed_at")
+            .values_list("profile_id", "last_viewed_at")[: ps.get("discovery.recently_viewed_max")]
+        )
+        seen = dict(rows)
+        visible = {p.pk: p for p in eligible_profiles_for(viewer, Q(pk__in=seen))}
+        ordered = [visible[pk] for pk, _at in rows if pk in visible]
+
+        def render(page):
+            cards = cards_with_flags(viewer, page)
+            for card, profile in zip(cards, page, strict=True):
+                card["viewed_at"] = iso(seen[profile.pk])
+            return cards
+
+        return paginate(request, self, ordered, render_page=render)
+
+    def delete(self, request):
+        deleted, _detail = RecentlyViewed.objects.filter(viewer=me(request)).delete()
+        return ok({"deleted": deleted}, _("Your recently viewed list was cleared."))
+
+
+class CompareSerializer(serializers.Serializer):
+    ids = serializers.CharField(max_length=200)
+
+    def validate_ids(self, value):
+        try:
+            ids = list(dict.fromkeys(uuid.UUID(part.strip()) for part in value.split(",") if part.strip()))
+        except ValueError as exc:
+            raise serializers.ValidationError(_("Give profile IDs separated by commas.")) from exc
+        limit = ps.get("discovery.compare_max")
+        if not 2 <= len(ids) <= limit:
+            raise serializers.ValidationError(
+                _("Choose between 2 and {max} profiles to compare.").format(max=limit)
+            )
+        return ids
+
+
+@extend_schema(tags=["discovery"])
+class CompareView(APIView):
+    """Side-by-side cards for 2-3 profiles the viewer may see, each with the compatibility
+    explanation against the viewer's own preferences (PRD §3 "profile comparison")."""
+
+    permission_classes = [IsCandidate]
+
+    def get(self, request):
+        viewer = me(request)
+        prefs = ensure_can_discover(viewer)
+        params = CompareSerializer(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        targets = [visible_target(viewer, pk) for pk in params.validated_data["ids"]]
+        cards = cards_with_flags(viewer, targets)
+        for card in cards:
+            card["compatibility"] = explain(prefs, card)
+        return ok(cards)
 
 
 @extend_schema(tags=["interests"])
@@ -173,6 +265,24 @@ class ConnectionListView(APIView):
         return paginate(
             request, self, qs.order_by("-created_at"), render_page=lambda page: connection_page(page, viewer)
         )
+
+
+@extend_schema(tags=["interests"])
+class ConnectionEndView(APIView):
+    permission_classes = [IsCandidate]
+
+    def post(self, request, connection_id):
+        viewer = me(request)
+        connection = (
+            MatchConnection.objects.filter(pk=connection_id)
+            .filter(Q(profile_a=viewer) | Q(profile_b=viewer))
+            .select_related("profile_a__owner_user", "profile_b__owner_user")
+            .first()
+        )
+        if connection is None:
+            raise Http404
+        services.end_connection(connection, viewer, actor=request.user, request=request)
+        return ok({"id": str(connection.pk), "status": "ended"}, _("The connection has ended."))
 
 
 def connection_page(connections, viewer) -> list[dict]:

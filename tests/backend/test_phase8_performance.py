@@ -1,6 +1,7 @@
 """Phase 8 — performance regressions and the discovery pre-filter.
 
-* The member lists (search, interests, connections, conversations, shortlist, notifications)
+* The member lists (search, interests, connections, conversations, shortlist, recently viewed,
+  notifications)
   must run a fixed number of queries whatever the page holds (they used to run several queries
   per row).
 * The SQL pre-filter added to discovery must never change who is eligible: on a seeded random
@@ -31,11 +32,13 @@ LISTS = [
     C + "connections/",
     C + "conversations/",
     C + "shortlist/",
+    C + "recently-viewed/",
     "/api/v1/notifications/",
 ]
 
 
 def _queries(client, url) -> int:
+    client.get(url)  # warm-up: platform settings are cached after their first read
     with CaptureQueriesContext(connection) as ctx:
         res = client.get(url)
     assert res.status_code == 200, (url, res.status_code)
@@ -51,6 +54,7 @@ def _add_men(me, me_client, count, start):
             iid = interest.json()["data"]["id"]
             assert me_client.post(f"{C}interests/{iid}/accept/").status_code == 200
         me_client.post(C + "shortlist/", {"profile_id": str(other.pk)}, format="json")
+        assert me_client.get(f"{C}profiles/{other.pk}/").status_code == 200
         notify(
             me.owner_user,
             "interest.received",
@@ -75,12 +79,15 @@ def test_member_lists_run_a_fixed_number_of_queries():
 
 
 def test_list_cards_match_the_single_profile_card():
-    """Batch-loaded cards carry exactly what the one-profile endpoint shows."""
+    """Batch-loaded cards carry exactly what the one-profile endpoint shows (plus, on the profile
+    page only, the compatibility explanation)."""
     user, me = make_candidate(gender="woman", seeking=["man"], name="Card Woman")
     api = client_for(user)
     _add_men(me, api, 3, 0)
     for card in api.get(C + "search/").json()["data"]:
         single = api.get(f"{C}profiles/{card['id']}/").json()["data"]
+        # The profile page adds the compatibility explanation; everything else is identical.
+        assert set(single.pop("compatibility")) == {"criteria", "matched", "considered"}
         assert card == single
 
 

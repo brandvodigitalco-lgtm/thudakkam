@@ -9,8 +9,8 @@ from rest_framework.views import APIView
 from authentication.permissions import IsMember
 from core.pagination import paginate
 from core.responses import ok
-from moderation import services
-from moderation.models import Report
+from moderation import appeals, services
+from moderation.models import Appeal, Report
 
 
 class ReportCreateSerializer(serializers.Serializer):
@@ -57,3 +57,78 @@ class MemberReportView(APIView):
         report = services.create_report(request.user, request=request, **ser.validated_data)
 
         return ok(own_report(report), _("Thank you. Our team will review your report."), status=201)
+
+
+# ------------------------------------------------------------------ restrictions and appeals
+
+
+def own_appeal(appeal: Appeal) -> dict:
+    """The appellant's view: status and the decision reason, never who decided."""
+    return {
+        "id": str(appeal.pk),
+        "kind": appeal.kind,
+        "moderation_action_id": str(appeal.moderation_action_id) if appeal.moderation_action_id else None,
+        "status": appeal.status,
+        "statement": appeal.statement,
+        "decision_reason": appeal.decision_reason if appeal.status != Appeal.Status.OPEN else "",
+        "created_at": appeal.created_at,
+        "decided_at": appeal.decided_at,
+    }
+
+
+@extend_schema(tags=["reports"])
+class OwnRestrictionsView(APIView):
+    """Moderation actions currently in force on the member's own account (without the internal
+    reason), and whether each can still be appealed."""
+
+    permission_classes = [IsMember]
+
+    def get(self, request):
+        appealed = set(
+            Appeal.objects.filter(user=request.user, moderation_action__isnull=False).values_list(
+                "moderation_action_id", flat=True
+            )
+        )
+        rows = []
+        for action in appeals.appealable_actions(request.user).order_by("-created_at"):
+            rows.append(
+                {
+                    "id": str(action.pk),
+                    "action": action.action,
+                    "created_at": action.created_at,
+                    "ends_at": action.ends_at,
+                    "appealed": action.pk in appealed,
+                    "can_appeal": action.pk not in appealed and appeals._window_open(action.created_at),
+                }
+            )
+        return ok(rows)
+
+
+class AppealCreateSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=Appeal.Kind.choices)
+    moderation_action_id = serializers.UUIDField(required=False, allow_null=True)
+    statement = serializers.CharField(max_length=2000)
+
+    def validate(self, attrs):
+        if attrs["kind"] == Appeal.Kind.MODERATION_ACTION and not attrs.get("moderation_action_id"):
+            raise serializers.ValidationError({"moderation_action_id": [_("Choose the decision to appeal.")]})
+        return attrs
+
+
+@extend_schema(tags=["reports"])
+class OwnAppealsView(APIView):
+    permission_classes = [IsMember]
+
+    def get(self, request):
+        return paginate(
+            request, self, Appeal.objects.filter(user=request.user).order_by("-created_at"), own_appeal
+        )
+
+    @extend_schema(request=AppealCreateSerializer)
+    def post(self, request):
+        ser = AppealCreateSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        appeal = appeals.submit(request.user, request=request, **ser.validated_data)
+        return ok(
+            own_appeal(appeal), _("Your appeal was received. We will tell you the outcome."), status=201
+        )

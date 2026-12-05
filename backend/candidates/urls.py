@@ -10,6 +10,11 @@ urlpatterns = [
     path("candidate/profile/", views.ProfileView.as_view(), name="candidate-profile"),
     path("candidate/profile/submit/", views.ProfileSubmitView.as_view(), name="candidate-profile-submit"),
     path("candidate/profile/history/", views.ProfileHistoryView.as_view(), name="candidate-profile-history"),
+    path(
+        "candidate/profile/<str:action>/",
+        views.ProfilePauseView.as_view(),
+        name="candidate-profile-pause",
+    ),
     path("candidate/preferences/", views.PreferencesView.as_view(), name="candidate-preferences"),
     path("candidate/privacy/", views.PrivacyView.as_view(), name="candidate-privacy"),
     path("candidate/photos/", views.PhotoListView.as_view(), name="candidate-photos"),
@@ -26,6 +31,9 @@ urlpatterns = [
         mm.MemberProfileView.as_view(),
         name="candidate-member-profile",
     ),
+    path("candidate/recommendations/", mm.RecommendationsView.as_view(), name="candidate-recommendations"),
+    path("candidate/recently-viewed/", mm.RecentlyViewedView.as_view(), name="candidate-recently-viewed"),
+    path("candidate/compare/", mm.CompareView.as_view(), name="candidate-compare"),
     path("candidate/interests/", mm.InterestListView.as_view(), name="candidate-interests"),
     path(
         "candidate/interests/<uuid:interest_id>/<str:action>/",
@@ -33,6 +41,11 @@ urlpatterns = [
         name="candidate-interest-action",
     ),
     path("candidate/connections/", mm.ConnectionListView.as_view(), name="candidate-connections"),
+    path(
+        "candidate/connections/<uuid:connection_id>/end/",
+        mm.ConnectionEndView.as_view(),
+        name="candidate-connection-end",
+    ),
     path("candidate/shortlist/", mm.ShortlistView.as_view(), name="candidate-shortlist"),
     path(
         "candidate/shortlist/<uuid:entry_id>/",

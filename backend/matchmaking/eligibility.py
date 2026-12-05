@@ -134,6 +134,10 @@ def ensure_can_discover(viewer: CandidateProfile) -> PartnerPreferences:
     from core import features
 
     features.require("discovery")
+    if viewer.status == CandidateProfile.Status.PAUSED:
+        raise DiscoveryUnavailable(
+            _("Your profile is paused. Resume it to search and send interests."), code="profile_paused"
+        )
     if viewer.status != CandidateProfile.Status.APPROVED:
         raise DiscoveryUnavailable(
             _("Discovery opens once the profile is approved."), code="profile_not_approved"

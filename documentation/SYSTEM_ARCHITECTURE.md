@@ -420,6 +420,18 @@ Recorded under rule 13. Details and evidence: [PHASE_8_REPORT](PHASE_8_REPORT.md
 - **Scheduled jobs.** Celery beat also runs `moderation.tasks.lift_expired_actions` every 15 minutes, so temporary suspensions end on time for members who do not sign in.
 - **Web image.** The web Docker image prunes development dependencies and the Next.js build cache after building.
 
+### 14.8 Backend audit changes (as built, 2026-12-05)
+
+Recorded under rule 13. Details, evidence and provisional choices: [BACKEND_AUDIT](BACKEND_AUDIT.md).
+
+- **Recommendations** (`matchmaking/recommendations.py`). Ranking sits strictly after `eligible_profiles_for`, so it can only reorder profiles that mutual eligibility, privacy, blocks and moderation already allow. Admin settings (`recommendations.*`) change weights, minimum completeness, freshness and daily count only (D-10). Responses carry reason codes, not scores.
+- **Compatibility explanation** (`matchmaking/compatibility.py`) works on the viewer's preferences and the privacy-filtered card, so it cannot reveal a hidden field or the other member's preferences.
+- **Profile pause** adds the paused state to discovery gating (`ensure_can_discover` → `profile_paused`).
+- **Recently viewed** adds table `recently_viewed_profiles`; reads are re-filtered through eligibility.
+- **Appeals** (`moderation/appeals.py`, table `moderation_appeals`) enforce independent review in the service layer; permissions follow the appeal kind (`moderation.act` or `profiles.review`).
+- **Access review** (`authentication/access_review.py`) is read-only over roles, MFA and sessions; recording a review only writes an audit entry.
+- **Duplicate hints** (`candidates/duplicates.py`) are computed on read for reviewers; nothing is stored or merged.
+
 ## 15. Security architecture changes (proposed 2026-12-04, pending approval)
 
 Recorded under rule 13. Full design: [SECURITY_ARCHITECTURE](SECURITY_ARCHITECTURE.md), [CLOUD_INFRASTRUCTURE](CLOUD_INFRASTRUCTURE.md), [DATABASE_SECURITY](DATABASE_SECURITY.md), [PAYMENT_SECURITY](PAYMENT_SECURITY.md), [PRIVACY_AND_DATA_PROTECTION](PRIVACY_AND_DATA_PROTECTION.md). Backlog: [SECURITY_BACKLOG](SECURITY_BACKLOG.md).

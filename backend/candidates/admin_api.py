@@ -46,6 +46,7 @@ def _queue_row(profile: CandidateProfile) -> dict:
 
 
 def _detail(profile: CandidateProfile) -> dict:
+    from candidates.duplicates import possible_duplicates
     from verification.services import status_for
 
     owner = profile.owner_user
@@ -64,6 +65,8 @@ def _detail(profile: CandidateProfile) -> dict:
             {"id": str(p.pk), "moderation_status": p.moderation_status, "is_primary": p.is_primary}
             for p in profile.photos.order_by("-is_primary", "created_at")
         ],
+        # A hint for the reviewer, never an automatic decision.
+        "possible_duplicates": possible_duplicates(profile),
         "reviews": [
             {
                 "decision": r.decision,

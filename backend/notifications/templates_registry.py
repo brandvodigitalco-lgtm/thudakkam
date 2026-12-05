@@ -99,6 +99,12 @@ TEMPLATES = {
     # Phase 7: the receiver's reason is never shared.
     "interest.declined.title": _("Interest not accepted"),
     "interest.declined.body": _("{name} did not accept your interest this time."),
+    "moderation.appeal_upheld.title": _("Appeal decided"),
+    "moderation.appeal_upheld.body": _("We reviewed your appeal and the original decision stands."),
+    "moderation.appeal_overturned.title": _("Appeal accepted"),
+    "moderation.appeal_overturned.body": _("We reviewed your appeal and reversed the original decision."),
+    "interest.connection_ended.title": _("Connection ended"),
+    "interest.connection_ended.body": _("{name} ended your connection. The conversation is closed."),
     # Messaging (Phase 7): never the message text, only who sent it.
     "message.received.title": _("New message"),
     "message.received.body": _("{name} sent you a message. Open THUDAKKAM to read it."),

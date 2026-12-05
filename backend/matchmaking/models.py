@@ -118,3 +118,23 @@ class BlockedProfile(BaseModel):
             models.UniqueConstraint(fields=["blocker", "blocked"], name="uniq_block_pair"),
             models.CheckConstraint(condition=~Q(blocker=F("blocked")), name="block_not_self"),
         ]
+
+
+class RecentlyViewed(BaseModel):
+    """The viewer's own "recently viewed" list (PRD §3 Discover). One row per viewer and profile,
+    refreshed on each view. It is never shown to the viewed member ("who viewed me" is not built),
+    and the list re-checks visibility every time it is read."""
+
+    viewer = models.ForeignKey(
+        "candidates.CandidateProfile", on_delete=models.CASCADE, related_name="recently_viewed"
+    )
+    profile = models.ForeignKey("candidates.CandidateProfile", on_delete=models.CASCADE, related_name="+")
+    last_viewed_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "recently_viewed_profiles"
+        constraints = [
+            models.UniqueConstraint(fields=["viewer", "profile"], name="one_recent_view_per_profile"),
+            models.CheckConstraint(condition=~Q(viewer=F("profile")), name="recent_view_not_self"),
+        ]
+        indexes = [models.Index(fields=["viewer", "-last_viewed_at"])]

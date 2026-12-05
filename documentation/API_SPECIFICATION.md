@@ -414,6 +414,24 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 
 The web apps save the document as `thudakkam-my-data-YYYY-MM-DD.json` in the browser; nothing is stored on the server.
 
+### 2.13c Backend audit additions (as built, 2026-12-05)
+
+Details, rules and tests: [BACKEND_AUDIT.md](BACKEND_AUDIT.md) §3.
+
+| Method & path | Who | Notes |
+|---|---|---|
+| `POST /candidate/profile/pause/` · `POST /candidate/profile/resume/` | candidate only | approved ⇄ paused; paused profiles leave discovery and cannot send or receive new interests; existing conversations continue. Errors `invalid_state`; discovery while paused → 409 `profile_paused` |
+| `POST /candidate/connections/{id}/end/` | either member of the connection | ends without blocking; conversation locked; other member notified (no reason); outsiders 404 |
+| `GET /candidate/profiles/{id}/` | candidate | now also returns `compatibility` `{criteria:[{key,status,hard}], matched, considered}` against the viewer's own preferences only; hidden fields are `not_shared` |
+| `GET /candidate/recently-viewed/` · `DELETE` | candidate | own list, newest first, re-checked for eligibility on every read; never shown to the viewed member; capped by `discovery.recently_viewed_max` |
+| `GET /candidate/compare/?ids=a,b[,c]` | candidate | 2–`discovery.compare_max` profiles the viewer may see; cards plus `compatibility`; any invisible id → 404 |
+| `GET /account/restrictions/` | any signed-in member | own moderation actions in force (no internal reason), `can_appeal` |
+| `GET/POST /account/appeals/` | any signed-in member | `{kind: moderation_action|profile_rejection, moderation_action_id?, statement}`; window `moderation.appeal_window_days`; one per decision. Errors `statement_too_short`, `already_appealed`, `appeal_window_closed`, `nothing_to_appeal` |
+| `GET /admin/appeals/?status=` · `GET /admin/appeals/{id}/` · `POST /admin/appeals/{id}/decision/` | `moderation.act` (action appeals) or `profiles.review` (rejection appeals) | `{decision: uphold|overturn, reason}`; the original decision-maker is refused (`independent_review_required`); overturn lifts the action or returns the profile to `changes_required` |
+| `GET /admin/access-review/` · `POST` | `roles.manage` | privileged accounts with roles, grant history, MFA, last seen, flags `no_mfa`/`inactive`/`account_not_active`; POST records the review in the audit log and changes no access |
+| `GET /admin/profiles/{id}/` | `profiles.review` | now includes `possible_duplicates` (same date of birth and gender, matching normalised name); a hint only |
+| `GET /candidate/recommendations/` | candidate | up to `recommendations.daily_count` mutually eligible profiles, ranked by admin weights (D-10), excluding existing interests, connections and shortlist and profiles below `recommendations.min_completeness`; each card adds `reasons` (`matches_your_preferences`, `identity_verified`, `recently_active`, `complete_profile`, `has_photo`) and `compatibility`; no score. Paused viewer → 409 `profile_paused` |
+
 ### 2.14 Reports — `moderation`
 
 > **As built in Phase 5:** `GET/POST /reports/` (§2.15a). Message and photo reports and appeals are not built (Phase 5B).

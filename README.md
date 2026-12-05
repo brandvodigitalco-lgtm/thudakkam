@@ -6,7 +6,7 @@ THUDAKKAM is a consent-led, adult-only (18+) matrimony platform for Kerala, the 
 
 ## Project status
 
-**Phases 1–7 are built and Phase 8 (QA and launch readiness) has audited them** — see [documentation/PHASE_8_REPORT.md](documentation/PHASE_8_REPORT.md). The platform is **not launch-ready**: there is no SMS or payment provider adapter, no cloud environment, no monitoring, and legal review has not been done (DEPLOYMENT_RUNBOOK §1). Earlier phase reports: PHASE_1_REPORT … PHASE_7_REPORT in `documentation/`.
+**Phases 1–7 are built and Phase 8 (QA and launch readiness) has audited them** — see [documentation/PHASE_8_REPORT.md](documentation/PHASE_8_REPORT.md); the backend audit that followed is in [documentation/BACKEND_AUDIT.md](documentation/BACKEND_AUDIT.md). The platform is **not launch-ready**: there is no SMS or payment provider adapter, no cloud environment, no monitoring, and legal review has not been done (DEPLOYMENT_RUNBOOK §1). Earlier phase reports: PHASE_1_REPORT … PHASE_7_REPORT in `documentation/`.
 
 The paragraphs below describe Phase 1 as delivered.
 
@@ -72,6 +72,7 @@ documentation/     planning, design and phase reports
 | Document | Contents |
 |---|---|
 | [PHASE_8_REPORT.md](documentation/PHASE_8_REPORT.md) | **QA, security and launch-readiness audit of Phases 1–7: verified status, defects, checks run, blockers** |
+| [BACKEND_AUDIT.md](documentation/BACKEND_AUDIT.md) | Backend audit against Phases 1–8: status per area with test evidence, features built in the audit, provisional choices, blockers, commands |
 | [DEPLOYMENT_RUNBOOK.md](documentation/DEPLOYMENT_RUNBOOK.md) | Launch blockers, environment variables, deploy order, rollback, health checks, load-test policy (never executed on cloud) |
 | [PHASE_1_REPORT.md](documentation/PHASE_1_REPORT.md) | What Phase 1 delivered, test results, open issues |
 | [PRODUCT_DECISIONS.md](documentation/PRODUCT_DECISIONS.md) | Product-owner decision log (binding) |

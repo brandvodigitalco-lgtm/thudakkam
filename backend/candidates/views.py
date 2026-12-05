@@ -94,6 +94,20 @@ class ProfileSubmitView(APIView):
 
 
 @extend_schema(tags=["candidate"])
+class ProfilePauseView(APIView):
+    """POST pause / resume. Candidate-only: guardians and brokers have no route to this."""
+
+    permission_classes = [IsCandidate]
+    ACTIONS = {"pause": services.pause_profile, "resume": services.resume_profile}
+
+    def post(self, request, action):
+        if action not in self.ACTIONS:
+            raise Http404
+        profile = self.ACTIONS[action](own_profile(request), actor=request.user, request=request)
+        return ok(own_profile_data(profile))
+
+
+@extend_schema(tags=["candidate"])
 class ProfileHistoryView(APIView):
     permission_classes = [IsCandidate]
 

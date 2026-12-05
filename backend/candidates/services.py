@@ -216,6 +216,37 @@ def submit_profile(profile: CandidateProfile, *, actor, request=None) -> Candida
     return profile
 
 
+def pause_profile(profile: CandidateProfile, *, actor, request=None) -> CandidateProfile:
+    """Candidate-only (PRD §3 account controls). A paused profile leaves discovery, cannot be sent
+    new interests and cannot send them (both need an approved profile). Existing connections and
+    conversations continue, and interests already received can still be answered."""
+    with transaction.atomic():
+        locked = CandidateProfile.objects.select_for_update().get(pk=profile.pk)
+        if locked.status != CandidateProfile.Status.APPROVED:
+            raise AppError(_("Only an approved profile can be paused."), code="invalid_state")
+        locked.status = CandidateProfile.Status.PAUSED
+        locked.version += 1
+        locked.save(update_fields=["status", "version", "updated_at"])
+        audit("profile.paused", actor=actor, actor_role="candidate", target=locked, request=request)
+    profile.refresh_from_db()
+    return profile
+
+
+def resume_profile(profile: CandidateProfile, *, actor, request=None) -> CandidateProfile:
+    """Return a paused profile to discovery. It was approved before it was paused, so no new
+    review is needed."""
+    with transaction.atomic():
+        locked = CandidateProfile.objects.select_for_update().get(pk=profile.pk)
+        if locked.status != CandidateProfile.Status.PAUSED:
+            raise AppError(_("This profile is not paused."), code="invalid_state")
+        locked.status = CandidateProfile.Status.APPROVED
+        locked.version += 1
+        locked.save(update_fields=["status", "version", "updated_at"])
+        audit("profile.resumed", actor=actor, actor_role="candidate", target=locked, request=request)
+    profile.refresh_from_db()
+    return profile
+
+
 def moderate_profile(
     profile: CandidateProfile,
     *,

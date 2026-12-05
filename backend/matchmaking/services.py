@@ -372,6 +372,38 @@ def add_to_shortlist(
     return entry
 
 
+def end_connection(connection: MatchConnection, viewer: CandidateProfile, *, actor, request=None):
+    """Either member may end a mutual connection without blocking (PRD §3 "end a connection").
+    The conversation is locked at once; the other member is told it ended, never why. Neither is
+    blocked, so either may later send a new interest, which needs a fresh mutual acceptance."""
+    from messaging.services import lock_for_pair
+    from notifications.services import notify
+
+    if viewer.pk not in (connection.profile_a_id, connection.profile_b_id):
+        raise AppError(_("Not found."), code="not_found", status_code=404)
+    with transaction.atomic():
+        locked = MatchConnection.objects.select_for_update().get(pk=connection.pk)
+        if locked.status != MatchConnection.Status.ACTIVE:
+            raise AppError(_("This connection has already ended."), code="invalid_state")
+        locked.status = MatchConnection.Status.ENDED
+        locked.ended_at = timezone.now()
+        locked.save(update_fields=["status", "ended_at", "updated_at"])
+        other = locked.profile_b if locked.profile_a_id == viewer.pk else locked.profile_a
+        lock_for_pair(viewer, other)
+        audit("connection.ended", actor=actor, actor_role="candidate", target=locked, request=request)
+    if other.owner_user_id:
+        notify(
+            other.owner_user,
+            "interest.connection_ended",
+            "interest.connection_ended.title",
+            "interest.connection_ended.body",
+            params={"name": viewer.display_name},
+            data={"path": "/candidate/interests"},
+            dedupe_key=f"connection.ended:{locked.pk}",
+        )
+    return locked
+
+
 def block(blocker: CandidateProfile, blocked: CandidateProfile, *, actor, request=None) -> BlockedProfile:
     from guardians.models import GuardianMatchSuggestion
 
