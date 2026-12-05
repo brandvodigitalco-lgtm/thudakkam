@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 07:46+0000\n"
+"POT-Creation-Date: 2026-12-05 07:59+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
 "Language-Team: Malayalam (draft — pending native-speaker review)\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: authentication/admin_api.py:90 authentication/admin_api.py:319
 #: authentication/admin_api.py:609 authentication/views.py:345
 #: authentication/views.py:470 core/admin_api.py:220 core/admin_api.py:263
-#: core/admin_api.py:428 core/admin_api.py:579 core/exceptions.py:67
+#: core/admin_api.py:441 core/admin_api.py:592 core/exceptions.py:67
 #: moderation/admin_api.py:115 moderation/services.py:205
 #: moderation/services.py:324 moderation/services.py:384
 #: notifications/admin_api.py:87 support/admin_api.py:70
@@ -888,34 +888,38 @@ msgstr "മലയാളം"
 msgid "Saved."
 msgstr "സേവ് ചെയ്തു."
 
-#: core/admin_api.py:409
+#: core/admin_api.py:298
+msgid "Edit notification texts on the Notifications page."
+msgstr "അറിയിപ്പ് വാചകങ്ങൾ അറിയിപ്പുകൾ പേജിൽ തിരുത്തുക."
+
+#: core/admin_api.py:422
 msgid "Another edit was saved at the same time. Please try again."
 msgstr "അതേ സമയം മറ്റൊരു മാറ്റം സേവ് ചെയ്തു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
 
-#: core/admin_api.py:443
+#: core/admin_api.py:456
 msgid "Page published."
 msgstr "പേജ് പ്രസിദ്ധീകരിച്ചു."
 
-#: core/admin_api.py:482
+#: core/admin_api.py:495
 msgid "Only a super admin can change this setting."
 msgstr "ഈ ക്രമീകരണം മാറ്റാൻ സൂപ്പർ അഡ്മിന് മാത്രമേ കഴിയൂ."
 
-#: core/admin_api.py:535
+#: core/admin_api.py:548
 msgid "Settings saved."
 msgstr "ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു."
 
 # | msgid "This account is not active."
 # | msgid "This family link is no longer active."
-#: core/admin_api.py:581
+#: core/admin_api.py:594
 msgid "This setting no longer exists."
 msgstr "ഈ ക്രമീകരണം ഇപ്പോൾ നിലവിലില്ല."
 
-#: core/admin_api.py:584
+#: core/admin_api.py:597
 msgid "The setting has changed since then. Roll back the latest change first."
 msgstr ""
 "അതിനുശേഷം ക്രമീകരണം മാറിയിട്ടുണ്ട്. ആദ്യം ഏറ്റവും പുതിയ മാറ്റം പിൻവലിക്കുക."
 
-#: core/admin_api.py:595
+#: core/admin_api.py:608
 msgid "The previous value has been restored."
 msgstr "മുമ്പത്തെ മൂല്യം പുനഃസ്ഥാപിച്ചു."
 

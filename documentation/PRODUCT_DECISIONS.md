@@ -16,20 +16,21 @@
 | D-1 | Launch market and currency | ✅ Approved — India first, INR, +91 only; AED plans disabled until UAE launch | 2026-12-01, final 2026-12-04 |
 | D-2 | Final prices, limits, trials, premium at MVP | ⏳ Open (Phase 6) — broker plans are seeded with limits and **no prices**; paid plans stay inactive until an admin adds an approved price (PHASE_4_REPORT P4D-2, P4D-3) | |
 | D-3 | Horoscope, nakshatra, rashi, sub-community | ✅ Approved — optional; never affects completeness, submission or approval | 2026-12-01, final 2026-12-04 |
-| D-4 | Identity documents per country; selfie/liveness | ⏳ Open (Phase 2) | |
+| D-4 | Identity documents per country; selfie/liveness | ⏳ Open — Phase 5 built **manual** review with private, encrypted storage and no provider; accepted types are a setting (PHASE_5_REPORT P5D-3) | |
 | D-5 | Parent-created profiles: draft before candidate acceptance? | ⏳ Open (Phase 3) — not built; guardians invite existing candidate accounts. Phase 3 provisional choices P3D-1 … P3D-14 are listed in [PHASE_3_REPORT.md](PHASE_3_REPORT.md) §5 | |
 | D-6 | Payment provider(s), app-store billing strategy | ⏳ Open (Phase 6) — provider-neutral interface built in Phase 4; `PAYMENT_PROVIDER` is empty, so checkout is refused as "not configured" | |
 | D-7 | Broker exclusivity, contract duration, client transfer | ⏳ Open — not built; Phase 4 allows one active broker per candidate as a provisional setting (PHASE_4_REPORT P4D-1) | |
 | D-8 | Hosting region / data residency | ⏳ Open (Phase 7; staging earlier) | |
 | D-9 | Searchable vs after-interest vs after-mutual fields | ⏳ Open (Phase 2) | |
 | D-10 | Profile matching rules | ✅ Approved — preference-driven, mutual; no fixed gender pairing | 2026-12-01, final 2026-12-04 |
-| D-11 | Contact sharing conditions | ⏳ Open (Phase 5) | |
-| D-12 | Retention periods | ⏳ Open (Phase 2 / 5) | |
+| D-11 | Contact sharing conditions | ⏳ Open (Phase 5B, matching and communication) | |
+| D-12 | Retention periods | ⏳ Open — Phase 5 keeps identity documents and deleted accounts' data until this is decided; purge commands exist but are off (PHASE_5_REPORT P5D-4, P5D-9) | |
 | D-13 | Broker reviews at launch | ⏳ Open — not built in Phase 4 | |
 | D-14 | Brand identity | ✅ Approved — **revised 2026-12-04: blue + gold from the supplied logo**, configurable | 2026-12-01, rev. 2026-12-04 |
 | D-15 | Email at registration | ✅ Approved — email and mobile mandatory and unique; mobile OTP activates | 2026-12-01, final 2026-12-04 |
 | D-16 | Login authentication | ✅ Approved — **mandatory password + mandatory mobile OTP**; authenticator app for admins | 2026-12-01, **corrected 2026-12-04** |
 | A-1 | Structure additions: `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | ✅ Approved | 2026-12-04 |
+| A-2 | Phase order: admin and platform management built as Phase 5; matching and communication becomes Phase 5B | ✅ Product owner's Phase 5 prompt | 2026-12-05 |
 
 ---
 

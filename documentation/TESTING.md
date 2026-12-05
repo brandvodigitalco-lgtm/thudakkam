@@ -6,14 +6,15 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 ## 1. Summary
 
-| Suite | Command (from) | Tests at end of Phase 4 |
+| Suite | Command (from) | Tests at end of Phase 5 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 703 |
-| Web shared package (Vitest) | `npm run test` (`web/`) | 32 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 888 |
+| Web shared package (Vitest) | `npm run test` (`web/`) | 34 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
 | Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 28 checks |
 | Broker ⇄ candidate end-to-end (Playwright) | `node tests/e2e/broker_flow.js` (repository root) | 29 checks |
+| Admin and platform end-to-end (Playwright) | `node tests/e2e/admin_flow.js` (repository root) | 36 checks |
 
 Static checks, also in CI:
 
@@ -127,6 +128,33 @@ Prerequisites are those of §5a, plus `seed_dev_data` run after the Phase 4 migr
 
 ```bash
 DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/broker_flow.js
+```
+
+## 5c. Admin and platform end-to-end test (Phase 5)
+
+`tests/e2e/admin_flow.js` uses the admin dashboard (port 3003) and the portal (3001). It needs the admin authenticator that `web_smoke.js` enrols (`E2E_OUT/admin-secret.txt`) and `seed_dev_data` run after the Phase 5 migrations, which creates a synthetic candidate with a submitted profile (`+91 90000 00010`).
+
+The flow, in order:
+
+1. The admin signs in with the authenticator and sees the dashboard queues.
+2. The candidate sees their profile status, uploads a generated synthetic image as an identity document, opens a support request and files a report.
+3. Documents are hidden until the admin takes the verification case. The admin takes it, the document streams, and the admin asks for a new upload; the candidate sees the request.
+4. The admin takes the report, applies a warning, resolves the report, then lifts the warning.
+5. The admin adds an internal note and a reply; the member sees the reply but not the note.
+6. The admin turns maintenance mode on in the settings page. Member API calls answer 503 and the banner shows. The admin undoes the change from the history, and members are back.
+7. The admin asks for changes to the submitted profile; that candidate sees the reason and resubmits.
+8. The roles page renders.
+9. The Malayalam dashboard renders.
+10. There is no horizontal scroll at 390 px on the reports, verification and support pages.
+
+**Limits during the run.** Daily limits for verification, support and reports are real. The script raises them through the admin API for its run and restores them at the end. It also closes reports left open by earlier runs.
+
+**Email.** Without the docker-compose mail catcher (Mailpit), start the backend with `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`. The smoke test's password reset sends an email code.
+
+**TOTP codes.** An authenticator code is accepted once. Wait 30 seconds between scripts that sign in as the admin.
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/admin_flow.js
 ```
 
 ## 6. Writing new tests

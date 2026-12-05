@@ -152,6 +152,25 @@ def test_candidate_submits_documents_encrypted_in_private_storage():
     assert upload(user).status_code == 409
 
 
+def test_responses_never_expose_storage_paths_or_hashes():
+    """SEC-09.04: no API response carries the storage key, the file hash or the file itself."""
+    user, _p = make_candidate()
+    upload(user)
+    case = VerificationCase.objects.get(user=user)
+    secrets = [d.file.name for d in case.documents.all()] + [d.sha256 for d in case.documents.all()]
+    _o, officer = admin_client("verification_officer")
+    officer.post(f"{A}verification/{case.pk}/assign/", {}, format="json")
+    bodies = [
+        client_for(user).get("/api/v1/candidate/verification/").content.decode(),
+        officer.get(f"{A}verification/").content.decode(),
+        officer.get(f"{A}verification/{case.pk}/").content.decode(),
+    ]
+    for body in bodies:
+        assert "identity/" not in body
+        for secret in secrets:
+            assert secret not in body
+
+
 def test_document_type_and_file_validation():
     user, _p = make_candidate()
     res = upload(user, doc_type="aadhaar_masked")  # not enabled by default (D-4)

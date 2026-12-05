@@ -338,6 +338,8 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | GET/PATCH | `/notification-preferences/` | user | Channel preferences |
 
 ### 2.14 Reports — `moderation`
+
+> **As built in Phase 5:** `GET/POST /reports/` (§2.15a). Message and photo reports and appeals are not built (Phase 5B).
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | POST | `/reports/` | user | Report profile / message / photo / broker |
@@ -345,6 +347,8 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | POST | `/appeals/` | user | Appeal a decision on own account/profile |
 
 ### 2.15 Admin — `/api/v1/admin/…` (`moderation` + owning apps)
+
+> **Phase 5 change:** admin access is now decided by **permissions**, not by fixed roles. The "Roles" column below is the original plan; the permission each built route needs is in §2.15a, and a super admin can change which roles hold which permissions. Routes marked ✅ in this table are built; the Phase 5 routes are listed in §2.15a.
 All require a privileged role **and** completed MFA (`amr` claim). `super_admin` may call every admin endpoint. Every mutating call takes `reason_code` (required for suspend, reactivate and role changes; defaults to `admin_edit` for content edits) and optional `reason_text`, and writes `audit_logs` (+ `moderation_decisions` where applicable, from Phase 3). Opening a user's detail record is itself audited; the user list masks phone and email.
 
 | Method | Path | Roles | Purpose |
@@ -378,6 +382,53 @@ All require a privileged role **and** completed MFA (`amr` claim). `super_admin`
 | GET | `/admin/analytics/{report}/` | super_admin, finance_admin (revenue) | Funnel, retention, matches, broker activity, revenue, moderation |
 | GET | `/admin/audit-logs/` ✅ | super_admin | Audit log search and filters |
 | GET/PATCH | `/admin/settings/` ✅ | super_admin | Platform settings (auth: allowed phone regions, password mode, email OTP; matching: ranking weights, recommendation volume/freshness — cannot alter individual eligibility, D-10) |
+
+### 2.15a Phase 5 routes (as built, 2026-12-05)
+
+Admin routes need an admin role, a completed MFA sign-in and the listed permission (`super_admin` holds all). Mutating admin routes need a reason where noted, are audited, and return 404 for unknown ids. Lists are paginated (`page`, `page_size` up to 100).
+
+**Members** (candidates, guardians and brokers unless noted)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET · POST | `/candidate/verification/` | Candidates only. Status and history; submit `document_type`, `front`, optional `back` (multipart, images only) |
+| POST | `/candidate/verification/{id}/withdraw/` | Withdraw a pending case; files are deleted |
+| GET · POST | `/reports/` | My reports (status only); report a profile (`profile_id`) or a linked account (`user_id`) with `category` and `description` |
+| GET · POST | `/support/cases/` | My requests; open one (`category`, `subject`, `description`, optional `reference`) |
+| GET | `/support/cases/{id}/` | One request with its non-internal messages |
+| POST | `/support/cases/{id}/messages/` · `/support/cases/{id}/close/` | Reply · close |
+| GET · POST · DELETE | `/account/deletion-request/` | Current request; request deletion (`current_password`, `reason`); cancel |
+
+**Admin**
+
+| Method | Path | Permission | Purpose |
+|---|---|---|---|
+| GET | `/admin/dashboard/` | `dashboard.view` | Live figures; queues the admin may open; recent actions with `audit.view` |
+| GET | `/admin/roles/` · PUT `/admin/roles/{code}/permissions/` | `permissions.manage` | Role matrix; replace one role's permissions (`permissions`, reason) |
+| POST | `/admin/users/{id}/deactivate/` | `users.deactivate` | Deactivate with reason: sessions revoked, links ended |
+| POST | `/admin/users/{id}/recovery/` | `users.recovery` | Send recovery codes to the member's own mobile and email; sessions revoked. No code is returned |
+| GET | `/admin/users/{id}/history/` | `users.view` | Account history; sections follow the admin's permissions |
+| GET | `/admin/deletion-requests/` · POST `/admin/deletion-requests/{id}/decision/` | `users.deletion` | List; `complete` or `decline` (with a note the member sees) |
+| GET | `/admin/profiles/` · `/admin/profiles/{id}/` | `profiles.review` | Queue (filters: status, search); review view, audited |
+| POST | `/admin/profiles/{id}/decision/` | `profiles.review` | `approve` / `request_changes` / `reject` with `reason` and `version` |
+| GET | `/admin/photos/` · `/admin/photos/{id}/file/` · POST `/admin/photos/{id}/decision/` | `photos.review` | Photo queue; streamed image; approve / reject |
+| GET | `/admin/verification/` · `/admin/verification/{id}/` | `verification.review` | Queue (status, assigned, document type, profile code); case detail |
+| POST | `/admin/verification/{id}/assign/` | `verification.review` | Take or release (`release: true`) |
+| GET | `/admin/verification/{id}/documents/{doc}/` | `verification.documents` + assigned | Decrypted image, `no-store`, audited |
+| POST | `/admin/verification/{id}/decision/` | `verification.review` + assigned | `approve` / `request_resubmission` / `reject` with `reason` and `version` |
+| GET | `/admin/reports/` · `/admin/reports/{id}/` | `reports.review` | Queue and detail (no contact details) |
+| POST | `/admin/reports/{id}/take/` · `/admin/reports/{id}/close/` | `reports.review` | Take; close with `outcome` (`resolved`/`dismissed`), `note`, `malicious` |
+| GET · POST | `/admin/moderation/actions/` | `reports.review` · `moderation.act` | Actions on a user (`?user=`); apply with `user_id`, `action`, `reason`, `days` (temporary suspension) and optional `report_id` |
+| POST | `/admin/moderation/actions/{id}/lift/` | `moderation.act` | Lift with reason |
+| GET | `/admin/support/` · `/admin/support/{id}/` | `support.view` | Queue and detail including internal notes |
+| PATCH | `/admin/support/{id}/update/` | `support.manage` | `status`, `priority`, `assign_to_me`, `assignee_id`, `unassign` |
+| POST | `/admin/support/{id}/messages/` | `support.manage` | Reply, or internal note with `internal: true` |
+| GET · PATCH | `/admin/settings/` | `settings.manage` | Settings with type, default and group; change `values` with a reason. `auth.*` needs super admin |
+| GET | `/admin/settings/history/` · POST `/admin/settings/history/{id}/rollback/` | `settings.manage` | Change history; undo the latest change to a key (`stale_change` otherwise) |
+| GET | `/admin/notifications/templates/` · PUT `/admin/notifications/templates/{key}/` | `notifications.manage` | Template overrides (`value_en`, `value_ml`, `reason_text`, `reset`); placeholders must match; OTP and announcement templates locked |
+| GET · POST | `/admin/announcements/` | `notifications.manage` | Past announcements; send one in-app to an audience in EN/ML |
+
+Platform-wide responses: `503 maintenance` for member routes while maintenance mode is on (sign-in, admin, reference, CMS, i18n and payment webhooks are exempt); `503 feature_disabled` when a feature switch is off; `429 rate_limited` when a daily limit is reached.
 
 ### 2.16 Health
 ✅ `GET /healthz` (liveness) · `GET /readyz` (database + cache) — outside `/api/v1/`, no auth, no data.

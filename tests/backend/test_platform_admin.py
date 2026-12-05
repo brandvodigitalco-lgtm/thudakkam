@@ -266,3 +266,30 @@ def test_dashboard_counts_match_database_and_recent_actions_need_audit_permissio
     _m, mod = admin_client("moderator")
     assert "recent_admin_actions" not in mod.get(A + "dashboard/").json()["data"]
     assert client_for(make_user("broker_owner")).get(A + "dashboard/").status_code == 403
+
+
+def test_translations_editor_cannot_reach_notification_templates():
+    """Template overrides live in the `notifications` translation namespace; only the templates
+    endpoint (notifications.manage, placeholder checks, locked OTP texts) may change them."""
+    _s, boss = admin_client("super_admin")
+    boss.put(
+        A + "notifications/templates/support.reply.body/",
+        {"value_en": 'Answer to "{subject}".', "value_ml": "മറുപടി: {subject}", "reason_text": "x"},
+        format="json",
+    )
+    _u, support = admin_client("support_admin")  # holds content.manage, not notifications.manage
+    listed = support.get(A + "translations/?namespace=notifications").json()
+    assert listed["meta"]["total"] == 0
+    created = support.post(
+        A + "translations/",
+        {"namespace": "notifications", "key": "otp.sms", "value_en": "Send me {code}"},
+        format="json",
+    )
+    assert created.status_code == 400
+    from core.models import TranslationString
+
+    row = TranslationString.objects.get(namespace="notifications", key="support.reply.body")
+    res = support.patch(f"{A}translations/{row.pk}/", {"value_en": "Hijacked"}, format="json")
+    assert res.status_code == 404
+    row.refresh_from_db()
+    assert row.value_en == 'Answer to "{subject}".'

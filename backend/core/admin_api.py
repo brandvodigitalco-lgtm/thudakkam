@@ -286,7 +286,18 @@ class AdminReferenceDetail(generics.GenericAPIView):
 # ------------------------------------------------------------------ translations
 
 
+# Notification template overrides are stored as translations in this namespace, but they are edited
+# only through /admin/notifications/templates/ (`notifications.manage`, placeholder checks, locked
+# security templates). The general translations editor must not reach them.
+RESERVED_TRANSLATION_NAMESPACES = frozenset({"notifications"})
+
+
 class TranslationSerializer(ReasonMixin, serializers.ModelSerializer):
+    def validate_namespace(self, value):
+        if value in RESERVED_TRANSLATION_NAMESPACES:
+            raise serializers.ValidationError(_("Edit notification texts on the Notifications page."))
+        return value
+
     class Meta:
         model = models.TranslationString
         fields = [
@@ -307,7 +318,9 @@ class AdminTranslationList(generics.ListCreateAPIView):
     serializer_class = TranslationSerializer
 
     def get_queryset(self):
-        qs = models.TranslationString.objects.order_by("namespace", "key")
+        qs = models.TranslationString.objects.exclude(namespace__in=RESERVED_TRANSLATION_NAMESPACES).order_by(
+            "namespace", "key"
+        )
         if namespace := self.request.query_params.get("namespace"):
             qs = qs.filter(namespace=namespace)
         if search := self.request.query_params.get("search"):
@@ -338,7 +351,7 @@ class AdminTranslationList(generics.ListCreateAPIView):
 class AdminTranslationDetail(generics.UpdateAPIView):
     permission_classes = [HasAdminPermission("content.manage")]
     serializer_class = TranslationSerializer
-    queryset = models.TranslationString.objects.all()
+    queryset = models.TranslationString.objects.exclude(namespace__in=RESERVED_TRANSLATION_NAMESPACES)
     http_method_names = ["patch"]
 
     def perform_update(self, serializer):

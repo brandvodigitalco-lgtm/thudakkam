@@ -1054,7 +1054,9 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 ### SEC-09 — Identity verification documents
 
 #### SEC-09.01 Dedicated identity-document bucket
-`P0` · Phase 2 · Complexity M · Module `infrastructure/aws/storage`, `verification` · Depends SEC-02.07 · Status Not started
+`P0` · Phase 2 · Complexity M · Module `infrastructure/aws/storage`, `verification` · Depends SEC-02.07 · Status Partly done (Phase 5)
+- **Done (application side):** a separate `identity_documents` storage alias. Development uses `backend/private/identity/`, which is ignored by git and never served. Production settings require `AWS_IDENTITY_DOCS_BUCKET`. Files are Fernet-encrypted before storage. Tests: `test_candidate_submits_documents_encrypted_in_private_storage`.
+- **Not done:** the bucket, its KMS key and its policies (infrastructure needs approval).
 - **What:** Identity documents live in their own locked-down bucket.
 - **Implement:**
   - Separate private bucket with its own KMS key; Block Public Access; TLS-only policy.
@@ -1065,7 +1067,9 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-NET-02, ST-IDV-01 · **Docs:** PRIVACY_AND_DATA_PROTECTION §4
 
 #### SEC-09.02 Validated, scanned upload pipeline
-`P0` · Phase 2 · Complexity M · Module `verification` · Depends SD-9, SEC-09.01 · Status Not started
+`P0` · Phase 2 · Complexity M · Module `verification` · Depends SD-9, SEC-09.01 · Status Partly done (Phase 5)
+- **Done:** server-side image decoding (JPEG, PNG, WebP only; PDF not accepted), a size limit (`verification.max_document_mb`, 8 MB), a pixel limit and re-encoding, which drops metadata. Test: `test_document_type_and_file_validation`.
+- **Not done:** the quarantine prefix and malware scan (SD-9).
 - **What:** Documents are checked before any officer sees them.
 - **Implement:**
   - Upload to a quarantine prefix, with size and content-type conditions on pre-signed POSTs.
@@ -1075,7 +1079,13 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-IDV-03, ST-IDV-04 · **Docs:** API_SPECIFICATION §2.4
 
 #### SEC-09.03 Officer-only, assignment-based access
-`P0` · Phase 2 · Complexity M · Module `verification`, admin API · Depends SEC-05.05 · Status Not started
+`P0` · Phase 2 · Complexity M · Module `verification`, admin API · Depends SEC-05.05 · Status Partly done (Phase 5)
+- **Done:**
+  - Opening a document needs the `verification.documents` permission, an MFA admin session and the case taken by that reviewer.
+  - The backend streams the decrypted image with `private, no-store`, and every opening is audited.
+  - Guardians, brokers, moderators and other admins are refused.
+  - Tests: `test_only_assigned_reviewer_with_permission_opens_documents`, `test_guardians_and_brokers_cannot_submit_or_read_verification`.
+- **Not done:** a TOTP step-up for each opening, and a reason prompt per opening.
 - **What:** Only the assigned verification officer can view a document.
 - **Implement:**
   - Requires the `verification_officer` role, TOTP, a case assigned to that officer and a TOTP step-up.
@@ -1085,14 +1095,20 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-IDV-01, ST-IDV-02 · **Docs:** API_SPECIFICATION §2.15
 
 #### SEC-09.04 No serializer exposure of documents
-`P0` · Phase 2 · Complexity S · Module `verification` · Depends SEC-04.02 · Status Not started
+`P0` · Phase 2 · Complexity S · Module `verification` · Depends SEC-04.02 · Status Done (Phase 5)
+- **Done:** no response includes a storage key, file hash or URL; the image is only returned by the document route. No document numbers are collected. Test: `test_responses_never_expose_storage_paths_or_hashes`.
 - **What:** Document storage details never leak through the API.
 - **Implement:** Storage keys, URLs and full document numbers never appear in any serializer except the officer view endpoint; document numbers are masked and encrypted (SEC-04.03).
 - **Accept:** a response scan finds no storage keys.
 - **Tests:** ST-IDV-05 · **Docs:** API_SPECIFICATION §2.4
 
 #### SEC-09.05 Retention and secure deletion
-`P0` · Phase 2 · Complexity M · Module `verification` (Celery) · Depends SD-11 · Status Not started
+`P0` · Phase 2 · Complexity M · Module `verification` (Celery) · Depends SD-11 · Status Partly done (Phase 5)
+- **Done:**
+  - A withdrawal deletes the files at once.
+  - `purge_verification_documents` deletes files of decided cases after `verification.purge_documents_after_days` and keeps the decision record.
+  - Test: `test_retention_purge_disabled_by_default_then_purges_when_set`.
+- **Not done:** the period is 0 (off) until D-12 / SD-11. The command is not scheduled because Celery beat is not configured. Deleting all S3 object versions needs the production bucket.
 - **What:** Documents are deleted on schedule.
 - **Implement:** Purge N days after the decision (proposed 90, D-12), deleting all object versions; keep the decision metadata; write a deletion audit record; legal-hold support.
 - **Accept:** a frozen-time test purges every object version.

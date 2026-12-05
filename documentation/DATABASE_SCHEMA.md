@@ -214,6 +214,8 @@ Indexes: `(status, visibility)` partial where approved; `(gender, date_of_birth)
 
 ### 3.4 Media & verification — `verification`
 
+> **As built in Phase 5:** the identity verification tables are `verification_cases` and `verification_documents`, described in §10. The design below is the original plan; the parts not built (broker business verification, providers, expiry) wait for D-4.
+
 **verification_records**
 | Column | Type | Notes |
 |---|---|---|
@@ -370,6 +372,8 @@ Seed (illustrative, admin-editable, final prices = D-2):
 
 ### 3.10 Trust & operations — `notifications`, `moderation`
 
+> **As built in Phase 5:** reports and moderation use `reports` and `moderation_actions`, support uses `support_cases` and `support_messages` (§10). `moderation_cases`, `moderation_decisions` and appeals below are the original plan and are not built.
+
 **notifications** — `user_id`, `type`, `title_key`, `body_key`, `params` jsonb, `data` jsonb (deep link), `channels_sent` jsonb, `read_at NULL`. Rendered in the user's language from template keys. Index `(user_id, read_at, created_at desc)`.
 
 **notification_preferences** — `user_id`, `type`, `push bool`, `email bool`, `sms bool`, `in_app bool` (always true for security notices). Unique `(user_id, type)`.
@@ -476,4 +480,25 @@ Existing designs already cover the following, so they are not duplicated:
 - Webhook idempotency: unique `(provider, event_id)`.
 - Document purge: `verification_documents.purge_after` and `purged_at`.
 - Immutable moderation decisions.
+
+## 10. Phase 5 tables (as built, 2026-12-05)
+
+All are created by migrations. ★ marks tables whose rows cannot be updated or deleted (`ImmutableModel`).
+
+| Table | App / migration | Purpose and key columns |
+|---|---|---|
+| `role_permissions` | authentication 0005 | `role_id` FK, `permission` (a code from `admin_permissions.CATALOGUE`). Unique `(role, permission)`. Seeded with the default matrix (P5D-1); the seed is reversible |
+| `account_deletion_requests` | authentication 0006 | `user_id`, `reason`, `status` (`pending`, `completed`, `declined`, `cancelled`), `decided_by`, `decided_at`, `decision_note`, `purge_after` (not yet used: D-12). One pending request per user (partial unique constraint) |
+| `profile_reviews` | candidates 0003 | `profile_id`, `reviewer_id`, `decision` (`approve`, `request_changes`, `reject`), `reason`, `profile_version`. Index on `(profile, created_at desc)` |
+| `platform_setting_changes` ★ | core 0004 | `key`, `before`, `after` (jsonb), `changed_by`, `reason_code`, `reason_text`, `rollback_of` (id of the change it undid, NULL) |
+| `announcements` | notifications 0002 | `audience` (`all`, `candidates`, `guardians`, `brokers`), `title_en/ml`, `body_en/ml`, `created_by`, `recipients` |
+| `notifications` (new columns) | notifications 0002 | `failed_channels` jsonb, `last_error_code` |
+| `verification_cases` | verification 0001 | `user_id`, `document_type`, `status` (`pending`, `approved`, `rejected`, `resubmission_required`, `withdrawn`), `submitted_at`, `assigned_to`, `assigned_at`, `decided_by`, `decided_at`, `decision_reason`, `documents_purged_at`, `version` |
+| `verification_documents` | verification 0001 | `case_id`, `side` (`front`, `back`), `file` (private `identity_documents` storage, Fernet-encrypted bytes), `content_type`, `size_bytes`, `sha256`. Never serialised to members, guardians or brokers |
+| `reports` | moderation 0001 | `reporter_id`, `target_user_id`, `target_kind` (`profile`, `account`), `target_profile_id` NULL, `category`, `description`, `content_ref`, `status` (`open`, `under_review`, `resolved`, `dismissed`), `assigned_to`, `resolved_by`, `resolved_at`, `resolution_note` (staff only), `malicious` |
+| `moderation_actions` | moderation 0001 | `target_user_id`, `report_id` NULL, `action` (`warning`, `restrict_interests`, `hide_from_discovery`, `temporary_suspension`, `suspension`), `reason`, `created_by`, `ends_at`, `lifted_at`, `lifted_by`, `lift_reason` |
+| `support_cases` | support 0001 | `requester_id`, `category`, `subject`, `description`, `reference`, `status` (`open`, `in_progress`, `waiting_on_user`, `resolved`, `closed`), `priority` (`low`, `normal`, `high`, `urgent`), `assigned_to`, `resolved_at` |
+| `support_messages` ★ | support 0001 | `case_id`, `author_id`, `from_staff`, `is_internal` (never shown to the member), `body` |
+
+Retention for `verification_documents` and for accounts with status `deleted` waits for D-12 (PHASE_5_REPORT P5D-4, P5D-9).
 

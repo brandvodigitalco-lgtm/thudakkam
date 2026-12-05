@@ -353,6 +353,36 @@ flowchart LR
 - **BFF allow-lists.** Broker dashboard: `brokers/`, `reference/`, `notifications/` and the auth routes only. Portal: no `brokers/` routes; candidate broker routes are under `candidate/brokers/`. Admin: broker and plan tools only through `admin/` (MFA required). `web/shared/test/app-configs.test.ts` enforces this.
 - **Admin access areas.** `brokers` (verification officer, support admin, finance admin read), broker decisions (verification officer, support admin), broker reports (support admin), plans (finance admin).
 
+### 14.4 Phase 5 additions (as built, 2026-12-05)
+
+- **Admin permissions.** `authentication/admin_permissions.py` holds the permission catalogue (27 codes). `role_permissions` maps admin roles to codes and is edited by super admins. `HasAdminPermission(*codes)` (DRF permission class) checks the privileged role, the MFA claim and the permission on every request, with no cache across requests. `roles.manage` and `permissions.manage` are locked to `super_admin`. `/auth/me` returns `admin_permissions` so the admin app can hide what the admin cannot use; the server is still the only enforcement point.
+- **New backend apps.**
+  - `verification`: cases, documents, private storage, Fernet encryption, assignment-gated streaming.
+  - `moderation`: reports, moderation actions; restrictions are enforced in the interest and search services.
+  - `support`: cases and immutable messages with internal notes.
+- **Platform switches.**
+  - `core.middleware.MaintenanceModeMiddleware` answers member API calls with 503 while `platform.maintenance_mode` is on. Sign-in, admin, reference data, CMS, i18n and payment webhooks are exempt.
+  - `core/features.py` turns registration, discovery, interests and invitations off with `503 feature_disabled`.
+  - Every settings write records a `platform_setting_changes` row (immutable), and undo writes a new change that points to the one it reversed.
+- **Notifications.** Admin template overrides are stored as platform translations and checked for matching placeholders. Delivery failures are stored on the notification and never counted as sent. Announcements create in-app notifications in bulk.
+- **Identity document storage.** The `identity_documents` storage alias is:
+  - development: a folder outside `MEDIA_ROOT`;
+  - tests: a temporary folder;
+  - production: S3 bucket `AWS_IDENTITY_DOCS_BUCKET`.
+
+  Files are encrypted by the application before storage, so the storage holds ciphertext only.
+- **Scheduled work.** Celery beat is not configured yet. These two management commands must be scheduled when it is:
+  - `lift_expired_moderation_actions` (temporary suspensions also end at the member's next sign-in);
+  - `purge_verification_documents` (a no-op while the retention setting is 0, D-12).
+- **Web.**
+  - The admin app gained the operations pages listed in PHASE_5_REPORT §3; access to each is decided by `components/access.ts` from `admin_permissions`.
+  - The shared `safety` module (`web/shared/components/profile/safety.tsx`) gives the portal and the broker dashboard reports, support, deletion requests and the maintenance banner.
+  - BFF changes:
+    - uploads are allowed only on `candidate/verification/` (limit 20 MB for two images);
+    - admin binary streams are allowed only for photo files and verification documents;
+    - the portal and broker dashboard proxy `reports/`, `support/` and `account/`.
+- **Phase order.** Admin and platform management was built as Phase 5 at the product owner's request. Matching and communication is Phase 5B (PROJECT_PLAN §9).
+
 ## 15. Security architecture changes (proposed 2026-12-04, pending approval)
 
 Recorded under rule 13. Full design: [SECURITY_ARCHITECTURE](SECURITY_ARCHITECTURE.md), [CLOUD_INFRASTRUCTURE](CLOUD_INFRASTRUCTURE.md), [DATABASE_SECURITY](DATABASE_SECURITY.md), [PAYMENT_SECURITY](PAYMENT_SECURITY.md), [PRIVACY_AND_DATA_PROTECTION](PRIVACY_AND_DATA_PROTECTION.md). Backlog: [SECURITY_BACKLOG](SECURITY_BACKLOG.md).

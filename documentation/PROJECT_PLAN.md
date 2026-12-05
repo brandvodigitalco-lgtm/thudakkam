@@ -227,7 +227,25 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 
 Phase 4 provisional choices P4D-1 … P4D-16: [PHASE_4_REPORT.md](PHASE_4_REPORT.md) §5.
 
-### Phase 5 — Matching and communication
+### Phase 5 — Admin and platform management (resequenced 2026-12-05)
+
+The product owner's Phase 5 prompt asked for the admin and platform management system before matching and communication. Matching and communication (M-01 … M-05) becomes Phase 5B, before billing; later phase numbers are unchanged. Nothing in it was started.
+
+| ID | Item | P | Status |
+|---|---|---|---|
+| A5-01 | Admin roles with least-privilege permissions, MFA and audit | P0 | ✅ Database role matrix, 27 permission codes, locked super-admin permissions |
+| A5-02 | Dashboard with live metrics | P0 | ✅ |
+| A5-03 | Profile and photo approval | P0 | ✅ Approve, ask for changes, reject; version-checked |
+| A5-04 | Identity verification (private storage, manual review) | P0 | ✅ Manual review, encrypted private storage. ⏳ Provider (D-4), retention purge (D-12) |
+| A5-05 | Reports and moderation | P0 | ✅ Reports, take/close, warnings, restrictions, suspensions, lift. ⏳ Appeals (with M-04) |
+| A5-06 | Account management (no impersonation, recovery, deletion requests) | P0 | ✅ ⏳ Data purge after deletion waits for D-12 |
+| A5-07 | Platform configuration: settings, maintenance mode, feature switches, history and undo | P0 | ✅ |
+| A5-08 | Support cases with internal notes | P0 | ✅ |
+| A5-09 | Notification templates, announcements, honest delivery status | P1 | ✅ In-app announcements; email/SMS/push providers not configured |
+
+Phase 5 provisional choices P5D-1 … P5D-15: [PHASE_5_REPORT.md](PHASE_5_REPORT.md) §4.
+
+### Phase 5B — Matching and communication (moved after Phase 5; not started)
 | ID | Item | P |
 |---|---|---|
 | M-01 | Mutual acceptance → `match_connections` + conversation (server-side transaction with all checks) | P0 |
