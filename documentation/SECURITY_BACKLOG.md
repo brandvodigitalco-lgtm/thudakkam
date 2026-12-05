@@ -752,14 +752,14 @@ Design: PAYMENT_SECURITY. **Entitlements activate only after a verified provider
 - **Tests:** ST-PAY-01 · **Docs:** PAYMENT_SECURITY §4
 
 #### SEC-06.03 Server-side order creation
-`P0` · Phase 6 · Complexity M · Module `payments`, `subscriptions` · Depends SEC-06.02 · Status Not started
+`P0` · Phase 6 · Complexity M · Module `payments`, `subscriptions` · Depends SEC-06.02 · Status Partial (Phase 4 boundary: `start_checkout` takes only a price id; amount and currency come from the server-side price; only active prices on active non-free plans — `test_checkout_only_for_active_priced_plans_and_approved_brokers`. No real provider yet, D-6)
 - **What:** The server decides what is charged.
 - **Implement:** The client sends only `plan_price_id` (and a coupon if used). The server derives amount and currency from the price table, creates the provider order bound to the user with an idempotency key, and stores the expected amount and currency.
 - **Accept:** a tampered amount from the client has no effect (it is never read).
 - **Tests:** ST-PAY-02 · **Docs:** PAYMENT_SECURITY §5, API_SPECIFICATION §2.12
 
 #### SEC-06.04 Webhook verification and idempotency
-`P0` · Phase 6 · Complexity M · Module `payments` · Depends SEC-06.03 · Status Not started
+`P0` · Phase 6 · Complexity M · Module `payments` · Depends SEC-06.03 · Status Partial (Phase 4 boundary: provider interface verifies the signature (HMAC sandbox provider, dev/test only, refused by prod settings); amount and currency must match the order; `payment_events` unique `(provider, event_id)` makes processing idempotent — `test_paid_plan_activates_only_from_verified_matching_webhook`. A real provider's verification is still to be written, D-6)
 - **What:** Only genuine, first-time provider events are processed.
 - **Implement:**
   - Signature verification over the raw body with a constant-time compare; timestamp tolerance where the provider supports it.
@@ -777,7 +777,7 @@ Design: PAYMENT_SECURITY. **Entitlements activate only after a verified provider
 - **Tests:** ST-PAY-05, ST-PAY-06 · **Docs:** PAYMENT_SECURITY §6
 
 #### SEC-06.06 Entitlement state machine; the redirect never activates
-`P0` · Phase 6 · Complexity M · Module `subscriptions` · Depends SEC-06.05 · Status Not started
+`P0` · Phase 6 · Complexity M · Module `subscriptions` · Depends SEC-06.05 · Status Partial (Phase 4: subscription states pending/active/cancelled/expired/failed; only the verified webhook activates; the broker UI never activates a plan; failed and expired subscriptions fall back to the free plan — `test_failed_payment_keeps_free_plan`, `test_expired_and_cancelled_subscriptions_fall_back_to_free_plan`)
 - **What:** Subscription states change only through server-side events.
 - **Implement:** States: `pending`, `active`, `past_due`, `cancelled`, `expired`, `refunded`. The return-URL handler only shows "processing" and polls our own status endpoint. There is no client-callable activation endpoint.
 - **Accept:** calling the success redirect without a webhook leaves the subscription pending.
@@ -991,7 +991,7 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 5. Disclosure of the requested data is permitted.
 
 #### SEC-08.01 Delegation authorisation service (five-condition check)
-`P0` · Phase 2 (design and data model) / 3 (merged before the first guardian endpoint) · Complexity L · Module `backend/core/delegation.py` (shared by `guardians` and `brokers`) · Depends SEC-03.12 · Status Implemented for guardians, tested (Phase 3: `guardians.access.authorize`, wrapped by `core.delegation.authorize_delegate`); broker use pending (Phase 4)
+`P0` · Phase 2 (design and data model) / 3 (merged before the first guardian endpoint) · Complexity L · Module `backend/core/delegation.py` (shared by `guardians` and `brokers`) · Depends SEC-03.12 · Status Implemented and tested for guardians (Phase 3: `guardians.access.authorize`, wrapped by `core.delegation.authorize_delegate`) and brokers (Phase 4: `brokers.access.authorize`, plus a sixth condition — the broker profile must be approved; `test_broker_security.py` cross-broker matrix)
 - **What:** One function, `authorize_delegate(actor, candidate, action, fields=None)`, evaluates all five conditions against live database state. It denies by default and returns the allowed field set.
 - **Implement:**
   - Every guardian and broker view and service calls it; no direct queryset access.
@@ -1000,14 +1000,14 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-DLG-01 · **Docs:** SECURITY_ARCHITECTURE §5, DATABASE_SCHEMA §4
 
 #### SEC-08.02 Immediate revocation
-`P0` · Phase 3–4 · Complexity M · Module `guardians`, `brokers`, `core.delegation` · Depends SEC-08.01 · Status Implemented for guardians, tested (no permission cache; WebSocket part pending Phase 5; brokers Phase 4)
+`P0` · Phase 3–4 · Complexity M · Module `guardians`, `brokers`, `core.delegation` · Depends SEC-08.01 · Status Implemented and tested for guardians and brokers (no permission cache; revoking a broker scope cascades dependants and removes saved suggestions; `test_revocation_takes_effect_on_next_request_and_cascades`, E2E `broker_flow.js`); WebSocket part pending Phase 5
 - **What:** Revocation takes effect on the delegate's next request.
 - **Implement:** No permission caching beyond one request, or cache invalidation on revoke; pending delegate actions are cancelled; WebSocket subscriptions are dropped; the candidate and delegate are notified; audited.
 - **Accept:** a delegate request immediately after revocation fails.
 - **Tests:** ST-DLG-02 · **Docs:** SECURITY_ARCHITECTURE §5
 
 #### SEC-08.03 Broker disclosure limits
-`P0` · Phase 4 · Complexity M · Module `brokers` · Depends SEC-08.01 · Status Not started
+`P0` · Phase 4 · Complexity M · Module `brokers` · Depends SEC-08.01 · Status Implemented, tested (Phase 4: contact details only with the separate `view_contact_details` grant; no photos, conversations or privacy settings in broker serializers; member cards follow the other member's privacy at the client's relationship level — `test_profile_view_and_contact_need_separate_grants`, `test_search_respects_both_candidates_preferences_privacy_and_blocks`)
 - **What:** Brokers see only what the candidate has disclosed to them.
 - **Implement:**
   - Brokers never receive private conversations or message content.
@@ -1017,7 +1017,7 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-DLG-03 · **Docs:** API_SPECIFICATION §2.9
 
 #### SEC-08.04 Anti-scraping limits for brokers
-`P0` · Phase 4 · Complexity M · Module `brokers`, observability · Depends SEC-07.05 · Status Not started
+`P0` · Phase 4 · Complexity M · Module `brokers`, observability · Depends SEC-07.05 · Status Partial (Phase 4: no export endpoint, paginated search, per-plan daily distinct-profile cap, per-broker action rate limit — `test_daily_profile_view_cap_blocks_scraping`; velocity **alerts** need the monitoring stack and are not built)
 - **What:** Brokers cannot harvest the candidate directory.
 - **Implement:** No export endpoint; pagination caps; daily profile-view limits per plan; velocity alerts.
 - **Accept:** limits are enforced and an alert fires above the threshold.
@@ -1031,21 +1031,21 @@ Design: SECURITY_ARCHITECTURE §5. **Every delegate request must pass five check
 - **Tests:** ST-DLG-04 · **Docs:** API_SPECIFICATION §2.10
 
 #### SEC-08.06 Candidate-visible delegate activity log
-`P1` · Phase 3–4 · Complexity S · Module `core.audit`, `guardians`, `brokers` · Depends SEC-04.07 · Status Implemented for guardians, tested (`guardian_activity` + `/candidate/family/activity/`)
+`P1` · Phase 3–4 · Complexity S · Module `core.audit`, `guardians`, `brokers` · Depends SEC-04.07 · Status Implemented, tested (guardians: `guardian_activity` + `/candidate/family/activity/`; brokers: `broker_activity` + `/candidate/brokers/activity/`, shown on the portal's Brokers page)
 - **What:** Candidates see who did what on their behalf.
 - **Implement:** A list built from audit entries, filtered to the candidate.
 - **Accept:** each delegate action appears in the list.
 - **Tests:** ST-DLG-06 · **Docs:** API_SPECIFICATION
 
 #### SEC-08.07 Candidate-only actions
-`P0` · Phase 3–4 · Complexity S · Module `guardians`, `brokers`, `matchmaking` · Depends SEC-08.01 · Status Implemented for guardians, tested (candidate-only actions have no scope; brokers Phase 4)
+`P0` · Phase 3–4 · Complexity S · Module `guardians`, `brokers`, `matchmaking` · Depends SEC-08.01 · Status Implemented and tested for guardians and brokers (candidate-only actions have no scope; brokers cannot edit identity, change permissions, privacy or credentials, or accept/decline interests — `test_broker_cannot_change_permissions_or_candidate_only_settings`, `test_only_the_recipient_candidate_can_accept_and_connection_follows`)
 - **What:** Some actions can only ever be taken by the candidate.
 - **Implement:** Hard-coded denial for delegates on: accept or revoke a delegation, delete the account, change the mobile number, email or password, accept a mutual connection for chat, and disclose contact details.
 - **Accept:** each action returns 403 for guardians and brokers.
 - **Tests:** ST-DLG-07 · **Docs:** SECURITY §3
 
 #### SEC-08.08 Broker suspension effects
-`P0` · Phase 4 · Complexity S · Module `brokers` · Depends SEC-08.02 · Status Not started
+`P0` · Phase 4 · Complexity S · Module `brokers` · Depends SEC-08.02 · Status Partial (Phase 4: suspension, rejection or deactivation refuses every broker feature on the next request and blocks acceptance of the broker's invitations; deactivation also closes every client link — `test_suspension_blocks_on_next_request_and_reinstatement_restores`, `test_deactivation_closes_client_links_and_pending_invitations`. Sessions are **not** revoked, so a suspended broker can still sign in and see the status page; failed verification waits for D-4)
 - **What:** Suspending or failing a broker cuts off their access.
 - **Implement:** Suspension or failed verification ends all broker and staff access at once and revokes their sessions.
 - **Accept:** a request after suspension is denied.

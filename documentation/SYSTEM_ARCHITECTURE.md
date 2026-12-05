@@ -345,6 +345,14 @@ flowchart LR
 - **Configuration.** Build-time `--dart-define` values (API, public site, portal and broker URLs). Release builds refuse a non-https API URL.
 - **Not yet included.** Push notifications (FCM needs a Firebase project — an external integration requiring approval), store signing and final bundle IDs.
 
+### 14.3 Phase 4 additions (as built, 2026-12-05)
+
+- **Backend apps.** `brokers` (profiles, application status, invitations, client links, permissions, suggestions, profile-view log, activity, reports; `access.authorize` re-reads the link, the grant and the broker's approved status from the database on every request), `subscriptions` (plans, prices, subscriptions, usage limits; Free is the fallback plan) and `payments` (orders, provider events). Broker staff, follow-ups, appointments and notes listed in §3 are **not built** (PROJECT_PLAN B-07, B-08).
+- **Payment boundary.** `payments.providers.PaymentProvider` has two methods: `create_checkout(order)` and `parse_webhook(body, headers)`. `PAYMENT_PROVIDER=""` gives `NotConfiguredProvider`, so checkout returns 503 `payment_provider_not_configured`. `sandbox` is an HMAC-signed simulator for development and tests only; production settings refuse it. A subscription becomes active only in `payments.services` after a verified event whose amount and currency match the server-side order. `payment_events` is unique on `(provider, event_id)`. The real provider is D-6.
+- **Shared web profile module.** `@thudakkam/shared/profile` (`web/shared/components/profile/`) moved out of the portal so the broker dashboard can reuse it: member cards, profile sections, section forms, search filters, status badges, notifications list, paging hooks.
+- **BFF allow-lists.** Broker dashboard: `brokers/`, `reference/`, `notifications/` and the auth routes only. Portal: no `brokers/` routes; candidate broker routes are under `candidate/brokers/`. Admin: broker and plan tools only through `admin/` (MFA required). `web/shared/test/app-configs.test.ts` enforces this.
+- **Admin access areas.** `brokers` (verification officer, support admin, finance admin read), broker decisions (verification officer, support admin), broker reports (support admin), plans (finance admin).
+
 ## 15. Security architecture changes (proposed 2026-12-04, pending approval)
 
 Recorded under rule 13. Full design: [SECURITY_ARCHITECTURE](SECURITY_ARCHITECTURE.md), [CLOUD_INFRASTRUCTURE](CLOUD_INFRASTRUCTURE.md), [DATABASE_SECURITY](DATABASE_SECURITY.md), [PAYMENT_SECURITY](PAYMENT_SECURITY.md), [PRIVACY_AND_DATA_PROTECTION](PRIVACY_AND_DATA_PROTECTION.md). Backlog: [SECURITY_BACKLOG](SECURITY_BACKLOG.md).

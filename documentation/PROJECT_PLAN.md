@@ -212,18 +212,20 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 | G-06 | Mobile (Flutter) guardian and candidate family screens | P1 | ⏳ Not started (APIs ready) |
 
 ### Phase 4 — Broker system
-| ID | Item | P |
-|---|---|---|
-| B-01 | Broker registration, business details, service areas, document verification, admin approval | P0 |
-| B-02 | Broker subscription gate and client limits (entitlements) | P0 |
-| B-03 | Client draft → invitation → OTP → review → consent scopes → complete → submit | P0 |
-| B-04 | Relationship types (exclusive / non-exclusive / referral) and conflict checks | P0 |
-| B-05 | Broker search (visibility-respecting, rate-limited, no export) and compare | P0 |
-| B-06 | Private suggestions → client approval → interest | P0 |
-| B-07 | Follow-ups, appointments/calendar, private notes, activity logs | P1 |
-| B-08 | Staff accounts and staff permissions (Agency) | P1 |
-| B-09 | Public business profile, reports & analytics | P1 |
-| B-10 | Admin broker management and broker-client oversight | P0 |
+| ID | Item | P | Status |
+|---|---|---|---|
+| B-01 | Broker registration, business details, service areas, document verification, admin approval | P0 | ✅ Registration, details, service areas, admin approve/reject/suspend/reinstate/deactivate. ⏳ Document verification **not built** — waits for D-4 |
+| B-02 | Broker subscription gate and client limits (entitlements) | P0 | ✅ Free plan, client/view/suggestion limits, checkout boundary, webhook-only activation. ⏳ Prices (D-2) and real provider (D-6) open |
+| B-03 | Client draft → invitation → OTP → review → consent scopes → complete → submit | P0 | ✅ Invitation of an existing candidate account (sign-in with password + OTP), zero scopes on accept, 6 scopes. ⏳ Broker-created client drafts not built (same question as D-5) |
+| B-04 | Relationship types (exclusive / non-exclusive / referral) and conflict checks | P0 | ⏳ Not built — waits for D-7. One active broker per candidate (P4D-1) |
+| B-05 | Broker search (visibility-respecting, rate-limited, no export) and compare | P0 | ✅ Search as the client within both sides' preferences; daily view cap; no export. Compare not built |
+| B-06 | Private suggestions → client approval → interest | P0 | ✅ |
+| B-07 | Follow-ups, appointments/calendar, private notes, activity logs | P1 | ✅ Activity logs (broker and candidate views). ⏳ Follow-ups, calendar, notes not built |
+| B-08 | Staff accounts and staff permissions (Agency) | P1 | ⏳ Not built (staff accounts are refused by broker routes) |
+| B-09 | Public business profile, reports & analytics | P1 | ⏳ Not built (overview counts only) |
+| B-10 | Admin broker management and broker-client oversight | P0 | ✅ List, detail, decisions with reasons, subscriptions, activity and audit, candidate reports, plan management |
+
+Phase 4 provisional choices P4D-1 … P4D-16: [PHASE_4_REPORT.md](PHASE_4_REPORT.md) §5.
 
 ### Phase 5 — Matching and communication
 | ID | Item | P |

@@ -256,6 +256,28 @@ Consent: accepting an invitation writes a `consent_records` row with scopes `["r
 
 ### 3.6 Broker — `brokers`
 
+> **As built (Phase 4, 2026-12-05, migration `brokers.0001_initial`).** The tables below the line ("Original design") are kept for the parts not built yet: staff (B-08), follow-ups, appointments and notes (B-07), relationship types and exclusivity (B-04, waiting for D-7), public profile (B-09). Provisional values are in [PHASE_4_REPORT.md](PHASE_4_REPORT.md) §5 (P4D).
+
+**broker_profiles** — `user_id` 1:1 (the `broker_owner` account; registration, password and mobile OTP are the existing D-16 flow), `business_name` (optional), `service_areas` jsonb (place names, max 10), `languages` M2M `core.Language`, `office_address`, `about`, `status` (`pending`, `approved`, `rejected`, `suspended`, `deactivated`), `submitted_at`, `decided_at`, `decided_by_id`, `decision_reason` (shown to the broker; never candidate data). Index `(status, submitted_at)` for the review queue. Only `approved` brokers can use any broker feature; the check runs on every request.
+
+**broker_invitations** — `broker_id` FK users, `client_label` (the broker's own name for the client), `channel` (`phone`, `email`), `contact_hash` (HMAC, same key as guardian invitations; the raw contact is **never stored**), `contact_masked`, `token_hash` (SHA-256 of a 256-bit token, rotated on resend), `message`, `status` (`pending`, `accepted`, `declined`, `expired`, `revoked`), `expires_at`, `last_sent_at`, `resend_count`, `responded_at`, `responded_by_id`. Partial unique: one pending invitation per `(broker, contact_hash)`.
+
+**broker_clients** — `candidate_profile_id` FK, `broker_id` FK users, `invitation_id` 1:1 NULL, `client_label`, `status` (`active`, `revoked` = ended by the candidate, `ended` = ended by the broker, `closed` = ended by an admin), `linked_at`, `ended_at`, `ended_by_id`. Partial unique: one active link per `(candidate_profile, broker)`. Index `(broker, status)`.
+
+**broker_permissions** — one row per grant: `client_id` FK, `scope` (§4), `fields` jsonb (sections, `edit_profile` only), `granted_at`, `granted_by_id`, `revoked_at NULL`, `revoked_by_id`. Partial unique: one unrevoked row per `(client, scope)`; the table is the grant history.
+
+**broker_match_suggestions** — `client_id`, `candidate_profile_id`, `suggested_profile_id`, `broker_id`, `note`, `status` (`saved` = private to the broker, `shared`, `approved`, `dismissed`, `removed`, `unavailable`), `shared_at`, `decided_at`, `interest_id` FK NULL. Partial unique: one open (`saved`/`shared`) suggestion per `(client, suggested_profile)`.
+
+**broker_profile_views** — `broker_id`, `profile_id`, `viewed_on` date. Unique `(broker, profile, viewed_on)`; counts distinct profiles per day for the plan's anti-scraping cap (SEC-08.04).
+
+**broker_activity** (immutable) — `candidate_profile_id`, `client_id`, `actor_id`, `action` (`profile.edited`, `match.saved`, `match.shared`, `match.removed`, `interest.submitted`), `target_type`, `target_id`, `details` jsonb (field names or profile codes only). Shown to the candidate and to investigating admins.
+
+**broker_reports** — `reporter_id`, `broker_id`, `client_id` NULL, `reason` (`misrepresentation`, `harassment`, `privacy`, `payment_demand`, `unauthorised_action`, `other`), `details`, `status` (`open`, `reviewing`, `actioned`, `dismissed`), `admin_note`, `resolved_by_id`, `resolved_at`. A candidate can report only a broker who invited or was linked to them.
+
+Consent: accepting an invitation writes a `consent_records` row (`grantee_type=broker`, scopes `["relationship"]`); every grant, change and revocation writes another row. Changes to `candidate_profiles` by a broker are recorded in `profile_changes` with `actor_role = broker`; interests a broker submits have `interest_requests.source = broker_submitted` and the broker as `initiated_by_id` (migrations `candidates.0002`, `matchmaking.0002`).
+
+#### Original design (not built yet)
+
 **brokers** — `owner_user_id` FK unique, `business_name`, `slug` unique, `contact_person`, `business_phone`, `business_email`, `office_address`, `office_location_id` FK, `website`, `social_links` jsonb, `experience_years`, `languages` M2M, `communities_served` M2M (optional), `bio` text, `status` (`draft`, `submitted`, `in_review`, `approved`, `rejected`, `suspended`), `status_reason_*`, `approved_at`, `is_public_profile bool`.
 
 **broker_staff** — `broker_id` FK, `user_id` FK, `role` (`manager`, `matchmaker`, `assistant`), `permissions` jsonb, `status` (`invited`, `active`, `disabled`), `assigned_client_scope` (`all`, `assigned_only`). Unique `(broker_id, user_id)`.
@@ -305,6 +327,22 @@ Consent: accepting an invitation writes a `consent_records` row with scopes `["r
 
 ### 3.9 Billing — `subscriptions`, `payments`
 
+> **As built (Phase 4, 2026-12-05, migrations `subscriptions.0001`, `subscriptions.0002_seed_broker_plans`, `payments.0001`).** A smaller, provider-neutral version of the design below, enough for broker plans. Invoices, refunds, tax and individual plans remain Phase 6.
+>
+> **plans** — `code` unique, `audience` (`broker`, `individual`), `name_en/ml`, `description_en/ml`, `is_free`, `is_active`, `sort_order`, limits `max_clients`, `daily_profile_views`, `monthly_suggestions` (NULL = unlimited). Partial unique: one active free plan per audience.
+>
+> **plan_prices** — `plan_id`, `period_months` (1–36), `amount` (> 0, CHECK), `currency`, `market`, `is_active`. Partial unique: one active price per `(plan, period, currency, market)`. Prices are never edited: a new price deactivates the previous one.
+>
+> **subscriptions** — `user_id`, `plan_id`, `price_id` NULL, `status` (`pending`, `active`, `cancelled`, `expired`, `failed`), `started_at`, `current_period_end`, `cancel_at_period_end`, `ended_at`, `end_reason`. Partial unique: one `active` subscription per user. Expiry is applied when read; with no active paid subscription the free plan applies.
+>
+> **payment_orders** — `user_id`, `subscription_id`, `price_id`, `amount`, `currency`, `status` (`created`, `pending`, `paid`, `failed`, `cancelled`), `provider`, `provider_order_id` unique, `failure_code`, `paid_at`.
+>
+> **payment_events** — `provider`, `event_id`, `event_type`, `order_id` NULL, `body_sha256`, `outcome` (`activated`, `failed`, `amount_mismatch`, `duplicate`, …). Unique `(provider, event_id)` ⇒ idempotent webhooks. The body itself is not stored.
+>
+> Seed (`0002`, reversible): `broker_free` **active** (2 clients, 50 profile views a day, 20 suggestions a month — provisional, P4D-2); `broker_starter` (20 clients), `broker_professional` (100), `broker_agency` (500) **inactive with no prices** until D-2 and D-6 are decided.
+
+#### Original design
+
 **subscription_plans** — `code`, `market` char(2) (ISO country, `IN` at launch), `audience` (`individual`, `broker`), `name_en`, `name_ml`, `description_en/ml`, `price` numeric(12,2), `currency` char(3), `billing_interval` (`month`, `quarter`, `year`), `interval_count`, `trial_days`, `tax_inclusive` bool, `is_active`, `sort_order`, `provider_price_ids` jsonb. Unique `(code, market, billing_interval, interval_count)`. **D-1 (final):** INR / `IN` plans are active at launch; AED / `AE` plans may exist but keep `is_active = false`, and checkout refuses inactive plans, until the UAE launch is enabled (Phase 6).
 Seed (illustrative, admin-editable, final prices = D-2):
 | Code | Market | Price | Notes |
@@ -344,7 +382,7 @@ Seed (illustrative, admin-editable, final prices = D-2):
 
 ## 4. Permission scopes (guardian & broker)
 
-> **Guardian scopes as built (Phase 3).** Accepting an invitation grants **none** of them; the candidate grants each one, per guardian. Broker scopes are designed in Phase 4 and reuse the same delegation check.
+> **Guardian scopes as built (Phase 3).** Accepting an invitation grants **none** of them; the candidate grants each one, per guardian. Broker scopes (Phase 4) are listed after this table and reuse the same delegation check, plus a sixth condition: the broker profile must be approved.
 
 | Scope code | Allows (guardian) | Requires | Notes |
 |---|---|---|---|
@@ -358,6 +396,17 @@ Seed (illustrative, admin-editable, final prices = D-2):
 | `send_interest` | **Prepare** an interest that waits for candidate approval | `search_matches` | P3D-3: nothing is sent until the candidate approves |
 | `view_interest_status` | Status metadata of interests | — | No conversations, no contact details, no accept/decline |
 | `coordinate_family` | Read/write shared family notes | — | |
+
+**Broker scopes as built (Phase 4).** Accepting a broker invitation also grants none; the default is least privilege.
+
+| Scope code | Allows (broker) | Requires | Notes |
+|---|---|---|---|
+| `view_profile` | Read the profile (no photos) | — | Never credentials, privacy settings or conversations |
+| `edit_profile` | Edit the sections listed in `fields` | `view_profile` | Identity sections are candidate-only (`candidate_only`) |
+| `view_contact_details` | See the candidate's mobile number and email | `view_profile` | Separate grant from viewing the profile |
+| `suggest_matches` | Search as the candidate (both sides' preferences and privacy), save and share suggestions | — | Searches count towards the plan's daily view cap |
+| `send_interest` | Submit an interest on the candidate's behalf, marked `broker_submitted` | `suggest_matches` | The recipient still accepts or declines; chat needs mutual acceptance |
+| `view_interest_status` | Status metadata of the candidate's interests | — | No conversations, contact details or accept/decline |
 
 Candidate-only (no scope exists, so no grant can enable them): accept/decline interests, privacy settings, consent decisions, credentials and sign-in settings, verification, account deletion, contact sharing, private conversations, identity documents.
 

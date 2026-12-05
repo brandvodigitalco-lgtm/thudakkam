@@ -6,13 +6,14 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 ## 1. Summary
 
-| Suite | Command (from) | Tests at end of Phase 3 |
+| Suite | Command (from) | Tests at end of Phase 4 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 541 |
-| Web shared package (Vitest) | `npm run test` (`web/`) | 29 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 703 |
+| Web shared package (Vitest) | `npm run test` (`web/`) | 32 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
 | Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 28 checks |
+| Broker ⇄ candidate end-to-end (Playwright) | `node tests/e2e/broker_flow.js` (repository root) | 29 checks |
 
 Static checks, also in CI:
 
@@ -51,6 +52,8 @@ python -m pytest
 | `test_core_api.py` | Health checks, envelope format and security headers, request IDs, localised errors and OTP SMS (EN/ML), reference data, CMS fallback, trusted proxy hops for client IPs |
 | `test_immutability.py` | Audit and consent records cannot be updated or deleted |
 | `test_notifications.py` | Notification records, email on commit, email preferences, OTP templates in both languages, console SMS provider refused in staging/production |
+| `test_brokers.py` (Phase 4) | Broker registration and sign-in, application and admin decisions (approve, reject with reason, suspend, reinstate, deactivate), invitations (phone/email, expiry, decline, withdraw, resend, daily limit, delivery failure saved and resendable), zero scopes on acceptance, scope dependencies, section-limited editing, separate contact grant, revocation on the next request, candidate ends the link, client list, discovery within both candidates' preferences, suggestions (save, share, approve, dismiss, remove), broker-submitted interests only with `send_interest`, only the recipient accepts, interest status needs its own grant, reports, admin activity view, EN/ML errors |
+| `test_broker_security.py` (Phase 4) | Free plan and usage, client capacity (active clients + pending invitations), daily view cap, monthly suggestion cap, checkout refused with no provider, checkout only for active priced plans, activation only from a verified amount-matched idempotent webhook, failed/expired/cancelled payments fall back to Free, renewal, cross-broker isolation (404), non-brokers refused, admin tools need MFA and role, finance admin manages plans without hard-coded prices |
 | `test_management_commands.py` | `seed_reference_data`, `seed_dev_data` (passwords from `--password` / `DEV_SEED_PASSWORD` / random; refuses outside development/test), `create_super_admin` (password from prompt or named env var, policy checked, duplicates refused) |
 
 Fixtures live in `tests/backend/conftest.py`; they build users with synthetic phone numbers and read OTP codes from the console SMS provider rather than the database.
@@ -65,6 +68,7 @@ Tests are in `web/shared/test/`:
 
 | File | What it covers |
 |---|---|
+| `app-configs.test.ts` | Per-app proxy allow-lists: the broker app cannot reach candidate, guardian or admin routes; the portal cannot reach broker routes; the admin app reaches broker tools only through `admin/` with MFA |
 | `bff.test.ts` | BFF auth handler and proxy: tokens only in HttpOnly cookies, CSRF double-submit and Origin check, allowed account types, workspace refusal, MFA only in the admin app, proxy allow-list and traversal rejection, refresh once on 401 |
 | `config.test.ts` | JWT expiry handling and refresh timing, Indian phone normalisation, locale path switching |
 | `components.test.tsx` | Design-system components: label/hint/error wiring, busy buttons, OTP input |
@@ -113,6 +117,16 @@ Prerequisites are those of §5, plus `seed_dev_data` run after the Phase 3 migra
 
 ```bash
 DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/family_flow.js
+```
+
+## 5b. Broker ⇄ candidate end-to-end test (Phase 4)
+
+`tests/e2e/broker_flow.js` uses the broker dashboard (port 3002), the portal (3001) and the admin dashboard (3003): the synthetic broker invites the synthetic candidate by phone → the candidate accepts with zero permissions → the broker's client tabs are locked → the candidate grants `view_profile`, `suggest_matches` and `view_interest_status` → the broker views the profile with no edit controls → discovery shows no interest button (no `send_interest`) → the broker saves and shares a suggestion → the candidate approves it, which sends the interest from the candidate → the activity log records it → the broker sees the interest status only → the plan page shows usage on Free with no paid prices → Malayalam → no horizontal scroll at 390 px → the candidate removes the broker → the broker's next request is refused → the admin opens the broker detail and the plans page (skipped, and reported as SKIP, if `E2E_OUT/admin-secret.txt` from the smoke test is missing).
+
+Prerequisites are those of §5a, plus `seed_dev_data` run after the Phase 4 migrations (it creates an approved synthetic broker for `+91 90000 00004`). The script tidies up its own earlier runs.
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/broker_flow.js
 ```
 
 ## 6. Writing new tests

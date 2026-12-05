@@ -70,7 +70,7 @@ Each web app exposes a small same-origin API under `/api/` that the browser call
 | `POST /api/backend/<upload path>` (multipart) | Phase 3: photo uploads are passed through unchanged **only** on paths in the app's `uploadPaths` (portal: `candidate/photos/`, `guardians/candidates/{id}/photos/`). Bodies over 10 MB are refused with `413` before the backend is contacted. CSRF rules apply. |
 | `GET /api/backend/photos/{id}` (binary) | Phase 3: streams an image after the backend's per-request authorisation check; responses carry `Cache-Control: private` and `X-Content-Type-Options: nosniff`. Unauthorised photos return `404`. |
 
-Rules enforced by the BFF on every state-changing request: a double-submit CSRF token (cookie `…-csrf` must equal header `x-csrf-token`, compared in constant time) and an `Origin` that matches the app's host. Each app accepts only its own workspaces (portal: candidate and guardian; broker dashboard: broker roles; admin dashboard: privileged roles with MFA). A user without a matching workspace has their new session revoked and sees an explanation. In production cookies use the `__Host-` prefix. The backend still applies every permission check; the BFF is an extra layer, not the authority.
+Rules enforced by the BFF on every state-changing request: a double-submit CSRF token (cookie `…-csrf` must equal header `x-csrf-token`, compared in constant time) and an `Origin` that matches the app's host. Each app accepts only its own workspaces (portal: candidate and guardian; broker dashboard: broker owners; admin dashboard: privileged roles with MFA). Phase 4 allow-lists: broker dashboard `brokers/`, `reference/`, `notifications/` and its auth routes; the portal reaches broker features only through `candidate/brokers/`; the admin app only through `admin/` (tested in `web/shared/test/app-configs.test.ts`). A user without a matching workspace has their new session revoked and sees an explanation. In production cookies use the `__Host-` prefix. The backend still applies every permission check; the BFF is an extra layer, not the authority.
 
 The BFF forwards the browser's `User-Agent` (for device names), `Accept-Language`, `X-Request-ID` and `X-Forwarded-For`. The backend trusts `X-Forwarded-For` only for `NUM_PROXIES` hops.
 
@@ -215,6 +215,51 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | GET/POST | `notes/` | Family notes |
 
 **Minimum Phase 2 routes used by Phase 3 (as built, `/api/v1/`)** — they replace the planned paths in §2.3, §2.5 and §2.6 for now: `candidate/profile/` (GET/PATCH with `version`), `candidate/profile/submit/`, `candidate/profile/history/`, `candidate/preferences/`, `candidate/privacy/` (candidate only, consent-recorded), `candidate/photos/` (+ `{id}/`, `{id}/primary/`), `photos/{id}/` (authorised file), `candidate/search/`, `candidate/profiles/{id}/`, `candidate/interests/` `?box=received|sent|awaiting|all` (+ `{id}/accept|decline|withdraw|approve|discard/` — accept/decline recipient only), `candidate/connections/` (`chat_available: false` until Phase 5), `candidate/shortlist/`, `candidate/blocks/`, `notifications/` (+ `{id}/read/`, `read-all/`), `admin/profiles/…` and `admin/photos/…` (moderator + MFA).
+
+### 2.7a Brokers, plans and payments ✅ (Phase 4, as built)
+
+> Supersedes §2.8–§2.10 and the broker/plan rows of §2.12 and §2.15 for what exists today. The rest of those sections (staff, public profile, follow-ups, calendar, compare, introductions, invoices, refunds) is not built yet. All broker routes need the `broker_owner` role; every route except `me`, `me/submit`, `subscription`, `subscription/cancel` and `notifications` also needs an **approved** broker profile (`403 broker_not_approved`, re-checked on every request). Client routes add the five-condition delegation check and the scope shown (`404` for a link that is not the broker's own; `403 delegation_inactive` / `permission_missing` / `action_out_of_scope` / `candidate_only`).
+
+| Method | Path (`/api/v1/…`) | Auth / scope | Purpose |
+|---|---|---|---|
+| GET · PATCH | `brokers/me/` | broker | Broker profile and business details (business name optional, service areas ≤10, languages, office address, about) |
+| POST | `brokers/me/submit/` | broker (pending/rejected) | Submit for admin review (`application_incomplete` lists what is missing) |
+| GET | `brokers/overview/` | approved | Active clients, pending invitations, suggestions awaiting a decision, interests needing attention and active matches (only for clients who granted `view_interest_status`), plan and usage |
+| GET | `brokers/subscription/` | broker | Plan, subscription status, renewal date, usage vs limits, pending checkout, active plans with active prices |
+| POST | `brokers/subscription/checkout/` | approved | Body `{price_id}`. Creates a pending order and subscription; returns provider checkout data. **Never activates** a plan. `503 payment_provider_not_configured` until D-6 |
+| GET | `brokers/subscription/orders/{id}/` | order owner | Read-only order status for a return page |
+| POST · DELETE | `brokers/subscription/cancel/` | broker | Cancel at period end · undo |
+| GET · POST | `brokers/invitations/` | approved | List (`?status=`) · invite by phone or email (plan capacity = active clients + pending invitations; daily limit; duplicate and self checks). If the message cannot be sent the invitation is still saved and the message says so |
+| POST | `brokers/invitations/{id}/resend/` · `…/revoke/` | approved | Resend (contact re-entered; cooldown and max resends) · withdraw |
+| GET | `brokers/clients/` | approved | Own clients only (`?q=`, `?status=` default `active`, paginated); no export |
+| GET | `brokers/clients/{id}/` | linked | Client summary, active grants, own recent actions; contact only with `view_contact_details` |
+| POST | `brokers/clients/{id}/end/` | linked | Broker ends the link |
+| GET · PATCH | `brokers/clients/{id}/profile/` | `view_profile` · `edit_profile` (sections) | Profile (no photos) with `editable_sections`; edits use the optimistic `version` |
+| GET | `brokers/clients/{id}/search/` | `suggest_matches` + plan | Search as the client (Phase 2 mutual eligibility); counts towards the daily view cap |
+| GET | `brokers/clients/{id}/profiles/{pid}/` | `suggest_matches` + plan | One eligible member card |
+| GET · POST | `brokers/clients/{id}/suggestions/` | `suggest_matches` | List · save (private; monthly limit) |
+| POST | `brokers/clients/{id}/suggestions/{sid}/share/` · `…/remove/` | `suggest_matches` | Share with the client · remove |
+| GET · POST | `brokers/clients/{id}/interests/` | `view_interest_status` · `send_interest` | Status metadata only · submit an interest on the client's behalf (`source=broker_submitted`) |
+| GET | `brokers/notifications/` | broker | Broker notifications |
+| GET | `candidate/brokers/invitations/` | candidate | Pending invitations from approved brokers matching a verified contact |
+| POST | `candidate/brokers/invitations/resolve/` | candidate | Body `{token}`; uniform `404` for every failure |
+| POST | `candidate/brokers/invitations/{id}/accept/` · `…/decline/` | candidate | Accept (zero scopes; one active broker per candidate by default) · decline |
+| GET | `candidate/brokers/` | candidate | Linked brokers (all statuses) with active grants |
+| PUT | `candidate/brokers/{client_id}/permissions/` | candidate | Body `{grants:[{scope, fields}]}`; dependencies enforced |
+| DELETE | `candidate/brokers/{client_id}/permissions/{scope}/` | candidate | Revoke one scope (dependants cascade) |
+| POST | `candidate/brokers/{client_id}/revoke/` | candidate | End the link immediately |
+| GET | `candidate/brokers/activity/` | candidate | Everything brokers did for the candidate |
+| GET | `candidate/brokers/suggestions/` | candidate | Shared suggestions |
+| POST | `candidate/brokers/suggestions/{id}/approve/` · `…/dismiss/` | candidate | Approve (the candidate sends the interest) · dismiss |
+| POST | `candidate/brokers/report/{broker_user_id}/` | candidate | Report a broker who invited or was linked to them (5 a day) |
+| POST | `payments/webhooks/{provider}/` | provider signature | Only path that activates a paid plan: verified signature, matching amount and currency, idempotent by `(provider, event_id)` |
+| GET | `admin/brokers/` | verification_officer, support_admin, finance_admin + MFA | Queue/list (`?status=`, `?submitted=1`, `?search=`) |
+| GET | `admin/brokers/{id}/` | same | Detail: business details, plan, subscriptions, usage, client counts by status, open reports (audited) |
+| POST | `admin/brokers/{id}/decision/` | verification_officer, support_admin + MFA | `approve` · `reject` · `suspend` · `reinstate` · `deactivate` (reason required except approve/reinstate; deactivate closes every link and invitation) |
+| GET | `admin/brokers/{id}/activity/` | same | Broker actions (profile codes only) or `?kind=audit` (audited) |
+| GET · POST | `admin/brokers/reports/` · `admin/brokers/reports/{id}/` | support_admin + MFA | Broker reports · set status and internal note |
+| GET · POST · PATCH | `admin/plans/` · `admin/plans/{id}/` | finance_admin + MFA | Plans and limits; a paid plan cannot be active without an active price (`price_required`) |
+| POST | `admin/plans/{id}/prices/` · `…/prices/{price_id}/deactivate/` | finance_admin + MFA | Add a price (replaces the same period/market) · deactivate (a paid plan left without prices is deactivated) |
 
 ### 2.8 Brokers — `brokers`
 | Method | Path | Auth | Purpose |
