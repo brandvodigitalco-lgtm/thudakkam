@@ -115,6 +115,9 @@ SEC-08.01/02/07 are implemented **for guardians only**; the broker side is Phase
 | Phase 3 browser E2E (`tests/e2e/family_flow.js`) | **28/28 checks** — invitation → zero-scope acceptance → locked tabs → scope grant with dependencies → section edit → identity suggestion (direct edit refused with `suggestion_only`) → candidate accepts → history → discovery → shared shortlist → match suggestion → prepared interest → candidate approves → guardian sees status only → Malayalam → no horizontal scroll at 390 px → revocation blocks the next request. Safe to re-run |
 | Phase 1 browser smoke (`tests/e2e/web_smoke.js`) | **23/23 checks** after the account-page change |
 | Flutter | Not changed in Phase 3 |
+| Dependency audit (`pip-audit -r backend/requirements/prod.txt`) | No known vulnerabilities (Pillow 13.0.0) |
+
+**CI fix (2026-12-05).** CI failed on commits 4c6e090, 43027ba and d165ddb in two jobs: the backend job and the Docker Compose stack job. Both failed with `ModuleNotFoundError: No module named 'PIL'`. Photo handling (`candidates/photos.py`) uses Pillow, but Pillow was never declared in `backend/requirements/base.txt`. It worked locally only because the developer environment already had Pillow installed. Pillow 13.0.0 is now declared. Version 11.3.0 was rejected because pip-audit reports CVEs against it that are fixed in 13.0.0. The backend suite was re-run in a fresh environment built only from `requirements/dev.txt`: 541 passed. A prebuilt Pillow wheel exists for the Docker image's Python 3.12, so the image needs no extra system packages.
 
 ## 8. Not implemented / known limitations
 
