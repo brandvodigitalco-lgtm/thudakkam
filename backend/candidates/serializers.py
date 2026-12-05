@@ -248,6 +248,36 @@ def photo_data(photo: ProfilePhoto, *, include_moderation: bool = True) -> dict:
 LEVELS = {"members": 0, "after_interest": 1, "after_mutual": 2, "only_me": 99}
 
 
+CARD_RELATIONS = (
+    "privacy",
+    "current_country",
+    "mother_tongue",
+    "religion",
+    "community",
+    "sub_community",
+    "nakshatra",
+    "rashi",
+)
+
+
+def preload_member_cards(profiles) -> None:
+    """Load what `member_card` reads for many profiles in a fixed number of queries: the related
+    reference rows (skipped when already loaded) and each profile's approved primary photo."""
+    from django.db.models import prefetch_related_objects
+
+    profiles = [p for p in profiles if p is not None]
+    if not profiles:
+        return
+    prefetch_related_objects(profiles, *CARD_RELATIONS)
+    photos = dict(
+        ProfilePhoto.objects.filter(
+            profile_id__in={p.pk for p in profiles}, moderation_status="approved", is_primary=True
+        ).values_list("profile_id", "pk")
+    )
+    for p in profiles:
+        p._primary_photo_id = photos.get(p.pk)
+
+
 def member_card(target: CandidateProfile, *, level: str, extras: dict | None = None) -> dict:
     """What another member (or a guardian searching for them) may see about `target`.
     Never includes full name, phone, email, exact date of birth or internal state."""
@@ -290,8 +320,15 @@ def member_card(target: CandidateProfile, *, level: str, extras: dict | None = N
             about_family=target.about_family,
         )
     if allowed("photo_visibility"):
-        primary = target.photos.filter(moderation_status="approved", is_primary=True).first()
-        card["primary_photo_id"] = str(primary.pk) if primary else None
+        if hasattr(target, "_primary_photo_id"):  # set by preload_member_cards
+            primary_id = target._primary_photo_id
+        else:
+            primary_id = (
+                target.photos.filter(moderation_status="approved", is_primary=True)
+                .values_list("pk", flat=True)
+                .first()
+            )
+        card["primary_photo_id"] = str(primary_id) if primary_id else None
     if extras:
         card.update(extras)
     return card

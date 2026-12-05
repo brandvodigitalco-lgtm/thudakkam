@@ -3,7 +3,17 @@
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import ALLOWED_HOSTS, DEBUG, SECRET_KEY, SMS_PROVIDER, env, env_bool
+from .base import (
+    ALLOWED_HOSTS,
+    DEBUG,
+    EMAIL_BACKEND,
+    FIELD_ENCRYPTION_KEY,
+    OTP_HMAC_KEY,
+    SECRET_KEY,
+    SMS_PROVIDER,
+    env,
+    env_bool,
+)
 
 if DEBUG:
     raise ImproperlyConfigured("DJANGO_DEBUG must be false outside development")
@@ -13,8 +23,30 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must list explicit hosts")
 if SMS_PROVIDER == "console":
     raise ImproperlyConfigured("The console SMS provider is for development only")
+# Phase 8: these backends print or keep mail (and so OTP codes) in the process or on local disk.
+if (
+    not EMAIL_BACKEND
+    or EMAIL_BACKEND.rsplit(".", 2)[0] == "django.core.mail.backends"
+    and (EMAIL_BACKEND.rsplit(".", 2)[1] in {"console", "locmem", "filebased", "dummy"})
+):
+    raise ImproperlyConfigured("EMAIL_BACKEND must deliver real email outside development")
+if len(OTP_HMAC_KEY) < 32 or OTP_HMAC_KEY.startswith(("change-me", "test-", "dev-")):
+    raise ImproperlyConfigured("OTP_HMAC_KEY is missing or weak")
+try:
+    from cryptography.fernet import Fernet
+
+    Fernet(FIELD_ENCRYPTION_KEY)
+except Exception as exc:  # noqa: BLE001
+    raise ImproperlyConfigured("FIELD_ENCRYPTION_KEY must be a valid Fernet key") from exc
 if env("PAYMENT_PROVIDER", "") == "sandbox" or env_bool("PAYMENTS_ALLOW_SANDBOX", False):
     raise ImproperlyConfigured("The sandbox payment provider is for development and tests only")
+
+# Real SMS adapters available in notifications/providers.py. None exists yet: the provider is an
+# owner decision (PHASE_8_REPORT, OD-1), so production and staging refuse to start until one is
+# implemented and listed here. Kept last so every other check above is reported first.
+PRODUCTION_SMS_PROVIDERS: frozenset[str] = frozenset()
+if SMS_PROVIDER not in PRODUCTION_SMS_PROVIDERS:
+    raise ImproperlyConfigured(f"No SMS adapter is implemented for SMS_PROVIDER={SMS_PROVIDER!r}")
 
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

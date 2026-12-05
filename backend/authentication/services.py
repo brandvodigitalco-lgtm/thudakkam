@@ -5,6 +5,7 @@ the password (with the mobile number or email as identifier) and then a mobile O
 registered number. Neither factor alone signs anyone in. Privileged roles add authenticator MFA.
 Password recovery needs a code sent by SMS AND a code sent by email."""
 
+import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -33,6 +34,8 @@ from core import platform_settings as ps
 from core.audit import audit
 from core.exceptions import AppError, Conflict, Forbidden
 from core.request_meta import client_ip
+
+logger = logging.getLogger(__name__)
 
 VERIFICATION_SALT = "thudakkam.auth.verification"
 LOGIN_CHALLENGE_SALT = "thudakkam.auth.login"
@@ -320,10 +323,18 @@ def request_password_reset(*, identifier: str, request=None) -> dict:
         return {}
     purpose = OTPVerification.Purpose.PASSWORD_RESET
     ip = client_ip(request)
-    _sms, sms_code = otp.issue_otp(user.phone, purpose, user=user, ip=ip)
-    _email, email_code = otp.issue_otp(
-        user.email.lower(), purpose, channel=OTPVerification.Channel.EMAIL, user=user, ip=ip
-    )
+    try:
+        _sms, sms_code = otp.issue_otp(user.phone, purpose, user=user, ip=ip)
+        _email, email_code = otp.issue_otp(
+            user.email.lower(), purpose, channel=OTPVerification.Channel.EMAIL, user=user, ip=ip
+        )
+    except AppError as exc:
+        # Phase 8: a resend cooldown, a send limit or a provider outage used to answer 429/503
+        # for real accounts only, which told a caller that the account exists. The answer is now
+        # the same as for an unknown identifier; per-IP throttling still applies to everyone.
+        logger.warning("password reset code not sent reason=%s", exc.error_code)
+        audit("auth.password_reset_not_sent", target=user, reason_code=exc.error_code, request=request)
+        return {}
     audit("auth.password_reset_requested", actor=None, target=user, request=request)
     return {"sms": sms_code, "email": email_code}
 

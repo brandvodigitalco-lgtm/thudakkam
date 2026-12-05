@@ -167,8 +167,9 @@ def match_suggestion_data(s: GuardianMatchSuggestion) -> dict:
     }
 
 
-def interest_data(i: InterestRequest, me) -> dict:
-    """`me` is the candidate profile from whose point of view the interest is shown."""
+def interest_data(i: InterestRequest, me, relations=None) -> dict:
+    """`me` is the candidate profile from whose point of view the interest is shown. A list
+    passes `relations` (matchmaking.services.Relations) so the level costs no extra query."""
     outgoing = i.from_profile_id == me.pk
     other = i.to_profile if outgoing else i.from_profile
     owner_id = me.owner_user_id
@@ -178,7 +179,9 @@ def interest_data(i: InterestRequest, me) -> dict:
         "status": i.status,
         "source": i.source,
         "prepared_by_family": outgoing and i.initiated_by_id != owner_id,
-        "profile": member_card(other, level=relationship_level(me, other)),
+        "profile": member_card(
+            other, level=relations.level(other) if relations else relationship_level(me, other)
+        ),
         "sent_at": iso(i.sent_at),
         "responded_at": iso(i.responded_at),
         "expires_at": iso(i.expires_at),

@@ -34,8 +34,11 @@ class StandardPagination(PageNumberPagination):
         }
 
 
-def paginate(request, view, items, to_dict):
-    """Paginate a queryset or list and render each item with `to_dict` (envelope response)."""
+def paginate(request, view, items, to_dict=None, *, render_page=None):
+    """Paginate a queryset or list (envelope response). Each item is rendered with `to_dict`, or
+    the whole page at once with `render_page(items) -> list[dict]`, which lets a list load what
+    its rows need in a fixed number of queries instead of a few queries per row (Phase 8)."""
     paginator = StandardPagination()
-    page = paginator.paginate_queryset(items, request, view=view)
-    return paginator.get_paginated_response([to_dict(item) for item in page])
+    page = list(paginator.paginate_queryset(items, request, view=view) or [])
+    data = render_page(page) if render_page is not None else [to_dict(item) for item in page]
+    return paginator.get_paginated_response(data)

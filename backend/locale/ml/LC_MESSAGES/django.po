@@ -2461,3 +2461,7 @@ msgstr "ഈ കേസിന്റെ രേഖകൾ ഇനി ലഭ്യമ�
 #: verification/services.py:257
 msgid "This case changed while you were reviewing it. Reload it."
 msgstr "നിങ്ങൾ പരിശോധിക്കുന്നതിനിടെ ഈ കേസ് മാറി. വീണ്ടും ലോഡ് ചെയ്യുക."
+
+#: authentication/otp.py:122
+msgid "We could not send the verification code right now. Please try again in a few minutes."
+msgstr "ഇപ്പോൾ വെരിഫിക്കേഷൻ കോഡ് അയയ്ക്കാൻ കഴിഞ്ഞില്ല. കുറച്ച് മിനിറ്റുകൾക്ക് ശേഷം വീണ്ടും ശ്രമിക്കുക."

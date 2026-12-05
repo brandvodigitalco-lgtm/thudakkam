@@ -15,16 +15,18 @@ from core.responses import ok
 from notifications import categories as cat
 from notifications.models import Notification
 from notifications.services import preferences_for, update_preferences
-from notifications.templates_registry import render
+from notifications.templates_registry import load_overrides, render
 
 
-def notification_data(n: Notification, language: str) -> dict:
+def notification_data(n: Notification, language: str, overrides=None) -> dict:
+    if overrides is None:
+        overrides = load_overrides([n.title_key, n.body_key])
     return {
         "id": str(n.pk),
         "type": n.type,
         "category": n.category,
-        "title": render(n.title_key, language, n.params),
-        "body": render(n.body_key, language, n.params),
+        "title": render(n.title_key, language, n.params, overrides),
+        "body": render(n.body_key, language, n.params, overrides),
         "data": n.data,
         "read_at": n.read_at.isoformat() if n.read_at else None,
         "created_at": n.created_at.isoformat(),
@@ -57,7 +59,12 @@ class NotificationListView(APIView):
         if category in cat.CATEGORIES:
             qs = qs.filter(category=category)
         lang = request.user.preferred_language
-        response = paginate(request, self, qs, lambda n: notification_data(n, lang))
+
+        def render_page(page):
+            overrides = load_overrides([k for n in page for k in (n.title_key, n.body_key)])
+            return [notification_data(n, lang, overrides) for n in page]
+
+        response = paginate(request, self, qs, render_page=render_page)
         response.data["meta"]["unread"] = (
             inbox(request.user, self.type_prefix).filter(read_at__isnull=True).count()
         )

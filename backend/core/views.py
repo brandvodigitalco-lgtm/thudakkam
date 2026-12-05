@@ -5,6 +5,7 @@ from django.db import connection
 from django.http import JsonResponse
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_safe
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -15,10 +16,12 @@ from core.exceptions import AppError
 from core.responses import ok
 
 
+@require_safe
 def healthz(_request):
     return JsonResponse({"status": "ok"})
 
 
+@require_safe
 def readyz(_request):
     checks = {}
     try:

@@ -11,12 +11,15 @@ Profile B is eligible for viewer A iff hard(A.preferences) ⊨ B **and** hard(B.
   otherwise.
 * Admin ranking settings never change this result.
 
-The database pre-filter narrows candidates cheaply; the exact rule is `satisfies()` below.
+The database pre-filter (`_mutual_prefilter`) applies every hard filter it can express in SQL in
+both directions, so a search no longer loads every approved profile into memory (Phase 8); it
+only ever narrows. The exact rule is still `satisfies()` below, applied to every row returned.
 Any guardian searching on a candidate's behalf goes through this same function with the
 candidate as viewer, so a guardian can never widen what the candidate could see.
 """
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from candidates.models import CandidateProfile, PartnerPreferences
@@ -158,6 +161,66 @@ def _base_queryset(viewer: CandidateProfile, prefs: PartnerPreferences):
     )
 
 
+def _years_ago(years: int, today):
+    try:
+        return today.replace(year=today.year - years)
+    except ValueError:  # 29 February
+        return today.replace(year=today.year - years, day=28)
+
+
+def _viewer_filters_q(prefs: PartnerPreferences) -> Q:
+    """The viewer's own hard filters (see `satisfies`) as SQL on the subject profile."""
+    today = timezone.localdate()
+    q = Q()
+    if prefs.age_min:
+        q &= Q(date_of_birth__lte=_years_ago(prefs.age_min, today))
+    if prefs.age_max:
+        q &= Q(date_of_birth__gt=_years_ago(prefs.age_max + 1, today))
+    if prefs.marital_statuses:
+        q &= Q(marital_status__in=prefs.marital_statuses)
+    countries = _ids(prefs, "countries")
+    if countries:
+        q &= Q(current_country_id__in=countries)
+    must = set(prefs.must_have or [])
+    include = {**INCLUDE_UNSPECIFIED_DEFAULTS, **(prefs.include_unspecified or {})}
+    if "height" in must and (prefs.height_min_cm or prefs.height_max_cm):
+        rng = Q()
+        if prefs.height_min_cm:
+            rng &= Q(height_cm__gte=prefs.height_min_cm)
+        if prefs.height_max_cm:
+            rng &= Q(height_cm__lte=prefs.height_max_cm)
+        q &= (rng | Q(height_cm__isnull=True)) if include["height"] else rng
+    for key, attr in CULTURAL:
+        wanted = _ids(prefs, key) if key in must else set()
+        if wanted:
+            hit = Q(**{f"{attr}__in": wanted})
+            q &= (hit | Q(**{f"{attr}__isnull": True})) if include[key] else hit
+    return q
+
+
+def _their_filters_q(viewer: CandidateProfile) -> Q:
+    """The other member's age, marital-status and country filters checked against the viewer, as
+    SQL. Their height and cultural filters stay with `satisfies` (they depend on `must_have`)."""
+    age = age_on(viewer.date_of_birth)
+    if age is None:
+        q = Q(preferences__age_min__isnull=True, preferences__age_max__isnull=True)
+    else:
+        q = (Q(preferences__age_min__isnull=True) | Q(preferences__age_min__lte=age)) & (
+            Q(preferences__age_max__isnull=True) | Q(preferences__age_max__gte=age)
+        )
+    q &= Q(preferences__marital_statuses=[]) | Q(
+        preferences__marital_statuses__contains=[viewer.marital_status]
+    )
+    through = PartnerPreferences.countries.through
+    any_country = through.objects.filter(partnerpreferences_id=OuterRef("preferences__pk"))
+    q &= ~Exists(any_country) | Exists(any_country.filter(country_id=viewer.current_country_id))
+    return q
+
+
+def _mutual_prefilter(viewer: CandidateProfile, prefs: PartnerPreferences) -> Q:
+    return _viewer_filters_q(prefs) & _their_filters_q(viewer)
+
+
 def _hidden_owner_ids():
     from moderation.services import hidden_owner_ids
 
@@ -166,7 +229,7 @@ def _hidden_owner_ids():
 
 def eligible_profiles_for(viewer: CandidateProfile, extra: Q | None = None) -> list[CandidateProfile]:
     prefs = ensure_can_discover(viewer)
-    qs = _base_queryset(viewer, prefs)
+    qs = _base_queryset(viewer, prefs).filter(_mutual_prefilter(viewer, prefs))
     if extra is not None:
         qs = qs.filter(extra)
     qs = _prefetched(qs).order_by("-approved_at", "pk")

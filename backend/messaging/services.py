@@ -37,7 +37,7 @@ from messaging.models import Conversation, ConversationParticipant, Message
 UNAVAILABLE = _("This conversation is no longer available.")
 PAGE_SIZE = 30
 # C0 control characters other than tab and newline, plus DEL and bidi overrides that can disguise text.
-_FORBIDDEN = re.compile(r"[\x00-\x08\x0b-\x1f\x7f‪-‮⁦-⁩]")
+_FORBIDDEN = re.compile("[\\x00-\\x08\\x0b-\\x1f\\x7f\\u202a-\\u202e\\u2066-\\u2069]")
 
 
 # ------------------------------------------------------------------ conversations
@@ -85,16 +85,26 @@ def _blocked(a_id, b_id) -> bool:
     ).exists()
 
 
-def eligible(conv: Conversation, profile: CandidateProfile) -> bool:
+def eligible(conv: Conversation, profile: CandidateProfile, *, blocked: set | None = None) -> bool:
+    """`blocked` (matchmaking.eligibility.blocked_ids of `profile`) is passed by lists that check
+    many conversations: the other member then comes from the connection already loaded with its
+    owner, and the block check costs no query. The rules are the same either way."""
     if conv.status != Conversation.Status.ACTIVE:
         return False
     connection = conv.connection
     if connection.status != MatchConnection.Status.ACTIVE:
         return False
-    other = CandidateProfile.objects.select_related("owner_user").filter(pk=_other_id(conv, profile)).first()
+    if blocked is None:
+        other = (
+            CandidateProfile.objects.select_related("owner_user").filter(pk=_other_id(conv, profile)).first()
+        )
+    else:
+        other = connection.profile_b if connection.profile_a_id == profile.pk else connection.profile_a
     for p in (profile, other):
         if p is None or p.owner_user is None or p.owner_user.status != "active":
             return False
+    if blocked is not None:
+        return other.pk not in blocked
     return not _blocked(profile.pk, other.pk)
 
 
@@ -130,8 +140,13 @@ def conversations_for(profile: CandidateProfile) -> list[Conversation]:
     entirely, so the list never reveals another member's status."""
     features.require("messaging")
     _ensure_conversations(profile)
+    from matchmaking.eligibility import blocked_ids
+
+    blocked = blocked_ids(profile)
     convs = (
-        Conversation.objects.select_related("connection")
+        Conversation.objects.select_related(
+            "connection__profile_a__owner_user", "connection__profile_b__owner_user"
+        )
         .filter(
             participants__profile=profile,
             status=Conversation.Status.ACTIVE,
@@ -139,11 +154,43 @@ def conversations_for(profile: CandidateProfile) -> list[Conversation]:
         )
         .order_by("-last_message_at", "-created_at")
     )
-    return [c for c in convs if eligible(c, profile)]
+    return [c for c in convs if eligible(c, profile, blocked=blocked)]
 
 
 def other_profile(conv: Conversation, profile: CandidateProfile) -> CandidateProfile:
-    return CandidateProfile.objects.get(pk=_other_id(conv, profile))
+    c = conv.connection
+    other = c.profile_b if c.profile_a_id == profile.pk else c.profile_a  # cached when preloaded
+    return other
+
+
+def list_summaries(convs: list[Conversation], profile: CandidateProfile) -> dict:
+    """Last message and unread count for many conversations in two queries:
+    {conversation_id: (last_message | None, unread)}. Same rules as `unread_count`."""
+    from django.db.models import Count, F
+
+    ids = [c.pk for c in convs]
+    if not ids:
+        return {}
+    last = {
+        m.conversation_id: m
+        for m in Message.objects.filter(conversation_id__in=ids)
+        .order_by("conversation_id", "-created_at")
+        .distinct("conversation_id")
+    }
+    unread = dict(
+        ConversationParticipant.objects.filter(conversation_id__in=ids, profile=profile)
+        .annotate(
+            unread=Count(
+                "conversation__messages",
+                filter=~Q(conversation__messages__sender_profile=profile)
+                & (
+                    Q(last_read_at__isnull=True) | Q(conversation__messages__created_at__gt=F("last_read_at"))
+                ),
+            )
+        )
+        .values_list("conversation_id", "unread")
+    )
+    return {pk: (last.get(pk), unread.get(pk, 0)) for pk in ids}
 
 
 def _participant(conv: Conversation, profile_id) -> ConversationParticipant:

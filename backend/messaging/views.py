@@ -7,7 +7,7 @@ from rest_framework import serializers
 from rest_framework.views import APIView
 
 from authentication.permissions import IsCandidate
-from candidates.serializers import member_card
+from candidates.serializers import member_card, preload_member_cards
 from core.pagination import paginate
 from core.responses import ok
 from guardians.serializers import iso
@@ -31,9 +31,12 @@ def message_data(m: Message, viewer_id, other_read_at) -> dict:
     }
 
 
-def conversation_data(conv, viewer) -> dict:
+def conversation_data(conv, viewer, summary=None) -> dict:
+    """`summary` is (last_message, unread) from services.list_summaries; computed when absent."""
     other = services.other_profile(conv, viewer)
-    last = conv.messages.order_by("-created_at").first()
+    if summary is None:
+        summary = (conv.messages.order_by("-created_at").first(), services.unread_count(conv, viewer))
+    last, unread = summary
     return {
         "id": str(conv.pk),
         "profile": member_card(other, level="after_mutual"),
@@ -48,8 +51,14 @@ def conversation_data(conv, viewer) -> dict:
             if last
             else None
         ),
-        "unread": services.unread_count(conv, viewer),
+        "unread": unread,
     }
+
+
+def conversation_page(convs, viewer) -> list[dict]:
+    preload_member_cards([services.other_profile(c, viewer) for c in convs])
+    summaries = services.list_summaries(convs, viewer)
+    return [conversation_data(c, viewer, summaries[c.pk]) for c in convs]
 
 
 @extend_schema(tags=TAG)
@@ -59,7 +68,7 @@ class ConversationListView(APIView):
     def get(self, request):
         viewer = me(request)
         convs = services.conversations_for(viewer)
-        return paginate(request, self, convs, lambda c: conversation_data(c, viewer))
+        return paginate(request, self, convs, render_page=lambda page: conversation_page(page, viewer))
 
 
 @extend_schema(tags=TAG)

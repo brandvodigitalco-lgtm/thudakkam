@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from authentication.permissions import IsCandidate
 from candidates.models import CandidateProfile
-from candidates.serializers import member_card
+from candidates.serializers import member_card, preload_member_cards
 from candidates.services import get_or_create_profile
 from core.pagination import paginate
 from core.responses import ok
@@ -18,7 +18,7 @@ from matchmaking import services
 from matchmaking.eligibility import eligible_profiles_for, ensure_can_discover, is_eligible
 from matchmaking.models import InterestRequest, MatchConnection, Shortlist
 from matchmaking.search import SearchSerializer, search_q
-from matchmaking.services import relationship_level
+from matchmaking.services import Relations, relationship_level
 from subscriptions import entitlements
 
 
@@ -26,21 +26,25 @@ def me(request) -> CandidateProfile:
     return get_or_create_profile(request.user)
 
 
-def card_with_flags(viewer: CandidateProfile, target: CandidateProfile) -> dict:
-    shortlisted = Shortlist.objects.filter(owner_profile=viewer, profile=target).exists()
-    open_interest = (
-        InterestRequest.objects.filter(
-            Q(from_profile=viewer, to_profile=target) | Q(from_profile=target, to_profile=viewer)
+def cards_with_flags(viewer: CandidateProfile, targets) -> list[dict]:
+    """Member cards plus the viewer's shortlist and latest-interest flags, for a whole page."""
+    preload_member_cards(targets)
+    rel = Relations(viewer, targets)
+    return [
+        member_card(
+            t,
+            level=rel.level(t),
+            extras={
+                "shortlisted": t.pk in rel.shortlisted,
+                "latest_interest_status": rel.latest_status.get(t.pk),
+            },
         )
-        .order_by("-created_at")
-        .values_list("status", flat=True)
-        .first()
-    )
-    return member_card(
-        target,
-        level=relationship_level(viewer, target),
-        extras={"shortlisted": shortlisted, "latest_interest_status": open_interest},
-    )
+        for t in targets
+    ]
+
+
+def card_with_flags(viewer: CandidateProfile, target: CandidateProfile) -> dict:
+    return cards_with_flags(viewer, [target])[0]
 
 
 def visible_target(viewer: CandidateProfile, profile_id) -> CandidateProfile:
@@ -69,7 +73,7 @@ class SearchView(APIView):
         params.is_valid(raise_exception=True)
         entitlements.check_search_filters(viewer, params.validated_data)
         results = eligible_profiles_for(viewer, search_q(params.validated_data))
-        return paginate(request, self, results, lambda p: card_with_flags(viewer, p))
+        return paginate(request, self, results, render_page=lambda page: cards_with_flags(viewer, page))
 
 
 @extend_schema(tags=["discovery"])
@@ -103,7 +107,7 @@ class InterestListView(APIView):
                 Q(from_profile=viewer)
                 | (Q(to_profile=viewer) & ~Q(status__in=["awaiting_candidate", "discarded"]))
             )
-        return paginate(request, self, qs, lambda i: interest_data(i, viewer))
+        return paginate(request, self, qs, render_page=lambda page: interest_page(page, viewer))
 
     def post(self, request):
         viewer = me(request)
@@ -164,35 +168,65 @@ class ConnectionListView(APIView):
         viewer = me(request)
         qs = MatchConnection.objects.filter(
             Q(profile_a=viewer) | Q(profile_b=viewer), status="active"
-        ).select_related("profile_a", "profile_b")
+        ).select_related("profile_a__owner_user", "profile_b__owner_user")
 
-        from core import features
-        from messaging.services import eligible, open_for_connection
+        return paginate(
+            request, self, qs.order_by("-created_at"), render_page=lambda page: connection_page(page, viewer)
+        )
 
-        def render(c):
-            other = c.profile_b if c.profile_a_id == viewer.pk else c.profile_a
-            # Phase 7: the conversation opened by the mutual connection. Contact sharing is not
-            # available (D-11 open).
-            conversation = open_for_connection(c)
-            return {
+
+def connection_page(connections, viewer) -> list[dict]:
+    """Phase 7: each row carries the conversation opened by the mutual connection. Contact
+    sharing is not available (D-11 open)."""
+    from core import features
+    from matchmaking.eligibility import blocked_ids
+    from messaging.models import Conversation
+    from messaging.services import eligible, open_for_connection
+
+    others = [c.profile_b if c.profile_a_id == viewer.pk else c.profile_a for c in connections]
+    preload_member_cards(others)
+    messaging_on = features.enabled("messaging")
+    blocked = blocked_ids(viewer)
+    convs = {conv.connection_id: conv for conv in Conversation.objects.filter(connection__in=connections)}
+    rows = []
+    for c, other in zip(connections, others, strict=True):
+        conversation = convs.get(c.pk) or open_for_connection(c)
+        conversation.connection = c
+        rows.append(
+            {
                 "id": str(c.pk),
                 "since": iso(c.created_at),
-                "chat_available": features.enabled("messaging") and eligible(conversation, viewer),
+                "chat_available": messaging_on and eligible(conversation, viewer, blocked=blocked),
                 "conversation_id": str(conversation.pk),
                 "profile": member_card(other, level="after_mutual"),
             }
+        )
+    return rows
 
-        return paginate(request, self, qs.order_by("-created_at"), render)
+
+def interest_page(interests, viewer) -> list[dict]:
+    others = [i.to_profile if i.from_profile_id == viewer.pk else i.from_profile for i in interests]
+    preload_member_cards(others)
+    rel = Relations(viewer, others)
+    return [interest_data(i, viewer, relations=rel) for i in interests]
 
 
-def shortlist_data(entry: Shortlist, viewer) -> dict:
+def shortlist_data(entry: Shortlist, viewer, relations: Relations | None = None) -> dict:
+    level = relations.level(entry.profile) if relations else relationship_level(viewer, entry.profile)
     return {
         "id": str(entry.pk),
         "note": entry.note,
         "added_by": "self" if entry.added_by_id == viewer.owner_user_id else entry.added_by.full_name,
         "created_at": iso(entry.created_at),
-        "profile": member_card(entry.profile, level=relationship_level(viewer, entry.profile)),
+        "profile": member_card(entry.profile, level=level),
     }
+
+
+def shortlist_page(entries, viewer) -> list[dict]:
+    profiles = [e.profile for e in entries]
+    preload_member_cards(profiles)
+    rel = Relations(viewer, profiles)
+    return [shortlist_data(e, viewer, rel) for e in entries]
 
 
 @extend_schema(tags=["shortlist"])
@@ -202,7 +236,7 @@ class ShortlistView(APIView):
     def get(self, request):
         viewer = me(request)
         qs = Shortlist.objects.filter(owner_profile=viewer).select_related("profile", "added_by")
-        return paginate(request, self, qs, lambda e: shortlist_data(e, viewer))
+        return paginate(request, self, qs, render_page=lambda page: shortlist_page(page, viewer))
 
     def post(self, request):
         viewer = me(request)

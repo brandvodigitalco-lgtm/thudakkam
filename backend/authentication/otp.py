@@ -8,6 +8,7 @@
 
 import hashlib
 import hmac
+import logging
 import secrets
 from datetime import timedelta
 
@@ -20,6 +21,8 @@ from django.utils.translation import gettext_lazy as _
 from authentication.models import OTPVerification
 from core import platform_settings as ps
 from core.exceptions import AppError, RateLimited
+
+logger = logging.getLogger(__name__)
 
 
 def _hash(destination: str, purpose: str, code: str) -> str:
@@ -99,15 +102,27 @@ def issue_otp(
 
 
 def _deliver(otp: OTPVerification, code: str, language: str | None) -> None:
+    """Send the code. If the email or SMS provider fails, the code is withdrawn (it was never
+    received) and the caller gets a 503 with a stable code instead of a server error (Phase 8).
+    The log line names the channel and the error type only, never the destination or the code."""
     from notifications.providers import send_email, sms_provider
     from notifications.templates_registry import render
 
     minutes = max(1, int((otp.expires_at - otp.created_at).total_seconds() // 60))
     text = render("otp.sms", language or "en", {"code": code, "minutes": minutes})
-    if otp.channel == OTPVerification.Channel.EMAIL:
-        send_email(otp.destination, "THUDAKKAM verification code", text)
-    else:
-        sms_provider().send(otp.destination, text, template_id="otp")
+    try:
+        if otp.channel == OTPVerification.Channel.EMAIL:
+            send_email(otp.destination, "THUDAKKAM verification code", text)
+        else:
+            sms_provider().send(otp.destination, text, template_id="otp")
+    except Exception as exc:  # noqa: BLE001 - any provider failure is reported the same way
+        logger.error("otp delivery failed channel=%s error=%s", otp.channel, type(exc).__name__)
+        OTPVerification.objects.filter(pk=otp.pk).update(consumed_at=timezone.now())
+        raise AppError(
+            _("We could not send the verification code right now. Please try again in a few minutes."),
+            code="otp_delivery_failed",
+            status_code=503,
+        ) from None
 
 
 def verify_otp(destination: str, purpose: str, code: str) -> OTPVerification:

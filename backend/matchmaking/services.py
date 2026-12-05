@@ -36,6 +36,48 @@ def active_connection(a: CandidateProfile, b: CandidateProfile) -> MatchConnecti
     ).first()
 
 
+class Relations:
+    """Relationship facts between one viewer and many other profiles, loaded in three queries
+    (Phase 8: the lists used to run several queries per row). `level()` gives the same answer
+    as `relationship_level()` for each profile."""
+
+    def __init__(self, viewer: CandidateProfile, others):
+        ids = {o.pk for o in others if o is not None}
+        self.connected = set()
+        self.open_interest = set()
+        self.latest_status = {}
+        self.shortlisted = set()
+        if not ids:
+            return
+        for a, b in MatchConnection.objects.filter(
+            Q(profile_a=viewer, profile_b_id__in=ids) | Q(profile_b=viewer, profile_a_id__in=ids),
+            status=MatchConnection.Status.ACTIVE,
+        ).values_list("profile_a_id", "profile_b_id"):
+            self.connected.add(b if a == viewer.pk else a)
+        rows = (
+            InterestRequest.objects.filter(
+                Q(from_profile=viewer, to_profile_id__in=ids) | Q(to_profile=viewer, from_profile_id__in=ids)
+            )
+            .order_by("created_at", "pk")
+            .values_list("from_profile_id", "to_profile_id", "status")
+        )
+        for frm, to, status in rows:
+            other = to if frm == viewer.pk else frm
+            self.latest_status[other] = status  # ascending order: the newest wins
+            if status in (InterestRequest.Status.SENT, InterestRequest.Status.ACCEPTED):
+                self.open_interest.add(other)
+        self.shortlisted = set(
+            Shortlist.objects.filter(owner_profile=viewer, profile_id__in=ids).values_list(
+                "profile_id", flat=True
+            )
+        )
+
+    def level(self, other: CandidateProfile) -> str:
+        if other.pk in self.connected:
+            return "after_mutual"
+        return "after_interest" if other.pk in self.open_interest else "members"
+
+
 def relationship_level(viewer: CandidateProfile, target: CandidateProfile) -> str:
     """members < after_interest < after_mutual — used by the privacy-aware profile card."""
     if active_connection(viewer, target):

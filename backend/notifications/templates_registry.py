@@ -234,12 +234,25 @@ TEMPLATES = {
 }
 
 
-def render(key: str, language: str, params: dict | None = None) -> str:
+_NOT_LOADED = object()
+
+
+def load_overrides(keys) -> dict:
+    """Admin overrides for many keys in one query (lists pass the result to `render`)."""
+    from core.models import TranslationString
+
+    return {t.key: t for t in TranslationString.objects.filter(namespace="notifications", key__in=set(keys))}
+
+
+def render(key: str, language: str, params: dict | None = None, overrides=_NOT_LOADED) -> str:
     from django.utils import translation
 
     from core.models import TranslationString
 
-    override = TranslationString.objects.filter(namespace="notifications", key=key).first()
+    if overrides is _NOT_LOADED:
+        override = TranslationString.objects.filter(namespace="notifications", key=key).first()
+    else:
+        override = overrides.get(key)
     with translation.override(language):
         text = override.value_for(language) if override else str(TEMPLATES[key])
     params = dict(params or {})
