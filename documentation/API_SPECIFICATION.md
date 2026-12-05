@@ -316,7 +316,36 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | GET | `/conversations/{id}/contact/` | participant | Returns contact details only if **both** opted in |
 | WS | `/ws/chat/{conversation_id}/?ticket=` | participant | Realtime; one-time ticket from `POST /ws/tickets/`; mutual + block re-checked on connect and each send |
 
+### 2.12a Billing ✅ (Phase 6, as built)
+
+> Supersedes §2.12 and the Phase 4 broker subscription rows of §2.7a for what exists today. One member API serves both audiences: `broker_owner` → broker plans, `candidate` → individual plans; any other account gets `403 billing_not_available`. Brokers also need an approved profile to check out. Every response uses the standard envelope; errors carry a stable `code`. Activation, renewal, plan changes and refunds happen **only** from a verified provider webhook — no member route changes an order or subscription status.
+
+| Method | Path (`/api/v1/…`) | Auth | Purpose |
+|---|---|---|---|
+| GET | `billing/` | member | Effective plan, current and scheduled subscription, open checkout, entitlements with usage, plans on sale (each with `change` terms: `new`/`renewal`/`change`, starts `now` or `after_current`), the enforced terms (no auto-renew, reminder days, grace days, change timing, tax mode and rate, order expiry) and `payments_available` |
+| POST | `billing/checkout/` | member (approved broker) | Body `{price_id}`, header `Idempotency-Key` (optional, `[A-Za-z0-9-]{1,64}`). Server computes subtotal, tax and total; one open order per member (an older open order is cancelled); 5 a 10 min (`429 checkout_rate_limited`). `201` new · `200` replay of the same key. Refusals: `price_unavailable`, `payment_provider_not_configured` (503), `plan_change_scheduled`, `other_audience_subscription`, `invalid_idempotency_key` |
+| GET | `billing/orders/{id}/` | order owner (`404` otherwise) | Order status for the waiting page; read-only (PATCH/PUT → 405) |
+| POST | `billing/orders/{id}/cancel/` | order owner | Cancel an open checkout |
+| POST · DELETE | `billing/cancel/` | member | Cancel at period end · undo (`plan_change_scheduled` while a change is scheduled) |
+| GET | `billing/payments/` · `billing/subscriptions/` | member | Own payment and subscription history (paginated) |
+| GET | `billing/invoices/` · `billing/invoices/{id}/` | owner (`404` otherwise) | Own receipts/invoices |
+| GET | `billing/invoices/{id}/download/?lang=en\|ml` | owner | Printable HTML attachment (`Content-Security-Policy`, `nosniff`, `no-store`) |
+| POST | `payments/webhooks/{provider}/` | provider signature | Sandbox: `X-Sandbox-Signature` = hex HMAC-SHA256 of `"{ts}." + body`, `X-Sandbox-Timestamp` within 300 s. Events `payment.captured`, `payment.failed`, `payment.cancelled`, `refund.processed`, `refund.failed`. Idempotent by `(provider, event_id)`; amount/currency mismatch, unconfirmed payment or payment on a closed order → order `review`, nothing activated |
+| GET · POST | `admin/plans/?audience=&archived=true` | `plans.manage` + MFA | Plans of both audiences · create (inactive) |
+| GET · PATCH | `admin/plans/{id}/` | `plans.manage` + MFA | Detail with current subscriber count · names, descriptions, limits, flags, active (a paid plan needs an active price) |
+| POST | `admin/plans/{id}/archive/` | `plans.manage` + MFA | Retire a plan for good (not the active free plan) |
+| POST | `admin/plans/{id}/prices/` · `…/prices/{price_id}/deactivate/` | `plans.manage` + MFA | Add a price (`is_placeholder` for development prices; currency must be enabled) · deactivate |
+| GET | `admin/subscriptions/?status=&audience=&source=&q=` | `subscriptions.view` + MFA | All subscriptions |
+| GET | `admin/billing/members/{user_id}/` | `subscriptions.view` + MFA | One member's plan, entitlements, subscriptions and orders |
+| POST | `admin/billing/members/{user_id}/adjust/` | `subscriptions.adjust` + MFA | `{action: grant\|extend\|end_now\|cancel_at_period_end\|resume, reason (≥10), days?, plan_id?, months?}`; no money moves; audited as `subscription.admin_{action}`; member notified |
+| GET | `admin/payments/?status=attention\|…&provider=&audience=&q=` | `payments.view` + MFA | Orders; `attention` = failed + review; `q` matches name, order id, provider order id, invoice number |
+| GET | `admin/payments/{id}/` | `payments.view` + MFA | Order, provider events (type, outcome, time — never bodies), refunds, refundable amount |
+| POST | `admin/payments/{id}/refund/` | `payments.refund` + MFA | `{amount, reason_code, reason_text, mfa_code}` + `Idempotency-Key` header (required). Fresh authenticator code each time; a retried key returns the same refund without a new code. Completes only from the refund webhook. Dual control (SD-14) not built |
+
 ### 2.12 Subscriptions & payments — `subscriptions`, `payments`
+
+> **Original design** — see §2.12a for what is built.
+
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/plans/?audience=&market=` | public | Plan comparison (localised); `market` defaults to `IN` |

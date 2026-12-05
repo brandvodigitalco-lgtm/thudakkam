@@ -42,6 +42,7 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `${base}/family`, label: t("candidate.nav.family") },
     { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions") },
     { href: `${base}/brokers`, label: t("candidate.nav.brokers") },
+    { href: `${base}/subscription`, label: t("billing.nav") },
     { href: `${base}/family/notes`, label: t("candidate.nav.notes") },
     { href: `${base}/history`, label: t("candidate.nav.history") },
     { href: `${base}/notifications`, label: t("candidate.nav.notifications") },

@@ -18,9 +18,7 @@ import {
   Textarea,
   api,
   useApiQuery,
-  useErrorMessage,
   useI18n,
-  useToast,
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
 import { DeletionRequestCard, MyReports, Notifications, QueryView, StatusBadge, SupportCaseDetail, SupportCases, fmtDate, useMutation, usePaged } from "@thudakkam/shared/profile";
@@ -28,8 +26,8 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { BrokerStatusBadge, BusinessDetailsForm, ContactSummary } from "./application";
-import { PageTitle, formatMoney, limitText, linkButton, useBroker } from "./shell";
-import type { BrokerClient, BrokerInvitation, Overview, Plan, SubscriptionPage, Usage } from "./types";
+import { PageTitle, limitText, linkButton, useBroker } from "./shell";
+import type { BrokerClient, BrokerInvitation, Overview, Plan, Usage } from "./types";
 
 // ------------------------------------------------------------------ overview
 
@@ -319,109 +317,6 @@ export function ClientsPage() {
             </div>
           )
         }
-      </QueryView>
-    </div>
-  );
-}
-
-// ------------------------------------------------------------------ plan
-
-export function PlanPage() {
-  const { t, locale } = useI18n();
-  const query = useApiQuery<SubscriptionPage>("/api/backend/brokers/subscription");
-  const toast = useToast();
-  const errorMessage = useErrorMessage();
-  const { run, busy } = useMutation();
-  const [buying, setBuying] = useState<string | null>(null);
-  const name = (p: Plan) => (locale === "ml" && p.name_ml ? p.name_ml : p.name_en);
-
-  async function buy(priceId: string) {
-    setBuying(priceId);
-    try {
-      const result = await api<{ order_id: string; checkout: Record<string, unknown> }>("/api/backend/brokers/subscription/checkout", {
-        method: "POST",
-        body: { price_id: priceId },
-        locale,
-      });
-      // The plan changes only after the provider confirms the payment to the server.
-      toast(result.message || t("broker.plan.checkoutStarted"));
-      query.reload();
-    } catch (error) {
-      toast(errorMessage(error), "danger");
-    } finally {
-      setBuying(null);
-    }
-  }
-
-  return (
-    <div className="space-y-6">
-      <PageTitle intro={t("broker.plan.intro")}>{t("broker.nav.plan")}</PageTitle>
-      <QueryView query={query}>
-        {(data) => (
-          <>
-            <Card title={t("broker.plan.current")}>
-              {data.plan ? (
-                <dl className="grid gap-3 sm:grid-cols-3">
-                  <div>
-                    <dt className="text-sm text-muted">{t("broker.plan.name")}</dt>
-                    <dd className="font-medium">{name(data.plan)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm text-muted">{t("common.status")}</dt>
-                    <dd>{t(`broker.plan.status.${data.subscription?.status ?? "free"}`)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm text-muted">{data.subscription?.cancel_at_period_end ? t("broker.plan.endsOn") : t("broker.plan.renewsOn")}</dt>
-                    <dd>{data.subscription ? fmtDate(data.subscription.current_period_end, locale) : t("broker.plan.noRenewal")}</dd>
-                  </div>
-                </dl>
-              ) : (
-                <p>{t("broker.plan.noneBody")}</p>
-              )}
-              {data.subscription && (
-                <div className="mt-4">
-                  {data.subscription.cancel_at_period_end ? (
-                    <Button variant="secondary" loading={busy === "resume"} onClick={async () => (await run("resume", "/api/backend/brokers/subscription/cancel", "DELETE")) && query.reload()}>
-                      {t("broker.plan.resume")}
-                    </Button>
-                  ) : (
-                    <Button variant="ghost" loading={busy === "cancel"} onClick={async () => (await run("cancel", "/api/backend/brokers/subscription/cancel", "POST")) && query.reload()}>
-                      {t("broker.plan.cancel")}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </Card>
-            {data.pending_checkout && <Alert tone="info" title={t("broker.plan.pendingTitle")}>{t("broker.plan.pendingBody")}</Alert>}
-            <UsageCard plan={data.plan} usage={data.usage} />
-            <section aria-labelledby="plans-heading" className="space-y-4">
-              <h2 id="plans-heading" className="text-lg font-semibold">{t("broker.plan.available")}</h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {data.available_plans.map((plan) => (
-                  <Card key={plan.id} title={name(plan)}>
-                    <ul className="mb-4 space-y-1 text-sm">
-                      <li>{t("broker.plan.clients")}: {limitText(plan.max_clients, t)}</li>
-                      <li>{t("broker.plan.viewsToday")}: {limitText(plan.daily_profile_views, t)}</li>
-                      <li>{t("broker.plan.suggestionsMonth")}: {limitText(plan.monthly_suggestions, t)}</li>
-                    </ul>
-                    {plan.is_free ? (
-                      <p className="text-sm text-muted">{t("broker.plan.free")}</p>
-                    ) : (
-                      <div className="space-y-2">
-                        {plan.prices.map((price) => (
-                          <Button key={price.id} variant="secondary" block loading={buying === price.id} onClick={() => buy(price.id)}>
-                            {t("broker.plan.buy", { price: formatMoney(price.amount, price.currency, locale), months: price.period_months })}
-                          </Button>
-                        ))}
-                      </div>
-                    )}
-                  </Card>
-                ))}
-              </div>
-              <p className="text-sm text-muted">{t("broker.plan.paymentNote")}</p>
-            </section>
-          </>
-        )}
       </QueryView>
     </div>
   );

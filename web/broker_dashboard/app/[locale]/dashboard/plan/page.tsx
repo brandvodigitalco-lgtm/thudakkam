@@ -1,9 +1,9 @@
+import { BillingOverviewPage } from "@thudakkam/shared/billing";
 import type { Metadata } from "next";
 
-import { PlanPage } from "@/components/broker/pages";
+export const metadata: Metadata = { title: "Subscription" };
 
-export const metadata: Metadata = { title: "Plan" };
-
-export default function Page() {
-  return <PlanPage />;
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return <BillingOverviewPage base={`/${locale}/dashboard/plan`} />;
 }

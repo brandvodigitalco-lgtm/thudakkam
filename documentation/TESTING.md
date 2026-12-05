@@ -6,16 +6,17 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 ## 1. Summary
 
-| Suite | Command (from) | Tests at end of Phase 5 |
+| Suite | Command (from) | Tests at end of Phase 6 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 900 |
-| Web shared package (Vitest) | `npm run test` (`web/`) | 34 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | @@BACKEND@@ |
+| Web shared package (Vitest) | `npm run test` (`web/`) | 35 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
 | Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 28 checks |
 | Broker ⇄ candidate end-to-end (Playwright) | `node tests/e2e/broker_flow.js` (repository root) | 29 checks |
 | Admin and platform end-to-end (Playwright) | `node tests/e2e/admin_flow.js` (repository root) | 36 checks |
 | Candidate journey end-to-end (Playwright) | `node tests/e2e/candidate_flow.js` (repository root) | 45 checks |
+| Billing end-to-end, sandbox provider (Playwright) | `node tests/e2e/billing_flow.js` (repository root) | 48 checks |
 
 Static checks, also in CI:
 
@@ -56,6 +57,7 @@ python -m pytest
 | `test_notifications.py` | Notification records, email on commit, email preferences, OTP templates in both languages, console SMS provider refused in staging/production |
 | `test_brokers.py` (Phase 4) | Broker registration and sign-in, application and admin decisions (approve, reject with reason, suspend, reinstate, deactivate), invitations (phone/email, expiry, decline, withdraw, resend, daily limit, delivery failure saved and resendable), zero scopes on acceptance, scope dependencies, section-limited editing, separate contact grant, revocation on the next request, candidate ends the link, client list, discovery within both candidates' preferences, suggestions (save, share, approve, dismiss, remove), broker-submitted interests only with `send_interest`, only the recipient accepts, interest status needs its own grant, reports, admin activity view, EN/ML errors |
 | `test_broker_security.py` (Phase 4) | Free plan and usage, client capacity (active clients + pending invitations), daily view cap, monthly suggestion cap, checkout refused with no provider, checkout only for active priced plans, activation only from a verified amount-matched idempotent webhook, failed/expired/cancelled payments fall back to Free, renewal, cross-broker isolation (404), non-brokers refused, admin tools need MFA and role, finance admin manages plans without hard-coded prices |
+| `test_phase6_billing.py` (Phase 6) | Plans for both audiences (create, validate limits, archive, MFA and permission), member overview and terms, checkout (server amount and tax, idempotency key, one open order, rate limit, unavailable or disabled-currency prices, no provider, placeholder prices only in the sandbox), tax modes none/inclusive/exclusive, webhooks (bad signature, stale timestamp, duplicate, replay, unknown order, amount/currency mismatch → review), success → invoice number and notification, failure and retry, cancel, expiry and late payment → review, renewal from period end, scheduled and immediate plan changes, cancel/resume/expiry, grace period, renewal reminders, billing job command, entitlements (interest limit, platform-setting fallback, shortlist, advanced search), broker billing (shared API, unapproved broker, paid plan grants no candidate data, expiry fallback), order and invoice IDOR, invoice immutability, admin lists and filters, adjustments with reason and audit, refunds (fresh MFA, idempotency, webhook completion, partial refund, `payments.view` cannot refund, no provider), billing settings validation, Malayalam texts |
 | `test_management_commands.py` | `seed_reference_data`, `seed_dev_data` (passwords from `--password` / `DEV_SEED_PASSWORD` / random; refuses outside development/test), `create_super_admin` (password from prompt or named env var, policy checked, duplicates refused) |
 
 Fixtures live in `tests/backend/conftest.py`; they build users with synthetic phone numbers and read OTP codes from the console SMS provider rather than the database.
@@ -184,6 +186,31 @@ DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/candidate_flow.js
 ```
 
 **Daily limits.** Invitations, interests and similar actions have real daily limits. Many runs on the same day can hit them (HTTP 429). Raise the limit in the local development database or wait a day. Never change limits on a shared or production database for a test.
+
+## 5e. Billing end-to-end test (Phase 6, sandbox provider)
+
+`tests/e2e/billing_flow.js` uses the portal (3001) and the admin dashboard (3003) with the **sandbox** payment provider — no real provider, no real money. It needs the admin authenticator from `web_smoke.js`, `seed_dev_data` (which adds the placeholder prices) and a backend started with a sandbox secret generated for the run. The script plays the provider by signing webhooks with the same secret; the secret is never committed.
+
+```bash
+export PAYMENT_SANDBOX_SECRET=$(openssl rand -hex 32)
+cd backend && PAYMENT_PROVIDER=sandbox PAYMENTS_ALLOW_SANDBOX=true python manage.py runserver 127.0.0.1:8000
+# in another shell, same PAYMENT_SANDBOX_SECRET:
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/billing_flow.js
+```
+
+The flow, in order:
+
+1. The seeded candidate (`+91 90000 00010`) opens Subscription: current plan, usage, the paid plan with its "Test price" label.
+2. The confirmation shows price, period, features, start date, no auto-renew, cancellation, refunds and the checkout expiry; checkout opens the order page, which waits for the provider.
+3. A webhook with a wrong signature and one with an old timestamp are refused; the browser cannot change the order (405); the order stays pending.
+4. Another member gets 404 for the order.
+5. The script sends a signed `payment.captured` (twice — the duplicate is harmless). The open order page notices by polling and shows "Payment confirmed"; the receipt has a `TDK-…` number, a sandbox notice and downloads as a file; another member gets 404 for it.
+6. The plan is active; payment history lists the payment.
+7. The admin sees the payment and its provider events; a refund with a wrong authenticator code is refused; a partial refund with a fresh code is sent, completes from the signed `refund.processed` webhook, and the member sees the refunded amount.
+8. The admin extends the member's plan with a reason; the audit log records it.
+9. Malayalam subscription page; no horizontal scroll at 390 px on four billing pages; no page errors.
+
+Repeated runs renew the same member's plan; that is expected.
 
 ## 6. Writing new tests
 

@@ -14,11 +14,11 @@
 | ID | Topic | Status | Date |
 |---|---|---|---|
 | D-1 | Launch market and currency | ✅ Approved — India first, INR, +91 only; AED plans disabled until UAE launch | 2026-12-01, final 2026-12-04 |
-| D-2 | Final prices, limits, trials, premium at MVP | ⏳ Open (Phase 6) — broker plans are seeded with limits and **no prices**; paid plans stay inactive until an admin adds an approved price (PHASE_4_REPORT P4D-2, P4D-3) | |
+| D-2 | Final prices, limits, trials, premium at MVP | ⏳ Open — Phase 6 built admin-configurable plans for members and brokers with **no real prices**: `individual_premium` and paid broker plans are seeded inactive with no price; development prices exist only in `seed_dev_data` and are flagged as placeholders. Limits are provisional (PHASE_4_REPORT P4D-2, PHASE_6_REPORT P6D-1 … P6D-12) | |
 | D-3 | Horoscope, nakshatra, rashi, sub-community | ✅ Approved — optional; never affects completeness, submission or approval | 2026-12-01, final 2026-12-04 |
 | D-4 | Identity documents per country; selfie/liveness | ⏳ Open — Phase 5 built **manual** review with private, encrypted storage and no provider; accepted types are a setting (PHASE_5_REPORT P5D-3) | |
 | D-5 | Parent-created profiles: draft before candidate acceptance? | ⏳ Open (Phase 3) — not built; guardians invite existing candidate accounts. Phase 3 provisional choices P3D-1 … P3D-14 are listed in [PHASE_3_REPORT.md](PHASE_3_REPORT.md) §5 | |
-| D-6 | Payment provider(s), app-store billing strategy | ⏳ Open (Phase 6) — provider-neutral interface built in Phase 4; `PAYMENT_PROVIDER` is empty, so checkout is refused as "not configured" | |
+| D-6 | Payment provider(s), app-store billing strategy | ⏳ Open — Phase 6 completed the provider-neutral interface (checkout, confirm, refund, signed webhooks) with a **sandbox adapter for development only**. No live provider; with `PAYMENT_PROVIDER` empty, checkout and refunds are refused as "not configured" (PHASE_6_REPORT §6) | |
 | D-7 | Broker exclusivity, contract duration, client transfer | ⏳ Open — not built; Phase 4 allows one active broker per candidate as a provisional setting (PHASE_4_REPORT P4D-1) | |
 | D-8 | Hosting region / data residency | ⏳ Open (Phase 7; staging earlier) | |
 | D-9 | Searchable vs after-interest vs after-mutual fields | ⏳ Open (Phase 2) | |

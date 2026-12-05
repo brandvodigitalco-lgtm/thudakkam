@@ -16,6 +16,8 @@ export const bff: BffConfig = {
     "/users",
     "/brokers",
     "/plans",
+    "/subscriptions",
+    "/payments",
     "/audit",
     "/reference",
     "/translations",

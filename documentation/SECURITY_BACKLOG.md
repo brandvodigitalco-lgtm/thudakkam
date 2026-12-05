@@ -745,21 +745,21 @@ Design: PAYMENT_SECURITY. **Entitlements activate only after a verified provider
 - **Tests:** — · **Docs:** PAYMENT_SECURITY §3
 
 #### SEC-06.02 Hosted checkout only
-`P0` · Phase 6 · Complexity M · Module `payments`, web, mobile · Depends SEC-06.01 · Status Not started
+`P0` · Phase 6 · Complexity M · Module `payments`, web, mobile · Depends SEC-06.01 · Status Not started (no live provider, D-6. The sandbox has no payment page; nothing in THUDAKKAM renders card or UPI fields — the member UI only confirms terms and then polls the server)
 - **What:** Card and UPI details are entered only on the provider's hosted page, iframe or SDK, never in THUDAKKAM fields.
 - **Implement:** The CSP on the checkout page allows only the provider's domains. Aim for the lightest PCI self-assessment scope, confirmed with the provider and acquirer.
 - **Accept:** no THUDAKKAM page or app screen renders card inputs (UI test); the CSP is verified.
 - **Tests:** ST-PAY-01 · **Docs:** PAYMENT_SECURITY §4
 
 #### SEC-06.03 Server-side order creation
-`P0` · Phase 6 · Complexity M · Module `payments`, `subscriptions` · Depends SEC-06.02 · Status Partial (Phase 4 boundary: `start_checkout` takes only a price id; amount and currency come from the server-side price; only active prices on active non-free plans — `test_checkout_only_for_active_priced_plans_and_approved_brokers`. No real provider yet, D-6)
+`P0` · Phase 6 · Complexity M · Module `payments`, `subscriptions` · Depends SEC-06.02 · Status Implemented with the sandbox, live adapter pending D-6 (Phase 6: client sends only `price_id` and an `Idempotency-Key`; amount, tax and currency from the server price and billing settings; orders expire; 5 checkouts per 10 min; one open order per member — `test_checkout_amount_comes_from_server_and_activation_only_from_webhook`, `test_checkout_idempotency_key_replays_the_same_order`, `test_new_checkout_supersedes_earlier_unpaid_one`, `test_checkout_is_rate_limited`, `test_checkout_refuses_unavailable_prices`)
 - **What:** The server decides what is charged.
 - **Implement:** The client sends only `plan_price_id` (and a coupon if used). The server derives amount and currency from the price table, creates the provider order bound to the user with an idempotency key, and stores the expected amount and currency.
 - **Accept:** a tampered amount from the client has no effect (it is never read).
 - **Tests:** ST-PAY-02 · **Docs:** PAYMENT_SECURITY §5, API_SPECIFICATION §2.12
 
 #### SEC-06.04 Webhook verification and idempotency
-`P0` · Phase 6 · Complexity M · Module `payments` · Depends SEC-06.03 · Status Partial (Phase 4 boundary: provider interface verifies the signature (HMAC sandbox provider, dev/test only, refused by prod settings); amount and currency must match the order; `payment_events` unique `(provider, event_id)` makes processing idempotent — `test_paid_plan_activates_only_from_verified_matching_webhook`. A real provider's verification is still to be written, D-6)
+`P0` · Phase 6 · Complexity M · Module `payments` · Depends SEC-06.03 · Status Implemented for the sandbox, live adapter pending D-6 (Phase 6: HMAC over `timestamp.body` with constant-time compare, 300 s timestamp tolerance, unique `(provider, event_id)`, unknown order or event type recorded and ignored, processed inline in one transaction — `test_webhook_signature_timestamp_duplicate_and_replay`; E2E `billing_flow.js` forged and stale webhooks refused. Asynchronous processing is not used: processing is short and idempotent)
 - **What:** Only genuine, first-time provider events are processed.
 - **Implement:**
   - Signature verification over the raw body with a constant-time compare; timestamp tolerance where the provider supports it.
@@ -770,35 +770,35 @@ Design: PAYMENT_SECURITY. **Entitlements activate only after a verified provider
 - **Tests:** ST-PAY-03, ST-PAY-04 · **Docs:** PAYMENT_SECURITY §6
 
 #### SEC-06.05 Authoritative status check before entitlement
-`P0` · Phase 6 · Complexity S · Module `payments` · Depends SEC-06.04 · Status Not started
+`P0` · Phase 6 · Complexity S · Module `payments` · Depends SEC-06.04 · Status Partial (Phase 6: the provider interface has `confirm_payment(order, event)`, called before activation; amount and currency must equal the order; a mismatch, an unconfirmed payment or a payment on a closed order goes to `review` and activates nothing — `test_webhook_amount_or_currency_mismatch_goes_to_review`, `test_unpaid_order_expires_and_late_payment_goes_to_review`. The sandbox has no status API, so its `confirm_payment` accepts the verified event; a live adapter must query the provider, D-6. No alert wiring yet, SEC-10)
 - **What:** Double-check the payment with the provider before granting access.
 - **Implement:** Before activating, fetch the payment or order from the provider API and require status captured or paid, amount and currency equal to the stored expectation, a matching order ID and the correct user.
 - **Accept:** a mismatch leaves the entitlement inactive and raises an alert.
 - **Tests:** ST-PAY-05, ST-PAY-06 · **Docs:** PAYMENT_SECURITY §6
 
 #### SEC-06.06 Entitlement state machine; the redirect never activates
-`P0` · Phase 6 · Complexity M · Module `subscriptions` · Depends SEC-06.05 · Status Partial (Phase 4: subscription states pending/active/cancelled/expired/failed; only the verified webhook activates; the broker UI never activates a plan; failed and expired subscriptions fall back to the free plan — `test_failed_payment_keeps_free_plan`, `test_expired_and_cancelled_subscriptions_fall_back_to_free_plan`)
+`P0` · Phase 6 · Complexity M · Module `subscriptions` · Depends SEC-06.05 · Status Implemented (Phase 6: subscription states pending, scheduled, active, past_due, cancelled, expired, failed, refunded; order states created, pending, paid, failed, cancelled, expired, review, partially_refunded, refunded; no client endpoint changes an order or subscription; the order page polls our own API — lifecycle tests in `test_phase6_billing.py`; E2E `billing_flow.js` "browser cannot change the order status")
 - **What:** Subscription states change only through server-side events.
 - **Implement:** States: `pending`, `active`, `past_due`, `cancelled`, `expired`, `refunded`. The return-URL handler only shows "processing" and polls our own status endpoint. There is no client-callable activation endpoint.
 - **Accept:** calling the success redirect without a webhook leaves the subscription pending.
 - **Tests:** ST-PAY-07 · **Docs:** PAYMENT_SECURITY §7
 
 #### SEC-06.07 Refund controls
-`P0` · Phase 6 · Complexity M · Module `payments`, admin API · Depends SD-14, SEC-05.05 · Status Not started
+`P0` · Phase 6 · Complexity M · Module `payments`, admin API · Depends SD-14, SEC-05.05 · Status Partial (Phase 6: `payments.refund` permission (finance_admin, super_admin), fresh TOTP step-up per refund, reason code + text, Idempotency-Key, one processing refund per order, refund state changes only from the signed refund webhook, audited — `test_refund_needs_fresh_mfa_and_completes_only_from_webhook`, `test_partial_refund_keeps_access_and_payments_view_cannot_refund`. **Dual control above a threshold (SD-14) is not implemented**: open decision)
 - **What:** Refunds are permissioned, deliberate and traceable.
 - **Implement:** `finance_admin` permission, TOTP step-up and a reason code are required; a second approver above the SD-14 threshold; idempotent provider call; refund webhook updates state; full audit.
 - **Accept:** a support or moderator role gets 403; a duplicate refund request is not sent twice.
 - **Tests:** ST-PAY-08 · **Docs:** PAYMENT_SECURITY §8
 
 #### SEC-06.08 Daily reconciliation
-`P0` · Phase 6 · Complexity M · Module `payments` (Celery) · Depends SEC-06.04 · Status Not started
+`P0` · Phase 6 · Complexity M · Module `payments` (Celery) · Depends SEC-06.04 · Status Not started (needs the live provider's settlement API, D-6. The billing job expires unpaid orders and lists `review` orders for finance; that is not reconciliation)
 - **What:** Catch payments and entitlements that disagree with the provider.
 - **Implement:** Compare the provider's payments and settlement reports with local records; report missing webhooks, amount mismatches and orphan entitlements; alert finance and security.
 - **Accept:** a seeded mismatch in a sandbox fixture is reported.
 - **Tests:** ST-PAY-09 · **Docs:** PAYMENT_SECURITY §9
 
 #### SEC-06.09 Payment data minimisation
-`P0` · Phase 6 · Complexity S · Module `payments` · Depends SEC-04.04 · Status Not started
+`P0` · Phase 6 · Complexity S · Module `payments` · Depends SEC-04.04 · Status Partial (Phase 6: orders, refunds and invoices store provider ids, amounts, currency, status and the member's name only; no card or UPI fields exist in the schema; admin views show event type, outcome and time, never webhook bodies. Provider events keep only the event id, type, outcome and a SHA-256 of the body — never the body. No log/database scan run yet)
 - **What:** Store only what the provider returns that we need.
 - **Implement:**
   - Keep provider IDs, status, amount, currency, method type, and card network and last 4 digits if the provider returns them.
@@ -808,14 +808,14 @@ Design: PAYMENT_SECURITY. **Entitlements activate only after a verified provider
 - **Tests:** ST-PAY-10 · **Docs:** PAYMENT_SECURITY §10
 
 #### SEC-06.10 Payment fraud monitoring
-`P1` · Phase 6 · Complexity M · Module `payments`, observability · Depends SEC-10.02 · Status Not started
+`P1` · Phase 6 · Complexity M · Module `payments`, observability · Depends SEC-10.02 · Status Not started (checkout rate limit only; alerts are SEC-10 work)
 - **What:** Spot patterns that suggest card testing or abuse.
 - **Implement:** Alerts on failed-payment velocity per user and IP, many payment methods per account, chargebacks or disputes, and refund spikes.
 - **Accept:** synthetic events trigger the alerts.
 - **Tests:** ST-MON-03 · **Docs:** PAYMENT_SECURITY §11
 
 #### SEC-06.11 Multi-currency readiness (INR now, AED later)
-`P1` · Phase 6 · Complexity S · Module `subscriptions`, `payments` · Depends D-1 · Status Not started
+`P1` · Phase 6 · Complexity S · Module `subscriptions`, `payments` · Depends D-1 · Status Partial (Phase 6: exact `numeric` amounts with currency on every price, order, invoice and refund; `billing.enabled_currencies` and `billing.default_market` settings; checkout refuses prices in disabled currencies or other markets — `test_checkout_refuses_unavailable_prices`. Provider routing per currency waits for D-6)
 - **What:** Adding AED later needs configuration, not redesign.
 - **Implement:** Exact amounts (`numeric`, converted to integer minor units at the provider boundary) with currency on every price, order and invoice; AED prices exist but are disabled (D-1); provider routing per currency; no float arithmetic.
 - **Accept:** an AED price cannot be purchased while disabled.
@@ -829,14 +829,14 @@ Design: PAYMENT_SECURITY. **Entitlements activate only after a verified provider
 - **Tests:** ST-PAY-12 · **Docs:** PAYMENT_SECURITY §13
 
 #### SEC-06.13 Payment secrets
-`P0` · Phase 6 · Complexity S · Module `infrastructure/aws/secrets` · Depends SEC-02.08 · Status Not started
+`P0` · Phase 6 · Complexity S · Module `infrastructure/aws/secrets` · Depends SEC-02.08 · Status Partial (Phase 6: `PAYMENT_SANDBOX_SECRET` and provider settings only from the environment; the sandbox is refused unless `PAYMENTS_ALLOW_SANDBOX=true` and refused by production settings; no secret in the repository. Secrets Manager wiring is infrastructure work, not started)
 - **What:** Payment credentials are protected and separated by environment.
 - **Implement:** API keys and webhook secrets live in Secrets Manager with separate test and live keys per environment and a rotation runbook. Live keys exist only in production.
 - **Accept:** staging cannot reach live keys.
 - **Tests:** ST-NET-04 · **Docs:** PAYMENT_SECURITY §14
 
 #### SEC-06.14 Invoices and payment-history access
-`P0` · Phase 6 · Complexity S · Module `payments` · Depends SEC-07.02 · Status Not started
+`P0` · Phase 6 · Complexity S · Module `payments` · Depends SEC-07.02 · Status Implemented (Phase 6: invoices addressed by UUID, owner-only for members (404 otherwise), finance via `payments.view`; `Invoice` is an immutable model; numbers from a locked per-series counter; download served with CSP, nosniff and no-store — `test_members_see_only_their_own_orders_and_invoices`, `test_invoice_is_immutable`; E2E cross-member 404 for order and receipt. Credit notes are not built: refunds are recorded against the order)
 - **What:** Invoices are visible only to the right people and cannot be altered.
 - **Implement:** Owner and finance roles only; invoice numbers are not guessable in URLs (UUID); issued invoices are immutable; credit notes for corrections.
 - **Accept:** cross-account access returns 404.
@@ -1275,7 +1275,7 @@ Requirement IDs (RQ) restate the 2026-12-04 security brief. Test IDs are defined
 | SEC-03 Database | 14 | 9 | 5 | 0 | 0 | 0 |
 | SEC-04 Data protection | 12 | 8 | 4 | 0 | 0 | 0 |
 | SEC-05 Authentication | 9 | 5 | 3 | 0 | 1 | 1 (SEC-05.01) |
-| SEC-06 Payments | 14 | 12 | 2 | 0 | 0 | 0 |
+| SEC-06 Payments | 14 | 12 | 2 | 0 | 0 | 3 (SEC-06.04 sandbox, .06, .14) |
 | SEC-07 API & app | 17 | 10 | 6 | 1 | 0 | 2 (SEC-07.04, .11) |
 | SEC-08 Delegation | 8 | 6 | 2 | 0 | 0 | 0 |
 | SEC-09 ID documents | 8 | 5 | 2 | 0 | 1 | 0 |

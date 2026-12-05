@@ -8,6 +8,8 @@ from candidates import admin_api as profiles
 from core import admin_api as core_admin
 from moderation import admin_api as moderation
 from notifications import admin_api as notifications
+from payments import admin_api as payments_admin
+from subscriptions import admin_api as billing
 from support import admin_api as support
 from verification import admin_api as verification
 
@@ -74,13 +76,28 @@ urlpatterns = [
     path("brokers/<uuid:pk>/", brokers.AdminBrokerDetail.as_view(), name="admin-broker"),
     path("brokers/<uuid:pk>/decision/", brokers.AdminBrokerDecision.as_view(), name="admin-broker-decision"),
     path("brokers/<uuid:pk>/activity/", brokers.AdminBrokerActivity.as_view(), name="admin-broker-activity"),
-    path("plans/", brokers.AdminPlanList.as_view(), name="admin-plans"),
-    path("plans/<uuid:pk>/", brokers.AdminPlanDetail.as_view(), name="admin-plan"),
-    path("plans/<uuid:pk>/prices/", brokers.AdminPlanPriceList.as_view(), name="admin-plan-prices"),
+    path("plans/", billing.AdminPlanList.as_view(), name="admin-plans"),
+    path("plans/<uuid:pk>/", billing.AdminPlanDetail.as_view(), name="admin-plan"),
+    path("plans/<uuid:pk>/archive/", billing.AdminPlanArchive.as_view(), name="admin-plan-archive"),
+    path("plans/<uuid:pk>/prices/", billing.AdminPlanPriceList.as_view(), name="admin-plan-prices"),
     path(
         "plans/<uuid:pk>/prices/<uuid:price_id>/deactivate/",
-        brokers.AdminPlanPriceDeactivate.as_view(),
+        billing.AdminPlanPriceDeactivate.as_view(),
         name="admin-plan-price-deactivate",
+    ),
+    path("subscriptions/", billing.AdminSubscriptionList.as_view(), name="admin-subscriptions"),
+    path(
+        "billing/members/<uuid:user_id>/", billing.AdminMemberBilling.as_view(), name="admin-member-billing"
+    ),
+    path(
+        "billing/members/<uuid:user_id>/adjust/",
+        billing.AdminMemberAdjust.as_view(),
+        name="admin-member-billing-adjust",
+    ),
+    path("payments/", payments_admin.AdminPaymentList.as_view(), name="admin-payments"),
+    path("payments/<uuid:pk>/", payments_admin.AdminPaymentDetail.as_view(), name="admin-payment"),
+    path(
+        "payments/<uuid:pk>/refund/", payments_admin.AdminPaymentRefund.as_view(), name="admin-payment-refund"
     ),
     path("verification/", verification.AdminVerificationList.as_view(), name="admin-verification"),
     path(

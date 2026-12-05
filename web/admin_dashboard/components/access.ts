@@ -22,6 +22,10 @@ export type Area =
   | "brokerActions"
   | "brokerReports"
   | "plans"
+  | "subscriptions"
+  | "subscriptionAdjust"
+  | "payments"
+  | "refunds"
   | "profiles"
   | "photos"
   | "verification"
@@ -52,6 +56,10 @@ const RULES: Record<Area, string[]> = {
   brokerActions: ["brokers.decide"],
   brokerReports: ["brokers.reports"],
   plans: ["plans.manage"],
+  subscriptions: ["subscriptions.view"],
+  subscriptionAdjust: ["subscriptions.adjust"],
+  payments: ["payments.view"],
+  refunds: ["payments.refund"],
   profiles: ["profiles.review"],
   photos: ["photos.review"],
   verification: ["verification.review"],
@@ -78,6 +86,8 @@ export const NAV: { areas: Area[]; path: string; label: string }[] = [
   { areas: ["deletion"], path: "/deletion-requests", label: "admin.nav_deletion" },
   { areas: ["brokers"], path: "/brokers", label: "admin.nav_brokers" },
   { areas: ["plans"], path: "/plans", label: "admin.nav_plans" },
+  { areas: ["subscriptions"], path: "/subscriptions", label: "admin.nav_subscriptions" },
+  { areas: ["payments"], path: "/payments", label: "admin.nav_payments" },
   { areas: ["notifications"], path: "/notifications", label: "admin.nav_notifications" },
   { areas: ["roles", "permissions"], path: "/roles", label: "admin.nav_roles" },
   { areas: ["audit"], path: "/audit", label: "admin.nav_audit" },

@@ -19,6 +19,7 @@ from matchmaking.eligibility import eligible_profiles_for, ensure_can_discover, 
 from matchmaking.models import InterestRequest, MatchConnection, Shortlist
 from matchmaking.search import SearchSerializer, search_q
 from matchmaking.services import relationship_level
+from subscriptions import entitlements
 
 
 def me(request) -> CandidateProfile:
@@ -66,6 +67,7 @@ class SearchView(APIView):
         viewer = me(request)
         params = SearchSerializer(data=request.query_params)
         params.is_valid(raise_exception=True)
+        entitlements.check_search_filters(viewer, params.validated_data)
         results = eligible_profiles_for(viewer, search_q(params.validated_data))
         return paginate(request, self, results, lambda p: card_with_flags(viewer, p))
 

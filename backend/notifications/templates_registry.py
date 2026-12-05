@@ -188,6 +188,33 @@ TEMPLATES = {
     "broker.account.deactivated.body": _(
         "Your broker account was deactivated and your client links have ended."
     ),
+    # Billing (Phase 6). Plan names are sent in English; amounts as numbers + ISO currency.
+    "payment.succeeded.title": _("Payment received"),
+    "payment.succeeded.body": _(
+        "Your payment of {currency} {amount} for the {plan} plan was successful. Receipt {number} is ready."
+    ),
+    "payment.failed.title": _("Payment not completed"),
+    "payment.failed.body": _(
+        "Your payment for the {plan} plan did not go through. No paid plan was activated. You can try again."
+    ),
+    "payment.refunded.title": _("Refund processed"),
+    "payment.refunded.body": _(
+        "A refund of {currency} {refund_amount} for the {plan} plan has been processed."
+    ),
+    "subscription.scheduled.title": _("Plan change scheduled"),
+    "subscription.scheduled.body": _("Your {plan} plan starts on {date}, when your current plan ends."),
+    "subscription.expiring.title": _("Your plan ends soon"),
+    "subscription.expiring.body": _(
+        "Your {plan} plan ends on {date}. Plans do not renew automatically. Renew to keep its features."
+    ),
+    "subscription.past_due.title": _("Your plan period has ended"),
+    "subscription.past_due.body": _(
+        "Your {plan} plan period has ended. Renew by {date} to keep its features."
+    ),
+    "subscription.ended.title": _("Your plan has ended"),
+    "subscription.ended.body": _("Your {plan} plan has ended. The free plan applies now."),
+    "subscription.adjusted.title": _("Your plan was updated"),
+    "subscription.adjusted.body": _("Our team updated your {plan} plan. Open THUDAKKAM to see the details."),
 }
 
 

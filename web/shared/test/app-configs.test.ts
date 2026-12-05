@@ -55,4 +55,19 @@ describe("app BFF allowlists", () => {
     expect(allows(portal.proxyAllow, `admin/verification/${id}/`)).toBe(false);
     expect(admin.protectedPrefixes).toEqual(expect.arrayContaining(["/verification", "/reports", "/support", "/roles"]));
   });
+
+  it("Phase 6: billing is reachable from member apps, receipts stream, admin billing is protected", () => {
+    const id = "0f1e2d3c-4b5a-4968-8776-655443322110";
+    const binary = (cfg: typeof portal, path: string) => (cfg.binaryPaths ?? []).some((re) => re.test(path));
+    for (const app of [portal, broker]) {
+      for (const path of ["billing/", "billing/checkout/", `billing/orders/${id}/`, "billing/invoices/"]) expect(allows(app.proxyAllow, path)).toBe(true);
+      expect(binary(app, `billing/invoices/${id}/download/`)).toBe(true);
+      expect(binary(app, `billing/invoices/../download/`)).toBe(false);
+      expect(allows(app.proxyAllow, "admin/payments/")).toBe(false);
+    }
+    expect(binary(admin, `billing/invoices/${id}/download/`)).toBe(false);
+    expect(allows(admin.proxyAllow, "billing/")).toBe(false);
+    expect(allows(admin.proxyAllow, "admin/payments/")).toBe(true);
+    expect(admin.protectedPrefixes).toEqual(expect.arrayContaining(["/plans", "/subscriptions", "/payments"]));
+  });
 });

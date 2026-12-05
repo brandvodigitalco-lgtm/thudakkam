@@ -19,7 +19,6 @@ from brokers.access import active_scopes, authorize, require_approved_broker
 from brokers.models import BrokerClient, BrokerInvitation, BrokerMatchSuggestion, BrokerScope
 from brokers.serializers import (
     BrokerProfileWriteSerializer,
-    CheckoutSerializer,
     InvitationCreateSerializer,
     ResendSerializer,
     TargetSerializer,
@@ -42,7 +41,7 @@ from matchmaking import services as matching
 from matchmaking.eligibility import eligible_profiles_for, ensure_can_discover, is_eligible
 from matchmaking.models import InterestRequest
 from matchmaking.search import SearchSerializer, search_q
-from payments import services as payments
+from subscriptions import billing_api as billing
 from subscriptions import services as subs
 from subscriptions.models import Plan
 
@@ -118,21 +117,15 @@ class BrokerOverviewView(APIView):
 
 @extend_schema(tags=TAG)
 class BrokerSubscriptionView(APIView):
+    """Broker view of the shared billing overview (subscriptions.billing_api) plus the Phase 4
+    `usage` counters."""
+
     permission_classes = [IsBroker]
 
     def get(self, request):
-        plan, sub = subs.effective_plan(request.user)
-        plans = Plan.objects.filter(audience=Plan.Audience.BROKER, is_active=True).prefetch_related("prices")
-        pending = request.user.subscriptions.filter(status="pending").select_related("plan").first()
-        return ok(
-            {
-                "plan": plan_data(plan) if plan else None,
-                "subscription": subscription_data(sub),
-                "pending_checkout": subscription_data(pending),
-                "usage": services.usage(request.user),
-                "available_plans": [plan_data(p) for p in plans],
-            }
-        )
+        data = billing.overview(request.user, Plan.Audience.BROKER)
+        data["usage"] = services.usage(request.user)
+        return ok(data)
 
 
 @extend_schema(tags=TAG)
@@ -144,22 +137,7 @@ class BrokerCheckoutView(APIView):
 
     def post(self, request):
         require_approved_broker(request.user)
-        ser = CheckoutSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
-        order, checkout = payments.start_checkout(
-            request.user, price_id=ser.validated_data["price_id"], request=request
-        )
-        return ok(
-            {
-                "order_id": str(order.pk),
-                "status": order.status,
-                "amount": str(order.amount),
-                "currency": order.currency,
-                "checkout": checkout,
-            },
-            _("Complete the payment on the provider page. Your plan starts once the payment is confirmed."),
-            status=201,
-        )
+        return billing.start_checkout(request, Plan.Audience.BROKER)
 
 
 @extend_schema(tags=TAG)
@@ -167,16 +145,7 @@ class BrokerOrderView(APIView):
     permission_classes = [IsBroker]
 
     def get(self, request, order_id):
-        order = request.user.payment_orders.filter(pk=order_id).select_related("subscription").first()
-        if order is None:
-            raise Http404
-        return ok(
-            {
-                "order_id": str(order.pk),
-                "status": order.status,
-                "subscription_status": order.subscription.status,
-            }
-        )
+        return ok(billing.order_data(billing.own_order(request.user, order_id), with_checkout=True))
 
 
 @extend_schema(tags=TAG)

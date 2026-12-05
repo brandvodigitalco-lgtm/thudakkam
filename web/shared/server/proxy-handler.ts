@@ -77,7 +77,14 @@ export function createProxyHandlers(config: BffConfig) {
       }
     }
     const call = (access?: string) =>
-      backendRaw(path, { method: request.method, access, request, body: payload, contentType: isUpload ? contentType : undefined });
+      backendRaw(path, {
+        method: request.method,
+        access,
+        request,
+        body: payload,
+        contentType: isUpload ? contentType : undefined,
+        query: isUpload ? undefined : request.nextUrl.searchParams,
+      });
     let access = request.cookies.get(names.access)?.value;
     const refresh = request.cookies.get(names.refresh)?.value;
     let upstream = await call(access);
@@ -92,6 +99,10 @@ export function createProxyHandlers(config: BffConfig) {
     const headers = new Headers();
     const type = upstream.headers.get("content-type");
     if (type) headers.set("content-type", type);
+    const disposition = upstream.headers.get("content-disposition");
+    if (disposition) headers.set("content-disposition", disposition);
+    const policy = upstream.headers.get("content-security-policy");
+    if (policy) headers.set("content-security-policy", policy);
     headers.set("cache-control", upstream.headers.get("cache-control") ?? "private, no-store");
     headers.set("x-content-type-options", "nosniff");
     const response = new NextResponse(upstream.body, { status: upstream.status, headers });

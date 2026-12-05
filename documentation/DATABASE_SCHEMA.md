@@ -343,6 +343,24 @@ Consent: accepting an invitation writes a `consent_records` row (`grantee_type=b
 >
 > Seed (`0002`, reversible): `broker_free` **active** (2 clients, 50 profile views a day, 20 suggestions a month — provisional, P4D-2); `broker_starter` (20 clients), `broker_professional` (100), `broker_agency` (500) **inactive with no prices** until D-2 and D-6 are decided.
 
+> **As built (Phase 6, 2026-12-05, migrations `subscriptions.0003_phase6_billing`, `subscriptions.0004_seed_individual_plans`, `payments.0002_phase6_billing`, `authentication.0007_billing_permissions`; all reversible and tested by migrate → reverse → re-apply).** Extends the Phase 4 tables; no table was dropped.
+>
+> **plans** + `is_archived` (archived plans are never sold or re-activated), individual limits `daily_interests`, `max_shortlist` (NULL = unlimited) and the flag `advanced_search`. Features are read through `subscriptions/entitlements.py` (one registry for both audiences).
+>
+> **plan_prices** + `is_placeholder` (development prices; sold only through the sandbox provider and labelled "Test price" to members).
+>
+> **subscriptions** — `status` adds `scheduled`, `past_due`, `refunded`; new `source` (`payment`, `admin_grant`), `scheduled_for`, `grace_until`, `renewal_reminder_sent_at`. Partial uniques: one current subscription (`active` or `past_due`) per user and one `scheduled` per user.
+>
+> **payment_orders** — `status` adds `expired`, `review`, `partially_refunded`, `refunded`; new `kind` (`new`, `renewal`, `change`), `subtotal`, `tax_amount`, `tax_mode`, `tax_rate_bp` (snapshot of the setting at checkout), `provider_payment_id`, `idempotency_key` (unique per user when set), `expires_at` (indexed), `review_reason`, `refunded_amount` (CHECK ≤ `amount`). Existing rows were back-filled with `subtotal = amount`.
+>
+> **invoices** (new, immutable model) — `number` unique (`{prefix}-{FY}-{000001}`, e.g. `TDK-2026-27-000001`), `order_id` one-to-one, `user_id`, `issued_at`, plan snapshot (`plan_code`, `plan_name_en/ml`, `period_months`, `period_start/end`), `currency`, `subtotal`, `tax_mode`, `tax_label`, `tax_rate_bp`, `tax_amount`, `total`, `billed_to` (member name only), `seller` (name, address, tax id from settings), `provider`, `provider_reference`. Issued only when a verified payment activates a plan.
+>
+> **invoice_counters** (new) — `series` unique (prefix + financial year), `last_number`; incremented under `SELECT … FOR UPDATE`, so numbers have no gaps or duplicates.
+>
+> **refunds** (new) — `order_id`, `amount` (> 0), `currency`, `status` (`processing`, `succeeded`, `failed`), `reason_code`, `reason_text`, `requested_by`, `idempotency_key` unique, `provider_refund_id` unique, `failure_code`, `processed_at`. Partial unique: one `processing` refund per order.
+>
+> Seed `0004` (reversible; the reverse refuses if subscriptions use the plans): `individual_free` **active** — `daily_interests` copied from the existing `interests.daily_limit` setting (else 10), shortlist unlimited, advanced search on, so member behaviour does not change; `individual_premium` **inactive, no price** (provisional 30 interests a day) until D-2. Development prices are added only by `seed_dev_data` and are flagged `is_placeholder`.
+
 #### Original design
 
 **subscription_plans** — `code`, `market` char(2) (ISO country, `IN` at launch), `audience` (`individual`, `broker`), `name_en`, `name_ml`, `description_en/ml`, `price` numeric(12,2), `currency` char(3), `billing_interval` (`month`, `quarter`, `year`), `interval_count`, `trial_days`, `tax_inclusive` bool, `is_active`, `sort_order`, `provider_price_ids` jsonb. Unique `(code, market, billing_interval, interval_count)`. **D-1 (final):** INR / `IN` plans are active at launch; AED / `AE` plans may exist but keep `is_active = false`, and checkout refuses inactive plans, until the UAE launch is enabled (Phase 6).

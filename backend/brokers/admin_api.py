@@ -5,10 +5,8 @@ Every route requires a privileged role AND a session that completed authenticato
 counts, never candidate profile data, contact details or messages. Every decision is audited.
 """
 
-from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.http import Http404
-from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 
@@ -18,25 +16,19 @@ from brokers.models import BrokerActivity, BrokerClient, BrokerProfile, BrokerRe
 from brokers.serializers import (
     AdminDecisionSerializer,
     AdminReportSerializer,
-    PlanCreateSerializer,
-    PlanWriteSerializer,
-    PriceWriteSerializer,
     broker_profile_data,
     plan_data,
     report_data,
     subscription_data,
 )
 from core.audit import audit
-from core.exceptions import AppError, Conflict
 from core.models import AuditLog
 from core.pagination import paginate
 from core.responses import ok
 from subscriptions import services as subs
-from subscriptions.models import Plan, PlanPrice
 
 REVIEWERS = HasAdminPermission("brokers.decide")
 VIEWERS = HasAdminPermission("brokers.view")
-FINANCE = HasAdminPermission("plans.manage")
 SUPPORT = HasAdminPermission("brokers.reports")
 TAG = ["admin"]
 
@@ -195,155 +187,3 @@ class AdminBrokerReportDetail(APIView):
             request=request,
         )
         return ok(report_data(report))
-
-
-# ------------------------------------------------------------------ plans
-
-
-def _plan(pk) -> Plan:
-    plan = Plan.objects.filter(pk=pk).first()
-    if plan is None:
-        raise Http404
-    return plan
-
-
-def _check_activation(plan: Plan):
-    if plan.is_active and not plan.is_free and not plan.prices.filter(is_active=True).exists():
-        raise AppError(_("Add an active price before activating a paid plan."), code="price_required")
-
-
-@extend_schema(tags=TAG)
-class AdminPlanList(APIView):
-    permission_classes = [FINANCE]
-
-    def get(self, request):
-        qs = Plan.objects.prefetch_related("prices")
-        if audience := request.query_params.get("audience"):
-            qs = qs.filter(audience=audience)
-        return ok([plan_data(p, all_prices=True) for p in qs])
-
-    def post(self, request):
-        ser = PlanCreateSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
-        data = {**ser.validated_data, "audience": Plan.Audience.BROKER}
-        plan = Plan(**data)
-        if plan.is_active and not plan.is_free:  # a new paid plan has no price yet
-            raise AppError(_("Add an active price before activating a paid plan."), code="price_required")
-        try:
-            with transaction.atomic():
-                plan.save()
-                audit(
-                    "admin.plan.created",
-                    actor=request.user,
-                    actor_role="admin",
-                    target=plan,
-                    after=_plan_audit(plan),
-                    request=request,
-                )
-        except IntegrityError as exc:
-            raise Conflict(
-                _("A plan with this code already exists, or another free plan is active."),
-                code="plan_conflict",
-            ) from exc
-        return ok(plan_data(plan, all_prices=True), status=201)
-
-
-def _plan_audit(plan: Plan) -> dict:
-    return {
-        k: getattr(plan, k)
-        for k in ("code", "is_active", "is_free", "max_clients", "daily_profile_views", "monthly_suggestions")
-    }
-
-
-@extend_schema(tags=TAG)
-class AdminPlanDetail(APIView):
-    permission_classes = [FINANCE]
-
-    def patch(self, request, pk):
-        plan = _plan(pk)
-        ser = PlanWriteSerializer(data=request.data, partial=True)
-        ser.is_valid(raise_exception=True)
-        before = _plan_audit(plan)
-        for key, value in ser.validated_data.items():
-            setattr(plan, key, value)
-        _check_activation(plan)
-        try:
-            with transaction.atomic():
-                plan.save()
-                audit(
-                    "admin.plan.updated",
-                    actor=request.user,
-                    actor_role="admin",
-                    target=plan,
-                    before=before,
-                    after=_plan_audit(plan),
-                    request=request,
-                )
-        except IntegrityError as exc:
-            raise Conflict(_("Only one free plan can be active."), code="plan_conflict") from exc
-        return ok(plan_data(plan, all_prices=True))
-
-
-@extend_schema(tags=TAG)
-class AdminPlanPriceList(APIView):
-    """Adding a price for an existing period/market deactivates the previous one (prices are
-    never edited in place, so past orders keep the price they were charged)."""
-
-    permission_classes = [FINANCE]
-
-    def post(self, request, pk):
-        plan = _plan(pk)
-        if plan.is_free:
-            raise AppError(_("A free plan has no price."), code="free_plan")
-        ser = PriceWriteSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
-        v = ser.validated_data
-        with transaction.atomic():
-            if v["is_active"]:
-                plan.prices.filter(
-                    period_months=v["period_months"],
-                    currency=v["currency"],
-                    market=v["market"],
-                    is_active=True,
-                ).update(is_active=False)
-            price = PlanPrice.objects.create(plan=plan, **v)
-            audit(
-                "admin.plan.price_added",
-                actor=request.user,
-                actor_role="admin",
-                target=price,
-                after={
-                    "plan": plan.code,
-                    "amount": str(price.amount),
-                    "currency": price.currency,
-                    "period_months": price.period_months,
-                    "market": price.market,
-                },
-                request=request,
-            )
-        return ok(plan_data(plan, all_prices=True), status=201)
-
-
-@extend_schema(tags=TAG)
-class AdminPlanPriceDeactivate(APIView):
-    permission_classes = [FINANCE]
-
-    def post(self, request, pk, price_id):
-        plan = _plan(pk)
-        price = plan.prices.filter(pk=price_id).first()
-        if price is None:
-            raise Http404
-        with transaction.atomic():
-            price.is_active = False
-            price.save(update_fields=["is_active", "updated_at"])
-            if plan.is_active and not plan.is_free and not plan.prices.filter(is_active=True).exists():
-                plan.is_active = False
-                plan.save(update_fields=["is_active", "updated_at"])
-            audit(
-                "admin.plan.price_deactivated",
-                actor=request.user,
-                actor_role="admin",
-                target=price,
-                request=request,
-            )
-        return ok(plan_data(plan, all_prices=True))

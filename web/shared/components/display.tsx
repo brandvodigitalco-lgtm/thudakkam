@@ -144,7 +144,7 @@ export interface Column<T> {
 export function DataTable<T>({ columns, rows, rowKey, caption }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; caption: string }) {
   if (!rows.length) return <EmptyState />;
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="min-w-full text-left">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-bg text-sm text-muted">

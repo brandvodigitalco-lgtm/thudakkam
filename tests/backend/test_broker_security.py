@@ -153,11 +153,17 @@ def test_paid_plan_activates_only_from_verified_matching_webhook():
     # Forged signature → rejected, nothing recorded.
     r = sandbox_post(anon, captured(order.provider_order_id, "1999.00"), secret="wrong")
     assert r.status_code == 400 and not PaymentEvent.objects.exists()
-    # Amount mismatch → recorded, not activated.
+    # Amount mismatch → recorded, not activated; the order goes to finance review (Phase 6).
     assert sandbox_post(anon, captured(order.provider_order_id, "1.00")).status_code == 200
     order.refresh_from_db()
-    assert order.status == "pending"
-    # Valid event → activated.
+    assert order.status == "review" and order.review_reason == "amount_mismatch"
+    assert c.get(B + "subscription/").json()["data"]["plan"]["code"] == "broker_free"
+    # A later "valid" event for an order under review is not applied either.
+    assert sandbox_post(anon, captured(order.provider_order_id, "1999.00")).status_code == 200
+    order.refresh_from_db()
+    assert order.status == "review"
+    # A fresh checkout with a valid event → activated.
+    order = checkout(c, price)
     event = captured(order.provider_order_id, "1999.00")
     assert sandbox_post(anon, event).status_code == 200
     order.refresh_from_db()

@@ -78,9 +78,14 @@ def _check_can_send(from_profile: CandidateProfile, to_profile: CandidateProfile
 
 
 def _check_daily_limit(from_profile: CandidateProfile):
-    since = timezone.now() - timedelta(days=1)
-    sent = InterestRequest.objects.filter(from_profile=from_profile, sent_at__gte=since).count()
-    if sent >= ps.get("interests.daily_limit"):
+    """Interests sent in the last 24 hours, against the candidate's plan (Phase 6 entitlement
+    `daily_interests`; the platform setting is the fallback when no individual plan exists)."""
+    from subscriptions import entitlements
+
+    limit = entitlements.daily_interest_limit(from_profile)
+    if limit is None:
+        return
+    if entitlements.interests_sent_last_day(from_profile) >= limit:
         raise RateLimited(
             _("You have reached today's interest limit. Try again tomorrow."), code="interest_limit"
         )
@@ -243,9 +248,14 @@ def withdraw(interest: InterestRequest, *, actor, request=None) -> InterestReque
 def add_to_shortlist(
     owner: CandidateProfile, target: CandidateProfile, *, actor, note: str = ""
 ) -> Shortlist:
+    from subscriptions import entitlements
+
     ensure_can_discover(owner)
     if not is_eligible(owner, target):
         raise AppError(_("This profile is not available."), code="profile_unavailable", status_code=404)
+    if Shortlist.objects.filter(owner_profile=owner, profile=target).exists():
+        raise Conflict(_("This profile is already in the shortlist."), code="already_shortlisted")
+    entitlements.check_shortlist_capacity(owner)
     entry, created = Shortlist.objects.get_or_create(
         owner_profile=owner, profile=target, defaults={"added_by": actor, "note": note}
     )

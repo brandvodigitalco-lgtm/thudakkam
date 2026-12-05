@@ -40,6 +40,9 @@ function forwardedHeaders(request?: NextRequest): Record<string, string> {
   else if (realIp) headers["X-Forwarded-For"] = realIp;
   const requestId = request.headers.get("x-request-id");
   if (requestId) headers["X-Request-ID"] = requestId.slice(0, 64);
+  // Lets the backend recognise a retried checkout or refund instead of creating a second one.
+  const idempotencyKey = request.headers.get("idempotency-key");
+  if (idempotencyKey && /^[A-Za-z0-9-]{1,64}$/.test(idempotencyKey)) headers["Idempotency-Key"] = idempotencyKey;
   return headers;
 }
 
@@ -80,7 +83,7 @@ export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
  *  already be allow-listed by the caller; the access token is attached server-side. */
 export async function backendRaw(
   path: string,
-  call: { method: string; access?: string; request?: NextRequest; body?: ArrayBuffer; contentType?: string },
+  call: { method: string; access?: string; request?: NextRequest; body?: ArrayBuffer; contentType?: string; query?: URLSearchParams },
 ): Promise<Response> {
   if (!SAFE_PATH.test(path) || path.includes("..") || path.startsWith("/")) {
     return new Response(null, { status: 400 });
@@ -89,7 +92,8 @@ export async function backendRaw(
   if (call.contentType) headers["Content-Type"] = call.contentType;
   if (call.access) headers.Authorization = `Bearer ${call.access}`;
   try {
-    return await fetch(`${backendUrl()}/api/v1/${path}`, {
+    const search = call.query && [...call.query.keys()].length ? `?${call.query.toString()}` : "";
+    return await fetch(`${backendUrl()}/api/v1/${path}${search}`, {
       method: call.method,
       headers,
       body: call.body,

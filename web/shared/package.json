@@ -13,7 +13,8 @@
     "./tailwind-preset": "./tailwind-preset.cjs",
     "./next-config": "./next-config.mjs",
     "./scripts/*": "./scripts/*",
-    "./profile": "./components/profile/index.ts"
+    "./profile": "./components/profile/index.ts",
+    "./billing": "./components/billing/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

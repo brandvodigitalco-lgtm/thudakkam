@@ -92,14 +92,6 @@ export interface Usage {
   suggestions_this_month: number;
 }
 
-export interface SubscriptionPage {
-  plan: Plan | null;
-  subscription: SubscriptionInfo | null;
-  pending_checkout: SubscriptionInfo | null;
-  usage: Usage;
-  available_plans: Plan[];
-}
-
 export interface Overview {
   usage: Usage;
   plan: Plan | null;

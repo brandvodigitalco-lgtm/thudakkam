@@ -75,14 +75,6 @@ export function PageTitle({ children, intro, actions }: { children: ReactNode; i
   );
 }
 
-export function formatMoney(amount: string, currency: string, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale === "ml" ? "ml-IN" : "en-IN", { style: "currency", currency }).format(Number(amount));
-  } catch {
-    return `${currency} ${amount}`;
-  }
-}
-
 export function limitText(value: number | null, t: (k: string, p?: Record<string, string | number>) => string): string {
   return value === null ? t("broker.plan.unlimited") : String(value);
 }

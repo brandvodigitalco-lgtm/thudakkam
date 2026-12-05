@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 07:59+0000\n"
+"POT-Creation-Date: 2026-12-05 08:52+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
 "Language-Team: Malayalam (draft — pending native-speaker review)\n"
@@ -245,18 +245,30 @@ msgid "View payment orders and exceptions"
 msgstr "പേയ്‌മെന്റ് ഓർഡറുകളും പ്രശ്നങ്ങളും കാണുക"
 
 #: authentication/admin_permissions.py:42
+msgid "Issue refunds (needs a fresh authenticator code)"
+msgstr "റീഫണ്ട് നൽകുക (പുതിയ ഓതന്റിക്കേറ്റർ കോഡ് ആവശ്യമാണ്)"
+
+#: authentication/admin_permissions.py:43
+msgid "View members' subscriptions"
+msgstr "അംഗങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷനുകൾ കാണുക"
+
+#: authentication/admin_permissions.py:44
+msgid "Adjust a member's subscription (with a reason)"
+msgstr "ഒരു അംഗത്തിന്റെ സബ്‌സ്‌ക്രിപ്‌ഷൻ മാറ്റുക (കാരണം സഹിതം)"
+
+#: authentication/admin_permissions.py:45
 msgid "Edit content pages and translations"
 msgstr "ഉള്ളടക്ക പേജുകളും വിവർത്തനങ്ങളും തിരുത്തുക"
 
-#: authentication/admin_permissions.py:43
+#: authentication/admin_permissions.py:46
 msgid "Edit reference data"
 msgstr "റഫറൻസ് ഡാറ്റ തിരുത്തുക"
 
-#: authentication/admin_permissions.py:44
+#: authentication/admin_permissions.py:47
 msgid "Change platform settings and feature flags"
 msgstr "പ്ലാറ്റ്ഫോം ക്രമീകരണങ്ങളും ഫീച്ചർ സ്വിച്ചുകളും മാറ്റുക"
 
-#: authentication/admin_permissions.py:45
+#: authentication/admin_permissions.py:48
 msgid "Edit notification templates and send announcements"
 msgstr "അറിയിപ്പ് ടെംപ്ലേറ്റുകൾ തിരുത്തുക, പ്രഖ്യാപനങ്ങൾ അയയ്ക്കുക"
 
@@ -514,24 +526,6 @@ msgid "The candidate has not given you permission to edit these details."
 msgstr ""
 "ഈ വിവരങ്ങൾ തിരുത്താനുള്ള അനുമതി ഉദ്യോഗാർത്ഥി നിങ്ങൾക്ക് നൽകിയിട്ടില്ല."
 
-#: brokers/admin_api.py:212 brokers/admin_api.py:231
-msgid "Add an active price before activating a paid plan."
-msgstr "പണമടച്ചുള്ള പ്ലാൻ സജീവമാക്കുന്നതിന് മുമ്പ് ഒരു സജീവ വില ചേർക്കുക."
-
-#: brokers/admin_api.py:245
-msgid "A plan with this code already exists, or another free plan is active."
-msgstr ""
-"ഈ കോഡുള്ള ഒരു പ്ലാൻ നിലവിലുണ്ട്, അല്ലെങ്കിൽ മറ്റൊരു സൗജന്യ പ്ലാൻ സജീവമാണ്."
-
-# | msgid "Only suspended accounts can be reactivated."
-#: brokers/admin_api.py:283
-msgid "Only one free plan can be active."
-msgstr "ഒരു സൗജന്യ പ്ലാൻ മാത്രമേ സജീവമാകാൻ പാടുള്ളൂ."
-
-#: brokers/admin_api.py:297
-msgid "A free plan has no price."
-msgstr "സൗജന്യ പ്ലാനിന് വിലയില്ല."
-
 #: brokers/candidate_views.py:73
 msgid "The broker is linked. They have no permissions until you grant them."
 msgstr ""
@@ -688,8 +682,8 @@ msgstr "ഈ ബ്രോക്കർ ബന്ധം ഇതിനകം അവ�
 
 # | msgid "This account is not active."
 #: brokers/services.py:763 brokers/services.py:805 guardians/services.py:712
-#: matchmaking/services.py:61 matchmaking/services.py:157
-#: matchmaking/services.py:204 matchmaking/services.py:248
+#: matchmaking/services.py:61 matchmaking/services.py:162
+#: matchmaking/services.py:209 matchmaking/services.py:255
 msgid "This profile is not available."
 msgstr "ഈ പ്രൊഫൈൽ ലഭ്യമല്ല."
 
@@ -739,27 +733,19 @@ msgstr "ഇന്ന് നിങ്ങൾ വളരെയധികം റിപ
 msgid "Choose a valid status."
 msgstr "സാധുവായ ഒരു നില തിരഞ്ഞെടുക്കുക."
 
-#: brokers/views.py:75
+#: brokers/views.py:74
 msgid "Application submitted for review."
 msgstr "അപേക്ഷ പരിശോധനയ്ക്കായി സമർപ്പിച്ചു."
 
-#: brokers/views.py:160
-msgid ""
-"Complete the payment on the provider page. Your plan starts once the payment"
-" is confirmed."
-msgstr ""
-"പേയ്‌മെന്റ് ദാതാവിന്റെ പേജിൽ പണമടയ്ക്കൽ പൂർത്തിയാക്കുക. പണമടച്ചത് "
-"സ്ഥിരീകരിച്ചാൽ നിങ്ങളുടെ പ്ലാൻ ആരംഭിക്കും."
-
-#: brokers/views.py:188
+#: brokers/views.py:157 subscriptions/billing_api.py:215
 msgid "Your plan will end at the end of the current period."
 msgstr "നിലവിലെ കാലയളവ് കഴിയുമ്പോൾ നിങ്ങളുടെ പ്ലാൻ അവസാനിക്കും."
 
-#: brokers/views.py:223 guardians/views.py:134
+#: brokers/views.py:192 guardians/views.py:135
 msgid "Invitation sent."
 msgstr "ക്ഷണം അയച്ചു."
 
-#: brokers/views.py:230
+#: brokers/views.py:199
 msgid ""
 "The invitation was saved, but the message could not be sent right now. The "
 "candidate can still see it after signing in, or you can resend it later."
@@ -767,37 +753,37 @@ msgstr ""
 "ക്ഷണം സേവ് ചെയ്തു, പക്ഷേ ഇപ്പോൾ സന്ദേശം അയയ്ക്കാനായില്ല. സൈൻ ഇൻ ചെയ്താൽ "
 "ഉദ്യോഗാർത്ഥിക്ക് ഇത് കാണാം, അല്ലെങ്കിൽ പിന്നീട് വീണ്ടും അയയ്ക്കാം."
 
-#: brokers/views.py:244 guardians/views.py:163
+#: brokers/views.py:213 guardians/views.py:164
 msgid "Invitation sent again."
 msgstr "ക്ഷണം വീണ്ടും അയച്ചു."
 
 # | msgid "You are already linked with this candidate."
-#: brokers/views.py:307
+#: brokers/views.py:276
 msgid "You are no longer linked with this client."
 msgstr "നിങ്ങൾ ഇനി ഈ ക്ലയന്റുമായി ബന്ധിപ്പിച്ചിട്ടില്ല."
 
 # | msgid "The user does not have this role."
-#: brokers/views.py:327 guardians/views.py:260 guardians/views.py:333
-#: guardians/views.py:345
+#: brokers/views.py:296 guardians/views.py:261 guardians/views.py:334
+#: guardians/views.py:346
 msgid "These details cannot be changed here."
 msgstr "ഈ വിവരങ്ങൾ ഇവിടെ മാറ്റാനാകില്ല."
 
 # | msgid "Only the candidate can do this."
-#: brokers/views.py:334
+#: brokers/views.py:303
 msgid "Only the candidate can change these details."
 msgstr "ഈ വിവരങ്ങൾ കാൻഡിഡേറ്റിന് മാത്രമേ മാറ്റാനാകൂ."
 
 # | msgid "{name} accepted your suggested changes."
-#: brokers/views.py:417
+#: brokers/views.py:386
 msgid "Saved to your suggestions."
 msgstr "നിങ്ങളുടെ നിർദ്ദേശങ്ങളിൽ സേവ് ചെയ്തു."
 
 # | msgid "Give a reason for this decision."
-#: brokers/views.py:436
+#: brokers/views.py:405
 msgid "Shared with your client for their decision."
 msgstr "തീരുമാനത്തിനായി നിങ്ങളുടെ ക്ലയന്റുമായി പങ്കിട്ടു."
 
-#: brokers/views.py:477
+#: brokers/views.py:446
 msgid "Interest sent on your client's behalf."
 msgstr "നിങ്ങളുടെ ക്ലയന്റിനുവേണ്ടി താൽപ്പര്യം അയച്ചു."
 
@@ -821,8 +807,8 @@ msgid "Upload a JPEG, PNG or WebP image."
 msgstr "JPEG, PNG അല്ലെങ്കിൽ WebP ചിത്രം അപ്‌ലോഡ് ചെയ്യുക."
 
 # | msgid "Choose a valid account type."
-#: candidates/serializers.py:81 candidates/serializers.py:163
-#: candidates/serializers.py:168 guardians/views.py:89
+#: candidates/serializers.py:81 candidates/serializers.py:167
+#: candidates/serializers.py:172 guardians/views.py:90
 msgid "Choose a valid option."
 msgstr "സാധുവായ ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കുക."
 
@@ -838,11 +824,11 @@ msgstr "ഈ ഉപസമുദായം ഈ സമുദായത്തിൽ �
 msgid "This state does not belong to the country."
 msgstr "ഈ സംസ്ഥാനം ഈ രാജ്യത്തിൽ ഉൾപ്പെടുന്നില്ല."
 
-#: candidates/serializers.py:175
+#: candidates/serializers.py:179
 msgid "Minimum age must not be above maximum age."
 msgstr "കുറഞ്ഞ പ്രായം കൂടിയ പ്രായത്തേക്കാൾ കൂടുതലാകരുത്."
 
-#: candidates/serializers.py:180
+#: candidates/serializers.py:184
 msgid "Minimum height must not be above maximum height."
 msgstr "കുറഞ്ഞ ഉയരം കൂടിയ ഉയരത്തേക്കാൾ കൂടുതലാകരുത്."
 
@@ -872,7 +858,7 @@ msgstr "നിങ്ങൾ പരിശോധിക്കുന്നതിന�
 msgid "You cannot review your own profile."
 msgstr "നിങ്ങളുടെ സ്വന്തം പ്രൊഫൈൽ പരിശോധിക്കാനാവില്ല."
 
-#: candidates/views.py:168 guardians/views.py:402
+#: candidates/views.py:182 guardians/views.py:403
 msgid "Choose a photo to upload."
 msgstr "അപ്‌ലോഡ് ചെയ്യാൻ ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക."
 
@@ -1028,7 +1014,7 @@ msgid "The candidate is already connected with this member."
 msgstr "ഉദ്യോഗാർത്ഥി ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
 #: guardians/services.py:718 matchmaking/services.py:77
-#: matchmaking/services.py:142
+#: matchmaking/services.py:147
 msgid "An interest to this member is already open."
 msgstr "ഈ അംഗത്തിനുള്ള ഒരു താൽപ്പര്യം ഇതിനകം തുറന്നിരിക്കുന്നു."
 
@@ -1037,7 +1023,7 @@ msgstr "ഈ അംഗത്തിനുള്ള ഒരു താൽപ്പര
 msgid "This profile has already been suggested."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം നിർദ്ദേശിച്ചിട്ടുണ്ട്."
 
-#: guardians/services.py:747 guardians/views.py:375
+#: guardians/services.py:747 guardians/views.py:376
 msgid "Only a pending suggestion can be withdrawn."
 msgstr "തീർപ്പാകാത്ത നിർദ്ദേശം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
@@ -1045,26 +1031,26 @@ msgstr "തീർപ്പാകാത്ത നിർദ്ദേശം മാ�
 msgid "Write a note first."
 msgstr "ആദ്യം ഒരു കുറിപ്പ് എഴുതുക."
 
-#: guardians/views.py:267
+#: guardians/views.py:268
 msgid ""
 "Only the candidate can change these details. Send a suggestion instead."
 msgstr ""
 "ഈ വിവരങ്ങൾ ഉദ്യോഗാർത്ഥിക്ക് മാത്രമേ മാറ്റാനാകൂ. പകരം ഒരു നിർദ്ദേശം അയക്കുക."
 
 # | msgid "You cannot remove your own super admin role."
-#: guardians/views.py:432
+#: guardians/views.py:433
 msgid "You can remove only photos you uploaded."
 msgstr "നിങ്ങൾ അപ്‌ലോഡ് ചെയ്ത ഫോട്ടോകൾ മാത്രമേ നീക്കം ചെയ്യാനാകൂ."
 
-#: guardians/views.py:603
+#: guardians/views.py:605
 msgid "Sent to the candidate for approval."
 msgstr "അംഗീകാരത്തിനായി ഉദ്യോഗാർത്ഥിക്ക് അയച്ചു."
 
-#: matchmaking/eligibility.py:126
+#: matchmaking/eligibility.py:136
 msgid "Discovery opens once the profile is approved."
 msgstr "പ്രൊഫൈൽ അംഗീകരിച്ചാൽ മാത്രമേ തിരയൽ ലഭ്യമാകൂ."
 
-#: matchmaking/eligibility.py:131
+#: matchmaking/eligibility.py:141
 msgid "Choose whom you are looking for in partner preferences first."
 msgstr ""
 "ആദ്യം പങ്കാളി മുൻഗണനകളിൽ നിങ്ങൾ ആരെയാണ് തിരയുന്നതെന്ന് തിരഞ്ഞെടുക്കുക."
@@ -1084,34 +1070,34 @@ msgid "You are already connected with this member."
 msgstr "നിങ്ങൾ ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
 # | msgid "This mobile number is already registered. Please sign in."
-#: matchmaking/services.py:71 matchmaking/services.py:162
+#: matchmaking/services.py:71 matchmaking/services.py:167
 msgid "This member has already sent you an interest. Respond to it instead."
 msgstr ""
 "ഈ അംഗം ഇതിനകം നിങ്ങൾക്ക് താൽപ്പര്യം അയച്ചിട്ടുണ്ട്. പകരം അതിന് മറുപടി നൽകുക."
 
-#: matchmaking/services.py:85
+#: matchmaking/services.py:90
 msgid "You have reached today's interest limit. Try again tomorrow."
 msgstr "ഇന്നത്തെ താൽപ്പര്യ പരിധി എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
 
-#: matchmaking/services.py:151 matchmaking/services.py:179
+#: matchmaking/services.py:156 matchmaking/services.py:184
 msgid "This interest is no longer awaiting your approval."
 msgstr "ഈ താൽപ്പര്യം ഇനി നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നില്ല."
 
-#: matchmaking/services.py:196
+#: matchmaking/services.py:201
 msgid "This interest can no longer be answered."
 msgstr "ഈ താൽപ്പര്യത്തിന് ഇനി മറുപടി നൽകാനാകില്ല."
 
-#: matchmaking/services.py:236
+#: matchmaking/services.py:241
 msgid "Only an open interest can be withdrawn."
 msgstr "തുറന്ന താൽപ്പര്യം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
 # | msgid "This email address is already registered."
-#: matchmaking/services.py:253
+#: matchmaking/services.py:257 matchmaking/services.py:263
 msgid "This profile is already in the shortlist."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം ഷോർട്ട്‌ലിസ്റ്റിലുണ്ട്."
 
 # | msgid "You cannot remove your own super admin role."
-#: matchmaking/services.py:261
+#: matchmaking/services.py:271
 msgid "You cannot block yourself."
 msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ബ്ലോക്ക് ചെയ്യാനാകില്ല."
 
@@ -1864,37 +1850,352 @@ msgid "Your broker account was deactivated and your client links have ended."
 msgstr ""
 "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി; ക്ലയന്റ് ബന്ധങ്ങൾ അവസാനിച്ചു."
 
-#: payments/providers/__init__.py:60
+#: notifications/templates_registry.py:192
+msgid "Payment received"
+msgstr "പണമടവ് ലഭിച്ചു"
+
+#: notifications/templates_registry.py:194
+#, python-brace-format
+msgid ""
+"Your payment of {currency} {amount} for the {plan} plan was successful. "
+"Receipt {number} is ready."
+msgstr ""
+"{plan} പ്ലാനിനായുള്ള {currency} {amount} പണമടവ് വിജയിച്ചു. രസീത് {number} "
+"തയ്യാറാണ്."
+
+#: notifications/templates_registry.py:196
+msgid "Payment not completed"
+msgstr "പണമടവ് പൂർത്തിയായില്ല"
+
+#: notifications/templates_registry.py:198
+#, python-brace-format
+msgid ""
+"Your payment for the {plan} plan did not go through. No paid plan was "
+"activated. You can try again."
+msgstr ""
+"{plan} പ്ലാനിനായുള്ള പണമടവ് നടന്നില്ല. പണമടച്ചുള്ള പ്ലാൻ ഒന്നും "
+"സജീവമാക്കിയിട്ടില്ല. നിങ്ങൾക്ക് വീണ്ടും ശ്രമിക്കാം."
+
+#: notifications/templates_registry.py:200
+msgid "Refund processed"
+msgstr "റീഫണ്ട് പൂർത്തിയായി"
+
+#: notifications/templates_registry.py:201
+#, python-brace-format
+msgid ""
+"A refund of {currency} {refund_amount} for the {plan} plan has been "
+"processed."
+msgstr "{plan} പ്ലാനിനായുള്ള {currency} {refund_amount} റീഫണ്ട് പൂർത്തിയായി."
+
+#: notifications/templates_registry.py:202
+msgid "Plan change scheduled"
+msgstr "പ്ലാൻ മാറ്റം ക്രമീകരിച്ചു"
+
+#: notifications/templates_registry.py:203
+#, python-brace-format
+msgid "Your {plan} plan starts on {date}, when your current plan ends."
+msgstr ""
+"നിലവിലെ പ്ലാൻ അവസാനിക്കുന്ന {date}-ന് നിങ്ങളുടെ {plan} പ്ലാൻ ആരംഭിക്കും."
+
+#: notifications/templates_registry.py:204
+msgid "Your plan ends soon"
+msgstr "നിങ്ങളുടെ പ്ലാൻ ഉടൻ അവസാനിക്കും"
+
+#: notifications/templates_registry.py:206
+#, python-brace-format
+msgid ""
+"Your {plan} plan ends on {date}. Plans do not renew automatically. Renew to "
+"keep its features."
+msgstr ""
+"നിങ്ങളുടെ {plan} പ്ലാൻ {date}-ന് അവസാനിക്കും. പ്ലാനുകൾ സ്വയം "
+"പുതുക്കപ്പെടില്ല. സൗകര്യങ്ങൾ നിലനിർത്താൻ പുതുക്കുക."
+
+#: notifications/templates_registry.py:208
+msgid "Your plan period has ended"
+msgstr "നിങ്ങളുടെ പ്ലാൻ കാലാവധി കഴിഞ്ഞു"
+
+#: notifications/templates_registry.py:209
+#, python-brace-format
+msgid ""
+"Your {plan} plan period has ended. Renew by {date} to keep its features."
+msgstr ""
+"നിങ്ങളുടെ {plan} പ്ലാൻ കാലാവധി കഴിഞ്ഞു. സൗകര്യങ്ങൾ നിലനിർത്താൻ "
+"{date}-നുള്ളിൽ പുതുക്കുക."
+
+#: notifications/templates_registry.py:210
+msgid "Your plan has ended"
+msgstr "നിങ്ങളുടെ പ്ലാൻ അവസാനിച്ചു"
+
+#: notifications/templates_registry.py:211
+#, python-brace-format
+msgid "Your {plan} plan has ended. The free plan applies now."
+msgstr "നിങ്ങളുടെ {plan} പ്ലാൻ അവസാനിച്ചു. ഇപ്പോൾ സൗജന്യ പ്ലാൻ ബാധകമാണ്."
+
+#: notifications/templates_registry.py:212
+msgid "Your plan was updated"
+msgstr "നിങ്ങളുടെ പ്ലാൻ പുതുക്കി"
+
+#: notifications/templates_registry.py:213
+#, python-brace-format
+msgid "Our team updated your {plan} plan. Open THUDAKKAM to see the details."
+msgstr ""
+"ഞങ്ങളുടെ ടീം നിങ്ങളുടെ {plan} പ്ലാൻ പുതുക്കി. വിശദാംശങ്ങൾ കാണാൻ THUDAKKAM "
+"തുറക്കുക."
+
+#: payments/admin_api.py:157
+msgid "An Idempotency-Key header is required."
+msgstr "Idempotency-Key ഹെഡർ ആവശ്യമാണ്."
+
+#: payments/admin_api.py:174
+msgid ""
+"The refund was sent to the payment provider. It completes when the provider "
+"confirms it."
+msgstr ""
+"റീഫണ്ട് പേയ്‌മെന്റ് ദാതാവിന് അയച്ചു. ദാതാവ് സ്ഥിരീകരിക്കുമ്പോൾ അത് "
+"പൂർത്തിയാകും."
+
+#: payments/providers/__init__.py:96
 msgid ""
 "Online payment is not available yet. Please contact support to upgrade."
 msgstr ""
 "ഓൺലൈൻ പേയ്‌മെന്റ് ഇതുവരെ ലഭ്യമല്ല. അപ്‌ഗ്രേഡ് ചെയ്യാൻ സപ്പോർട്ടുമായി "
 "ബന്ധപ്പെടുക."
 
+#: payments/services.py:105
+msgid "Too many checkout attempts. Please wait a few minutes and try again."
+msgstr ""
+"വളരെയധികം പണമടവ് ശ്രമങ്ങൾ. കുറച്ച് മിനിറ്റ് കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."
+
+# | msgid "This account is already suspended."
+#: payments/services.py:142
+msgid "This request key was already used for a different purchase."
+msgstr "ഈ അഭ്യർത്ഥന കീ മറ്റൊരു വാങ്ങലിനായി ഇതിനകം ഉപയോഗിച്ചു."
+
 # | msgid "This account is not active."
 # | msgid "This profile is not available."
-#: payments/services.py:29
+#: payments/services.py:158
 msgid "This plan is not available."
 msgstr "ഈ പ്ലാൻ ലഭ്യമല്ല."
 
-#: subscriptions/services.py:70
-msgid "Choose a plan to use this feature."
-msgstr "ഈ സൗകര്യം ഉപയോഗിക്കാൻ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക."
+# | msgid "This account is already suspended."
+#: payments/services.py:193
+msgid "This purchase is already being processed."
+msgstr "ഈ വാങ്ങൽ ഇതിനകം പ്രോസസ് ചെയ്യുന്നു."
 
-#: subscriptions/services.py:78
+#: payments/services.py:222
+msgid "This payment can no longer be cancelled."
+msgstr "ഈ പണമടവ് ഇനി റദ്ദാക്കാനാവില്ല."
+
+#: payments/services.py:373
+msgid "This request key was already used."
+msgstr "ഈ അഭ്യർത്ഥന കീ ഇതിനകം ഉപയോഗിച്ചു."
+
+# | msgid "Only suspended accounts can be reactivated."
+# | msgid "Only a pending invitation can be resent."
+#: payments/services.py:381
+msgid "Only a paid order can be refunded."
+msgstr "പണമടച്ച ഓർഡറിന് മാത്രമേ റീഫണ്ട് നൽകാനാകൂ."
+
+#: payments/services.py:383
+msgid "This order was paid with a different provider."
+msgstr "ഈ ഓർഡർ മറ്റൊരു ദാതാവ് വഴിയാണ് പണമടച്ചത്."
+
+#: payments/services.py:385 payments/services.py:406
+msgid "A refund for this order is already in progress."
+msgstr "ഈ ഓർഡറിനുള്ള ഒരു റീഫണ്ട് ഇതിനകം നടക്കുന്നു."
+
+#: payments/services.py:389
+msgid ""
+"The refund amount must be more than zero and at most the amount not yet "
+"refunded."
+msgstr ""
+"റീഫണ്ട് തുക പൂജ്യത്തേക്കാൾ കൂടുതലും ഇതുവരെ റീഫണ്ട് ചെയ്യാത്ത തുകയിൽ "
+"കൂടാത്തതുമായിരിക്കണം."
+
+#: payments/templates/payments/invoice.html:6
+#: payments/templates/payments/invoice.html:20
+msgid "Payment receipt"
+msgstr "പണമടവ് രസീത്"
+
+#: payments/templates/payments/invoice.html:6
+#: payments/templates/payments/invoice.html:20
+msgid "Invoice"
+msgstr "ഇൻവോയ്സ്"
+
+#: payments/templates/payments/invoice.html:21
+msgid "Number"
+msgstr "നമ്പർ"
+
+#: payments/templates/payments/invoice.html:21
+msgid "Date"
+msgstr "തീയതി"
+
+#: payments/templates/payments/invoice.html:24
+msgid "Billed to"
+msgstr "ബിൽ ചെയ്തത്"
+
+#: payments/templates/payments/invoice.html:27
+msgid "Seller"
+msgstr "വിൽപ്പനക്കാരൻ"
+
+#: payments/templates/payments/invoice.html:30
+msgid "Tax ID"
+msgstr "നികുതി ഐഡി"
+
+#: payments/templates/payments/invoice.html:34
+msgid "Description"
+msgstr "വിവരണം"
+
+#: payments/templates/payments/invoice.html:34
+msgid "Amount"
+msgstr "തുക"
+
+#: payments/templates/payments/invoice.html:38
+#, python-format
+msgid "%(months)s month"
+msgid_plural "%(months)s months"
+msgstr[0] "%(months)s മാസം"
+msgstr[1] "%(months)s മാസം"
+
+#: payments/templates/payments/invoice.html:44
+msgid "Tax"
+msgstr "നികുതി"
+
+#: payments/templates/payments/invoice.html:44
+msgid "included in price"
+msgstr "വിലയിൽ ഉൾപ്പെടുന്നു"
+
+#: payments/templates/payments/invoice.html:46
+msgid "Total paid"
+msgstr "ആകെ അടച്ചത്"
+
+#: payments/templates/payments/invoice.html:48
+msgid "Refunded"
+msgstr "റീഫണ്ട് ചെയ്തത്"
+
+#: payments/templates/payments/invoice.html:52
+msgid "Payment reference"
+msgstr "പണമടവ് റഫറൻസ്"
+
+#: payments/templates/payments/invoice.html:52
+msgid "SANDBOX TEST PAYMENT: no money was taken."
+msgstr "സാൻഡ്‌ബോക്സ് ടെസ്റ്റ് പണമടവ്: പണം ഒന്നും എടുത്തിട്ടില്ല."
+
+#: subscriptions/admin_api.py:56
+msgid "An archived plan cannot be activated."
+msgstr "ആർക്കൈവ് ചെയ്ത പ്ലാൻ സജീവമാക്കാനാവില്ല."
+
+#: subscriptions/admin_api.py:58 subscriptions/admin_api.py:83
+msgid "Add an active price before activating a paid plan."
+msgstr "പണമടച്ചുള്ള പ്ലാൻ സജീവമാക്കുന്നതിന് മുമ്പ് ഒരു സജീവ വില ചേർക്കുക."
+
+#: subscriptions/admin_api.py:97
+msgid "A plan with this code already exists, or another free plan is active."
+msgstr ""
+"ഈ കോഡുള്ള ഒരു പ്ലാൻ നിലവിലുണ്ട്, അല്ലെങ്കിൽ മറ്റൊരു സൗജന്യ പ്ലാൻ സജീവമാണ്."
+
+# | msgid "The user does not have this role."
+#: subscriptions/admin_api.py:118 subscriptions/admin_api.py:186
+msgid "An archived plan cannot be changed."
+msgstr "ആർക്കൈവ് ചെയ്ത പ്ലാൻ മാറ്റാനാവില്ല."
+
+# | msgid "Only suspended accounts can be reactivated."
+#: subscriptions/admin_api.py:138
+msgid "Only one free plan can be active."
+msgstr "ഒരു സൗജന്യ പ്ലാൻ മാത്രമേ സജീവമാകാൻ പാടുള്ളൂ."
+
+#: subscriptions/admin_api.py:156
+msgid "Activate another free plan before archiving this one."
+msgstr "ഇത് ആർക്കൈവ് ചെയ്യുന്നതിന് മുമ്പ് മറ്റൊരു സൗജന്യ പ്ലാൻ സജീവമാക്കുക."
+
+#: subscriptions/admin_api.py:184
+msgid "A free plan has no price."
+msgstr "സൗജന്യ പ്ലാനിന് വിലയില്ല."
+
+#: subscriptions/admin_api.py:362
+msgid "Choose a plan for this type of account."
+msgstr "ഈ തരം അക്കൗണ്ടിനുള്ള ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക."
+
+# | msgid "Password updated"
+#: subscriptions/admin_api.py:373
+msgid "The subscription was updated."
+msgstr "സബ്‌സ്‌ക്രിപ്‌ഷൻ പുതുക്കി."
+
+#: subscriptions/billing_api.py:34
+msgid "Plans are available to candidates and broker accounts."
+msgstr "പ്ലാനുകൾ ഉദ്യോഗാർത്ഥികൾക്കും ബ്രോക്കർ അക്കൗണ്ടുകൾക്കും മാത്രമാണ്."
+
+#: subscriptions/billing_api.py:137
+msgid "The Idempotency-Key header is not valid."
+msgstr "Idempotency-Key ഹെഡർ സാധുവല്ല."
+
+#: subscriptions/billing_api.py:148
+msgid ""
+"Complete the payment on the provider page. Your plan starts once the payment"
+" is confirmed."
+msgstr ""
+"പേയ്‌മെന്റ് ദാതാവിന്റെ പേജിൽ പണമടയ്ക്കൽ പൂർത്തിയാക്കുക. പണമടച്ചത് "
+"സ്ഥിരീകരിച്ചാൽ നിങ്ങളുടെ പ്ലാൻ ആരംഭിക്കും."
+
+#: subscriptions/billing_api.py:206
+msgid "The payment was cancelled."
+msgstr "പണമടവ് റദ്ദാക്കി."
+
+#: subscriptions/billing_api.py:219
+msgid "Your plan will continue."
+msgstr "നിങ്ങളുടെ പ്ലാൻ തുടരും."
+
+#: subscriptions/entitlements.py:71
 msgid ""
 "Your plan limit has been reached. Upgrade your plan or free up capacity."
 msgstr ""
 "നിങ്ങളുടെ പ്ലാനിന്റെ പരിധി എത്തി. പ്ലാൻ അപ്‌ഗ്രേഡ് ചെയ്യുക അല്ലെങ്കിൽ ശേഷി "
 "ഒഴിവാക്കുക."
 
-#: subscriptions/services.py:88
+#: subscriptions/entitlements.py:83
+msgid "This feature is not included in your plan."
+msgstr "ഈ സൗകര്യം നിങ്ങളുടെ പ്ലാനിൽ ഉൾപ്പെടുന്നില്ല."
+
+#: subscriptions/services.py:189
+msgid "Choose a plan to use this feature."
+msgstr "ഈ സൗകര്യം ഉപയോഗിക്കാൻ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക."
+
+#: subscriptions/services.py:210
 msgid "There is no paid plan to cancel."
 msgstr "റദ്ദാക്കാൻ പണമടച്ചുള്ള പ്ലാനില്ല."
 
-#: subscriptions/services.py:100
+#: subscriptions/services.py:222
 msgid "There is no cancellation to undo."
 msgstr "പിൻവലിക്കാൻ റദ്ദാക്കലൊന്നുമില്ല."
+
+#: subscriptions/services.py:225
+msgid "A plan change is scheduled to start when this plan ends."
+msgstr ""
+"ഈ പ്ലാൻ അവസാനിക്കുമ്പോൾ ആരംഭിക്കാൻ ഒരു പ്ലാൻ മാറ്റം ക്രമീകരിച്ചിട്ടുണ്ട്."
+
+#: subscriptions/services.py:243
+msgid "Your account already has a plan of another type."
+msgstr "നിങ്ങളുടെ അക്കൗണ്ടിന് മറ്റൊരു തരം പ്ലാൻ ഇതിനകം ഉണ്ട്."
+
+#: subscriptions/services.py:247
+msgid "A plan change is already scheduled. You can buy again after it starts."
+msgstr ""
+"ഒരു പ്ലാൻ മാറ്റം ഇതിനകം ക്രമീകരിച്ചിട്ടുണ്ട്. അത് ആരംഭിച്ച ശേഷം വീണ്ടും "
+"വാങ്ങാം."
+
+# | msgid "Choose a valid account type."
+# | msgid "Choose a valid option."
+#: subscriptions/services.py:384
+msgid "Choose a paid plan to grant."
+msgstr "നൽകാൻ പണമടച്ചുള്ള ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക."
+
+#: subscriptions/services.py:387
+msgid "This account has a plan of another type."
+msgstr "ഈ അക്കൗണ്ടിന് മറ്റൊരു തരം പ്ലാൻ ഉണ്ട്."
+
+#: subscriptions/services.py:402
+msgid "This account has no paid plan to adjust."
+msgstr "ഈ അക്കൗണ്ടിന് മാറ്റാൻ പണമടച്ചുള്ള പ്ലാൻ ഇല്ല."
 
 #: support/services.py:46
 msgid "Add a subject and describe your question."

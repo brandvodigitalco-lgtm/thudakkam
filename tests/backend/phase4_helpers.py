@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import json
+import time
 import uuid
 
 from django.utils import timezone
@@ -60,14 +61,17 @@ def link_client(broker, candidate_user, scopes=None, label="Client A"):
     return client
 
 
-def sandbox_post(api, payload: dict, secret="test-sandbox-webhook-secret"):  # noqa: S107 - test-only
+def sandbox_post(api, payload: dict, secret="test-sandbox-webhook-secret", timestamp=None):  # noqa: S107
+    """Signs like the sandbox provider: HMAC-SHA256 over "{timestamp}." + raw body (test-only secret)."""
     body = json.dumps(payload).encode()
-    sig = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    stamp = str(int(time.time()) if timestamp is None else timestamp)
+    sig = hmac.new(secret.encode(), f"{stamp}.".encode() + body, hashlib.sha256).hexdigest()
     return api.post(
         "/api/v1/payments/webhooks/sandbox/",
         data=body,
         content_type="application/json",
         HTTP_X_SANDBOX_SIGNATURE=sig,
+        HTTP_X_SANDBOX_TIMESTAMP=stamp,
     )
 
 

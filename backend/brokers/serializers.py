@@ -18,7 +18,15 @@ from brokers.models import (
 )
 from candidates.serializers import member_card
 from matchmaking.services import relationship_level
-from subscriptions.models import Plan, PlanPrice, Subscription
+from subscriptions.serializers import (  # noqa: F401 - re-exported for broker views
+    CheckoutSerializer,
+    PlanCreateSerializer,
+    PlanWriteSerializer,
+    PriceWriteSerializer,
+    plan_data,
+    price_data,
+    subscription_data,
+)
 
 
 def iso(dt):
@@ -67,10 +75,6 @@ class TargetSerializer(serializers.Serializer):
     note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
 
 
-class CheckoutSerializer(serializers.Serializer):
-    price_id = serializers.UUIDField()
-
-
 class ReportSerializer(serializers.Serializer):
     reason = serializers.ChoiceField(BrokerReport.Reason.choices)
     details = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
@@ -84,36 +88,6 @@ class AdminDecisionSerializer(serializers.Serializer):
 class AdminReportSerializer(serializers.Serializer):
     status = serializers.ChoiceField(["reviewing", "actioned", "dismissed"])
     note = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
-
-
-class PlanWriteSerializer(serializers.Serializer):
-    name_en = serializers.CharField(max_length=80, required=False)
-    name_ml = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    description_en = serializers.CharField(max_length=300, required=False, allow_blank=True)
-    description_ml = serializers.CharField(max_length=500, required=False, allow_blank=True)
-    is_active = serializers.BooleanField(required=False)
-    sort_order = serializers.IntegerField(min_value=0, max_value=1000, required=False)
-    max_clients = serializers.IntegerField(min_value=0, max_value=100000, required=False, allow_null=True)
-    daily_profile_views = serializers.IntegerField(
-        min_value=0, max_value=100000, required=False, allow_null=True
-    )
-    monthly_suggestions = serializers.IntegerField(
-        min_value=0, max_value=100000, required=False, allow_null=True
-    )
-
-
-class PlanCreateSerializer(PlanWriteSerializer):
-    code = serializers.SlugField(max_length=40)
-    name_en = serializers.CharField(max_length=80)
-    is_free = serializers.BooleanField(default=False)
-
-
-class PriceWriteSerializer(serializers.Serializer):
-    period_months = serializers.IntegerField(min_value=1, max_value=36)
-    amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=1)
-    currency = serializers.RegexField(r"^[A-Z]{3}$")
-    market = serializers.RegexField(r"^[A-Z]{2}$")
-    is_active = serializers.BooleanField(default=True)
 
 
 # ------------------------------------------------------------------ outputs
@@ -290,52 +264,6 @@ def activity_row(a) -> dict:
         "actor": a.actor.full_name,
         "details": a.details,
         "created_at": iso(a.created_at),
-    }
-
-
-def price_data(p: PlanPrice) -> dict:
-    return {
-        "id": str(p.pk),
-        "period_months": p.period_months,
-        "amount": str(p.amount),
-        "currency": p.currency,
-        "market": p.market,
-        "is_active": p.is_active,
-    }
-
-
-def plan_data(plan: Plan, *, all_prices: bool = False) -> dict:
-    prices = plan.prices.all() if all_prices else plan.prices.filter(is_active=True)
-    return {
-        "id": str(plan.pk),
-        "code": plan.code,
-        "audience": plan.audience,
-        "name_en": plan.name_en,
-        "name_ml": plan.name_ml,
-        "description_en": plan.description_en,
-        "description_ml": plan.description_ml,
-        "is_free": plan.is_free,
-        "is_active": plan.is_active,
-        "sort_order": plan.sort_order,
-        "max_clients": plan.max_clients,
-        "daily_profile_views": plan.daily_profile_views,
-        "monthly_suggestions": plan.monthly_suggestions,
-        "prices": [price_data(p) for p in prices.order_by("period_months")],
-    }
-
-
-def subscription_data(sub: Subscription | None) -> dict | None:
-    if sub is None:
-        return None
-    return {
-        "id": str(sub.pk),
-        "plan_code": sub.plan.code,
-        "status": sub.status,
-        "started_at": iso(sub.started_at),
-        "current_period_end": iso(sub.current_period_end),
-        "cancel_at_period_end": sub.cancel_at_period_end,
-        "price": price_data(sub.price) if sub.price else None,
-        "end_reason": sub.end_reason,
     }
 
 

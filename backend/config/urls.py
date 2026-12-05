@@ -20,6 +20,7 @@ api_v1 = [
     path("guardians/", include("guardians.urls")),
     path("brokers/", include("brokers.urls")),
     path("payments/", include("payments.urls")),
+    path("billing/", include("subscriptions.urls")),
     path("admin/", include("core.admin_urls")),
     path("schema/", SpectacularAPIView.as_view(permission_classes=docs_permissions), name="schema"),
     path(

@@ -34,6 +34,8 @@ export interface ApiOptions {
   body?: unknown;
   locale?: string;
   signal?: AbortSignal;
+  /** Sent as Idempotency-Key so a retried request is recognised by the backend. */
+  idempotencyKey?: string;
 }
 
 export interface ApiResult<T> {
@@ -47,6 +49,7 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
   const method = options.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.locale) headers["Accept-Language"] = options.locale;
+  if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
   if (method !== "GET") {
     headers["Content-Type"] = "application/json";
     headers[CSRF_HEADER] = readCookie(csrfCookieName()) ?? "";

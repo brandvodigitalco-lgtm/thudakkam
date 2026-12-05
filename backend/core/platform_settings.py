@@ -3,6 +3,7 @@
 Only keys declared in DEFAULTS exist. Values are validated against the type of the default,
 cached for 60 seconds and invalidated on every write."""
 
+import re
 from typing import Any
 
 from django.core.cache import cache
@@ -82,11 +83,35 @@ DEFAULTS: dict[str, Any] = {
     # Notification delivery switches (Phase 5). In-app notifications are always stored.
     "notifications.email_enabled": True,
     "notifications.push_enabled": True,
+    # Billing (Phase 6). Provisional operating defaults (PHASE_6_REPORT P6D-*); prices, limits
+    # and tax treatment are product decisions (D-2) and are NOT assumed here: tax mode "none"
+    # and blank seller details until the product owner decides.
+    "billing.enabled_currencies": ["INR"],
+    "billing.default_market": "IN",
+    "billing.order_expiry_minutes": 30,
+    "billing.checkout_attempts_per_10min": 5,
+    # 0 = no grace period: paid access ends exactly at the end of the paid period.
+    "billing.grace_period_days": 0,
+    # "end_of_period": a change to another paid plan starts when the current period ends (no
+    # proration, no lost time). "immediate": it starts at once and unused time is forfeited
+    # (stated to the member before checkout). Renewing the same plan always extends.
+    "billing.plan_change_timing": "end_of_period",
+    "billing.renewal_reminder_days": 7,
+    "billing.refund_revokes_access": True,
+    "billing.tax_mode": "none",
+    "billing.tax_label": "",
+    "billing.tax_rate_bp": 0,
+    "billing.invoice_prefix": "TDK",
+    "billing.financial_year_start_month": 4,
+    "billing.seller_name": "",
+    "billing.seller_address": "",
+    "billing.seller_tax_id": "",
 }
 
 # Settings in these groups can be changed only by a super admin, even if another role is given
 # `settings.manage`: they control sign-in security.
-SUPER_ADMIN_ONLY_PREFIXES = ("auth.",)
+# Billing settings state tax treatment and the seller's legal details, so they are restricted too.
+SUPER_ADMIN_ONLY_PREFIXES = ("auth.", "billing.")
 
 GROUPS = {
     "auth": "security",
@@ -103,6 +128,7 @@ GROUPS = {
     "moderation": "moderation",
     "support": "support",
     "notifications": "notifications",
+    "billing": "billing",
 }
 
 
@@ -114,10 +140,28 @@ def super_admin_only(key: str) -> bool:
     return key.startswith(SUPER_ADMIN_ONLY_PREFIXES)
 
 
-MAX_TEXT = {"platform.maintenance_message_en": 300, "platform.maintenance_message_ml": 300}
+MAX_TEXT = {
+    "platform.maintenance_message_en": 300,
+    "platform.maintenance_message_ml": 300,
+    "billing.tax_label": 30,
+    "billing.seller_name": 120,
+    "billing.seller_address": 300,
+    "billing.seller_tax_id": 30,
+}
 
 ALLOWED_VALUES: dict[str, set] = {
     "i18n.default_language": {"en", "ml"},
+    "billing.plan_change_timing": {"end_of_period", "immediate"},
+    "billing.tax_mode": {"none", "inclusive", "exclusive"},
+}
+
+INT_RANGES: dict[str, tuple[int, int]] = {
+    "billing.order_expiry_minutes": (5, 1440),
+    "billing.checkout_attempts_per_10min": (1, 100),
+    "billing.grace_period_days": (0, 30),
+    "billing.renewal_reminder_days": (0, 30),
+    "billing.tax_rate_bp": (0, 10000),
+    "billing.financial_year_start_month": (1, 12),
 }
 
 
@@ -158,6 +202,15 @@ def validate(key: str, value: Any) -> Any:
         supported = phonenumbers.SUPPORTED_REGIONS
         if not value or any(not isinstance(r, str) or r not in supported for r in value):
             raise SettingError("auth.allowed_phone_regions must list valid ISO region codes")
+    if key in INT_RANGES and not (INT_RANGES[key][0] <= value <= INT_RANGES[key][1]):
+        raise SettingError(f"{key} must be between {INT_RANGES[key][0]} and {INT_RANGES[key][1]}")
+    if key == "billing.enabled_currencies":
+        if not value or any(not isinstance(c, str) or not re.fullmatch(r"[A-Z]{3}", c) for c in value):
+            raise SettingError("billing.enabled_currencies must list ISO 4217 codes such as INR")
+    if key == "billing.default_market" and not re.fullmatch(r"[A-Z]{2}", value):
+        raise SettingError("billing.default_market must be an ISO country code such as IN")
+    if key == "billing.invoice_prefix" and not re.fullmatch(r"[A-Z0-9]{1,10}", value):
+        raise SettingError("billing.invoice_prefix must be 1-10 capital letters or digits")
     if key in MAX_TEXT and len(value) > MAX_TEXT[key]:
         raise SettingError(f"{key} must be at most {MAX_TEXT[key]} characters")
     if key == "verification.document_types":

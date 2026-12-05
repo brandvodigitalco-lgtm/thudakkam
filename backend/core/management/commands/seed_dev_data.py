@@ -67,6 +67,7 @@ class Command(BaseCommand):
             self.stdout.write(f"{'created' if created else 'exists '} {phone} {', '.join(roles)}")
         self._seed_profiles(now)
         self._seed_broker(now)
+        self._seed_placeholder_prices()
         if set_count and not given:
             self.stdout.write(f"Password set for {set_count} synthetic user(s): {password}")
         elif set_count:
@@ -145,3 +146,27 @@ class Command(BaseCommand):
         if malayalam:
             bp.languages.add(malayalam)
         self.stdout.write("broker   +919000000004 approved (synthetic)")
+
+    def _seed_placeholder_prices(self):
+        """DEVELOPMENT PLACEHOLDER prices so checkout can be tried with the sandbox provider.
+        They are flagged `is_placeholder` (shown as such in every UI; refused by checkout unless the
+        sandbox provider is in use) and are NOT proposed prices — final prices are decision D-2."""
+        from subscriptions.models import Plan, PlanPrice
+
+        placeholders = {"individual_premium": "1.00", "broker_starter": "2.00"}
+        for code, amount in placeholders.items():
+            plan = Plan.objects.filter(code=code, is_archived=False).first()
+            if plan is None:
+                continue
+            PlanPrice.objects.get_or_create(
+                plan=plan,
+                period_months=1,
+                currency="INR",
+                market="IN",
+                is_active=True,
+                defaults={"amount": amount, "is_placeholder": True},
+            )
+            if not plan.is_active:
+                plan.is_active = True
+                plan.save(update_fields=["is_active", "updated_at"])
+            self.stdout.write(f"price    {code} INR {amount}/month PLACEHOLDER (development only)")

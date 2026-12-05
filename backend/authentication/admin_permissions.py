@@ -39,6 +39,9 @@ CATALOGUE: dict[str, tuple] = {
     "brokers.reports": (_("Handle reports about brokers"), "brokers"),
     "plans.manage": (_("Manage plans and prices"), "payments"),
     "payments.view": (_("View payment orders and exceptions"), "payments"),
+    "payments.refund": (_("Issue refunds (needs a fresh authenticator code)"), "payments"),
+    "subscriptions.view": (_("View members' subscriptions"), "payments"),
+    "subscriptions.adjust": (_("Adjust a member's subscription (with a reason)"), "payments"),
     "content.manage": (_("Edit content pages and translations"), "configuration"),
     "reference.manage": (_("Edit reference data"), "configuration"),
     "settings.manage": (_("Change platform settings and feature flags"), "configuration"),
@@ -81,7 +84,15 @@ DEFAULT_MATRIX: dict[str, list[str]] = {
         "brokers.reports",
         "content.manage",
     ],
-    "finance_admin": ["dashboard.view", "brokers.view", "plans.manage", "payments.view"],
+    "finance_admin": [
+        "dashboard.view",
+        "brokers.view",
+        "plans.manage",
+        "payments.view",
+        "payments.refund",
+        "subscriptions.view",
+        "subscriptions.adjust",
+    ],
 }
 
 

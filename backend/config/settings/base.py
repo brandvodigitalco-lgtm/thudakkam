@@ -166,6 +166,10 @@ CELERY_RESULT_BACKEND = None
 CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", False)
 CELERY_TIMEZONE = "UTC"
+# Periodic jobs (run by the `beat` service in docker-compose).
+CELERY_BEAT_SCHEDULE = {
+    "billing-jobs": {"task": "subscriptions.tasks.billing_jobs", "schedule": 15 * 60},
+}
 
 # Django REST Framework
 REST_FRAMEWORK = {
