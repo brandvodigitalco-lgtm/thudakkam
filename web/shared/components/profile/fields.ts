@@ -53,3 +53,7 @@ export const SECTIONS: Record<string, FieldDef[]> = {
     { name: "rashi", type: "ref", ref: "rashis" },
   ],
 };
+
+/** Mirrors candidates.fields.REQUIRED_FOR_SUBMISSION: needed before a profile can be submitted
+ * for review. Every other profile field is optional (D-3). */
+export const REQUIRED_FOR_SUBMISSION: string[] = ["display_name", "gender", "date_of_birth", "marital_status", "current_country", "city"];

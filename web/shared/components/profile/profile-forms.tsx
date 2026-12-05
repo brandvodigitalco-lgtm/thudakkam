@@ -4,7 +4,7 @@ import { Button, Card, Checkbox, FormField, Input, Select, Textarea, useApiQuery
 import { type FormEvent, useMemo, useState } from "react";
 
 import { useDisplayValue } from "./common";
-import { type FieldDef, SECTIONS } from "./fields";
+import { type FieldDef, REQUIRED_FOR_SUBMISSION, SECTIONS } from "./fields";
 import type { Preferences, ProfileData, Ref } from "./types";
 
 type FormValues = Record<string, string>;
@@ -32,7 +32,8 @@ interface RefRow extends Ref {
   iso2?: string;
 }
 
-function RefSelect({ def, values, onChange }: { def: FieldDef; values: FormValues; onChange: (v: string) => void }) {
+/** `rest` carries the id and aria attributes FormField adds, so the label stays linked. */
+function RefSelect({ def, values, onChange, ...rest }: { def: FieldDef; values: FormValues; onChange: (v: string) => void; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {
   const { t } = useI18n();
   const countries = useApiQuery<RefRow[]>(def.parent?.useIso2 ? "/api/backend/reference/countries" : null);
   let path: string | null = `/api/backend/reference/${def.ref}`;
@@ -44,7 +45,7 @@ function RefSelect({ def, values, onChange }: { def: FieldDef; values: FormValue
   const options = useApiQuery<RefRow[]>(path);
   const value = values[def.name] ?? "";
   return (
-    <Select value={value} onChange={(e) => onChange(e.target.value)} disabled={path === null}>
+    <Select {...rest} value={value} onChange={(e) => onChange(e.target.value)} disabled={path === null}>
       <option value="">{path === null ? t("profile.chooseParentFirst") : t("common.notSpecified")}</option>
       {(options.data ?? []).map((o) => (
         <option key={o.id} value={o.id}>
@@ -99,7 +100,7 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
       control = <Input value={value} maxLength={100} onChange={(e) => setValue(def.name, e.target.value)} />;
   }
   return (
-    <FormField label={label} optionalLabel={t("common.optional")}>
+    <FormField label={label} optionalLabel={REQUIRED_FOR_SUBMISSION.includes(def.name) ? undefined : t("common.optional")}>
       {control}
     </FormField>
   );

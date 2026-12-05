@@ -9,8 +9,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from authentication.permissions import IsCandidate
-from candidates import photos as photo_service
 from candidates import fields as F
+from candidates import photos as photo_service
 from candidates import services
 from candidates.models import CandidateProfile, ProfileChange, ProfilePhoto
 from candidates.serializers import (
@@ -47,7 +47,6 @@ def change_data(c: ProfileChange) -> dict:
         "via_suggestion": c.suggestion_id is not None,
         "created_at": c.created_at.isoformat(),
     }
-
 
 
 def own_profile_data(profile) -> dict:

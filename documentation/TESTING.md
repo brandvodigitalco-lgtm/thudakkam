@@ -8,13 +8,14 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 | Suite | Command (from) | Tests at end of Phase 5 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 888 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 900 |
 | Web shared package (Vitest) | `npm run test` (`web/`) | 34 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
 | Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 28 checks |
 | Broker ⇄ candidate end-to-end (Playwright) | `node tests/e2e/broker_flow.js` (repository root) | 29 checks |
 | Admin and platform end-to-end (Playwright) | `node tests/e2e/admin_flow.js` (repository root) | 36 checks |
+| Candidate journey end-to-end (Playwright) | `node tests/e2e/candidate_flow.js` (repository root) | 45 checks |
 
 Static checks, also in CI:
 
@@ -156,6 +157,33 @@ The flow, in order:
 ```bash
 DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/admin_flow.js
 ```
+
+## 5d. Candidate journey end-to-end test (Phase 1 and 2)
+
+`tests/e2e/candidate_flow.js` uses the portal (port 3001) and the admin dashboard (3003). Like `admin_flow.js` it needs the admin authenticator from `web_smoke.js` (`E2E_OUT/admin-secret.txt`). It registers a new synthetic candidate on every run and uses the seeded candidate `+91 90000 00002` (shown to other members as "Arjun C.").
+
+The flow, in order:
+
+1. Register with password + mobile OTP.
+2. The profile page shows a draft, the missing fields and the "looking for" warning; submit is disabled.
+3. Fill the basic details and location section by section; submit is enabled; cultural fields are not required.
+4. Choose "looking for" in partner preferences (sub-community and rashi are offered).
+5. Set horoscope/community visibility to "only me"; the setting survives a reload; contact visibility defaults to "nobody".
+6. Upload a synthetic PNG; it waits for moderation.
+7. Submit. Discovery is closed and the search API refuses until approval.
+8. A moderator approves the profile through the admin dashboard's API, signed in with the authenticator.
+9. Discovery opens; the city filter finds the seeded member. The member profile shows no phone, email or full name.
+10. Send an interest; a duplicate is refused with 409; there is no connection yet.
+11. The other member accepts in their own session.
+12. The connection appears without chat or contact details, in the page and in the API.
+13. An unknown profile id returns 404; shortlist add and remove.
+14. Malayalam discovery and privacy pages; no horizontal scroll at 390 px on four pages; no page errors.
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/candidate_flow.js
+```
+
+**Daily limits.** Invitations, interests and similar actions have real daily limits. Many runs on the same day can hit them (HTTP 429). Raise the limit in the local development database or wait a day. Never change limits on a shared or production database for a test.
 
 ## 6. Writing new tests
 

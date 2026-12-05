@@ -183,20 +183,20 @@ Priority: **P0** = MVP-blocking, **P1** = MVP, **P2** = post-MVP. Each item maps
 
 ### Phase 2 — Candidate system
 
-> Detailed Phase 2 backlog (P2-01 … P2-18, with database, API, frontend, acceptance and test requirements per task): [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md) — proposed 2026-12-04, awaiting approval. The items below remain the summary.
+> Detailed Phase 2 backlog (P2-01 … P2-18, with database, API, frontend, acceptance and test requirements per task): [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md) — proposed 2026-12-04, awaiting approval. Audited and completed for the web on 2026-12-05: [PHASE_1_2_AUDIT.md](PHASE_1_2_AUDIT.md) has the full status table.
 
-| ID | Item | P |
-|---|---|---|
-| C-01 | Candidate profile + section tables incl. optional horoscope / nakshatra / sub-community (D-3), completeness calculation that ignores optional religion/community/horoscope fields, status state machine | P0 |
-| C-02 | Profile photos: upload validation, malware scan hook, private storage, signed URLs, per-photo visibility | P0 |
-| C-03 | Identity verification submission, private documents bucket, status machine, re-verification/expiry | P0 |
-| C-04 | Admin profile approval queue and verification queue with reason codes | P0 |
-| C-05 | Privacy settings: visibility, pause, hide, field visibility | P0 |
-| C-06 | Discovery with **two-way preference eligibility** (D-10), advanced search incl. optional horoscope/sub-community filters with `include_unspecified`, pagination, shortlists, profile views / recently viewed | P0 |
-| C-07 | Explainable recommendation engine: mutual hard-eligibility then configurable ranking weights (admin cannot override user preferences), feedback | P1 |
-| C-08 | Interests: send / receive / accept / decline / withdraw / expire, rate limits | P0 |
-| C-09 | Account deletion request (soft delete + purge workflow), data export | P1 |
-| C-10 | Individual portal + mobile screens for all of the above | P0 |
+| ID | Item | P | Status |
+|---|---|---|---|
+| C-01 | Candidate profile + section tables incl. optional horoscope / nakshatra / sub-community (D-3), completeness calculation that ignores optional religion/community/horoscope fields, status state machine | P0 | ✅ (sections stored as columns, P3D-6) |
+| C-02 | Profile photos: upload validation, malware scan hook, private storage, signed URLs, per-photo visibility | P0 | ✅ Validation, EXIF removal, private storage, authorised streaming. ⏳ Per-photo visibility not built; ⛔ malware scanning not configured |
+| C-03 | Identity verification submission, private documents bucket, status machine, re-verification/expiry | P0 | ✅ Manual review (Phase 5). ⏳ Provider (D-4), expiry and retention (D-12) |
+| C-04 | Admin profile approval queue and verification queue with reason codes | P0 | ✅ |
+| C-05 | Privacy settings: visibility, pause, hide, field visibility | P0 | ✅ Hide, photo/cultural/family/contact visibility, interest permission. ⏳ Per-field horoscope visibility, preview |
+| C-06 | Discovery with **two-way preference eligibility** (D-10), advanced search incl. optional horoscope/sub-community filters with `include_unspecified`, pagination, shortlists, profile views / recently viewed | P0 | ✅ Eligibility, search and filters (incl. sub-community and rashi), pagination, shortlist. ⏳ Profile views / recently viewed |
+| C-07 | Explainable recommendation engine: mutual hard-eligibility then configurable ranking weights (admin cannot override user preferences), feedback | P1 | ⏳ Not built (results are the filtered eligible set) |
+| C-08 | Interests: send / receive / accept / decline / withdraw / expire, rate limits | P0 | ✅ |
+| C-09 | Account deletion request (soft delete + purge workflow), data export | P1 | ✅ Deletion request (Phase 5). ⏳ Purge (D-12), data export |
+| C-10 | Individual portal + mobile screens for all of the above | P0 | ✅ Portal. ⏳ Mobile screens not built |
 
 ### Phase 3 — Guardian system
 
