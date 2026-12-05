@@ -177,7 +177,11 @@ async function settle(page) {
     await settle(brok);
     const planText = await brok.locator("main").innerText();
     check("plan and usage shown", planText.includes("Usage on Free") && planText.includes("Client usage counts"));
-    check("no paid prices offered", (await brok.getByRole("button", { name: /month/ }).count()) === 0);
+    // Phase 6: real prices are still undecided (D-2). The only prices offered are seed_dev_data
+    // placeholders, and each must carry the "Test price" label.
+    const priceButtons = await brok.getByRole("button", { name: /month/ }).count();
+    const testLabels = await brok.getByText("Test price", { exact: true }).count();
+    check("only placeholder prices offered, each labelled", priceButtons === testLabels, `prices=${priceButtons} labelled=${testLabels}`);
     await shot(brok, "07-plan");
 
     // ---- Malayalam and mobile layout
@@ -218,7 +222,8 @@ async function settle(page) {
       check("admin can suspend approved broker", await visible(adm.getByRole("button", { name: "Suspend" })));
       await shot(adm, "10-admin-broker");
       await adm.goto(`${ADMIN}/en/plans`);
-      check("admin plans page", await visible(adm.getByText("broker_starter")));
+      await adm.getByLabel("Audience").selectOption("broker");
+      check("admin plans page", await visible(adm.getByText(/\(broker_starter\)/)));
       await shot(adm, "11-admin-plans");
     } else {
       results.push("SKIP admin broker pages (run web_smoke.js first to enrol the admin authenticator)");

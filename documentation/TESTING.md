@@ -8,7 +8,7 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 | Suite | Command (from) | Tests at end of Phase 6 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | @@BACKEND@@ |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 995 |
 | Web shared package (Vitest) | `npm run test` (`web/`) | 35 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
@@ -125,7 +125,7 @@ DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/family_flow.js
 
 ## 5b. Broker ⇄ candidate end-to-end test (Phase 4)
 
-`tests/e2e/broker_flow.js` uses the broker dashboard (port 3002), the portal (3001) and the admin dashboard (3003): the synthetic broker invites the synthetic candidate by phone → the candidate accepts with zero permissions → the broker's client tabs are locked → the candidate grants `view_profile`, `suggest_matches` and `view_interest_status` → the broker views the profile with no edit controls → discovery shows no interest button (no `send_interest`) → the broker saves and shares a suggestion → the candidate approves it, which sends the interest from the candidate → the activity log records it → the broker sees the interest status only → the plan page shows usage on Free with no paid prices → Malayalam → no horizontal scroll at 390 px → the candidate removes the broker → the broker's next request is refused → the admin opens the broker detail and the plans page (skipped, and reported as SKIP, if `E2E_OUT/admin-secret.txt` from the smoke test is missing).
+`tests/e2e/broker_flow.js` uses the broker dashboard (port 3002), the portal (3001) and the admin dashboard (3003): the synthetic broker invites the synthetic candidate by phone → the candidate accepts with zero permissions → the broker's client tabs are locked → the candidate grants `view_profile`, `suggest_matches` and `view_interest_status` → the broker views the profile with no edit controls → discovery shows no interest button (no `send_interest`) → the broker saves and shares a suggestion → the candidate approves it, which sends the interest from the candidate → the activity log records it → the broker sees the interest status only → the plan page shows usage on Free, and any price offered is a seed placeholder labelled "Test price" → Malayalam → no horizontal scroll at 390 px → the candidate removes the broker → the broker's next request is refused → the admin opens the broker detail and the plans page (skipped, and reported as SKIP, if `E2E_OUT/admin-secret.txt` from the smoke test is missing).
 
 Prerequisites are those of §5a, plus `seed_dev_data` run after the Phase 4 migrations (it creates an approved synthetic broker for `+91 90000 00004`). The script tidies up its own earlier runs.
 

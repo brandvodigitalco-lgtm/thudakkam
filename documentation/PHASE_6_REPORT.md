@@ -14,7 +14,7 @@ Phase 4 had a small billing boundary for brokers only: broker plans, a pending-o
 | Web: portal | `/candidate/subscription` with plans, usage, confirmation, order status, payment history, receipts; nav item "Subscription" |
 | Web: broker dashboard | `/dashboard/plan` now uses the same billing pages (old page removed) |
 | Web: admin dashboard | Plans (both audiences, archive, placeholder prices), Subscriptions (+ member billing and adjustments), Payments (+ detail, provider events, refunds with a fresh authenticator code) |
-| Tests | <ul><li>@@BACKEND@@ backend tests; 47 new in `test_phase6_billing.py`.</li><li>35 web unit tests (1 new).</li><li>New 48-check browser end-to-end test against the sandbox provider.</li></ul> |
+| Tests | <ul><li>995 backend tests; 47 new in `test_phase6_billing.py`.</li><li>35 web unit tests (1 new).</li><li>New 48-check browser end-to-end test against the sandbox provider.</li></ul> |
 
 ## 2. Implemented in this phase vs already existing
 
@@ -43,7 +43,7 @@ None of these is a business decision taken on the owner's behalf: each is a conf
 | P6D-4 | **Tax mode "none".** Documents are titled "Receipt", not "Tax invoice"; seller name, address and tax id are blank. Inclusive and exclusive modes with a label and rate exist but no tax treatment is assumed | `billing.tax_mode`, `tax_label`, `tax_rate_bp`, `seller_*` |
 | P6D-5 | **No refund policy is automated.** Refunds are made only by an admin with `payments.refund`, a reason and a fresh authenticator code; members are told to contact support. A full refund ends the plan; a partial refund keeps it | `billing.refund_revokes_access` |
 | P6D-6 | Refund **dual control above a threshold (SD-14) is not built**: open decision | — |
-| P6D-7 | `individual_free`: interests per day copied from the existing `interests.daily_limit` setting, shortlist unlimited, advanced search included — so **current member behaviour does not change** | Admin → Plans |
+| P6D-7 | `individual_free`: interests per day copied from the existing `interests.daily_limit` setting, shortlist unlimited, advanced search included — so **current member behaviour does not change**. From now on the Free plan's limit governs: changing the old `interests.daily_limit` setting has no effect while an individual plan exists (it remains only as the fallback) | Admin → Plans |
 | P6D-8 | `individual_premium` is **inactive with no price**; its 30 interests a day is a placeholder | Admin → Plans |
 | P6D-9 | Order expiry 30 minutes; 5 checkouts per 10 minutes; a new checkout cancels the member's older unpaid one | `billing.order_expiry_minutes`, `billing.checkout_attempts_per_10min` |
 | P6D-10 | A payment that arrives for a cancelled, expired or failed order is **not** activated: the order goes to `review` for finance (refund reason "Paid after the order closed") | — |
@@ -100,7 +100,28 @@ None of these is a business decision taken on the owner's behalf: each is a conf
 
 All on 2026-12-05 in the development container, against PostgreSQL 16 and Redis.
 
-@@CHECKS@@
+| Check | Command | Result |
+|---|---|---|
+| Backend tests | `python -m pytest` | **995 passed** (47 new in `test_phase6_billing.py`) |
+| Migrations | `makemigrations --check --dry-run` | No changes detected |
+| Migration reversibility | `migrate` → reverse to the previous migration of each app → `migrate` (development database) | Applied, reversed and re-applied cleanly |
+| Translations | `compilemessages`; `python scripts/check_i18n.py` | Compiled; parity OK (470 backend, 1611 web strings) |
+| Python lint and format | `ruff check .`; `ruff format --check backend tests scripts` | All checks passed; 191 files formatted |
+| Brand tokens | `scripts/generate_brand_tokens.py --check` | OK |
+| Web types | `npm run typecheck` (`web/`) | No errors (all five workspaces) |
+| Web lint | `npm run lint` (`web/`) | No errors or warnings |
+| Web unit tests | `npm run test` (`web/`) | 35 passed |
+| Web production builds | `npx next build` in each of the four apps | All compiled |
+| E2E: billing (sandbox) | `node tests/e2e/billing_flow.js` | **48/48** (twice) |
+| E2E: admin | `admin_flow.js` | 36/36 |
+| E2E: smoke | `web_smoke.js` | 23/23 |
+| E2E: candidate journey | `candidate_flow.js` | 45/45 |
+| E2E: guardian ⇄ candidate | `family_flow.js` | 28/28 * |
+| E2E: broker ⇄ candidate | `broker_flow.js` | 29/29 * |
+
+\* The first run of these two hit real daily limits (guardian invitations; the seeded candidate had already sent 10 interests that day in earlier runs) — the same limits as before Phase 6, now read from the Free plan. They passed after the limits were raised in the **local** development database for the run and restored afterwards (TESTING §5d). `broker_flow.js` was updated for two Phase 6 changes: placeholder prices may be offered but each must be labelled "Test price", and the admin Plans page now opens on member plans.
+
+**Not run:** `pip-audit` and `npm audit` (network-dependent; run in CI), Flutter checks (the mobile app was not changed), any test against a live payment provider (none exists, D-6).
 
 ## 8. How to run locally
 
