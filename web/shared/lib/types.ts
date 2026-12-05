@@ -38,6 +38,8 @@ export interface PageMeta {
   page_size: number;
   total: number;
   total_pages: number;
+  /** Notification lists: unread count across all pages. */
+  unread?: number;
 }
 
 export interface Envelope<T> {

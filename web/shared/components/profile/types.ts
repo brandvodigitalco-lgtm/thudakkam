@@ -247,6 +247,7 @@ export interface ProfileChange {
 export interface NotificationItem {
   id: string;
   type: string;
+  category: string;
   title: string;
   body: string;
   data: { path?: string };

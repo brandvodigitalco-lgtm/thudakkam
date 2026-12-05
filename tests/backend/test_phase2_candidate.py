@@ -217,7 +217,7 @@ def test_connection_never_exposes_contact_details():
     interest_id = a.post(C + "interests/", {"profile_id": str(bob.pk)}, format="json").json()["data"]["id"]
     assert b.post(f"{C}interests/{interest_id}/accept/").status_code == 200
     rows = a.get(C + "connections/").json()["data"]
-    assert len(rows) == 1 and rows[0]["chat_available"] is False
+    assert len(rows) == 1 and rows[0]["chat_available"] is True  # Phase 7 messaging
     text = str(rows).lower()
     for secret in (bob.owner_user.phone, bob.owner_user.email.lower(), '"phone"', '"email"'):
         assert secret.lower() not in text

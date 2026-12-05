@@ -80,9 +80,20 @@ DEFAULTS: dict[str, Any] = {
     "features.interests_enabled": True,
     "features.guardian_invitations_enabled": True,
     "features.broker_invitations_enabled": True,
-    # Notification delivery switches (Phase 5). In-app notifications are always stored.
+    # Notification delivery switches (Phase 5). In-app notifications are always stored. Turning a
+    # channel off is how an admin stops a broken provider; nothing is queued for it meanwhile.
     "notifications.email_enabled": True,
     "notifications.push_enabled": True,
+    # Phase 7: SMS notifications cost money per message and need DLT-registered templates, so the
+    # channel is off until the product owner approves a provider and templates (OTP SMS is a
+    # separate security workflow and is not affected by this switch).
+    "notifications.sms_enabled": False,
+    # Candidate messaging (Phase 7, provisional). Mutual acceptance is always required; these only
+    # limit volume.
+    "features.messaging_enabled": True,
+    "messaging.messages_per_minute": 30,
+    "messaging.messages_per_day": 500,
+    "messaging.max_length": 2000,
     # Billing (Phase 6). Provisional operating defaults (PHASE_6_REPORT P6D-*); prices, limits
     # and tax treatment are product decisions (D-2) and are NOT assumed here: tax mode "none"
     # and blank seller details until the product owner decides.
@@ -129,6 +140,7 @@ GROUPS = {
     "support": "support",
     "notifications": "notifications",
     "billing": "billing",
+    "messaging": "messaging",
 }
 
 
@@ -162,6 +174,9 @@ INT_RANGES: dict[str, tuple[int, int]] = {
     "billing.renewal_reminder_days": (0, 30),
     "billing.tax_rate_bp": (0, 10000),
     "billing.financial_year_start_month": (1, 12),
+    "messaging.messages_per_minute": (1, 120),
+    "messaging.messages_per_day": (10, 5000),
+    "messaging.max_length": (100, 2000),
 }
 
 

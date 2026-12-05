@@ -21,7 +21,7 @@ import {
   useI18n,
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
-import { DeletionRequestCard, MyReports, Notifications, QueryView, StatusBadge, SupportCaseDetail, SupportCases, fmtDate, useMutation, usePaged } from "@thudakkam/shared/profile";
+import { DeletionRequestCard, MyReports, NotificationSettings, Notifications, QueryView, StatusBadge, SupportCaseDetail, SupportCases, fmtDate, useMutation, usePaged } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
@@ -351,12 +351,23 @@ export function AccountPage() {
 
 // ------------------------------------------------------------------ notifications
 
+// A broker account's own notices and client updates. Client conversations never reach a broker.
+const BROKER_CATEGORIES = ["security", "account", "moderation", "billing", "support", "brokers", "announcements"] as const;
+
 export function NotificationsPage() {
   const { t } = useI18n();
   return (
     <div className="space-y-6">
       <PageTitle>{t("broker.nav.notifications")}</PageTitle>
-      <Notifications endpoint="/api/backend/brokers/notifications" title={t("broker.nav.notifications")} />
+      <Notifications
+        endpoint="/api/backend/brokers/notifications"
+        title={t("broker.nav.notifications")}
+        settingsHref="#notification-settings"
+        categories={BROKER_CATEGORIES}
+      />
+      <div id="notification-settings">
+        <NotificationSettings categories={BROKER_CATEGORIES} />
+      </div>
     </div>
   );
 }

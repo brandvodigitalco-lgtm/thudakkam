@@ -93,7 +93,15 @@ TEMPLATES = {
     "interest.received.title": _("New interest"),
     "interest.received.body": _("{name} is interested in your profile."),
     "interest.accepted.title": _("Interest accepted"),
-    "interest.accepted.body": _("{name} accepted your interest. You are now connected."),
+    "interest.accepted.body": _(
+        "{name} accepted your interest. You are now connected and can send each other messages."
+    ),
+    # Phase 7: the receiver's reason is never shared.
+    "interest.declined.title": _("Interest not accepted"),
+    "interest.declined.body": _("{name} did not accept your interest this time."),
+    # Messaging (Phase 7): never the message text, only who sent it.
+    "message.received.title": _("New message"),
+    "message.received.body": _("{name} sent you a message. Open THUDAKKAM to read it."),
     # Parent & guardian system (Phase 3)
     "guardian.invitation.sms": _(
         "{name} invited you to link them as a family member on THUDAKKAM. "
@@ -136,6 +144,10 @@ TEMPLATES = {
     "guardian.match.decided.title": _("Match suggestion reviewed"),
     "guardian.match.approved.body": _("{name} sent interest to a profile you suggested."),
     "guardian.match.dismissed.body": _("{name} decided not to pursue a profile you suggested."),
+    "guardian.match.mutual.title": _("New mutual match"),
+    "guardian.match.mutual.body": _(
+        "{candidate} has a new mutual match. Conversations stay private between the two members."
+    ),
     "guardian.interest.prepared.title": _("Interest waiting for your approval"),
     "guardian.interest.prepared.body": _(
         "{name} prepared an interest for you. It is sent only if you approve it."
@@ -170,6 +182,10 @@ TEMPLATES = {
     "broker.match.decided.title": _("Match suggestion reviewed"),
     "broker.match.approved.body": _("{name} sent interest to a profile you suggested."),
     "broker.match.dismissed.body": _("{name} decided not to pursue a profile you suggested."),
+    "broker.match.mutual.title": _("Client has a new mutual match"),
+    "broker.match.mutual.body": _(
+        "{candidate} has a new mutual match. Conversations stay private between the two members."
+    ),
     "broker.interest.submitted.title": _("Interest sent for you"),
     "broker.interest.submitted.body": _(
         "Your broker {name} sent an interest on your behalf, as you allowed. You can withdraw it."

@@ -526,6 +526,7 @@ interface Connection {
   id: string;
   since: string;
   chat_available: boolean;
+  conversation_id: string;
   profile: MemberCard;
 }
 
@@ -549,6 +550,11 @@ export function ConnectionsPage() {
                     <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/profiles/${c.profile.id}`}>
                       {t("me.discover.view")}
                     </Link>
+                    {c.chat_available && (
+                      <Link className="inline-flex min-h-touch items-center rounded-md bg-primary px-4 font-semibold text-primary-fg" href={`/${locale}/candidate/messages/${c.conversation_id}`}>
+                        {t("chat.open")}
+                      </Link>
+                    )}
                     <ReportButton profileId={c.profile.id} name={c.profile.display_name} />
                   </>
                 }

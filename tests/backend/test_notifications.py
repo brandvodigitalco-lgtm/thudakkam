@@ -16,15 +16,19 @@ def test_notify_creates_record_and_emails_on_commit(django_capture_on_commit_cal
     with django_capture_on_commit_callbacks(execute=True):
         n = notify(user, "account", "welcome.title", "welcome.body")
     n.refresh_from_db()
-    assert "email" in n.channels_sent and "push" in n.channels_sent
+    # Email went to the local test backend: recorded as simulated, never as delivered. Push had
+    # no registered device, so it was skipped rather than claimed.
+    assert n.channels_sent == ["email"]
     assert mail.outbox[-1].to == [user.email]
+    statuses = dict(n.attempts.values_list("channel", "status"))
+    assert statuses == {"email": "simulated", "push": "skipped"}
 
 
 def test_email_preference_respected(django_capture_on_commit_callbacks):
     user = make_user()
-    NotificationPreference.objects.create(user=user, type="marketing", email=False, push=False)
+    NotificationPreference.objects.create(user=user, category="interests", email=False, push=False)
     with django_capture_on_commit_callbacks(execute=True):
-        n = notify(user, "marketing", "welcome.title", "welcome.body")
+        n = notify(user, "interest.received", "interest.received.title", "interest.received.body")
     n.refresh_from_db()
     assert n.channels_sent == [] and not mail.outbox
     assert Notification.objects.filter(user=user).count() == 1  # still in-app

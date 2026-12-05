@@ -21,7 +21,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
+import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, NotificationSettings, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
 import type { Activity, CandidateInvitation, CandidateLink, ChangeSuggestion, FamilyNote, Interest, MatchSuggestion, Scope } from "./types";
 import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
 import { NotesList } from "./workspace";
@@ -38,6 +38,7 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `${base}/shortlist`, label: t("me.nav.shortlist") },
     { href: `${base}/interests`, label: t("candidate.nav.interests") },
     { href: `${base}/connections`, label: t("me.nav.connections") },
+    { href: `${base}/messages`, label: t("chat.title") },
     { href: `${base}/verification`, label: t("safety.nav.verification") },
     { href: `${base}/family`, label: t("candidate.nav.family") },
     { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions") },
@@ -584,5 +585,12 @@ export function InvitationLanding({ token, me }: { token: string; me: Me }) {
 
 export function CandidateNotifications() {
   const { t } = useI18n();
-  return <Notifications endpoint="/api/backend/notifications" title={t("candidate.nav.notifications")} />;
+  return (
+    <div className="space-y-6">
+      <Notifications endpoint="/api/backend/notifications" title={t("candidate.nav.notifications")} settingsHref="#notification-settings" />
+      <div id="notification-settings">
+        <NotificationSettings />
+      </div>
+    </div>
+  );
 }

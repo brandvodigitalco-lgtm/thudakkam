@@ -24,7 +24,7 @@ import type { Me } from "@thudakkam/shared/lib/types";
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useState } from "react";
 
-import { Notifications, QueryView, StatusBadge, fmtDate, useMutation, usePaged, MaintenanceBanner } from "./common";
+import { NotificationSettings, Notifications, QueryView, StatusBadge, fmtDate, useMutation, usePaged, MaintenanceBanner } from "./common";
 import type { GuardianInvitation, GuardianLink } from "./types";
 
 export function GuardianShell({ me, children }: { me: Me; children: ReactNode }) {
@@ -327,7 +327,23 @@ export function GuardianSettings({ me: initialMe }: { me: Me }) {
   );
 }
 
+// What a guardian account receives: its own account notices and family-link updates. Candidate
+// categories (interests, messages) never reach a guardian.
+const GUARDIAN_CATEGORIES = ["security", "account", "moderation", "support", "family", "announcements"] as const;
+
 export function GuardianNotifications() {
   const { t } = useI18n();
-  return <Notifications endpoint="/api/backend/guardians/notifications" title={t("guardian.nav.notifications")} />;
+  return (
+    <div className="space-y-6">
+      <Notifications
+        endpoint="/api/backend/guardians/notifications"
+        title={t("guardian.nav.notifications")}
+        settingsHref="#notification-settings"
+        categories={GUARDIAN_CATEGORIES}
+      />
+      <div id="notification-settings">
+        <NotificationSettings categories={GUARDIAN_CATEGORIES} />
+      </div>
+    </div>
+  );
 }

@@ -4,7 +4,8 @@ Candidate control (Phase 3 rules):
 * Only the receiving candidate can accept or decline an interest (`respond`).
 * An interest prepared by a guardian is not delivered until the sending candidate approves it.
 * A mutual connection exists only after both candidates approved: the sender (by sending or
-  approving) and the receiver (by accepting). It never opens chat or shares contact details.
+  approving) and the receiver (by accepting). Phase 7: it opens a private conversation
+  (messaging) between the two candidates; it never shares contact details (D-11 open).
 """
 
 from datetime import timedelta
@@ -103,6 +104,52 @@ def _deliver(interest: InterestRequest):
             "interest.received.body",
             params={"name": interest.from_profile.display_name},
             data={"path": "/candidate/interests", "interest_id": str(interest.pk)},
+            dedupe_key=f"interest.received:{interest.pk}",
+        )
+
+
+def _notify_delegates_of_match(profile: CandidateProfile, connection: MatchConnection) -> None:
+    """Guardians and brokers holding view_interest_status for this candidate (and allowed to act
+    right now) learn that a mutual match exists. No other member, message or contact detail."""
+    from django.http import Http404
+
+    from brokers.access import authorize as broker_authorize
+    from brokers.models import BrokerClient, BrokerScope
+    from guardians.access import authorize as guardian_authorize
+    from guardians.models import CandidateGuardian, Scope
+    from notifications.services import notify
+
+    for rel in CandidateGuardian.objects.filter(
+        candidate_profile=profile, status=CandidateGuardian.Status.ACTIVE
+    ).select_related("guardian"):
+        try:
+            guardian_authorize(rel.guardian, rel.pk, Scope.VIEW_INTEREST_STATUS)
+        except (Forbidden, Http404):
+            continue
+        notify(
+            rel.guardian,
+            "guardian.match.mutual",
+            "guardian.match.mutual.title",
+            "guardian.match.mutual.body",
+            params={"candidate": profile.display_name},
+            data={"path": f"/guardian/candidates/{rel.pk}"},
+            dedupe_key=f"mutual:{connection.pk}:g:{rel.pk}",
+        )
+    for client in BrokerClient.objects.filter(
+        candidate_profile=profile, status=BrokerClient.Status.ACTIVE
+    ).select_related("broker"):
+        try:
+            broker_authorize(client.broker, client.pk, BrokerScope.VIEW_INTEREST_STATUS)
+        except (Forbidden, Http404):
+            continue
+        notify(
+            client.broker,
+            "broker.match.mutual",
+            "broker.match.mutual.title",
+            "broker.match.mutual.body",
+            params={"candidate": profile.display_name},
+            data={"path": f"/dashboard/clients/{client.pk}"},
+            dedupe_key=f"mutual:{connection.pk}:b:{client.pk}",
         )
 
 
@@ -211,9 +258,13 @@ def respond(interest: InterestRequest, *, actor, accept: bool, request=None) -> 
         interest.status = InterestRequest.Status.ACCEPTED if accept else InterestRequest.Status.DECLINED
         interest.responded_at = timezone.now()
         interest.save(update_fields=["status", "responded_at", "updated_at"])
+        connection = None
         if accept:
+            from messaging.services import open_for_connection
+
             lo, hi = sorted([interest.from_profile, interest.to_profile], key=lambda p: p.pk)
-            MatchConnection.objects.create(profile_a=lo, profile_b=hi, interest=interest)
+            connection = MatchConnection.objects.create(profile_a=lo, profile_b=hi, interest=interest)
+            open_for_connection(connection)
         audit(
             "interest.accepted" if accept else "interest.declined",
             actor=actor,
@@ -229,8 +280,23 @@ def respond(interest: InterestRequest, *, actor, accept: bool, request=None) -> 
             "interest.accepted.title",
             "interest.accepted.body",
             params={"name": interest.to_profile.display_name},
-            data={"path": "/candidate/interests", "interest_id": str(interest.pk)},
+            data={"path": "/candidate/messages", "interest_id": str(interest.pk)},
+            dedupe_key=f"interest.accepted:{interest.pk}",
         )
+    elif not accept and sender is not None:
+        # The sender already knows whom they asked; the receiver's reason is never shared.
+        notify(
+            sender,
+            "interest.declined",
+            "interest.declined.title",
+            "interest.declined.body",
+            params={"name": interest.to_profile.display_name},
+            data={"path": "/candidate/interests", "interest_id": str(interest.pk)},
+            dedupe_key=f"interest.declined:{interest.pk}",
+        )
+    if connection is not None:
+        for profile in (interest.from_profile, interest.to_profile):
+            _notify_delegates_of_match(profile, connection)
     return interest
 
 
@@ -279,6 +345,9 @@ def block(blocker: CandidateProfile, blocked: CandidateProfile, *, actor, reques
         MatchConnection.objects.filter(
             profile_a=lo, profile_b=hi, status=MatchConnection.Status.ACTIVE
         ).update(status=MatchConnection.Status.BLOCKED, ended_at=timezone.now())
+        from messaging.services import lock_for_pair
+
+        lock_for_pair(blocker, blocked)
         Shortlist.objects.filter(
             Q(owner_profile=blocker, profile=blocked) | Q(owner_profile=blocked, profile=blocker)
         ).delete()

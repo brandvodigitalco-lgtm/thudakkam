@@ -164,7 +164,7 @@ def _pair():
     return a_user, alice, b_user, bob
 
 
-def test_interest_accept_creates_connection_without_chat():
+def test_interest_accept_creates_connection_and_conversation_without_contact():
     a_user, alice, b_user, bob = _pair()
     res = client_for(a_user).post("/api/v1/candidate/interests/", {"profile_id": str(bob.pk)}, format="json")
     assert res.status_code == 201
@@ -173,7 +173,9 @@ def test_interest_accept_creates_connection_without_chat():
     assert accepted.status_code == 200 and accepted.json()["data"]["status"] == "accepted"
     assert MatchConnection.objects.count() == 1
     conns = client_for(a_user).get("/api/v1/candidate/connections/").json()["data"]
-    assert conns[0]["chat_available"] is False and "phone" not in conns[0]["profile"]
+    # Phase 7: mutual acceptance opens a private conversation; contact details stay hidden (D-11).
+    assert conns[0]["chat_available"] is True and conns[0]["conversation_id"]
+    assert "phone" not in conns[0]["profile"]
 
 
 def test_sender_cannot_accept_own_interest():

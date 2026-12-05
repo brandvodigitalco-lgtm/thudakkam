@@ -169,6 +169,7 @@ CELERY_TIMEZONE = "UTC"
 # Periodic jobs (run by the `beat` service in docker-compose).
 CELERY_BEAT_SCHEDULE = {
     "billing-jobs": {"task": "subscriptions.tasks.billing_jobs", "schedule": 15 * 60},
+    "publish-due-announcements": {"task": "notifications.tasks.publish_due_announcements", "schedule": 60},
 }
 
 # Django REST Framework

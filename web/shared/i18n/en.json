@@ -50,7 +50,9 @@
     "use_admin_dashboard": "This account signs in through the THUDAKKAM admin dashboard.",
     "csrf_failed": "Your page has expired. Please refresh and try again.",
     "invitation_invalid": "This invitation is not valid. It may have expired or been cancelled.",
-    "file_too_large": "The file is too large."
+    "file_too_large": "The file is too large.",
+    "conversation_unavailable": "This conversation is no longer available.",
+    "message_limit": "You have reached today's message limit. Try again tomorrow."
   },
   "auth": {
     "phoneLabel": "Mobile number",
@@ -596,7 +598,52 @@
       "send": "Send announcement",
       "sendIntro": "This goes to: {audience}. It cannot be recalled.",
       "recipients": "Recipients",
-      "sentBy": "Sent by"
+      "sentBy": "Sent by",
+      "when": "Publish at (optional)",
+      "whenHint": "Leave empty to publish now. Scheduled announcements can be cancelled until they go out.",
+      "preview": "Preview",
+      "schedule": "Schedule announcement",
+      "previewFirst": "Preview the announcement before sending it.",
+      "previewRecipients": "{count} members will see this in the app.",
+      "status": {
+        "scheduled": "Scheduled",
+        "published": "Published",
+        "cancelled": "Cancelled"
+      },
+      "whenCol": "When",
+      "statusCol": "Status",
+      "actionsCol": "Actions",
+      "cancel": "Cancel announcement",
+      "providers": "Delivery channels",
+      "providersIntro": "Which service each channel uses. A simulated channel sends nothing outside the system (development). To stop a broken channel, switch it off in Settings → Notifications; credentials are never shown here.",
+      "channel": "Channel",
+      "provider": "Service",
+      "notConfigured": "Not configured",
+      "off": "Switched off",
+      "simulated": "Simulated",
+      "live": "On",
+      "switch": "Setting",
+      "delivery": "Delivery",
+      "period": "Period",
+      "lastDays": "Last {count} days",
+      "deliveryIntro": "Counts only: no member, address or message text. \"Sent\" means the service accepted the message, not that it arrived; \"Delivered\" appears only when a service confirms delivery.",
+      "inAppCreated": "In-app notifications",
+      "inAppRead": "Read",
+      "stuck": "Stuck while sending",
+      "byChannel": "By channel",
+      "ds": {
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "simulated": "Simulated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "sending": "Sending"
+      },
+      "failures": "Recent failures",
+      "type": "Type",
+      "error": "Error",
+      "attempt": "Attempt",
+      "noFailures": "No failures in this period."
     },
     "ops": {
       "status": "Status",
@@ -740,7 +787,9 @@
         "notifications": "Notifications",
         "content": "Language and brand",
         "security": "Security (super admin only)",
-        "other": "Other"
+        "other": "Other",
+        "messaging": "Messaging",
+        "billing": "Billing"
       },
       "k": {
         "auth__admin_idle_timeout_minutes": "Admin idle sign-out (minutes)",
@@ -794,7 +843,12 @@
         "verification__max_document_mb": "Largest document image (MB)",
         "verification__purge_documents_after_days": "Delete documents after decision (days, 0 = keep)",
         "verification__submissions_per_day": "Verification attempts per day",
-        "i18n__default_language": "Default language"
+        "i18n__default_language": "Default language",
+        "notifications__sms_enabled": "Send notifications by SMS",
+        "features__messaging_enabled": "Messaging between matched members",
+        "messaging__messages_per_minute": "Messages per member per minute",
+        "messaging__messages_per_day": "Messages per member per day",
+        "messaging__max_length": "Longest message (characters)"
       }
     },
     "sup": {
@@ -1784,9 +1838,9 @@
       "removed": "Removed from your shortlist."
     },
     "connections": {
-      "explain": "Members who accepted your interest, or whose interest you accepted. Chat and contact sharing are not available yet; your phone number and email stay private.",
+      "explain": "Members who accepted your interest, or whose interest you accepted. You can send each other messages; your phone number and email stay private.",
       "since": "Connected {date}",
-      "noChat": "Chat is not available yet."
+      "noChat": "Messaging is not available for this connection right now."
     }
   },
   "billing": {
@@ -1939,5 +1993,70 @@
       "succeeded": "Completed"
     },
     "clientsNote": "Client usage counts active clients and pending invitations."
+  },
+  "notify": {
+    "unreadCount": "{count} unread",
+    "unreadOnly": "Unread only",
+    "category": "Show",
+    "allCategories": "All notifications",
+    "cat": {
+      "security": "Security",
+      "account": "Account",
+      "moderation": "Safety and reports",
+      "billing": "Payments and subscription",
+      "support": "Support",
+      "profile": "Profile and verification",
+      "interests": "Interests and matches",
+      "messages": "Messages",
+      "family": "Family members",
+      "brokers": "Marriage brokers",
+      "announcements": "Announcements"
+    },
+    "channel": {
+      "in_app": "In the app",
+      "email": "Email",
+      "sms": "SMS",
+      "push": "Phone notifications"
+    },
+    "settings": {
+      "link": "Notification settings",
+      "title": "Notification settings",
+      "intro": "Choose how we tell you about each kind of update. Security, account, safety, payment and support messages are always shown in the app and sent by email.",
+      "essential": "Always on",
+      "locked": "Required for your safety",
+      "unavailable": "Not available yet",
+      "honest": "Email, SMS and phone notifications are handed to a delivery service; we cannot always confirm they arrived. Everything also appears here in the app.",
+      "save": "Save notification settings"
+    }
+  },
+  "chat": {
+    "title": "Messages",
+    "open": "Send a message",
+    "explain": "You can message a member only after you have both accepted an interest. Conversations are private to the two of you: family members, brokers and our staff cannot read them. Your phone number and email are never shared here.",
+    "unread": "{count} new",
+    "you": "You",
+    "noMessagesYet": "No messages yet. Say hello.",
+    "emptyHint": "You have no conversations yet. When a member accepts your interest, or you accept theirs, a conversation opens here.",
+    "back": "All messages",
+    "loading": "Loading the conversation…",
+    "unavailableTitle": "Conversation not available",
+    "notFound": "This conversation does not exist or is not yours.",
+    "unavailable": "This conversation is no longer available. It closes when either member blocks the other, the connection ends, or an account is no longer active.",
+    "block": "Block",
+    "privacy": "Keep personal details such as your phone number, address or bank details private until you are sure. Report anyone who makes you uncomfortable.",
+    "history": "Conversation",
+    "older": "Show earlier messages",
+    "startHint": "Start your conversation with {name}.",
+    "read": "Read",
+    "sent": "Sent",
+    "compose": "Your message",
+    "counter": "{count} of {max} characters",
+    "send": "Send",
+    "writeSomething": "Write a message first.",
+    "blockTitle": "Block {name}?",
+    "blockExplain": "They will not be able to message you, see your profile or send you interests. The conversation closes for both of you. They are not told that you blocked them.",
+    "blocked": "Blocked. The conversation is closed.",
+    "reportIntro": "Tell our safety team what happened. The other member is never told who reported them. Our team sees your report, not your conversation.",
+    "alsoBlock": "Also block this member now"
   }
 }

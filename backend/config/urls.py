@@ -17,6 +17,7 @@ api_v1 = [
     path("", include("verification.urls")),
     path("", include("moderation.urls")),
     path("", include("support.urls")),
+    path("", include("messaging.urls")),
     path("guardians/", include("guardians.urls")),
     path("brokers/", include("brokers.urls")),
     path("payments/", include("payments.urls")),

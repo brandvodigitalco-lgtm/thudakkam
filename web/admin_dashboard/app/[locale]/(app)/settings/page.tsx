@@ -33,7 +33,7 @@ interface Change {
   created_at: string;
 }
 
-const GROUP_ORDER = ["platform", "features", "profiles", "matching", "family", "brokers", "moderation", "support", "notifications", "content", "security", "other"];
+const GROUP_ORDER = ["platform", "features", "profiles", "matching", "messaging", "family", "brokers", "moderation", "support", "notifications", "billing", "content", "security", "other"];
 
 const show = (v: Value | null | undefined): string => (v === null || v === undefined ? "—" : Array.isArray(v) ? v.join(", ") : String(v));
 

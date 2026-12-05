@@ -166,13 +166,19 @@ class ConnectionListView(APIView):
             Q(profile_a=viewer) | Q(profile_b=viewer), status="active"
         ).select_related("profile_a", "profile_b")
 
+        from core import features
+        from messaging.services import eligible, open_for_connection
+
         def render(c):
             other = c.profile_b if c.profile_a_id == viewer.pk else c.profile_a
-            # Chat and contact sharing are not available (later phases, separate consent).
+            # Phase 7: the conversation opened by the mutual connection. Contact sharing is not
+            # available (D-11 open).
+            conversation = open_for_connection(c)
             return {
                 "id": str(c.pk),
                 "since": iso(c.created_at),
-                "chat_available": False,
+                "chat_available": features.enabled("messaging") and eligible(conversation, viewer),
+                "conversation_id": str(conversation.pk),
                 "profile": member_card(other, level="after_mutual"),
             }
 

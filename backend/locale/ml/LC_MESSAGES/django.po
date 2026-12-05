@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 08:52+0000\n"
+"POT-Creation-Date: 2026-12-05 09:51+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
 "Language-Team: Malayalam (draft — pending native-speaker review)\n"
@@ -23,9 +23,9 @@ msgstr ""
 #: core/admin_api.py:441 core/admin_api.py:592 core/exceptions.py:67
 #: moderation/admin_api.py:115 moderation/services.py:205
 #: moderation/services.py:324 moderation/services.py:384
-#: notifications/admin_api.py:87 support/admin_api.py:70
-#: support/services.py:92 support/services.py:111 support/services.py:126
-#: support/views.py:50 verification/admin_api.py:97
+#: notifications/admin_api.py:87 notifications/admin_api.py:252
+#: support/admin_api.py:70 support/services.py:92 support/services.py:111
+#: support/services.py:126 support/views.py:50 verification/admin_api.py:97
 #: verification/services.py:161 verification/services.py:178
 #: verification/services.py:227
 msgid "Not found."
@@ -682,8 +682,8 @@ msgstr "ഈ ബ്രോക്കർ ബന്ധം ഇതിനകം അവ�
 
 # | msgid "This account is not active."
 #: brokers/services.py:763 brokers/services.py:805 guardians/services.py:712
-#: matchmaking/services.py:61 matchmaking/services.py:162
-#: matchmaking/services.py:209 matchmaking/services.py:255
+#: matchmaking/services.py:62 matchmaking/services.py:209
+#: matchmaking/services.py:256 matchmaking/services.py:321
 msgid "This profile is not available."
 msgstr "ഈ പ്രൊഫൈൽ ലഭ്യമല്ല."
 
@@ -1013,8 +1013,8 @@ msgstr "കുറഞ്ഞത് ഒരു മാറ്റമെങ്കില�
 msgid "The candidate is already connected with this member."
 msgstr "ഉദ്യോഗാർത്ഥി ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
-#: guardians/services.py:718 matchmaking/services.py:77
-#: matchmaking/services.py:147
+#: guardians/services.py:718 matchmaking/services.py:78
+#: matchmaking/services.py:194
 msgid "An interest to this member is already open."
 msgstr "ഈ അംഗത്തിനുള്ള ഒരു താൽപ്പര്യം ഇതിനകം തുറന്നിരിക്കുന്നു."
 
@@ -1055,51 +1055,85 @@ msgid "Choose whom you are looking for in partner preferences first."
 msgstr ""
 "ആദ്യം പങ്കാളി മുൻഗണനകളിൽ നിങ്ങൾ ആരെയാണ് തിരയുന്നതെന്ന് തിരഞ്ഞെടുക്കുക."
 
-#: matchmaking/services.py:57
+#: matchmaking/services.py:58
 msgid "Sending interests is paused on this account. Contact support for help."
 msgstr ""
 "ഈ അക്കൗണ്ടിൽ താൽപ്പര്യം അയയ്ക്കുന്നത് താൽക്കാലികമായി നിർത്തിയിരിക്കുന്നു. "
 "സഹായത്തിന് സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
-#: matchmaking/services.py:64
+#: matchmaking/services.py:65
 msgid "This member is not accepting interests right now."
 msgstr "ഈ അംഗം ഇപ്പോൾ താൽപ്പര്യങ്ങൾ സ്വീകരിക്കുന്നില്ല."
 
-#: matchmaking/services.py:66
+#: matchmaking/services.py:67
 msgid "You are already connected with this member."
 msgstr "നിങ്ങൾ ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
 # | msgid "This mobile number is already registered. Please sign in."
-#: matchmaking/services.py:71 matchmaking/services.py:167
+#: matchmaking/services.py:72 matchmaking/services.py:214
 msgid "This member has already sent you an interest. Respond to it instead."
 msgstr ""
 "ഈ അംഗം ഇതിനകം നിങ്ങൾക്ക് താൽപ്പര്യം അയച്ചിട്ടുണ്ട്. പകരം അതിന് മറുപടി നൽകുക."
 
-#: matchmaking/services.py:90
+#: matchmaking/services.py:91
 msgid "You have reached today's interest limit. Try again tomorrow."
 msgstr "ഇന്നത്തെ താൽപ്പര്യ പരിധി എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
 
-#: matchmaking/services.py:156 matchmaking/services.py:184
+#: matchmaking/services.py:203 matchmaking/services.py:231
 msgid "This interest is no longer awaiting your approval."
 msgstr "ഈ താൽപ്പര്യം ഇനി നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നില്ല."
 
-#: matchmaking/services.py:201
+#: matchmaking/services.py:248
 msgid "This interest can no longer be answered."
 msgstr "ഈ താൽപ്പര്യത്തിന് ഇനി മറുപടി നൽകാനാകില്ല."
 
-#: matchmaking/services.py:241
+#: matchmaking/services.py:307
 msgid "Only an open interest can be withdrawn."
 msgstr "തുറന്ന താൽപ്പര്യം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
 # | msgid "This email address is already registered."
-#: matchmaking/services.py:257 matchmaking/services.py:263
+#: matchmaking/services.py:323 matchmaking/services.py:329
 msgid "This profile is already in the shortlist."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം ഷോർട്ട്‌ലിസ്റ്റിലുണ്ട്."
 
 # | msgid "You cannot remove your own super admin role."
-#: matchmaking/services.py:271
+#: matchmaking/services.py:337
 msgid "You cannot block yourself."
 msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ബ്ലോക്ക് ചെയ്യാനാകില്ല."
+
+# | msgid "This account is not active."
+# | msgid "This family link is no longer active."
+#: messaging/services.py:37
+msgid "This conversation is no longer available."
+msgstr "ഈ സംഭാഷണം ഇനി ലഭ്യമല്ല."
+
+#: messaging/services.py:170 messaging/services.py:173 support/services.py:88
+#: support/services.py:204
+msgid "Write a message."
+msgstr "ഒരു സന്ദേശം എഴുതുക."
+
+#: messaging/services.py:177
+#, python-brace-format
+msgid "Messages can be up to {limit} characters."
+msgstr "സന്ദേശങ്ങൾക്ക് പരമാവധി {limit} അക്ഷരങ്ങൾ ആകാം."
+
+#: messaging/services.py:180
+msgid "The message contains characters that cannot be sent."
+msgstr "സന്ദേശത്തിൽ അയയ്ക്കാൻ കഴിയാത്ത അക്ഷരങ്ങളുണ്ട്."
+
+#: messaging/services.py:195
+msgid "You are sending messages too quickly. Please wait a moment."
+msgstr ""
+"നിങ്ങൾ വളരെ വേഗത്തിൽ സന്ദേശങ്ങൾ അയയ്ക്കുന്നു. ദയവായി അൽപ്പം കാത്തിരിക്കുക."
+
+#: messaging/services.py:202
+msgid "You have reached today's message limit. Try again tomorrow."
+msgstr "ഇന്നത്തെ സന്ദേശ പരിധി നിങ്ങൾ എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
+
+#: messaging/services.py:234 messaging/services.py:238
+#: messaging/services.py:268
+msgid "Invalid request."
+msgstr "അസാധുവായ അഭ്യർത്ഥന."
 
 # | msgid "This account is not active."
 # | msgid "This profile is not available."
@@ -1200,7 +1234,7 @@ msgstr "നന്ദി. ഞങ്ങളുടെ ടീം നിങ്ങള�
 msgid "This message cannot be edited here."
 msgstr "ഈ സന്ദേശം ഇവിടെ തിരുത്താനാവില്ല."
 
-#: notifications/admin_api.py:105
+#: notifications/admin_api.py:105 notifications/admin_api.py:176
 msgid "Enter the text."
 msgstr "വാചകം നൽകുക."
 
@@ -1209,9 +1243,74 @@ msgstr "വാചകം നൽകുക."
 msgid "Use exactly these placeholders: {names}"
 msgstr "ഈ പ്ലേസ്‌ഹോൾഡറുകൾ കൃത്യമായി ഉപയോഗിക്കുക: {names}"
 
-#: notifications/admin_api.py:222
+#: notifications/admin_api.py:203
+msgid "Choose a time at least 2 minutes from now."
+msgstr "ഇപ്പോൾ മുതൽ കുറഞ്ഞത് 2 മിനിറ്റ് കഴിഞ്ഞുള്ള സമയം തിരഞ്ഞെടുക്കുക."
+
+#: notifications/admin_api.py:206
+msgid "Choose a time within the next 90 days."
+msgstr "അടുത്ത 90 ദിവസത്തിനുള്ളിലെ സമയം തിരഞ്ഞെടുക്കുക."
+
+#: notifications/admin_api.py:231
+msgid "Announcement scheduled."
+msgstr "അറിയിപ്പ് ഷെഡ്യൂൾ ചെയ്തു."
+
+#: notifications/admin_api.py:231
 msgid "Announcement sent."
 msgstr "പ്രഖ്യാപനം അയച്ചു."
+
+# | msgid "Only suspended accounts can be reactivated."
+#: notifications/admin_api.py:255
+msgid "Only a scheduled announcement can be cancelled."
+msgstr "ഷെഡ്യൂൾ ചെയ്ത അറിയിപ്പ് മാത്രമേ റദ്ദാക്കാൻ കഴിയൂ."
+
+#: notifications/admin_api.py:270
+msgid "Announcement cancelled."
+msgstr "അറിയിപ്പ് റദ്ദാക്കി."
+
+#: notifications/categories.py:17
+msgid "Security"
+msgstr "സുരക്ഷ"
+
+#: notifications/categories.py:18
+msgid "Account"
+msgstr "അക്കൗണ്ട്"
+
+#: notifications/categories.py:20
+msgid "Safety and reports"
+msgstr "സുരക്ഷയും പരാതികളും"
+
+#: notifications/categories.py:25
+msgid "Payments and subscription"
+msgstr "പേയ്‌മെന്റും സബ്‌സ്‌ക്രിപ്‌ഷനും"
+
+#: notifications/categories.py:29
+msgid "Support"
+msgstr "സഹായം"
+
+#: notifications/categories.py:31
+msgid "Profile and verification"
+msgstr "പ്രൊഫൈലും സ്ഥിരീകരണവും"
+
+#: notifications/categories.py:35
+msgid "Interests and matches"
+msgstr "താൽപ്പര്യങ്ങളും പൊരുത്തങ്ങളും"
+
+#: notifications/categories.py:36
+msgid "Messages"
+msgstr "സന്ദേശങ്ങൾ"
+
+#: notifications/categories.py:37
+msgid "Family members"
+msgstr "കുടുംബാംഗങ്ങൾ"
+
+#: notifications/categories.py:38
+msgid "Marriage brokers"
+msgstr "വിവാഹ ബ്രോക്കർമാർ"
+
+#: notifications/categories.py:39
+msgid "Announcements"
+msgstr "അറിയിപ്പുകൾ"
 
 #: notifications/templates_registry.py:8
 #, python-brace-format
@@ -1517,14 +1616,34 @@ msgstr "{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ താൽ
 msgid "Interest accepted"
 msgstr "താൽപ്പര്യം സ്വീകരിച്ചു"
 
-#: notifications/templates_registry.py:96
+#: notifications/templates_registry.py:97
 #, python-brace-format
-msgid "{name} accepted your interest. You are now connected."
+msgid ""
+"{name} accepted your interest. You are now connected and can send each other"
+" messages."
 msgstr ""
 "{name} നിങ്ങളുടെ താൽപ്പര്യം സ്വീകരിച്ചു. നിങ്ങൾ ഇപ്പോൾ "
-"ബന്ധപ്പെട്ടിരിക്കുന്നു."
+"ബന്ധപ്പെട്ടിരിക്കുന്നു, പരസ്പരം സന്ദേശങ്ങൾ അയയ്ക്കാം."
 
-#: notifications/templates_registry.py:99
+#: notifications/templates_registry.py:100
+msgid "Interest not accepted"
+msgstr "താൽപ്പര്യം സ്വീകരിച്ചില്ല"
+
+#: notifications/templates_registry.py:101
+#, python-brace-format
+msgid "{name} did not accept your interest this time."
+msgstr "{name} ഇത്തവണ നിങ്ങളുടെ താൽപ്പര്യം സ്വീകരിച്ചില്ല."
+
+#: notifications/templates_registry.py:103
+msgid "New message"
+msgstr "പുതിയ സന്ദേശം"
+
+#: notifications/templates_registry.py:104
+#, python-brace-format
+msgid "{name} sent you a message. Open THUDAKKAM to read it."
+msgstr "{name} നിങ്ങൾക്ക് ഒരു സന്ദേശം അയച്ചു. വായിക്കാൻ THUDAKKAM തുറക്കുക."
+
+#: notifications/templates_registry.py:107
 #, python-brace-format
 msgid ""
 "{name} invited you to link them as a family member on THUDAKKAM. Nothing is "
@@ -1534,17 +1653,17 @@ msgstr ""
 "സൈൻ ഇൻ ചെയ്ത് അവർക്ക് എന്ത് ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും "
 "പങ്കിടില്ല: {link}"
 
-#: notifications/templates_registry.py:102
-#: notifications/templates_registry.py:149
+#: notifications/templates_registry.py:110
+#: notifications/templates_registry.py:161
 #, python-brace-format
 msgid "{name} invited you to THUDAKKAM"
 msgstr "{name} നിങ്ങളെ THUDAKKAM-ലേക്ക് ക്ഷണിച്ചു"
 
-#: notifications/templates_registry.py:103
+#: notifications/templates_registry.py:111
 msgid "Family member invitation"
 msgstr "കുടുംബാംഗത്തിന്റെ ക്ഷണം"
 
-#: notifications/templates_registry.py:105
+#: notifications/templates_registry.py:113
 #, python-brace-format
 msgid ""
 "{name} asked to help with your THUDAKKAM profile. Review the request; "
@@ -1553,13 +1672,13 @@ msgstr ""
 "നിങ്ങളുടെ THUDAKKAM പ്രൊഫൈലിൽ സഹായിക്കാൻ {name} അനുമതി ചോദിച്ചു. അഭ്യർത്ഥന "
 "പരിശോധിക്കുക; നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും പങ്കിടില്ല."
 
-#: notifications/templates_registry.py:107
-#: notifications/templates_registry.py:154
+#: notifications/templates_registry.py:115
+#: notifications/templates_registry.py:166
 msgid "Invitation accepted"
 msgstr "ക്ഷണം സ്വീകരിച്ചു"
 
-#: notifications/templates_registry.py:109
-#: notifications/templates_registry.py:156
+#: notifications/templates_registry.py:117
+#: notifications/templates_registry.py:168
 #, python-brace-format
 msgid ""
 "{name} accepted your invitation. You can help with the tasks they allow."
@@ -1567,64 +1686,64 @@ msgstr ""
 "{name} നിങ്ങളുടെ ക്ഷണം സ്വീകരിച്ചു. അവർ അനുവദിക്കുന്ന കാര്യങ്ങളിൽ നിങ്ങൾക്ക്"
 " സഹായിക്കാം."
 
-#: notifications/templates_registry.py:111
-#: notifications/templates_registry.py:158
+#: notifications/templates_registry.py:119
+#: notifications/templates_registry.py:170
 msgid "Invitation declined"
 msgstr "ക്ഷണം നിരസിച്ചു"
 
-#: notifications/templates_registry.py:112
+#: notifications/templates_registry.py:120
 msgid "Your family invitation was declined."
 msgstr "നിങ്ങളുടെ കുടുംബ ക്ഷണം നിരസിക്കപ്പെട്ടു."
 
 # | msgid "Password updated"
-#: notifications/templates_registry.py:113
-#: notifications/templates_registry.py:160
+#: notifications/templates_registry.py:121
+#: notifications/templates_registry.py:172
 msgid "Permissions updated"
 msgstr "അനുമതികൾ പുതുക്കി"
 
-#: notifications/templates_registry.py:114
-#: notifications/templates_registry.py:161
+#: notifications/templates_registry.py:122
+#: notifications/templates_registry.py:173
 #, python-brace-format
 msgid "{name} changed what you can help with."
 msgstr "നിങ്ങൾക്ക് സഹായിക്കാവുന്ന കാര്യങ്ങൾ {name} മാറ്റി."
 
-#: notifications/templates_registry.py:115
+#: notifications/templates_registry.py:123
 msgid "Family link ended"
 msgstr "കുടുംബ ബന്ധം അവസാനിച്ചു"
 
-#: notifications/templates_registry.py:116
+#: notifications/templates_registry.py:124
 #, python-brace-format
 msgid "The family link with {name} has ended."
 msgstr "{name}-മായുള്ള കുടുംബ ബന്ധം അവസാനിച്ചു."
 
-#: notifications/templates_registry.py:117
-#: notifications/templates_registry.py:164
+#: notifications/templates_registry.py:125
+#: notifications/templates_registry.py:176
 msgid "Your profile was edited"
 msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ തിരുത്തി"
 
-#: notifications/templates_registry.py:118
+#: notifications/templates_registry.py:126
 #, python-brace-format
 msgid "{name} updated details on your profile. Review the change history."
 msgstr ""
 "{name} നിങ്ങളുടെ പ്രൊഫൈലിലെ വിവരങ്ങൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം "
 "പരിശോധിക്കുക."
 
-#: notifications/templates_registry.py:119
+#: notifications/templates_registry.py:127
 msgid "Your partner preferences were edited"
 msgstr "നിങ്ങളുടെ പങ്കാളി മുൻഗണനകൾ തിരുത്തി"
 
-#: notifications/templates_registry.py:121
+#: notifications/templates_registry.py:129
 #, python-brace-format
 msgid "{name} updated your partner preferences. Review the change history."
 msgstr ""
 "{name} നിങ്ങളുടെ പങ്കാളി മുൻഗണനകൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം "
 "പരിശോധിക്കുക."
 
-#: notifications/templates_registry.py:123
+#: notifications/templates_registry.py:131
 msgid "Photo added"
 msgstr "ഫോട്ടോ ചേർത്തു"
 
-#: notifications/templates_registry.py:125
+#: notifications/templates_registry.py:133
 #, python-brace-format
 msgid ""
 "{name} added a photo to your profile. It will be reviewed before others see "
@@ -1633,36 +1752,36 @@ msgstr ""
 "{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ ഒരു ഫോട്ടോ ചേർത്തു. മറ്റുള്ളവർ കാണുന്നതിന് മുമ്പ്"
 " അത് പരിശോധിക്കും."
 
-#: notifications/templates_registry.py:127
+#: notifications/templates_registry.py:135
 msgid "Suggested profile changes"
 msgstr "നിർദ്ദേശിച്ച പ്രൊഫൈൽ മാറ്റങ്ങൾ"
 
-#: notifications/templates_registry.py:128
+#: notifications/templates_registry.py:136
 #, python-brace-format
 msgid "{name} suggested changes to your profile. Accept or reject them."
 msgstr ""
 "{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ മാറ്റങ്ങൾ നിർദ്ദേശിച്ചു. അവ സ്വീകരിക്കുകയോ "
 "നിരസിക്കുകയോ ചെയ്യുക."
 
-#: notifications/templates_registry.py:129
+#: notifications/templates_registry.py:137
 msgid "Suggestion reviewed"
 msgstr "നിർദ്ദേശം പരിശോധിച്ചു"
 
-#: notifications/templates_registry.py:130
+#: notifications/templates_registry.py:138
 #, python-brace-format
 msgid "{name} accepted your suggested changes."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച മാറ്റങ്ങൾ {name} സ്വീകരിച്ചു."
 
-#: notifications/templates_registry.py:131
+#: notifications/templates_registry.py:139
 #, python-brace-format
 msgid "{name} did not accept your suggested changes."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച മാറ്റങ്ങൾ {name} സ്വീകരിച്ചില്ല."
 
-#: notifications/templates_registry.py:132
+#: notifications/templates_registry.py:140
 msgid "A family member suggested a match"
 msgstr "ഒരു കുടുംബാംഗം ഒരു ആലോചന നിർദ്ദേശിച്ചു"
 
-#: notifications/templates_registry.py:134
+#: notifications/templates_registry.py:142
 #, python-brace-format
 msgid ""
 "{name} suggested a profile for you. You decide whether to send interest."
@@ -1670,30 +1789,44 @@ msgstr ""
 "{name} നിങ്ങൾക്കായി ഒരു പ്രൊഫൈൽ നിർദ്ദേശിച്ചു. താൽപ്പര്യം അയക്കണോ എന്ന് "
 "നിങ്ങൾ തീരുമാനിക്കുക."
 
-#: notifications/templates_registry.py:136
-#: notifications/templates_registry.py:170
+#: notifications/templates_registry.py:144
+#: notifications/templates_registry.py:182
 msgid "Match suggestion reviewed"
 msgstr "ആലോചന നിർദ്ദേശം പരിശോധിച്ചു"
 
-#: notifications/templates_registry.py:137
-#: notifications/templates_registry.py:171
+#: notifications/templates_registry.py:145
+#: notifications/templates_registry.py:183
 #, python-brace-format
 msgid "{name} sent interest to a profile you suggested."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലിലേക്ക് {name} താൽപ്പര്യം അയച്ചു."
 
-#: notifications/templates_registry.py:138
-#: notifications/templates_registry.py:172
+#: notifications/templates_registry.py:146
+#: notifications/templates_registry.py:184
 #, python-brace-format
 msgid "{name} decided not to pursue a profile you suggested."
 msgstr ""
 "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലുമായി മുന്നോട്ട് പോകേണ്ടെന്ന് {name} "
 "തീരുമാനിച്ചു."
 
-#: notifications/templates_registry.py:139
+#: notifications/templates_registry.py:147
+msgid "New mutual match"
+msgstr "പുതിയ പരസ്പര പൊരുത്തം"
+
+#: notifications/templates_registry.py:149
+#: notifications/templates_registry.py:187
+#, python-brace-format
+msgid ""
+"{candidate} has a new mutual match. Conversations stay private between the "
+"two members."
+msgstr ""
+"{candidate}-ന് ഒരു പുതിയ പരസ്പര പൊരുത്തമുണ്ട്. സംഭാഷണങ്ങൾ രണ്ട് "
+"അംഗങ്ങൾക്കിടയിൽ മാത്രം സ്വകാര്യമായി തുടരും."
+
+#: notifications/templates_registry.py:151
 msgid "Interest waiting for your approval"
 msgstr "നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്ന താൽപ്പര്യം"
 
-#: notifications/templates_registry.py:141
+#: notifications/templates_registry.py:153
 #, python-brace-format
 msgid ""
 "{name} prepared an interest for you. It is sent only if you approve it."
@@ -1701,11 +1834,11 @@ msgstr ""
 "{name} നിങ്ങൾക്കായി ഒരു താൽപ്പര്യം തയ്യാറാക്കി. നിങ്ങൾ അംഗീകരിച്ചാൽ മാത്രമേ "
 "അത് അയക്കൂ."
 
-#: notifications/templates_registry.py:143
+#: notifications/templates_registry.py:155
 msgid "New family note"
 msgstr "പുതിയ കുടുംബ കുറിപ്പ്"
 
-#: notifications/templates_registry.py:144
+#: notifications/templates_registry.py:156
 #, python-brace-format
 msgid "{name} added a family coordination note."
 msgstr "{name} ഒരു കുടുംബ ഏകോപന കുറിപ്പ് ചേർത്തു."
@@ -1714,7 +1847,7 @@ msgstr "{name} ഒരു കുടുംബ ഏകോപന കുറിപ്�
 # | "{name} invited you to link them as a family member on THUDAKKAM. Nothing
 # "
 # | "is shared until you sign in and choose what they can do: {link}"
-#: notifications/templates_registry.py:147
+#: notifications/templates_registry.py:159
 #, python-brace-format
 msgid ""
 "{name}, a marriage broker, invited you to work with them on THUDAKKAM. "
@@ -1725,14 +1858,14 @@ msgstr ""
 "തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും പങ്കിടില്ല: {link}"
 
 # | msgid "Family member invitation"
-#: notifications/templates_registry.py:150
+#: notifications/templates_registry.py:162
 msgid "Broker invitation"
 msgstr "ബ്രോക്കർ ക്ഷണം"
 
 # | msgid ""
 # | "{name} asked to help with your THUDAKKAM profile. Review the request; "
 # | "nothing is shared unless you approve."
-#: notifications/templates_registry.py:152
+#: notifications/templates_registry.py:164
 #, python-brace-format
 msgid ""
 "{name} asked to help you find a match. Review the request; nothing is shared"
@@ -1742,24 +1875,24 @@ msgstr ""
 "പരിശോധിക്കുക; നിങ്ങൾ അനുവദിക്കാതെ ഒന്നും പങ്കിടില്ല."
 
 # | msgid "{name} added a family coordination note."
-#: notifications/templates_registry.py:159
+#: notifications/templates_registry.py:171
 #, python-brace-format
 msgid "{name} declined your invitation."
 msgstr "{name} നിങ്ങളുടെ ക്ഷണം നിരസിച്ചു."
 
 # | msgid "Family link ended"
-#: notifications/templates_registry.py:162
+#: notifications/templates_registry.py:174
 msgid "Broker link ended"
 msgstr "ബ്രോക്കർ ബന്ധം അവസാനിച്ചു"
 
 # | msgid "The family link with {name} has ended."
-#: notifications/templates_registry.py:163
+#: notifications/templates_registry.py:175
 #, python-brace-format
 msgid "The broker link with {name} has ended."
 msgstr "{name} ഉമായുള്ള ബ്രോക്കർ ബന്ധം അവസാനിച്ചു."
 
 # | msgid "{name} updated details on your profile. Review the change history."
-#: notifications/templates_registry.py:166
+#: notifications/templates_registry.py:178
 #, python-brace-format
 msgid ""
 "Your broker {name} updated details on your profile. Review the change "
@@ -1769,25 +1902,29 @@ msgstr ""
 " പരിശോധിക്കുക."
 
 # | msgid "A family member suggested a match"
-#: notifications/templates_registry.py:168
+#: notifications/templates_registry.py:180
 msgid "Your broker suggested a match"
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ ഒരു പൊരുത്തം നിർദ്ദേശിച്ചു"
 
 # | msgid ""
 # | "{name} suggested a profile for you. You decide whether to send interest."
-#: notifications/templates_registry.py:169
+#: notifications/templates_registry.py:181
 #, python-brace-format
 msgid "{name} shared a profile with you. You decide whether to send interest."
 msgstr ""
 "{name} ഒരു പ്രൊഫൈൽ നിങ്ങളുമായി പങ്കിട്ടു. താൽപ്പര്യം അയയ്ക്കണോ എന്ന് നിങ്ങൾ "
 "തീരുമാനിക്കുക."
 
+#: notifications/templates_registry.py:185
+msgid "Client has a new mutual match"
+msgstr "ക്ലയന്റിന് ഒരു പുതിയ പരസ്പര പൊരുത്തമുണ്ട്"
+
 # | msgid "Interest waiting for your approval"
-#: notifications/templates_registry.py:173
+#: notifications/templates_registry.py:189
 msgid "Interest sent for you"
 msgstr "നിങ്ങൾക്കുവേണ്ടി താൽപ്പര്യം അയച്ചു"
 
-#: notifications/templates_registry.py:175
+#: notifications/templates_registry.py:191
 #, python-brace-format
 msgid ""
 "Your broker {name} sent an interest on your behalf, as you allowed. You can "
@@ -1797,64 +1934,64 @@ msgstr ""
 "താൽപ്പര്യം അയച്ചു. നിങ്ങൾക്ക് അത് പിൻവലിക്കാം."
 
 # | msgid "Profile not approved"
-#: notifications/templates_registry.py:177
+#: notifications/templates_registry.py:193
 msgid "Broker account approved"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് അംഗീകരിച്ചു"
 
-#: notifications/templates_registry.py:178
+#: notifications/templates_registry.py:194
 msgid "Your broker account is approved. You can now invite clients."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് അംഗീകരിച്ചു. ഇനി ക്ലയന്റുകളെ ക്ഷണിക്കാം."
 
 # | msgid "Profile not approved"
-#: notifications/templates_registry.py:179
+#: notifications/templates_registry.py:195
 msgid "Broker application not approved"
 msgstr "ബ്രോക്കർ അപേക്ഷ അംഗീകരിച്ചില്ല"
 
 # | msgid ""
 # | "Your profile could not be approved. Open THUDAKKAM to see the reason."
-#: notifications/templates_registry.py:181
+#: notifications/templates_registry.py:197
 msgid ""
 "Your broker application was not approved. Open THUDAKKAM to see the reason."
 msgstr ""
 "നിങ്ങളുടെ ബ്രോക്കർ അപേക്ഷ അംഗീകരിച്ചില്ല. കാരണം അറിയാൻ THUDAKKAM തുറക്കുക."
 
 # | msgid "Account suspended"
-#: notifications/templates_registry.py:183
+#: notifications/templates_registry.py:199
 msgid "Broker account suspended"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് താൽക്കാലികമായി നിർത്തി"
 
 # | msgid "Your THUDAKKAM account has been suspended. Contact support for
 # help."
-#: notifications/templates_registry.py:184
+#: notifications/templates_registry.py:200
 msgid "Your broker features are suspended. Contact support for help."
 msgstr ""
 "നിങ്ങളുടെ ബ്രോക്കർ സൗകര്യങ്ങൾ താൽക്കാലികമായി നിർത്തിവച്ചു. സഹായത്തിന് "
 "സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
 # | msgid "Account reactivated"
-#: notifications/templates_registry.py:185
+#: notifications/templates_registry.py:201
 msgid "Broker account reinstated"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് പുനഃസ്ഥാപിച്ചു"
 
-#: notifications/templates_registry.py:186
+#: notifications/templates_registry.py:202
 msgid "Your broker features are available again."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ സൗകര്യങ്ങൾ വീണ്ടും ലഭ്യമാണ്."
 
 # | msgid "Account reactivated"
-#: notifications/templates_registry.py:187
+#: notifications/templates_registry.py:203
 msgid "Broker account deactivated"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി"
 
-#: notifications/templates_registry.py:189
+#: notifications/templates_registry.py:205
 msgid "Your broker account was deactivated and your client links have ended."
 msgstr ""
 "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി; ക്ലയന്റ് ബന്ധങ്ങൾ അവസാനിച്ചു."
 
-#: notifications/templates_registry.py:192
+#: notifications/templates_registry.py:208
 msgid "Payment received"
 msgstr "പണമടവ് ലഭിച്ചു"
 
-#: notifications/templates_registry.py:194
+#: notifications/templates_registry.py:210
 #, python-brace-format
 msgid ""
 "Your payment of {currency} {amount} for the {plan} plan was successful. "
@@ -1863,11 +2000,11 @@ msgstr ""
 "{plan} പ്ലാനിനായുള്ള {currency} {amount} പണമടവ് വിജയിച്ചു. രസീത് {number} "
 "തയ്യാറാണ്."
 
-#: notifications/templates_registry.py:196
+#: notifications/templates_registry.py:212
 msgid "Payment not completed"
 msgstr "പണമടവ് പൂർത്തിയായില്ല"
 
-#: notifications/templates_registry.py:198
+#: notifications/templates_registry.py:214
 #, python-brace-format
 msgid ""
 "Your payment for the {plan} plan did not go through. No paid plan was "
@@ -1876,32 +2013,32 @@ msgstr ""
 "{plan} പ്ലാനിനായുള്ള പണമടവ് നടന്നില്ല. പണമടച്ചുള്ള പ്ലാൻ ഒന്നും "
 "സജീവമാക്കിയിട്ടില്ല. നിങ്ങൾക്ക് വീണ്ടും ശ്രമിക്കാം."
 
-#: notifications/templates_registry.py:200
+#: notifications/templates_registry.py:216
 msgid "Refund processed"
 msgstr "റീഫണ്ട് പൂർത്തിയായി"
 
-#: notifications/templates_registry.py:201
+#: notifications/templates_registry.py:218
 #, python-brace-format
 msgid ""
 "A refund of {currency} {refund_amount} for the {plan} plan has been "
 "processed."
 msgstr "{plan} പ്ലാനിനായുള്ള {currency} {refund_amount} റീഫണ്ട് പൂർത്തിയായി."
 
-#: notifications/templates_registry.py:202
+#: notifications/templates_registry.py:220
 msgid "Plan change scheduled"
 msgstr "പ്ലാൻ മാറ്റം ക്രമീകരിച്ചു"
 
-#: notifications/templates_registry.py:203
+#: notifications/templates_registry.py:221
 #, python-brace-format
 msgid "Your {plan} plan starts on {date}, when your current plan ends."
 msgstr ""
 "നിലവിലെ പ്ലാൻ അവസാനിക്കുന്ന {date}-ന് നിങ്ങളുടെ {plan} പ്ലാൻ ആരംഭിക്കും."
 
-#: notifications/templates_registry.py:204
+#: notifications/templates_registry.py:222
 msgid "Your plan ends soon"
 msgstr "നിങ്ങളുടെ പ്ലാൻ ഉടൻ അവസാനിക്കും"
 
-#: notifications/templates_registry.py:206
+#: notifications/templates_registry.py:224
 #, python-brace-format
 msgid ""
 "Your {plan} plan ends on {date}. Plans do not renew automatically. Renew to "
@@ -1910,11 +2047,11 @@ msgstr ""
 "നിങ്ങളുടെ {plan} പ്ലാൻ {date}-ന് അവസാനിക്കും. പ്ലാനുകൾ സ്വയം "
 "പുതുക്കപ്പെടില്ല. സൗകര്യങ്ങൾ നിലനിർത്താൻ പുതുക്കുക."
 
-#: notifications/templates_registry.py:208
+#: notifications/templates_registry.py:226
 msgid "Your plan period has ended"
 msgstr "നിങ്ങളുടെ പ്ലാൻ കാലാവധി കഴിഞ്ഞു"
 
-#: notifications/templates_registry.py:209
+#: notifications/templates_registry.py:228
 #, python-brace-format
 msgid ""
 "Your {plan} plan period has ended. Renew by {date} to keep its features."
@@ -1922,25 +2059,45 @@ msgstr ""
 "നിങ്ങളുടെ {plan} പ്ലാൻ കാലാവധി കഴിഞ്ഞു. സൗകര്യങ്ങൾ നിലനിർത്താൻ "
 "{date}-നുള്ളിൽ പുതുക്കുക."
 
-#: notifications/templates_registry.py:210
+#: notifications/templates_registry.py:230
 msgid "Your plan has ended"
 msgstr "നിങ്ങളുടെ പ്ലാൻ അവസാനിച്ചു"
 
-#: notifications/templates_registry.py:211
+#: notifications/templates_registry.py:231
 #, python-brace-format
 msgid "Your {plan} plan has ended. The free plan applies now."
 msgstr "നിങ്ങളുടെ {plan} പ്ലാൻ അവസാനിച്ചു. ഇപ്പോൾ സൗജന്യ പ്ലാൻ ബാധകമാണ്."
 
-#: notifications/templates_registry.py:212
+#: notifications/templates_registry.py:232
 msgid "Your plan was updated"
 msgstr "നിങ്ങളുടെ പ്ലാൻ പുതുക്കി"
 
-#: notifications/templates_registry.py:213
+#: notifications/templates_registry.py:233
 #, python-brace-format
 msgid "Our team updated your {plan} plan. Open THUDAKKAM to see the details."
 msgstr ""
 "ഞങ്ങളുടെ ടീം നിങ്ങളുടെ {plan} പ്ലാൻ പുതുക്കി. വിശദാംശങ്ങൾ കാണാൻ THUDAKKAM "
 "തുറക്കുക."
+
+#: notifications/views.py:102
+msgid "Choose at least one change."
+msgstr "കുറഞ്ഞത് ഒരു മാറ്റമെങ്കിലും തിരഞ്ഞെടുക്കുക."
+
+#: notifications/views.py:106
+msgid "Unknown notification category."
+msgstr "അറിയാത്ത അറിയിപ്പ് വിഭാഗം."
+
+#: notifications/views.py:109
+msgid "Unknown notification channel."
+msgstr "അറിയാത്ത അറിയിപ്പ് ചാനൽ."
+
+#: notifications/views.py:112
+msgid "Security and account messages cannot be switched off."
+msgstr "സുരക്ഷ, അക്കൗണ്ട് സന്ദേശങ്ങൾ ഓഫ് ചെയ്യാൻ കഴിയില്ല."
+
+#: notifications/views.py:130
+msgid "Notification settings saved."
+msgstr "അറിയിപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു."
 
 #: payments/admin_api.py:157
 msgid "An Idempotency-Key header is required."
@@ -2207,10 +2364,6 @@ msgid ""
 msgstr ""
 "ഇന്ന് തുറക്കാവുന്ന പരമാവധി അഭ്യർത്ഥനകൾ നിങ്ങൾ തുറന്നു. നാളെ വീണ്ടും "
 "ശ്രമിക്കുക."
-
-#: support/services.py:88 support/services.py:204
-msgid "Write a message."
-msgstr "ഒരു സന്ദേശം എഴുതുക."
 
 #: support/services.py:95
 msgid "This request is closed. Open a new one if you still need help."

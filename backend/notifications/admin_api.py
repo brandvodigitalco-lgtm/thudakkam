@@ -4,33 +4,33 @@ must keep the same {placeholders} as the built-in text, so a template can never 
 other parameters."""
 
 import string
+from datetime import timedelta
 
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
-from django.utils import translation
+from django.db.models import Count
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
 
-from authentication.models import PRIVILEGED_ROLES, User
+from authentication.models import PRIVILEGED_ROLES
 from authentication.permissions import HasAdminPermission
+from core import platform_settings as ps
 from core.audit import audit
 from core.exceptions import AppError
 from core.models import TranslationString
 from core.pagination import paginate
 from core.responses import ok
-from notifications.models import Announcement, Notification
-from notifications.templates_registry import TEMPLATES
+from notifications.announcements import audience_user_ids, publish
+from notifications.models import Announcement, DeliveryAttempt, Notification
+from notifications.templates_registry import TEMPLATES, render
 
 MANAGE = HasAdminPermission("notifications.manage")
 # Internal templates that must not be edited here (OTP texts are fixed for DLT registration).
 LOCKED_PREFIXES = ("otp.", "announcement.")
-AUDIENCE_ROLES = {
-    "all": ("candidate", "guardian", "broker_owner"),
-    "candidates": ("candidate",),
-    "guardians": ("guardian",),
-    "brokers": ("broker_owner",),
-}
 
 
 def _role(user) -> str:
@@ -148,6 +148,8 @@ class AnnouncementSerializer(serializers.Serializer):
     title_ml = serializers.CharField(max_length=120)
     body_en = serializers.CharField(max_length=1000)
     body_ml = serializers.CharField(max_length=1000)
+    # Phase 7: optional future time; published by the `publish_due_announcements` task.
+    publish_at = serializers.DateTimeField(required=False, allow_null=True)
 
 
 def _announcement_row(a: Announcement) -> dict:
@@ -159,9 +161,20 @@ def _announcement_row(a: Announcement) -> dict:
         "body_en": a.body_en,
         "body_ml": a.body_ml,
         "recipients": a.recipients,
+        "status": a.status,
+        "publish_at": a.publish_at,
+        "published_at": a.published_at,
         "created_by": a.created_by.full_name,
         "created_at": a.created_at,
     }
+
+
+def _clean(validated: dict) -> dict:
+    d = {k: v.strip() if isinstance(v, str) else v for k, v in validated.items()}
+    for key in ("title_en", "title_ml", "body_en", "body_ml"):
+        if not d[key]:
+            raise serializers.ValidationError({key: [_("Enter the text.")]})
+    return d
 
 
 @extend_schema(tags=["admin"])
@@ -173,50 +186,232 @@ class AdminAnnouncements(APIView):
 
     def get(self, request):
         qs = Announcement.objects.select_related("created_by").order_by("-created_at")
+        status = request.query_params.get("status")
+        if status in Announcement.Status.values:
+            qs = qs.filter(status=status)
         return paginate(request, self, qs, _announcement_row)
 
     @extend_schema(request=AnnouncementSerializer)
     def post(self, request):
         ser = AnnouncementSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        d = {k: v.strip() if isinstance(v, str) else v for k, v in ser.validated_data.items()}
-        users = (
-            User.objects.filter(
-                status="active",
-                user_roles__role__code__in=AUDIENCE_ROLES[d["audience"]],
-                user_roles__revoked_at__isnull=True,
+        d = _clean(ser.validated_data)
+        publish_at = d.pop("publish_at", None)
+        scheduled = publish_at is not None and publish_at > timezone.now() + timedelta(minutes=1)
+        if publish_at is not None and not scheduled:
+            raise serializers.ValidationError(
+                {"publish_at": [_("Choose a time at least 2 minutes from now.")]}
             )
-            .distinct()
-            .values_list("id", flat=True)
-        )
+        if scheduled and publish_at > timezone.now() + timedelta(days=90):
+            raise serializers.ValidationError({"publish_at": [_("Choose a time within the next 90 days.")]})
         with transaction.atomic():
-            ann = Announcement.objects.create(created_by=request.user, **d)
-            params = {
-                "_en": {"title": d["title_en"], "body": d["body_en"]},
-                "_ml": {"title": d["title_ml"], "body": d["body_ml"]},
-            }
-            rows = [
-                Notification(
-                    user_id=uid,
-                    type="announcement",
-                    title_key="announcement.title",
-                    body_key="announcement.body",
-                    params=params,
-                    data={"announcement_id": str(ann.pk)},
-                    channels_sent=["in_app"],
-                )
-                for uid in users
-            ]
-            Notification.objects.bulk_create(rows, batch_size=1000)
-            ann.recipients = len(rows)
-            ann.save(update_fields=["recipients", "updated_at"])
+            # Stored as scheduled first; publish() then fills recipients and published_at.
+            ann = Announcement.objects.create(
+                created_by=request.user,
+                status=Announcement.Status.SCHEDULED,
+                publish_at=publish_at if scheduled else None,
+                **d,
+            )
+            if not scheduled:
+                publish(ann.pk)
+            ann.refresh_from_db()
             audit(
-                "admin.announcement_sent",
+                "admin.announcement_scheduled" if scheduled else "admin.announcement_sent",
                 actor=request.user,
                 actor_role=_role(request.user),
                 target=ann,
-                after={"audience": d["audience"], "recipients": len(rows)},
+                after={
+                    "audience": ann.audience,
+                    "recipients": ann.recipients,
+                    "publish_at": publish_at.isoformat() if scheduled else None,
+                },
                 request=request,
             )
         ann = Announcement.objects.select_related("created_by").get(pk=ann.pk)
-        return ok(_announcement_row(ann), _("Announcement sent."), status=201)
+        message = _("Announcement scheduled.") if scheduled else _("Announcement sent.")
+        return ok(_announcement_row(ann), message, status=201)
+
+
+class CancelSerializer(serializers.Serializer):
+    reason_text = serializers.CharField(max_length=2000)
+
+
+@extend_schema(tags=["admin"])
+class AdminAnnouncementCancel(APIView):
+    """Cancel a scheduled announcement before it is published. Published ones cannot be recalled."""
+
+    permission_classes = [MANAGE]
+
+    @extend_schema(request=CancelSerializer)
+    def post(self, request, announcement_id):
+        ser = CancelSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        with transaction.atomic():
+            ann = Announcement.objects.select_for_update().filter(pk=announcement_id).first()
+            if ann is None:
+                raise AppError(_("Not found."), code="not_found", status_code=404)
+            if ann.status != Announcement.Status.SCHEDULED or ann.published_at:
+                raise AppError(
+                    _("Only a scheduled announcement can be cancelled."),
+                    code="invalid_state",
+                    status_code=409,
+                )
+            ann.status = Announcement.Status.CANCELLED
+            ann.save(update_fields=["status", "updated_at"])
+            audit(
+                "admin.announcement_cancelled",
+                actor=request.user,
+                actor_role=_role(request.user),
+                target=ann,
+                reason_text=ser.validated_data["reason_text"],
+                request=request,
+            )
+        ann = Announcement.objects.select_related("created_by").get(pk=ann.pk)
+        return ok(_announcement_row(ann), _("Announcement cancelled."))
+
+
+@extend_schema(tags=["admin"])
+class AdminAnnouncementPreview(APIView):
+    """Shows how the announcement will look in each language and how many members will get it.
+    Nothing is stored or sent."""
+
+    permission_classes = [MANAGE]
+
+    @extend_schema(request=AnnouncementSerializer)
+    def post(self, request):
+        ser = AnnouncementSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = _clean(ser.validated_data)
+        params = {
+            "_en": {"title": d["title_en"], "body": d["body_en"]},
+            "_ml": {"title": d["title_ml"], "body": d["body_ml"]},
+        }
+        return ok(
+            {
+                "en": {
+                    "title": render("announcement.title", "en", params),
+                    "body": render("announcement.body", "en", params),
+                },
+                "ml": {
+                    "title": render("announcement.title", "ml", params),
+                    "body": render("announcement.body", "ml", params),
+                },
+                "recipients": audience_user_ids(d["audience"]).count(),
+            }
+        )
+
+
+# ------------------------------------------------------------------ delivery stats and providers
+
+
+@extend_schema(tags=["admin"])
+class AdminNotificationStats(APIView):
+    """Aggregate delivery counts for the last `days` days (1-90). Counts only: no member, address,
+    title or content is returned. "sent" means a provider accepted the message; "delivered" only
+    appears for providers that confirm delivery; "simulated" means a development provider."""
+
+    permission_classes = [MANAGE]
+
+    def get(self, request):
+        try:
+            days = min(90, max(1, int(request.query_params.get("days", 7))))
+        except ValueError:
+            days = 7
+        since = timezone.now() - timedelta(days=days)
+        attempts = DeliveryAttempt.objects.filter(created_at__gte=since)
+        by_channel: dict[str, dict[str, int]] = {}
+        for row in attempts.values("channel", "status").annotate(n=Count("id")):
+            by_channel.setdefault(row["channel"], {})[row["status"]] = row["n"]
+        notifications = Notification.objects.filter(created_at__gte=since)
+        by_category = {
+            row["category"]: row["n"] for row in notifications.values("category").annotate(n=Count("id"))
+        }
+        failures = [
+            {
+                "channel": a["channel"],
+                "provider": a["provider"],
+                "error_code": a["error_code"],
+                "type": a["notification__type"],
+                "attempt": a["attempt"],
+                "created_at": a["created_at"],
+            }
+            for a in attempts.filter(status=DeliveryAttempt.Status.FAILED)
+            .order_by("-created_at")
+            .values("channel", "provider", "error_code", "notification__type", "attempt", "created_at")[:50]
+        ]
+        stale = attempts.filter(
+            status=DeliveryAttempt.Status.SENDING, created_at__lt=timezone.now() - timedelta(minutes=15)
+        ).count()
+        return ok(
+            {
+                "days": days,
+                "in_app": {
+                    "created": notifications.count(),
+                    "read": notifications.filter(read_at__isnull=False).count(),
+                    "hidden_by_preference": notifications.filter(show_in_app=False).count(),
+                },
+                "by_channel": by_channel,
+                "by_category": by_category,
+                "stuck_sending": stale,
+                "recent_failures": failures,
+            }
+        )
+
+
+def provider_status() -> list[dict]:
+    from notifications.providers import email_provider_name, email_simulated, push_provider, sms_provider
+
+    def _safe(factory):
+        try:
+            p = factory()
+            return p.name, p.simulated, True
+        except ImproperlyConfigured:
+            return "", False, False
+
+    sms_name, sms_sim, sms_ok = _safe(sms_provider)
+    push_name, push_sim, push_ok = _safe(push_provider)
+    return [
+        {
+            "channel": "in_app",
+            "provider": "database",
+            "configured": True,
+            "simulated": False,
+            "enabled": True,
+            "setting": None,
+        },
+        {
+            "channel": "email",
+            "provider": email_provider_name(),
+            "configured": bool(settings.EMAIL_BACKEND),
+            "simulated": email_simulated(),
+            "enabled": bool(ps.get("notifications.email_enabled")),
+            "setting": "notifications.email_enabled",
+        },
+        {
+            "channel": "sms",
+            "provider": sms_name,
+            "configured": sms_ok,
+            "simulated": sms_sim,
+            "enabled": bool(ps.get("notifications.sms_enabled")),
+            "setting": "notifications.sms_enabled",
+        },
+        {
+            "channel": "push",
+            "provider": push_name,
+            "configured": push_ok,
+            "simulated": push_sim,
+            "enabled": bool(ps.get("notifications.push_enabled")),
+            "setting": "notifications.push_enabled",
+        },
+    ]
+
+
+@extend_schema(tags=["admin"])
+class AdminNotificationProviders(APIView):
+    """Which provider each channel uses and whether it is switched on. Provider credentials are
+    never returned. Switching a channel off is done through its platform setting (with a reason)."""
+
+    permission_classes = [MANAGE]
+
+    def get(self, request):
+        return ok(provider_status())

@@ -2,8 +2,6 @@
 
 import {
   Badge,
-  Button,
-  Card,
   EmptyState,
   ErrorState,
   LoadingBlock,
@@ -15,10 +13,9 @@ import {
   useToast,
 } from "@thudakkam/shared/components";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
-import type { MemberCard, NotificationItem, ProfileChange, Ref } from "./types";
+import type { MemberCard, ProfileChange, Ref } from "./types";
 
 export function fmtDate(iso: string | null | undefined, locale: string): string {
   if (!iso) return "—";
@@ -191,48 +188,6 @@ export function useMutation() {
     }
   }
   return { run, busy };
-}
-
-export function Notifications({ endpoint, title }: { endpoint: string; title: string }) {
-  const { t, locale } = useI18n();
-  const router = useRouter();
-  const { query, pager } = usePaged<NotificationItem>(endpoint);
-  const { run, busy } = useMutation();
-  async function open(n: NotificationItem) {
-    if (!n.read_at) await api(`/api/backend/notifications/${n.id}/read`, { method: "POST", locale }).catch(() => undefined);
-    if (n.data?.path) router.push(`/${locale}${n.data.path}`);
-    else query.reload();
-  }
-  return (
-    <Card
-      title={title}
-      actions={
-        <Button variant="secondary" loading={busy === "all"} onClick={async () => (await run("all", "/api/backend/notifications/read-all", "POST", {}, t("family.notifications.allRead"))) && query.reload()}>
-          {t("family.notifications.markAll")}
-        </Button>
-      }
-    >
-      <QueryView query={query} empty={(d) => d.length === 0}>
-        {(items) => (
-          <ul className="divide-y divide-line">
-            {items.map((n) => (
-              <li key={n.id}>
-                <button type="button" onClick={() => open(n)} className="flex w-full min-h-touch flex-col items-start gap-1 py-3 text-left hover:bg-blue-50/40">
-                  <span className="flex items-center gap-2 font-medium">
-                    {!n.read_at && <span className="h-2 w-2 rounded-full bg-gold-500" aria-label={t("family.notifications.unread")} />}
-                    {n.title}
-                  </span>
-                  <span className="text-sm text-muted">{n.body}</span>
-                  <span className="text-xs text-muted">{fmtDate(n.created_at, locale)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </QueryView>
-      <div className="mt-4">{pager}</div>
-    </Card>
-  );
 }
 
 export function ChangeHistory({ endpoint }: { endpoint: string }) {

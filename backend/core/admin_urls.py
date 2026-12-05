@@ -145,4 +145,24 @@ urlpatterns = [
         name="admin-notification-template",
     ),
     path("announcements/", notifications.AdminAnnouncements.as_view(), name="admin-announcements"),
+    path(
+        "announcements/preview/",
+        notifications.AdminAnnouncementPreview.as_view(),
+        name="admin-announcement-preview",
+    ),
+    path(
+        "announcements/<uuid:announcement_id>/cancel/",
+        notifications.AdminAnnouncementCancel.as_view(),
+        name="admin-announcement-cancel",
+    ),
+    path(
+        "notifications/stats/",
+        notifications.AdminNotificationStats.as_view(),
+        name="admin-notification-stats",
+    ),
+    path(
+        "notifications/providers/",
+        notifications.AdminNotificationProviders.as_view(),
+        name="admin-notification-providers",
+    ),
 ]
