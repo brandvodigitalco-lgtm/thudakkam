@@ -13,6 +13,8 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must list explicit hosts")
 if SMS_PROVIDER == "console":
     raise ImproperlyConfigured("The console SMS provider is for development only")
+if env("PAYMENT_PROVIDER", "") == "sandbox" or env_bool("PAYMENTS_ALLOW_SANDBOX", False):
+    raise ImproperlyConfigured("The sandbox payment provider is for development and tests only")
 
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

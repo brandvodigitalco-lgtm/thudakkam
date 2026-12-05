@@ -1,7 +1,7 @@
 """Single entry point for delegated access (SECURITY_ARCHITECTURE §5).
 
-Guardians are implemented (Phase 3). Brokers will add their branch in Phase 4 using the same
-five-condition contract; until then broker delegation is always refused."""
+Guardians (Phase 3) and brokers (Phase 4) share the same five-condition contract; any other
+kind of delegate is refused."""
 
 from django.utils.translation import gettext_lazy as _
 
@@ -13,4 +13,8 @@ def authorize_delegate(actor, relationship_id, action: str, *, fields=None, kind
         from guardians.access import authorize
 
         return authorize(actor, relationship_id, action, sections=fields)
+    if kind == "broker":
+        from brokers.access import authorize as authorize_broker
+
+        return authorize_broker(actor, relationship_id, action, sections=fields)
     raise Forbidden(_("Delegated access is not available."), code="permission_denied")

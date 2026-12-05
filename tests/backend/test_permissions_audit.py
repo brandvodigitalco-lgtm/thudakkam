@@ -26,6 +26,8 @@ PUBLIC_ALLOWED = {
     "/api/v1/auth/mfa/confirm/",
     "/api/v1/auth/mfa/verify/",
     "/api/v1/auth/refresh/",
+    # Payment provider webhooks: authenticated by the provider signature, not a user session.
+    "/api/v1/payments/webhooks/<slug:provider>/",
     "/api/v1/schema/",
     "/api/v1/docs/",
 }

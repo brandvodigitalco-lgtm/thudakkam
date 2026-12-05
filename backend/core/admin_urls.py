@@ -3,6 +3,7 @@
 from django.urls import path
 
 from authentication import admin_api as users
+from brokers import admin_api as brokers
 from candidates import admin_api as profiles
 from core import admin_api as core_admin
 
@@ -39,4 +40,18 @@ urlpatterns = [
     path("photos/", profiles.AdminPhotoList.as_view(), name="admin-photos"),
     path("photos/<uuid:pk>/decision/", profiles.AdminPhotoDecision.as_view(), name="admin-photo-decision"),
     path("photos/<uuid:pk>/file/", profiles.AdminPhotoFile.as_view(), name="admin-photo-file"),
+    path("brokers/", brokers.AdminBrokerList.as_view(), name="admin-brokers"),
+    path("brokers/reports/", brokers.AdminBrokerReportList.as_view(), name="admin-broker-reports"),
+    path("brokers/reports/<uuid:pk>/", brokers.AdminBrokerReportDetail.as_view(), name="admin-broker-report"),
+    path("brokers/<uuid:pk>/", brokers.AdminBrokerDetail.as_view(), name="admin-broker"),
+    path("brokers/<uuid:pk>/decision/", brokers.AdminBrokerDecision.as_view(), name="admin-broker-decision"),
+    path("brokers/<uuid:pk>/activity/", brokers.AdminBrokerActivity.as_view(), name="admin-broker-activity"),
+    path("plans/", brokers.AdminPlanList.as_view(), name="admin-plans"),
+    path("plans/<uuid:pk>/", brokers.AdminPlanDetail.as_view(), name="admin-plan"),
+    path("plans/<uuid:pk>/prices/", brokers.AdminPlanPriceList.as_view(), name="admin-plan-prices"),
+    path(
+        "plans/<uuid:pk>/prices/<uuid:price_id>/deactivate/",
+        brokers.AdminPlanPriceDeactivate.as_view(),
+        name="admin-plan-price-deactivate",
+    ),
 ]

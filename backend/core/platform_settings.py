@@ -47,6 +47,14 @@ DEFAULTS: dict[str, Any] = {
     "guardian.invitation_max_resends": 3,
     "guardian.invitations_per_day": 10,
     "guardian.max_active_per_candidate": 4,
+    # Marriage broker system (Phase 4, provisional — PHASE_4_REPORT decisions P4D-*)
+    "broker.invitation_expiry_days": 7,
+    "broker.invitation_resend_cooldown_minutes": 10,
+    "broker.invitation_max_resends": 3,
+    "broker.invitations_per_day": 20,
+    "broker.max_active_per_candidate": 1,
+    "broker.max_service_areas": 10,
+    "broker.actions_per_minute": 60,
 }
 
 ALLOWED_VALUES: dict[str, set] = {

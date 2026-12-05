@@ -25,6 +25,8 @@ class InterestRequest(BaseModel):
         DIRECT = "direct"
         GUARDIAN_SUGGESTION = "guardian_suggestion"
         GUARDIAN_PREPARED = "guardian_prepared"
+        BROKER_SUGGESTION = "broker_suggestion"  # the candidate sent it from a broker's suggestion
+        BROKER_SUBMITTED = "broker_submitted"  # sent by a broker holding send_interest (Phase 4)
 
     OPEN_STATUSES = ("awaiting_candidate", "sent")
 

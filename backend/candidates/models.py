@@ -295,6 +295,7 @@ class ProfileChange(ImmutableModel):
     class ActorRole(models.TextChoices):
         CANDIDATE = "candidate"
         GUARDIAN = "guardian"
+        BROKER = "broker"
         MODERATOR = "moderator"
 
     profile = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name="changes")

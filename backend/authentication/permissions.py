@@ -60,3 +60,10 @@ class IsCandidate(_HasWorkspaceRole):
 
 class IsGuardian(_HasWorkspaceRole):
     role = "guardian"
+
+
+class IsBroker(_HasWorkspaceRole):
+    """Broker *account* (own profile, application, plan). Every client-facing broker feature
+    additionally requires an approved broker profile — see brokers.access."""
+
+    role = "broker_owner"

@@ -15,6 +15,8 @@ api_v1 = [
     path("", include("notifications.urls")),
     path("", include("candidates.urls")),
     path("guardians/", include("guardians.urls")),
+    path("brokers/", include("brokers.urls")),
+    path("payments/", include("payments.urls")),
     path("admin/", include("core.admin_urls")),
     path("schema/", SpectacularAPIView.as_view(permission_classes=docs_permissions), name="schema"),
     path(

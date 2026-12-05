@@ -99,6 +99,7 @@ def send_interest(
     actor,
     source: str = InterestRequest.Source.DIRECT,
     prepared_by_guardian: bool = False,
+    actor_role: str | None = None,
     request=None,
 ) -> InterestRequest:
     _check_can_send(from_profile, to_profile)
@@ -124,7 +125,7 @@ def send_interest(
             audit(
                 "interest.prepared" if prepared_by_guardian else "interest.sent",
                 actor=actor,
-                actor_role="guardian" if prepared_by_guardian else "candidate",
+                actor_role=actor_role or ("guardian" if prepared_by_guardian else "candidate"),
                 target=interest,
                 request=request,
             )

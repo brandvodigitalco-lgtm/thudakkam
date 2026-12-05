@@ -1,5 +1,6 @@
 from django.urls import path
 
+from brokers import candidate_views as brokers
 from candidates import views
 from guardians import candidate_views as family
 from matchmaking import views as mm
@@ -102,4 +103,56 @@ urlpatterns = [
     path("candidate/family/notes/", family.CandidateFamilyNoteView.as_view(), name="family-notes"),
     # Shared, authorisation-checked photo access
     path("photos/<uuid:photo_id>/", views.PhotoFileView.as_view(), name="photo-file"),
+    # Brokers (Phase 4): the candidate's side of every broker link
+    path(
+        "candidate/brokers/invitations/",
+        brokers.CandidateBrokerInvitationListView.as_view(),
+        name="broker-invitations-candidate",
+    ),
+    path(
+        "candidate/brokers/invitations/resolve/",
+        brokers.CandidateBrokerInvitationResolveView.as_view(),
+        name="broker-invitation-resolve",
+    ),
+    path(
+        "candidate/brokers/invitations/<uuid:invitation_id>/<str:decision>/",
+        brokers.CandidateBrokerInvitationDecisionView.as_view(),
+        name="broker-invitation-decision",
+    ),
+    path("candidate/brokers/", brokers.CandidateBrokerListView.as_view(), name="candidate-brokers"),
+    path(
+        "candidate/brokers/activity/",
+        brokers.CandidateBrokerActivityView.as_view(),
+        name="candidate-broker-activity",
+    ),
+    path(
+        "candidate/brokers/suggestions/",
+        brokers.CandidateBrokerSuggestionListView.as_view(),
+        name="candidate-broker-suggestions",
+    ),
+    path(
+        "candidate/brokers/suggestions/<uuid:suggestion_id>/<str:decision>/",
+        brokers.CandidateBrokerSuggestionDecisionView.as_view(),
+        name="candidate-broker-suggestion-decision",
+    ),
+    path(
+        "candidate/brokers/report/<uuid:broker_id>/",
+        brokers.CandidateBrokerReportView.as_view(),
+        name="candidate-broker-report",
+    ),
+    path(
+        "candidate/brokers/<uuid:client_id>/permissions/",
+        brokers.CandidateBrokerPermissionsView.as_view(),
+        name="candidate-broker-permissions",
+    ),
+    path(
+        "candidate/brokers/<uuid:client_id>/permissions/<str:scope>/",
+        brokers.CandidateBrokerScopeRevokeView.as_view(),
+        name="candidate-broker-scope",
+    ),
+    path(
+        "candidate/brokers/<uuid:client_id>/revoke/",
+        brokers.CandidateBrokerRevokeView.as_view(),
+        name="candidate-broker-revoke",
+    ),
 ]

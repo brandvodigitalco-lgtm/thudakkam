@@ -231,6 +231,12 @@ SMS_PROVIDER = env("SMS_PROVIDER", "console")
 # Public web portal, used to build links in invitations (no trailing slash).
 PORTAL_URL = env("PORTAL_URL", "http://localhost:3001").rstrip("/")
 PUSH_PROVIDER = env("PUSH_PROVIDER", "noop")
+# Payments (decision D-6 is open): empty = no provider configured, so checkout is refused with
+# `payment_provider_not_configured`. "sandbox" is a signed local simulator for development and
+# tests only; it is refused in production. Real providers plug into payments.providers.
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", "")
+PAYMENTS_ALLOW_SANDBOX = env_bool("PAYMENTS_ALLOW_SANDBOX", False)
+PAYMENT_SANDBOX_SECRET = env("PAYMENT_SANDBOX_SECRET", "")
 
 LOGGING = {
     "version": 1,

@@ -81,6 +81,52 @@ TEMPLATES = {
     ),
     "guardian.family.note.title": _("New family note"),
     "guardian.family.note.body": _("{name} added a family coordination note."),
+    # Marriage broker system (Phase 4)
+    "broker.invitation.sms": _(
+        "{name}, a marriage broker, invited you to work with them on THUDAKKAM. Nothing is shared until you sign in and choose what they can do: {link}"
+    ),
+    "broker.invitation.email_subject": _("{name} invited you to THUDAKKAM"),
+    "broker.invitation.received.title": _("Broker invitation"),
+    "broker.invitation.received.body": _(
+        "{name} asked to help you find a match. Review the request; nothing is shared unless you approve."
+    ),
+    "broker.invitation.accepted.title": _("Invitation accepted"),
+    "broker.invitation.accepted.body": _(
+        "{name} accepted your invitation. You can help with the tasks they allow."
+    ),
+    "broker.invitation.declined.title": _("Invitation declined"),
+    "broker.invitation.declined.body": _("{name} declined your invitation."),
+    "broker.permissions.changed.title": _("Permissions updated"),
+    "broker.permissions.changed.body": _("{name} changed what you can help with."),
+    "broker.link.ended.title": _("Broker link ended"),
+    "broker.link.ended.body": _("The broker link with {name} has ended."),
+    "broker.profile.edited.title": _("Your profile was edited"),
+    "broker.profile.edited.body": _(
+        "Your broker {name} updated details on your profile. Review the change history."
+    ),
+    "broker.match.shared.title": _("Your broker suggested a match"),
+    "broker.match.shared.body": _("{name} shared a profile with you. You decide whether to send interest."),
+    "broker.match.decided.title": _("Match suggestion reviewed"),
+    "broker.match.approved.body": _("{name} sent interest to a profile you suggested."),
+    "broker.match.dismissed.body": _("{name} decided not to pursue a profile you suggested."),
+    "broker.interest.submitted.title": _("Interest sent for you"),
+    "broker.interest.submitted.body": _(
+        "Your broker {name} sent an interest on your behalf, as you allowed. You can withdraw it."
+    ),
+    "broker.application.approved.title": _("Broker account approved"),
+    "broker.application.approved.body": _("Your broker account is approved. You can now invite clients."),
+    "broker.application.rejected.title": _("Broker application not approved"),
+    "broker.application.rejected.body": _(
+        "Your broker application was not approved. Open THUDAKKAM to see the reason."
+    ),
+    "broker.account.suspended.title": _("Broker account suspended"),
+    "broker.account.suspended.body": _("Your broker features are suspended. Contact support for help."),
+    "broker.account.reinstated.title": _("Broker account reinstated"),
+    "broker.account.reinstated.body": _("Your broker features are available again."),
+    "broker.account.deactivated.title": _("Broker account deactivated"),
+    "broker.account.deactivated.body": _(
+        "Your broker account was deactivated and your client links have ended."
+    ),
 }
 
 

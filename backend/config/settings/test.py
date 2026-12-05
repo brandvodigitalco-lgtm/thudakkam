@@ -26,3 +26,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"anon": "1000/min", "user": "1000/mi
 LOGGING = {"version": 1, "disable_existing_loggers": False, "root": {"level": "WARNING"}}
 # Uploaded test photos go to a throwaway directory, never the repository.
 MEDIA_ROOT = Path(tempfile.gettempdir()) / "thudakkam-test-media"
+# Signed payment simulator for tests (never production; refused by settings/prod.py).
+PAYMENT_PROVIDER = "sandbox"
+PAYMENTS_ALLOW_SANDBOX = True
+PAYMENT_SANDBOX_SECRET = "test-sandbox-webhook-secret"  # noqa: S105 - test-only value

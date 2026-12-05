@@ -66,8 +66,9 @@ def make_guardian(name="Ravi Guardian"):
 
 def invite_token(phone: str) -> str:
     for msg in reversed(ConsoleSMSProvider.outbox):
-        if msg["to"] == phone:
-            return re.search(r"token=([A-Za-z0-9_\-]+)", msg["message"]).group(1)
+        found = re.search(r"token=([A-Za-z0-9_\-]+)", msg["message"]) if msg["to"] == phone else None
+        if found:  # skip later OTP messages to the same number
+            return found.group(1)
     raise AssertionError(f"No invitation sent to {phone}")
 
 
