@@ -322,6 +322,16 @@ Consent: accepting an invitation writes a `consent_records` row (`grantee_type=b
 
 ### 3.8 Chat — `messaging`
 
+> **As built (Phase 7, 2026-12-05, migration `messaging.0001_initial`).**
+>
+> **conversations** — `connection_id` FK → `match_connections`, **unique**, `ON DELETE PROTECT`; `status` (`active`, `locked`), `last_message_at NULL`, `locked_at NULL`. Created when an interest is accepted; locked (never deleted) on block, suspension or an ended connection.
+>
+> **conversation_participants** — `conversation_id`, `profile_id` → `candidate_profiles`, `last_read_at NULL`. Unique `(conversation_id, profile_id)`. No `muted` column yet.
+>
+> **messages** — `conversation_id`, `sender_profile_id`, `body_encrypted` (Fernet with `FIELD_ENCRYPTION_KEY`; plain text is never stored), `client_id uuid NULL` (unique per sender when set; makes a retried send idempotent), `created_at`. Index `message_history_idx (conversation_id, created_at)`. Text only: no `type`, no media, no `deleted_at` — deletion and retention wait for D-12.
+>
+> **contact_sharing_permissions** — not built (D-11 open).
+
 **conversations** — `match_connection_id` FK unique, `status` (`active`, `locked`), `last_message_at`.
 **conversation_participants** — `conversation_id`, `profile_id`, `last_read_at`, `muted bool`. Unique pair.
 **messages** — `conversation_id`, `sender_profile_id`, `body` text (max 2,000 chars, sanitised), `type` (`text`, `system`), `created_at`, `deleted_at`. Index `(conversation_id, created_at)`. (Media messages: post-MVP.)
@@ -389,6 +399,18 @@ Seed (illustrative, admin-editable, final prices = D-2):
 **webhook_events** (immutable) — `provider`, `event_id`, `event_type`, `signature_valid bool`, `payload` jsonb, `received_at`, `processed_at NULL`, `processing_error NULL`, `attempts`. Unique `(provider, event_id)` ⇒ idempotency.
 
 ### 3.10 Trust & operations — `notifications`, `moderation`
+
+> **Notifications as built (Phase 7, 2026-12-05, migration `notifications.0003_phase7_categories_delivery`).**
+>
+> **notifications** — adds `category` (one of 11, derived from `type`), `dedupe_key NULL` with unique constraint `uniq_notification_dedupe (user_id, dedupe_key)`, `show_in_app bool` (false when the member switched the in-app channel off for that category), index `notif_inbox_idx (user_id, show_in_app, created_at desc)`. `channels_sent`, `failed_channels` and `last_error_code` remain as a summary of the attempts below.
+>
+> **notification_preferences** — column `type` renamed to `category`; unique `(user_id, category)`. Locked channels of essential categories are enforced in code, not stored.
+>
+> **notification_delivery_attempts** ★ — `notification_id`, `channel` (`email`, `sms`, `push`), `provider`, `status` (`sending`, `sent`, `delivered`, `simulated`, `skipped`, `failed`), `error_code` (reason or exception class; never content or contact details), `provider_ref`, `attempt`, `finished_at`. Partial unique constraint `one_send_per_channel (notification_id, channel)` where status is `sending`, `sent`, `delivered` or `simulated`, so a retry cannot send twice. Index `delivery_stats_idx (created_at, channel, status)`.
+>
+> **announcements** — adds `status` (`scheduled`, `published`, `cancelled`), `publish_at NULL`, `published_at NULL`, index `announcement_due_idx (status, publish_at)`. Recipients get a normal notification with `dedupe_key = "announcement:<id>"`, so a repeated publish creates no duplicates.
+>
+> Retention of notifications, delivery attempts and messages is D-12 (open).
 
 > **As built in Phase 5:** reports and moderation use `reports` and `moderation_actions`, support uses `support_cases` and `support_messages` (§10). `moderation_cases`, `moderation_decisions` and appeals below are the original plan and are not built.
 

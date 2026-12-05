@@ -41,7 +41,7 @@ docker compose exec -e DEV_SEED_PASSWORD='choose-a-synthetic-password' backend p
 | API docs (dev only) | http://localhost:8000/api/v1/docs/ |
 | Mailpit (caught email) | http://localhost:8025 |
 
-Sign in with a seeded mobile number or email (see DEVELOPMENT_SETUP §4.2) and that password. OTP codes are printed in the backend log (`docker compose logs -f backend`); emailed recovery codes appear in Mailpit. The console SMS provider refuses to run outside development and test.
+Sign in with a seeded mobile number or email (see DEVELOPMENT_SETUP §4.2) and that password. In development the OTP code is returned as `dev_code` in the API response (see the browser's network panel); codes are never written to the log. Emailed recovery codes appear in Mailpit. The console SMS provider refuses to run outside development and test.
 
 To run each part without Docker, or to run the mobile app, see [documentation/DEVELOPMENT_SETUP.md](documentation/DEVELOPMENT_SETUP.md). For tests, see [documentation/TESTING.md](documentation/TESTING.md).
 

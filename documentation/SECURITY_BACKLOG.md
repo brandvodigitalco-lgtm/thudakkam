@@ -65,7 +65,7 @@ What was inspected:
 |---|---|---|---|---|
 | G-1 | Edge / perimeter | None (generic "CDN + WAF" in the diagram; R-03 planned CloudFront/WAF) | No DNS, WAF, DDoS, bot or TLS-edge design or config | SEC-01.* |
 | G-2 | Origin protection | None | Nothing stops direct-to-origin traffic that bypasses the edge | SEC-01.03, SEC-02.04 |
-| G-3 | Rate limiting | DRF throttles: `anon` 60/min, `user` 240/min, `auth` 20/min (one scope for all auth views); OTP send limits per phone and IP in platform settings; account lockout | No separate limits for registration, login, OTP verify, password reset, search, interests, messages, uploads or checkout; no edge limits | SEC-01.06, SEC-07.05 |
+| G-3 | Rate limiting | DRF throttles: `anon` 60/min, `user` 240/min, `auth` 20/min (one scope for all auth views); OTP send limits per phone and IP in platform settings; account lockout | No separate limits for registration, login, OTP verify, password reset, search or uploads; no edge limits. (Interests and checkout have limits since Phases 2 and 6; messages since Phase 7: per minute and per day, admin settings) | SEC-01.06, SEC-07.05 |
 | G-4 | Client IP trust | `client_ip()` trusts `NUM_PROXIES` hops of `X-Forwarded-For` (open item SECURITY §6.5.1) | Behind Cloudflare + ALB + BFF the hop count changes; `CF-Connecting-IP` is not used; spoofing is possible if the origin is reachable directly | SEC-01.13 |
 | G-5 | Network | None | No VPC or subnet design, security groups, egress control, SSH policy or environment separation | SEC-02.* |
 | G-6 | Cloud identity & audit | None | No account structure, SSO, CI deploy roles, CloudTrail or GuardDuty | SEC-02.01, .02, .10, .11 |
@@ -79,7 +79,7 @@ What was inspected:
 | G-14 | Field encryption | TOTP secrets encrypted (Fernet) | No key rotation; no plan for ID document numbers and provider payloads | SEC-04.03 |
 | G-15 | Data rights | Consent ledger (immutable); session revoke | Export, deletion and retention jobs not built (features in Phases 2–5) | SEC-04.08, SEC-04.09, SEC-03.10 |
 | G-16 | Suspicious login | OTP rows store a device fingerprint; session list shows devices | No new-device or unusual-location detection, alert or notification | SEC-05.02 |
-| G-17 | Security notifications | Password change, reset and email change call `notify()` in-app (`authentication/views.py`, `services.reset_password`) | Out-of-band delivery (SMS/email) not guaranteed; no test asserts the password-change notification | SEC-05.03 |
+| G-17 | Security notifications | Password change, reset and email change call `notify()` in-app (`authentication/views.py`, `services.reset_password`) | Phase 7: security is an essential category, so in-app and email cannot be switched off and each email attempt is recorded (`sent`/`simulated`/`failed`). Still open: no live email provider or delivery confirmation; no test drives the password-change **view** end to end | SEC-05.03 |
 | G-18 | Admin access | TOTP MFA, 30-min idle timeout (`authentication/jwt.py`), API docs and Django admin off in prod | No network-level gate on the admin dashboard, no absolute admin session lifetime, no step-up for high-risk admin actions | SEC-01.15, SEC-05.05 |
 | G-19 | Payments | Design principles only (SECURITY §2, API spec invariants) | Everything: provider, hosted checkout, webhooks, reconciliation, refunds | SEC-06.* |
 | G-20 | Object-level authorisation | Principles; URL-permission audit test (`test_permissions_audit.py`) | No domain objects yet; IDOR test matrix to be built with each phase | SEC-07.02, SEC-03.12 |

@@ -77,7 +77,7 @@ Each of these writes an audit record with actor, role, target, reason (where req
 | Deleted account | Hidden immediately; purged or anonymised after **30 days** (grace period for mistaken deletion), except records with a legal retention duty | Deletion job (SEC-04.09) |
 | Identity documents | Purged **90 days** after the verification decision; decision metadata kept | Purge job; all S3 versions deleted (SEC-09.05) |
 | Unverified uploads (abandoned, quarantined, malware-flagged) | 7 days | Lifecycle rule |
-| Chat messages | While the connection exists; purged **180 days** after the connection ends or account deletion | Purge job |
+| Chat messages | While the connection exists; purged **180 days** after the connection ends or account deletion | Purge job — **not built**: proposal pending D-12. Phase 7 stores messages encrypted and keeps them until D-12 is decided |
 | Moderation evidence | **2 years** after case closure | Purge job |
 | Orders, payments, invoices | As required by Indian tax and accounting law (commonly 8 years under the Companies Act and GST rules; **legal to confirm**), minimised after account deletion | Retained; personal fields minimised |
 | Audit logs, consent ledger | **2 years** minimum (longer if required by law) | Purge role (DATABASE_SECURITY §4) |

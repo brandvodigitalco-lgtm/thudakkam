@@ -6,7 +6,8 @@
 //
 // register → profile editor → looking-for warning → preferences → privacy → photo → submit →
 // admin approval → discovery → member profile (no contact details) → interest → the other
-// member accepts → connection without chat or contact details → IDOR check → Malayalam → 390px.
+// member accepts → connection offers messaging (Phase 7) without contact details → IDOR check →
+// Malayalam → 390px.
 const { chromium } = require("playwright");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -256,12 +257,12 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     check("interest accepted", (await act(other, "/accept", () => card.getByRole("button", { name: "Accept" }).click())) === 200);
     await other.context().close();
 
-    // ---- 11. connection: no chat, no contact details
+    // ---- 11. connection: messaging offered after mutual acceptance (Phase 7), no contact details
     await me.goto(`${PORTAL}/en/candidate/connections`);
     await settle(me);
     const conn = me.locator("article").filter({ hasText: OTHER.name });
     check("connection listed after mutual acceptance", await visible(conn));
-    check("chat not offered", await visible(me.getByText("Chat is not available yet.")));
+    check("messaging offered after mutual acceptance", await visible(conn.getByRole("link", { name: "Send a message" })));
     const connText = await me.locator("main").innerText();
     check("connection shows no contact details", !connText.includes(OTHER.phone) && !connText.includes(OTHER.email));
     const connApi = JSON.stringify((await bff(me, "GET", "candidate/connections/")).json);

@@ -38,7 +38,7 @@ Settings worth knowing about:
 | Setting | Local value | Notes |
 |---|---|---|
 | `ENVIRONMENT` | `development` | The console SMS provider and `seed_dev_data` refuse to run unless this is `development` or `test`. |
-| `SMS_PROVIDER` | `console` | OTP codes are written to the backend log. |
+| `SMS_PROVIDER` | `console` | Nothing is sent. Since Phase 7 the log records only that an SMS was handled (never the text or code); in development the API response carries the code as `dev_code`. |
 | `API_DOCS_PUBLIC` | `true` | Swagger UI at `/api/v1/docs/`. When `false`, only administrators who have completed MFA can open it. |
 | `NUM_PROXIES` | `1` when the web apps run in front of the backend, else `0` | How many proxies' `X-Forwarded-For` entries to trust for client IPs (rate limits, audit logs). |
 | `CELERY_TASK_ALWAYS_EAGER` | `true` if you run without a Celery worker | Tasks (emails, notifications) then run inline. |
@@ -62,11 +62,7 @@ Create synthetic users for every role, with a synthetic password of your choice 
 docker compose exec -e DEV_SEED_PASSWORD='choose-a-synthetic-password' backend python manage.py seed_dev_data
 ```
 
-Without `DEV_SEED_PASSWORD` the command generates a random password and prints it once. Follow the backend log to read OTP codes:
-
-```bash
-docker compose logs -f backend
-```
+Without `DEV_SEED_PASSWORD` the command generates a random password and prints it once. OTP codes are not written to the log (Phase 7). With `ENVIRONMENT=development` and the console SMS provider, the sign-in, registration and password-reset responses carry them as `dev_code` / `dev_codes`; read them in the browser's network panel.
 
 Ports: web apps 3000–3003, backend 8000, Mailpit UI 8025, Postgres 5432, Redis 6379.
 
@@ -112,7 +108,7 @@ celery -A config worker -l info
 
 ### 4.2 Synthetic users
 
-`seed_dev_data` creates these accounts. All phone numbers are unassigned test numbers. Sign in with the mobile number **or** the email and the seed password, then enter the OTP from the backend log (in development the API response also carries it as `dev_code`). Re-running the command with `DEV_SEED_PASSWORD` resets every seeded account to that password.
+`seed_dev_data` creates these accounts. All phone numbers are unassigned test numbers. Sign in with the mobile number **or** the email and the seed password, then enter the OTP from the `dev_code` field of the API response (development only; codes are not logged). Re-running the command with `DEV_SEED_PASSWORD` resets every seeded account to that password.
 
 | Phone | Email | Role | Signs in at |
 |---|---|---|---|
@@ -126,7 +122,7 @@ celery -A config worker -l info
 | +91 90000 00008 | support@example.test | Support admin | Admin dashboard |
 | +91 90000 00009 | superadmin@example.test | Super admin | Admin dashboard |
 
-Forgot-password codes go to the phone (backend log) and to the email address (Mailpit at http://localhost:8025 with Docker; the console with `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`).
+Forgot-password codes go to the phone (`dev_codes` in the development response) and to the email address (Mailpit at http://localhost:8025 with Docker; the console with `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`).
 
 Administrators must enrol an authenticator app (TOTP) at their first sign-in. Any TOTP app works; for local testing you can also compute codes from the shown secret with `pyotp`.
 

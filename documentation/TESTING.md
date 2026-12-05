@@ -6,9 +6,9 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 ## 1. Summary
 
-| Suite | Command (from) | Tests at end of Phase 6 |
+| Suite | Command (from) | Tests at end of Phase 7 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 995 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 1071 |
 | Web shared package (Vitest) | `npm run test` (`web/`) | 35 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
@@ -17,6 +17,7 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 | Admin and platform end-to-end (Playwright) | `node tests/e2e/admin_flow.js` (repository root) | 36 checks |
 | Candidate journey end-to-end (Playwright) | `node tests/e2e/candidate_flow.js` (repository root) | 45 checks |
 | Billing end-to-end, sandbox provider (Playwright) | `node tests/e2e/billing_flow.js` (repository root) | 48 checks |
+| Messaging and notifications end-to-end (Playwright) | `node tests/e2e/messaging_flow.js` (repository root) | 32 checks |
 
 Static checks, also in CI:
 
@@ -54,10 +55,12 @@ python -m pytest
 | `test_admin_api.py` | User list/detail (masked contact details, view audit), suspend/reactivate, role grants, settings, CMS, translations, reference data |
 | `test_core_api.py` | Health checks, envelope format and security headers, request IDs, localised errors and OTP SMS (EN/ML), reference data, CMS fallback, trusted proxy hops for client IPs |
 | `test_immutability.py` | Audit and consent records cannot be updated or deleted |
-| `test_notifications.py` | Notification records, email on commit, email preferences, OTP templates in both languages, console SMS provider refused in staging/production |
+| `test_notifications.py` | Notification records, email on commit (recorded as `simulated` with the local email backend; push without a device `skipped`), email preferences by category, OTP templates in both languages, console SMS provider refused in staging/production |
 | `test_brokers.py` (Phase 4) | Broker registration and sign-in, application and admin decisions (approve, reject with reason, suspend, reinstate, deactivate), invitations (phone/email, expiry, decline, withdraw, resend, daily limit, delivery failure saved and resendable), zero scopes on acceptance, scope dependencies, section-limited editing, separate contact grant, revocation on the next request, candidate ends the link, client list, discovery within both candidates' preferences, suggestions (save, share, approve, dismiss, remove), broker-submitted interests only with `send_interest`, only the recipient accepts, interest status needs its own grant, reports, admin activity view, EN/ML errors |
 | `test_broker_security.py` (Phase 4) | Free plan and usage, client capacity (active clients + pending invitations), daily view cap, monthly suggestion cap, checkout refused with no provider, checkout only for active priced plans, activation only from a verified amount-matched idempotent webhook, failed/expired/cancelled payments fall back to Free, renewal, cross-broker isolation (404), non-brokers refused, admin tools need MFA and role, finance admin manages plans without hard-coded prices |
 | `test_phase6_billing.py` (Phase 6) | Plans for both audiences (create, validate limits, archive, MFA and permission), member overview and terms, checkout (server amount and tax, idempotency key, one open order, rate limit, unavailable or disabled-currency prices, no provider, placeholder prices only in the sandbox), tax modes none/inclusive/exclusive, webhooks (bad signature, stale timestamp, duplicate, replay, unknown order, amount/currency mismatch → review), success → invoice number and notification, failure and retry, cancel, expiry and late payment → review, renewal from period end, scheduled and immediate plan changes, cancel/resume/expiry, grace period, renewal reminders, billing job command, entitlements (interest limit, platform-setting fallback, shortlist, advanced search), broker billing (shared API, unapproved broker, paid plan grants no candidate data, expiry fallback), order and invoice IDOR, invoice immutability, admin lists and filters, adjustments with reason and audit, refunds (fresh MFA, idempotency, webhook completion, partial refund, `payments.view` cannot refund, no provider), billing settings validation, Malayalam texts |
+| `test_phase7_notifications.py` (Phase 7) | Category of every notification type, essential categories lock in-app and email, preferences API (read, update, unknown category or channel, non-boolean, locked channel refused), preferences are per member, in-app off hides from the centre and its unread count while security notices still arrive, dedupe key (same event twice → one notification), retried task never sends a channel twice, provider failure recorded with the error class only and retried, push to a registered device recorded as simulated (never delivered), SMS gated by the platform switch, email off platform-wide not attempted, unsafe deep links dropped, SMS log without the text, centre isolation (another member's notification → 404), category filter, pagination and unread count, Malayalam rendering, sign-in required, announcements (preview stores nothing, opt-out excluded, schedule, publish due, cancel only while scheduled, validation of time and audience), admin statistics without personal data, admin permission and MFA |
+| `test_phase7_messaging.py` (Phase 7) | No conversation before mutual acceptance; acceptance opens one for both; outsiders get 404 for read and send by id; extra body fields cannot redirect a message; block (conversation route and profile route) locks for both and hides history; suspended member blocked and the other side locked; ended connection locks; feature switch; guardian with every scope and broker with a paid plan and scopes cannot reach conversations; guardians and brokers cannot accept interests; admins have no message route; authorised delegates get a mutual-match notice without details; validation (empty, too long, control and bidirectional characters) and encrypted storage; idempotent send by `client_id`; per-minute rate limit; history pagination and read status; message notification without content and coalesced; report through moderation without message text; interest events notify once |
 | `test_management_commands.py` | `seed_reference_data`, `seed_dev_data` (passwords from `--password` / `DEV_SEED_PASSWORD` / random; refuses outside development/test), `create_super_admin` (password from prompt or named env var, policy checked, duplicates refused) |
 
 Fixtures live in `tests/backend/conftest.py`; they build users with synthetic phone numbers and read OTP codes from the console SMS provider rather than the database.
@@ -177,7 +180,7 @@ The flow, in order:
 9. Discovery opens; the city filter finds the seeded member. The member profile shows no phone, email or full name.
 10. Send an interest; a duplicate is refused with 409; there is no connection yet.
 11. The other member accepts in their own session.
-12. The connection appears without chat or contact details, in the page and in the API.
+12. The connection appears with a "Send a message" link (Phase 7: messaging opens after mutual acceptance) and without contact details, in the page and in the API.
 13. An unknown profile id returns 404; shortlist add and remove.
 14. Malayalam discovery and privacy pages; no horizontal scroll at 390 px on four pages; no page errors.
 
@@ -211,6 +214,27 @@ The flow, in order:
 9. Malayalam subscription page; no horizontal scroll at 390 px on four billing pages; no page errors.
 
 Repeated runs renew the same member's plan; that is expected.
+
+## 5f. Messaging and notifications end-to-end test (Phase 7)
+
+`tests/e2e/messaging_flow.js` uses the portal (3001) and the admin dashboard (3003). It needs the admin authenticator from `web_smoke.js` and the seeded candidates Anu (`candidate.one@example.test`) and Arjun (`candidate.two@example.test`) and the seeded guardian. It needs an open interest from Anu to Arjun, which `candidate_flow.js` or `broker_flow.js` leaves behind on a fresh seed; on later runs the existing conversation is reused.
+
+The flow, in order:
+
+1. Both candidates sign in. No conversation exists before the interest is accepted.
+2. Arjun accepts Anu's interest; the connection offers "Send a message"; the conversation page opens with the privacy reminder.
+3. Arjun sends a message; it is shown as sent. Anu's notification centre lists a message notification that does not contain the text. Her settings show security email locked and SMS not available.
+4. Anu sees the conversation with an unread badge, reads it and replies with an `<img onerror>` payload, which is shown as text and creates no image element.
+5. Arjun sees the reply; his own message shows "Read".
+6. An unknown conversation id is refused. The guardian can neither read nor send in the conversation.
+7. Malayalam messages page; no horizontal scroll at 390 px.
+8. The admin Delivery section shows providers and statistics and no message text. An announcement is previewed in both languages, scheduled and cancelled.
+
+Run the backend with the console email backend when Mailpit is not running (`EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`).
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/messaging_flow.js
+```
 
 ## 6. Writing new tests
 

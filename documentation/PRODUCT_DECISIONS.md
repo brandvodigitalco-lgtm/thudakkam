@@ -23,14 +23,15 @@
 | D-8 | Hosting region / data residency | ⏳ Open (Phase 7; staging earlier) | |
 | D-9 | Searchable vs after-interest vs after-mutual fields | ⏳ Open (Phase 2) | |
 | D-10 | Profile matching rules | ✅ Approved — preference-driven, mutual; no fixed gender pairing | 2026-12-01, final 2026-12-04 |
-| D-11 | Contact sharing conditions | ⏳ Open (Phase 5B, matching and communication) | |
-| D-12 | Retention periods | ⏳ Open — Phase 5 keeps identity documents and deleted accounts' data until this is decided; purge commands exist but are off (PHASE_5_REPORT P5D-4, P5D-9) | |
+| D-11 | Contact sharing conditions | ⏳ Open — Phase 7 built candidate messaging after mutual acceptance **without** any contact sharing; members are reminded in the conversation to keep contact details private until they are sure (PHASE_7_REPORT §5) | |
+| D-12 | Retention periods | ⏳ Open — Phase 5 keeps identity documents and deleted accounts' data until this is decided; purge commands exist but are off (PHASE_5_REPORT P5D-4, P5D-9). Phase 7 adds messages, notifications and delivery attempts, also kept with no purge until this is decided | |
 | D-13 | Broker reviews at launch | ⏳ Open — not built in Phase 4 | |
 | D-14 | Brand identity | ✅ Approved — **revised 2026-12-04: blue + gold from the supplied logo**, configurable | 2026-12-01, rev. 2026-12-04 |
 | D-15 | Email at registration | ✅ Approved — email and mobile mandatory and unique; mobile OTP activates | 2026-12-01, final 2026-12-04 |
 | D-16 | Login authentication | ✅ Approved — **mandatory password + mandatory mobile OTP**; authenticator app for admins | 2026-12-01, **corrected 2026-12-04** |
 | A-1 | Structure additions: `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | ✅ Approved | 2026-12-04 |
 | A-2 | Phase order: admin and platform management built as Phase 5; matching and communication becomes Phase 5B | ✅ Product owner's Phase 5 prompt | 2026-12-05 |
+| P7D | Phase 7 provisional choices (essential categories, default channels, SMS notifications off, polling instead of WebSocket, message limits, moderators do not read message text, no shortlist notifications, at-most-once sending, text only) | ⏳ Need product-owner confirmation — [PHASE_7_REPORT.md](PHASE_7_REPORT.md) §4 | |
 
 ---
 

@@ -120,7 +120,7 @@ thudakkam/
 │   │                                notes, activity logs, reports
 │   ├── matchmaking/                 search, recommendations, scores, shortlists, views,
 │   │                                interests, match connections, blocks, feedback
-│   ├── messaging/                   conversations, messages, contact sharing, WS consumers
+│   ├── messaging/                   conversations, messages (Phase 7; contact sharing and WS consumers not built)
 │   ├── verification/                verification records + documents, provider adapter
 │   ├── subscriptions/               plans, features, subscriptions, entitlements, usage
 │   ├── payments/                    transactions, invoices, refunds, webhooks, providers
@@ -393,6 +393,19 @@ flowchart LR
 - **Settings.** `billing.*` platform settings (currencies, market, order expiry, checkout rate, grace days, change timing, reminder days, refund revokes access, tax mode/label/rate, invoice prefix, financial-year start, seller details) are super-admin-only and validated.
 - **Admin.** Permissions `subscriptions.view`, `subscriptions.adjust`, `payments.refund` join `plans.manage` and `payments.view`. Refunds need a fresh authenticator code each time; adjustments need a reason and are audited.
 - **Web.** `@thudakkam/shared/billing` (`web/shared/components/billing/`) is the one member billing UI, mounted at `/candidate/subscription` (portal) and `/dashboard/plan` (broker). The BFF forwards an `Idempotency-Key` header and streams receipt downloads (`binaryPaths`). Admin pages: Plans, Subscriptions (+ member billing), Payments (+ detail and refund).
+
+### 14.6 Phase 7 additions (as built, 2026-12-05)
+
+- **Notification pipeline.** Every event calls `notifications.services.notify(user, type, …, dedupe_key=)`. It stores one `Notification` (unique per user and dedupe key, so retries and repeated events create nothing new), works out its **category** (`notifications/categories.py`) and whether it shows in-app, and enqueues `deliver_notification` after the transaction commits. The task claims each channel by inserting a `DeliveryAttempt` in `sending`; a partial unique constraint (`one_send_per_channel`) makes a second claim fail, so a retried task never sends twice. The outcome is `sent` (accepted by the provider), `simulated` (development adapter), `skipped` (preference off, no device, no address) or `failed` (exception class only). `delivered` is reserved for provider confirmations, which need a live provider. Provider errors retry up to 5 times with backoff.
+- **Preferences.** Per member, per category, per channel, read and enforced on the server only. Essential categories (security, account, moderation, billing, support) lock in-app and email on. A channel is offered only if its platform switch is on and a provider is configured (`notifications.email_enabled`, `sms_enabled`, `push_enabled`; `EMAIL_BACKEND`, `SMS_PROVIDER`, `PUSH_PROVIDER`). OTP delivery stays separate from this pipeline.
+- **Announcements.** `notifications/announcements.py` resolves the audience from active roles, excludes members who switched announcements off in-app, and bulk-creates notifications with `dedupe_key = "announcement:<id>"`. Scheduled announcements are published by Celery beat every 60 s (`publish_due_announcements`).
+- **Messaging.** `messaging/services.py` owns the rule "private communication only after mutual interest acceptance":
+  - accepting an interest opens the conversation in the same transaction;
+  - `eligible()` re-checks the connection, both accounts and blocks on every request;
+  - blocking locks the conversation.
+  Message text is encrypted with the shared Fernet helper (`core/crypto.py`). Reports go through `moderation.create_report` with a `conversation:<id>` reference only. The mutual-acceptance chain is `matchmaking → messaging`; `messaging` does not import billing, so no plan can open a conversation.
+- **Realtime.** Not built. The portal polls the open conversation every 15 s while the tab is visible. The Channels/WebSocket design in §2 stays the target; routing WebSockets through the web apps' server layer is a deployment decision (PHASE_7_REPORT P7D-4).
+- **Web.** `Notifications` and `NotificationSettings` in `@thudakkam/shared/profile` serve candidates, guardians and brokers with role-specific category lists. Messaging pages are in `web/individual_portal/components/candidate/messages.tsx`. Admin: announcement scheduling with mandatory preview, and a Delivery section.
 
 ## 15. Security architecture changes (proposed 2026-12-04, pending approval)
 

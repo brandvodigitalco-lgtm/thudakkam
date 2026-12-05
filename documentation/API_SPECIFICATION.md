@@ -316,6 +316,22 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | GET | `/conversations/{id}/contact/` | participant | Returns contact details only if **both** opted in |
 | WS | `/ws/chat/{conversation_id}/?ticket=` | participant | Realtime; one-time ticket from `POST /ws/tickets/`; mutual + block re-checked on connect and each send |
 
+### 2.11a Messaging ✅ (Phase 7, as built)
+
+> Supersedes §2.11 for what exists today. All routes need the **candidate** role and the caller's own profile as a participant; anyone else gets `404`. A participant who is no longer eligible (connection not active, either account not active, a block in either direction, or `features.messaging_enabled` off) gets `403 conversation_unavailable` on every route, including history. Guardians, brokers and admins have no messaging routes. Contact sharing (D-11) and the WebSocket are not built.
+
+| Method | Path (`/api/v1/…`) | Purpose |
+|---|---|---|
+| GET | `candidate/conversations/` | Eligible conversations: other member's card (after-mutual level), `last_message` (own conversation only, 120-character preview), `unread` count. Paginated |
+| GET | `candidate/conversations/{id}/` | One conversation |
+| GET | `candidate/conversations/{id}/messages/?before=<message id>` | History, newest first, 30 per page; `meta.has_more`, `meta.next_before`. Each item: `id`, `mine`, `body`, `created_at`, `read` (own messages only) |
+| POST | `candidate/conversations/{id}/messages/` | Body `{body, client_id?}`. `201` new · `200` when the same `client_id` was already sent. Errors: `message_required`, `message_too_long` (`messaging.max_length`), `message_invalid` (control or bidirectional-override characters), `invalid_client_id`, `rate_limited` (per minute), `message_limit` (per day). Other body fields are ignored |
+| POST | `candidate/conversations/{id}/read/` | Mark read; also marks the related message notifications read |
+| POST | `candidate/conversations/{id}/report/` | `{category, description, block?}` → a moderation report on the other member with reference `conversation:<id>` (no message text); `block: true` also blocks |
+| POST | `candidate/conversations/{id}/block/` | Block the other member (existing block service); locks the conversation for both |
+
+`GET candidate/connections/` also returns `chat_available` and `conversation_id` per connection.
+
 ### 2.12a Billing ✅ (Phase 6, as built)
 
 > Supersedes §2.12 and the Phase 4 broker subscription rows of §2.7a for what exists today. One member API serves both audiences: `broker_owner` → broker plans, `candidate` → individual plans; any other account gets `403 billing_not_available`. Brokers also need an approved profile to check out. Every response uses the standard envelope; errors carry a stable `code`. Activation, renewal, plan changes and refunds happen **only** from a verified provider webhook — no member route changes an order or subscription status.
@@ -365,6 +381,23 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | GET | `/notifications/` | user | Inbox |
 | PATCH | `/notifications/{id}/read/` · POST `/notifications/read-all/` | user | Mark read |
 | GET/PATCH | `/notification-preferences/` | user | Channel preferences |
+
+### 2.13a Notifications ✅ (Phase 7, as built)
+
+> Supersedes §2.13. Every route returns only the caller's own notifications; another member's id gives `404`. Titles and bodies are rendered on the server in the member's language and never contain message text, contact details or other private data. `data.path` is always a relative app path.
+
+| Method | Path (`/api/v1/…`) | Auth | Purpose |
+|---|---|---|---|
+| GET | `notifications/?unread=1&category=` | member | In-app notifications, newest first, paginated; `meta.unread` |
+| GET | `guardians/notifications/` · `brokers/notifications/` | guardian · broker | The same list limited to `guardian.*` or `broker.*` types plus the shared categories (security, account, moderation, billing, support, announcements); same filters |
+| GET | `notifications/unread-count/` | member | `{unread}` |
+| POST | `notifications/{id}/read/` · `notifications/read-all/` | member | Mark read |
+| GET · PUT | `notifications/preferences/` | member | One row per category: `essential`, and per channel (`in_app`, `email`, `sms`, `push`) `enabled`, `locked`, `available`. PUT `{preferences: {category: {channel: bool}}}`; `400` for an unknown category or channel, a non-boolean, or switching off a locked channel |
+| GET · POST | `admin/announcements/` | `notifications.manage` + MFA | List · create `{audience: all\|candidates\|guardians\|brokers, title_en, title_ml, body_en, body_ml, publish_at?}`. Without `publish_at` it is published at once; with it, scheduled (more than 1 minute ahead, at most 90 days) |
+| POST | `admin/announcements/preview/` | `notifications.manage` + MFA | Same body; returns the EN and ML rendering and the recipient count; stores nothing |
+| POST | `admin/announcements/{id}/cancel/` | `notifications.manage` + MFA | `{reason}`; `409` unless still scheduled |
+| GET | `admin/notifications/stats/?days=1..90` | `notifications.manage` + MFA | Counts by channel and status and by category, `stuck_sending`, recent failures (time, channel, provider, error class — no member or content) |
+| GET | `admin/notifications/providers/` | `notifications.manage` + MFA | Per channel: platform switch, configured provider, whether it is a development simulator |
 
 ### 2.14 Reports — `moderation`
 
