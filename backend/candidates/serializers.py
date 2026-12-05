@@ -147,8 +147,12 @@ class PreferencesWriteSerializer(serializers.Serializer):
     countries = serializers.PrimaryKeyRelatedField(queryset=_active(Country), many=True, required=False)
     religions = serializers.PrimaryKeyRelatedField(queryset=_active(Religion), many=True, required=False)
     communities = serializers.PrimaryKeyRelatedField(queryset=_active(Community), many=True, required=False)
+    sub_communities = serializers.PrimaryKeyRelatedField(
+        queryset=_active(SubCommunity), many=True, required=False
+    )
     mother_tongues = serializers.PrimaryKeyRelatedField(queryset=_active(Language), many=True, required=False)
     nakshatras = serializers.PrimaryKeyRelatedField(queryset=_active(Nakshatra), many=True, required=False)
+    rashis = serializers.PrimaryKeyRelatedField(queryset=_active(Rashi), many=True, required=False)
     must_have = serializers.ListField(child=serializers.ChoiceField(F.OPTIONAL_FILTER_KEYS), required=False)
     include_unspecified = serializers.DictField(child=serializers.BooleanField(), required=False)
     about_partner = serializers.CharField(max_length=1000, required=False, allow_blank=True)
@@ -196,8 +200,10 @@ def preferences_data(prefs: PartnerPreferences) -> dict:
         "countries": [ref(o) for o in prefs.countries.all()],
         "religions": [ref(o) for o in prefs.religions.all()],
         "communities": [ref(o) for o in prefs.communities.all()],
+        "sub_communities": [ref(o) for o in prefs.sub_communities.all()],
         "mother_tongues": [ref(o) for o in prefs.mother_tongues.all()],
         "nakshatras": [ref(o) for o in prefs.nakshatras.all()],
+        "rashis": [ref(o) for o in prefs.rashis.all()],
         "must_have": prefs.must_have,
         "include_unspecified": prefs.include_unspecified,
         "about_partner": prefs.about_partner,
@@ -271,7 +277,9 @@ def member_card(target: CandidateProfile, *, level: str, extras: dict | None = N
         card.update(
             religion=ref(target.religion),
             community=ref(target.community),
+            sub_community=ref(target.sub_community),
             nakshatra=ref(target.nakshatra),
+            rashi=ref(target.rashi),
         )
     if allowed("family_visibility"):
         card.update(

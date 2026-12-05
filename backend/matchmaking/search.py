@@ -1,5 +1,5 @@
 """Explicit search filters on top of mutual eligibility. An explicit filter on an optional
-field (religion, community, mother tongue, nakshatra) excludes profiles that left it blank;
+field (religion, community, sub-community, mother tongue, nakshatra, rashi) excludes profiles that left it blank;
 without the filter, blank optional fields stay eligible (D-3)."""
 
 from datetime import date
@@ -16,8 +16,10 @@ class SearchSerializer(serializers.Serializer):
     age_max = serializers.IntegerField(min_value=18, max_value=99, required=False)
     religion = serializers.UUIDField(required=False)
     community = serializers.UUIDField(required=False)
+    sub_community = serializers.UUIDField(required=False)
     mother_tongue = serializers.UUIDField(required=False)
     nakshatra = serializers.UUIDField(required=False)
+    rashi = serializers.UUIDField(required=False)
     country = serializers.UUIDField(required=False)
     marital_status = serializers.ChoiceField(MaritalStatus.choices, required=False)
     education_level = serializers.ChoiceField(EducationLevel.choices, required=False)
@@ -41,8 +43,10 @@ def search_q(params: dict) -> Q:
     for key, field in (
         ("religion", "religion_id"),
         ("community", "community_id"),
+        ("sub_community", "sub_community_id"),
         ("mother_tongue", "mother_tongue_id"),
         ("nakshatra", "nakshatra_id"),
+        ("rashi", "rashi_id"),
         ("country", "current_country_id"),
         ("marital_status", "marital_status"),
         ("education_level", "education_level"),

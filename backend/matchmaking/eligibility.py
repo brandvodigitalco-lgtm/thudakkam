@@ -3,10 +3,12 @@
 Profile B is eligible for viewer A iff hard(A.preferences) ⊨ B **and** hard(B.preferences) ⊨ A.
 * `seeking_genders` must be set on both sides; eligibility never derives from gender alone.
 * Age, marital status and countries are hard filters whenever set.
-* Height and cultural filters (religion, community, mother tongue, nakshatra) are hard only
+* Height and cultural filters (religion, community, sub-community, mother tongue, nakshatra,
+  rashi) are hard only
   when listed in `must_have`.
 * A blank field on B satisfies a hard filter only if A's `include_unspecified` allows it;
-  the default is True for religion/community/nakshatra (D-3) and False otherwise.
+  the default is True for religion/community/sub-community/nakshatra/rashi (D-3) and False
+  otherwise.
 * Admin ranking settings never change this result.
 
 The database pre-filter narrows candidates cheaply; the exact rule is `satisfies()` below.
@@ -25,14 +27,18 @@ INCLUDE_UNSPECIFIED_DEFAULTS = {
     "height": False,
     "religions": True,
     "communities": True,
+    "sub_communities": True,
     "mother_tongues": False,
     "nakshatras": True,
+    "rashis": True,
 }
 CULTURAL = (
     ("religions", "religion_id"),
     ("communities", "community_id"),
+    ("sub_communities", "sub_community_id"),
     ("mother_tongues", "mother_tongue_id"),
     ("nakshatras", "nakshatra_id"),
+    ("rashis", "rashi_id"),
 )
 
 
@@ -99,12 +105,16 @@ def _prefetched(qs):
         "community",
         "current_country",
         "nakshatra",
+        "sub_community",
+        "rashi",
     ).prefetch_related(
         "preferences__countries",
         "preferences__religions",
         "preferences__communities",
+        "preferences__sub_communities",
         "preferences__mother_tongues",
         "preferences__nakshatras",
+        "preferences__rashis",
     )
 
 

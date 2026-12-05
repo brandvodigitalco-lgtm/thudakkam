@@ -66,12 +66,30 @@ PREFERENCE_FIELDS = (
     "countries",
     "religions",
     "communities",
+    "sub_communities",
     "mother_tongues",
     "nakshatras",
+    "rashis",
     "must_have",
     "include_unspecified",
     "about_partner",
 )
-PREFERENCE_M2M = ("countries", "religions", "communities", "mother_tongues", "nakshatras")
+PREFERENCE_M2M = (
+    "countries",
+    "religions",
+    "communities",
+    "sub_communities",
+    "mother_tongues",
+    "nakshatras",
+    "rashis",
+)
 # Keys that may appear in must_have / include_unspecified.
-OPTIONAL_FILTER_KEYS = ("height", "religions", "communities", "mother_tongues", "nakshatras")
+OPTIONAL_FILTER_KEYS = (
+    "height",
+    "religions",
+    "communities",
+    "sub_communities",
+    "mother_tongues",
+    "nakshatras",
+    "rashis",
+)

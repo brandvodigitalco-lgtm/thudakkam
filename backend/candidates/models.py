@@ -184,8 +184,11 @@ class PartnerPreferences(BaseModel):
     countries = models.ManyToManyField("core.Country", blank=True, related_name="+")
     religions = models.ManyToManyField("core.Religion", blank=True, related_name="+")
     communities = models.ManyToManyField("core.Community", blank=True, related_name="+")
+    # Optional cultural filters (D-3): hard only when listed in must_have.
+    sub_communities = models.ManyToManyField("core.SubCommunity", blank=True, related_name="+")
     mother_tongues = models.ManyToManyField("core.Language", blank=True, related_name="+")
     nakshatras = models.ManyToManyField("core.Nakshatra", blank=True, related_name="+")
+    rashis = models.ManyToManyField("core.Rashi", blank=True, related_name="+")
     must_have = models.JSONField(default=list, blank=True)
     include_unspecified = models.JSONField(default=dict, blank=True)
     about_partner = models.TextField(max_length=1000, blank=True)
