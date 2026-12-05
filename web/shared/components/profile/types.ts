@@ -114,7 +114,9 @@ export interface MemberCard {
   primary_photo_id: string | null;
   religion?: Ref | null;
   community?: Ref | null;
+  sub_community?: Ref | null;
   nakshatra?: Ref | null;
+  rashi?: Ref | null;
   family_type?: string;
   shortlisted?: boolean;
   latest_interest_status?: string | null;
@@ -129,7 +131,10 @@ export interface ProfileData {
   version: number;
   age: number | null;
   editable_sections?: string[];
-  [field: string]: ProfileValue | string[] | undefined;
+  missing_for_submission?: string[];
+  looking_for_set?: boolean;
+  status_reason_text?: string;
+  [field: string]: ProfileValue | string[] | boolean | undefined;
 }
 
 export interface Preferences {
@@ -142,8 +147,10 @@ export interface Preferences {
   religions: Ref[];
   mother_tongues: Ref[];
   communities: Ref[];
+  sub_communities: Ref[];
   countries: Ref[];
   nakshatras: Ref[];
+  rashis: Ref[];
   must_have: string[];
   include_unspecified: Record<string, boolean>;
   about_partner: string;

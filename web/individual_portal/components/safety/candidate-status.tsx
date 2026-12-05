@@ -1,72 +1,11 @@
 "use client";
 
 import { Alert, Button, Card, FormField, Select, uploadForm, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
-import { type ProfileData, ProfileSections, QueryView, useMutation } from "@thudakkam/shared/profile";
-import Link from "next/link";
+import { QueryView, useMutation } from "@thudakkam/shared/profile";
 import { type FormEvent, useState } from "react";
 
-/* The candidate's own profile approval status and identity verification. Approval (a moderator
- * checks the profile follows the guidelines) and identity verification (a document check) are
- * separate; only approved profiles are shown to other members. */
-
-const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
-const STATUS_TONE: Record<string, "info" | "success" | "warning" | "danger"> = {
-  draft: "info",
-  submitted: "info",
-  approved: "success",
-  changes_required: "warning",
-  rejected: "danger",
-  paused: "info",
-};
-
-export function ProfileStatusPage() {
-  const { t, locale } = useI18n();
-  const query = useApiQuery<ProfileData & { status_reason_text: string; completeness_pct: number }>("/api/backend/candidate/profile");
-  const { run, busy } = useMutation();
-  return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("safety.profile.title")}</h1>
-      <QueryView query={query}>
-        {(p) => {
-          const status = String(p.status);
-          return (
-            <>
-              <Alert tone={STATUS_TONE[status] ?? "info"} title={t(`caseStatus.${status}`)}>
-                {t(`safety.profile.explain.${status}`)}
-                {p.status_reason_text && status !== "approved" && (
-                  <span className="mt-2 block">
-                    <strong>{t("safety.profile.reason")}:</strong> {p.status_reason_text}
-                  </span>
-                )}
-              </Alert>
-              <Card title={t("safety.profile.summary")}>
-                <p>{t("safety.profile.completeness", { pct: p.completeness_pct })}</p>
-                <p className="mt-2 text-sm text-muted">{t("safety.profile.editWhere")}</p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {(status === "draft" || status === "changes_required") && (
-                    <Button
-                      loading={busy === "submit"}
-                      onClick={async () => {
-                        const r = await run("submit", "/api/backend/candidate/profile/submit", "POST", {}, t("safety.profile.submitted"));
-                        if (r) query.setData(r.data as typeof p);
-                      }}
-                    >
-                      {t("safety.profile.submit")}
-                    </Button>
-                  )}
-                  <Link className="inline-flex min-h-touch items-center" href={`/${locale}/candidate/verification`}>
-                    {t("safety.verification.title")}
-                  </Link>
-                </div>
-              </Card>
-              <ProfileSections profile={p} sections={SECTIONS} actions={() => null} editing={null} renderForm={() => null} />
-            </>
-          );
-        }}
-      </QueryView>
-    </div>
-  );
-}
+/* Identity verification (a document check). It is separate from profile approval (a moderator
+ * checks the profile follows the guidelines; see components/candidate/self-service.tsx). */
 
 interface VerificationStatus {
   status: string;

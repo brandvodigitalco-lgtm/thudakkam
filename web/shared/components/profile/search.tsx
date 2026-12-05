@@ -10,6 +10,10 @@ export interface SearchForm {
   age_min: string;
   age_max: string;
   religion: string;
+  community: string;
+  sub_community: string;
+  nakshatra: string;
+  rashi: string;
   mother_tongue: string;
   country: string;
   marital_status: string;
@@ -17,7 +21,7 @@ export interface SearchForm {
   city: string;
 }
 
-export const EMPTY_SEARCH: SearchForm = { age_min: "", age_max: "", religion: "", mother_tongue: "", country: "", marital_status: "", education_level: "", city: "" };
+export const EMPTY_SEARCH: SearchForm = { age_min: "", age_max: "", religion: "", community: "", sub_community: "", nakshatra: "", rashi: "", mother_tongue: "", country: "", marital_status: "", education_level: "", city: "" };
 
 /** Query string for the applied filters ("" when none). */
 export function searchQuery(form: SearchForm): string {
@@ -28,6 +32,11 @@ export function SearchFilters({ onApply }: { onApply: (form: SearchForm) => void
   const { t } = useI18n();
   const [form, setForm] = useState<SearchForm>(EMPTY_SEARCH);
   const religions = useRefList("religions");
+  // Community lists depend on the choice above them; nothing is fetched until a parent is chosen.
+  const communities = useRefList(form.religion ? `communities?religion=${form.religion}` : undefined);
+  const subCommunities = useRefList(form.community ? `sub-communities?community=${form.community}` : undefined);
+  const nakshatras = useRefList("nakshatras");
+  const rashis = useRefList("rashis");
   const languages = useRefList("languages");
   const countries = useRefList("countries");
   const set = (k: keyof SearchForm) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
@@ -47,9 +56,49 @@ export function SearchFilters({ onApply }: { onApply: (form: SearchForm) => void
           <Input type="number" min={18} max={99} value={form.age_max} onChange={set("age_max")} />
         </FormField>
         <FormField label={t("profile.field.religion")}>
-          <Select value={form.religion} onChange={set("religion")}>
+          <Select value={form.religion} onChange={(e) => setForm({ ...form, religion: e.target.value, community: "", sub_community: "" })}>
             <option value="">{t("guardian.discovery.any")}</option>
             {religions.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField label={t("profile.field.community")}>
+          <Select value={form.community} disabled={!form.religion} onChange={(e) => setForm({ ...form, community: e.target.value, sub_community: "" })}>
+            <option value="">{t("guardian.discovery.any")}</option>
+            {communities.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField label={t("profile.field.sub_community")}>
+          <Select value={form.sub_community} disabled={!form.community} onChange={set("sub_community")}>
+            <option value="">{t("guardian.discovery.any")}</option>
+            {subCommunities.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField label={t("profile.field.nakshatra")}>
+          <Select value={form.nakshatra} onChange={set("nakshatra")}>
+            <option value="">{t("guardian.discovery.any")}</option>
+            {nakshatras.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField label={t("profile.field.rashi")}>
+          <Select value={form.rashi} onChange={set("rashi")}>
+            <option value="">{t("guardian.discovery.any")}</option>
+            {rashis.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
               </option>

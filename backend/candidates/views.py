@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 
 from authentication.permissions import IsCandidate
 from candidates import photos as photo_service
+from candidates import fields as F
 from candidates import services
 from candidates.models import CandidateProfile, ProfileChange, ProfilePhoto
 from candidates.serializers import (
@@ -48,12 +49,26 @@ def change_data(c: ProfileChange) -> dict:
     }
 
 
+
+def own_profile_data(profile) -> dict:
+    """The owner's view: the full profile plus what the editor needs to guide them. Approval
+    and "looking for" are separate: a profile can be approved without it, but cannot take part
+    in discovery until it is set (D-10)."""
+    data = profile_data(profile)
+    data["editable_sections"] = list(F.SECTIONS)
+    data["missing_for_submission"] = [
+        f for f in F.REQUIRED_FOR_SUBMISSION if getattr(profile, f) in (None, "")
+    ]
+    data["looking_for_set"] = bool(services.preferences_of(profile).seeking_genders)
+    return data
+
+
 @extend_schema(tags=["candidate"])
 class ProfileView(APIView):
     permission_classes = [IsCandidate]
 
     def get(self, request):
-        return ok(profile_data(own_profile(request)))
+        return ok(own_profile_data(own_profile(request)))
 
     def patch(self, request):
         profile = own_profile(request)
@@ -67,7 +82,7 @@ class ProfileView(APIView):
             expected_version=request.data.get("version"),
             request=request,
         )
-        return ok(profile_data(profile))
+        return ok(own_profile_data(profile))
 
 
 @extend_schema(tags=["candidate"])
@@ -76,7 +91,7 @@ class ProfileSubmitView(APIView):
 
     def post(self, request):
         profile = services.submit_profile(own_profile(request), actor=request.user, request=request)
-        return ok(profile_data(profile))
+        return ok(own_profile_data(profile))
 
 
 @extend_schema(tags=["candidate"])

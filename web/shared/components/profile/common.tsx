@@ -133,7 +133,10 @@ export function MemberCardView({ card, actions, footer }: { card: MemberCard; ac
     card.occupation || null,
     card.mother_tongue?.name ?? null,
     card.religion?.name ?? null,
+    card.community?.name ?? null,
+    card.sub_community?.name ?? null,
     card.nakshatra?.name ?? null,
+    card.rashi?.name ?? null,
   ].filter(Boolean);
   return (
     <article className="rounded-lg border border-line bg-surface p-4">

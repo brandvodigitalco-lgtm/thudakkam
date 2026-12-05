@@ -214,11 +214,13 @@ const MULTI_REFS: { name: keyof Preferences; ref: string; filterKey?: string }[]
   { name: "countries", ref: "countries" },
   { name: "religions", ref: "religions", filterKey: "religions" },
   { name: "communities", ref: "communities", filterKey: "communities" },
+  { name: "sub_communities", ref: "sub-communities", filterKey: "sub_communities" },
   { name: "mother_tongues", ref: "languages", filterKey: "mother_tongues" },
   { name: "nakshatras", ref: "nakshatras", filterKey: "nakshatras" },
+  { name: "rashis", ref: "rashis", filterKey: "rashis" },
 ];
 const MARITAL = ["never_married", "divorced", "widowed", "awaiting_divorce", "annulled"];
-const FILTER_KEYS = ["height", "religions", "communities", "mother_tongues", "nakshatras"];
+const FILTER_KEYS = ["height", "religions", "communities", "sub_communities", "mother_tongues", "nakshatras", "rashis"];
 
 function MultiRef({ legend, kind, selected, onChange }: { legend: string; kind: string; selected: string[]; onChange: (ids: string[]) => void }) {
   const options = useApiQuery<Ref[]>(`/api/backend/reference/${kind}`);
@@ -253,8 +255,10 @@ export function PreferencesForm({ prefs, busy, onSubmit }: { prefs: Preferences;
       countries: prefs.countries.map((r) => r.id),
       religions: prefs.religions.map((r) => r.id),
       communities: prefs.communities.map((r) => r.id),
+      sub_communities: (prefs.sub_communities ?? []).map((r) => r.id),
       mother_tongues: prefs.mother_tongues.map((r) => r.id),
       nakshatras: prefs.nakshatras.map((r) => r.id),
+      rashis: (prefs.rashis ?? []).map((r) => r.id),
       must_have: prefs.must_have,
       include_unspecified: prefs.include_unspecified,
       about_partner: prefs.about_partner,

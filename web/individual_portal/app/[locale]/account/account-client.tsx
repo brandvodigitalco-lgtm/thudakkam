@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Alert,
   AppShell,
   Badge,
   DetailsCard,
@@ -37,7 +36,7 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
         </header>
         <nav aria-label={t("account.workspaces")} className="grid gap-4 sm:grid-cols-2">
           {me.workspaces.includes("candidate") && (
-            <Link href={`/${locale}/candidate/family`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
+            <Link href={`/${locale}/candidate/profile`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
               <span className="block font-semibold text-fg">{t("candidate.workspace")}</span>
               <span className="text-sm text-muted">{t("account.candidateWorkspaceHint")}</span>
             </Link>
@@ -63,7 +62,6 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
             </Link>
           )}
         </nav>
-        <Alert tone="info">{t("account.nextRelease")}</Alert>
         <DetailsCard me={me} onSaved={setMe} />
         <EmailCard me={me} onSaved={setMe} />
         <PasswordCard onChanged={reload} />

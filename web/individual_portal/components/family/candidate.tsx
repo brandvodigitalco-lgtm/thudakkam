@@ -30,12 +30,18 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
   const { t, locale } = useI18n();
   const base = `/${locale}/candidate`;
   const nav = [
-    { href: `${base}/profile`, label: t("safety.nav.profile") },
+    { href: `${base}/profile`, label: t("me.nav.profile") },
+    { href: `${base}/photos`, label: t("me.nav.photos") },
+    { href: `${base}/preferences`, label: t("me.nav.preferences") },
+    { href: `${base}/privacy`, label: t("me.nav.privacy") },
+    { href: `${base}/discover`, label: t("me.nav.discover") },
+    { href: `${base}/shortlist`, label: t("me.nav.shortlist") },
+    { href: `${base}/interests`, label: t("candidate.nav.interests") },
+    { href: `${base}/connections`, label: t("me.nav.connections") },
     { href: `${base}/verification`, label: t("safety.nav.verification") },
     { href: `${base}/family`, label: t("candidate.nav.family") },
     { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions") },
     { href: `${base}/brokers`, label: t("candidate.nav.brokers") },
-    { href: `${base}/interests`, label: t("candidate.nav.interests") },
     { href: `${base}/family/notes`, label: t("candidate.nav.notes") },
     { href: `${base}/history`, label: t("candidate.nav.history") },
     { href: `${base}/notifications`, label: t("candidate.nav.notifications") },
@@ -43,7 +49,7 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `/${locale}/account`, label: t("candidate.nav.account") },
   ];
   return (
-    <AppShell logoHref={`${base}/family`} logoSubtitle={t("candidate.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+    <AppShell logoHref={`${base}/profile`} logoSubtitle={t("candidate.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <MaintenanceBanner />
       {children}
     </AppShell>

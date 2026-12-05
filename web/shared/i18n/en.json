@@ -147,10 +147,9 @@
     "lastActive": "Last active {when}",
     "unknownDevice": "Unknown device",
     "roles": "Account type",
-    "nextRelease": "The full profile builder and discovery open in the next release. Family features are available now.",
     "currentPassword": "Current password",
     "workspaces": "Your workspaces",
-    "candidateWorkspaceHint": "Family links, suggestions, interests and your profile history.",
+    "candidateWorkspaceHint": "Your profile, photos, preferences, privacy and discovery.",
     "guardianWorkspaceHint": "Help a family member with their search, with their consent.",
     "brokersHint": "Invite, review and control marriage brokers who help you."
   },
@@ -1116,8 +1115,12 @@
       "religions": "Religion",
       "communities": "Community",
       "mother_tongues": "Mother tongue",
-      "nakshatras": "Nakshatra"
-    }
+      "nakshatras": "Nakshatra",
+      "sub_communities": "Sub-community",
+      "rashis": "Rashi"
+    },
+    "sub_communities": "Sub-communities",
+    "rashis": "Rashis"
   },
   "guardian": {
     "workspace": "Family workspace",
@@ -1472,7 +1475,6 @@
       "reason": "Reason",
       "summary": "Your profile",
       "completeness": "{pct}% complete",
-      "editWhere": "Edit your profile details in the THUDAKKAM mobile app, then submit it here or in the app.",
       "submit": "Submit for review",
       "submitted": "Your profile has been sent for review.",
       "explain": {
@@ -1625,5 +1627,98 @@
     "hide_from_discovery": "Hidden from search",
     "temporary_suspension": "Temporary suspension",
     "suspension": "Suspension"
+  },
+  "me": {
+    "nav": {
+      "profile": "My profile",
+      "photos": "Photos",
+      "preferences": "Partner preferences",
+      "privacy": "Privacy",
+      "discover": "Discover",
+      "shortlist": "Shortlist",
+      "connections": "Connections"
+    },
+    "profile": {
+      "title": "My profile",
+      "saved": "Your profile was saved.",
+      "missing": "Needed before you can submit",
+      "optionalNote": "Only the basics are required. Religion, community, horoscope and family details are optional — add them only if you want to.",
+      "saveExplain": "Edit any section and save it. Changes are saved straight away.",
+      "lookingForTitle": "Tell us who you are looking for",
+      "lookingForBody": "Your profile can be approved without this, but you cannot search for members — and no one can find you — until you choose who you are looking for in your partner preferences."
+    },
+    "photos": {
+      "explain": "Our team checks every photo before other members can see it. Your privacy settings decide who can see approved photos.",
+      "upload": "Upload a photo",
+      "uploaded": "Photo uploaded. It will be visible after our team checks it.",
+      "makePrimary": "Make main photo",
+      "primarySet": "Main photo updated.",
+      "deleted": "Photo deleted."
+    },
+    "preferences": {
+      "explain": "Matching works both ways: you only see members whose preferences you also match. Religion, community, horoscope and other cultural choices are optional and only exclude people if you mark them as required.",
+      "lookingForRequired": "Choose at least one option under “Looking for” to take part in discovery.",
+      "saved": "Your partner preferences were saved."
+    },
+    "privacy": {
+      "title": "Who can see what",
+      "explain": "You decide what other members can see. These settings are applied by our servers to every search, profile view and list, and only you can change them — family members and brokers cannot.",
+      "saved": "Your privacy settings were saved.",
+      "contactNotYet": "Sharing contact details is not available yet. Your phone number and email are never shown to other members.",
+      "field": {
+        "profile_visibility": "Profile visibility",
+        "photo_visibility": "Photos",
+        "cultural_visibility": "Religion, community and horoscope",
+        "family_visibility": "Family details",
+        "contact_visibility": "Contact details",
+        "interest_permission": "Who can send you interests"
+      },
+      "hint": {
+        "profile_visibility": "Hidden profiles do not appear in search and cannot be opened by other members.",
+        "photo_visibility": "Applies to approved photos only.",
+        "cultural_visibility": "Includes sub-community, nakshatra and rashi.",
+        "family_visibility": "Family type, parents' occupations, siblings and the note about your family.",
+        "contact_visibility": "Never shown before both of you accept an interest.",
+        "interest_permission": "Choose “Nobody” to pause new interests without hiding your profile."
+      },
+      "opt": {
+        "members": "Eligible members",
+        "hidden": "Hidden",
+        "after_interest": "After an interest is sent",
+        "after_mutual": "Only after we both accept",
+        "only_me": "Only me",
+        "nobody": "Nobody",
+        "mutual_connections": "Mutual connections only",
+        "all_eligible": "All eligible members"
+      }
+    },
+    "discover": {
+      "explain": "You see approved members who match your preferences and whose preferences you match. Filters narrow the list further.",
+      "notApprovedTitle": "Discovery opens after approval",
+      "notApprovedBody": "Other members are shown once your profile is approved. Check your profile status here:",
+      "view": "View profile",
+      "sendInterest": "Send interest",
+      "interestSent": "Interest sent. You will be notified when they reply."
+    },
+    "member": {
+      "privacyNote": "You see only what this member chose to share with you. Contact details are never shown."
+    },
+    "block": {
+      "button": "Block",
+      "title": "Block this member?",
+      "body": "{name} will no longer appear for you and cannot see your profile or send you interests. Any open interest or connection between you is closed. You cannot undo this from your account.",
+      "confirm": "Block member",
+      "done": "Member blocked."
+    },
+    "shortlist": {
+      "explain": "Your private list. Members are not told when you shortlist them.",
+      "added": "Added to your shortlist.",
+      "removed": "Removed from your shortlist."
+    },
+    "connections": {
+      "explain": "Members who accepted your interest, or whose interest you accepted. Chat and contact sharing are not available yet; your phone number and email stay private.",
+      "since": "Connected {date}",
+      "noChat": "Chat is not available yet."
+    }
   }
 }

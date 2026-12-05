@@ -242,3 +242,14 @@ def test_phase2_errors_in_malayalam():
     assert res.json()["error"]["code"] == "seeking_not_set"
     message = res.json()["message"]
     assert message and any("ഀ" <= ch <= "ൿ" for ch in message)
+
+
+def test_own_profile_tells_the_editor_what_is_missing():
+    _u, profile = make_candidate(approved=False, seeking=())
+    CandidateProfile.objects.filter(pk=profile.pk).update(city="")
+    data = client_for(profile.owner_user).get(C + "profile/").json()["data"]
+    assert data["missing_for_submission"] == ["city"]
+    assert data["looking_for_set"] is False
+    assert "identity" in data["editable_sections"] and "horoscope" in data["editable_sections"]
+    res = client_for(profile.owner_user).post(C + "profile/submit/")
+    assert res.status_code == 400 and res.json()["error"]["details"]["missing"] == ["city"]
