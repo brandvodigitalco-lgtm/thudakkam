@@ -118,6 +118,9 @@ def blocked_ids(profile: CandidateProfile) -> set:
 
 
 def ensure_can_discover(viewer: CandidateProfile) -> PartnerPreferences:
+    from core import features
+
+    features.require("discovery")
     if viewer.status != CandidateProfile.Status.APPROVED:
         raise DiscoveryUnavailable(
             _("Discovery opens once the profile is approved."), code="profile_not_approved"

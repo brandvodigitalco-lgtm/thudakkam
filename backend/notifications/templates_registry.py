@@ -86,6 +86,9 @@ TEMPLATES = {
     ),
     "support.status.resolved.body": _('Your request "{subject}" has been resolved.'),
     "support.status.closed.body": _('Your request "{subject}" has been closed.'),
+    # Platform announcements (Phase 5): the admin writes both languages.
+    "announcement.title": _("{title}"),
+    "announcement.body": _("{body}"),
     # Interests
     "interest.received.title": _("New interest"),
     "interest.received.body": _("{name} is interested in your profile."),
@@ -196,7 +199,12 @@ def render(key: str, language: str, params: dict | None = None) -> str:
     override = TranslationString.objects.filter(namespace="notifications", key=key).first()
     with translation.override(language):
         text = override.value_for(language) if override else str(TEMPLATES[key])
+    params = dict(params or {})
+    # Per-language parameters (used by announcements): {"_en": {...}, "_ml": {...}}.
+    params.update(params.pop(f"_{language[:2]}", None) or {})
+    params.pop("_en", None)
+    params.pop("_ml", None)
     try:
-        return text.format(**(params or {}))
+        return text.format(**params)
     except (KeyError, IndexError):
         return text

@@ -174,6 +174,9 @@ def guardian_profile_of(user) -> GuardianProfile:
 def create_invitation(
     guardian, *, channel: str, contact: str, relationship_type: str, message: str = "", request=None
 ):
+    from core import features
+
+    features.require("guardian_invitations")
     value = normalize_contact(channel, contact)
     own = guardian.phone if channel == "phone" else (guardian.email or "").lower()
     if value == own:

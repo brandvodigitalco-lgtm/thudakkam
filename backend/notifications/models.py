@@ -15,6 +15,9 @@ class Notification(BaseModel):
     params = models.JSONField(default=dict, blank=True)
     data = models.JSONField(default=dict, blank=True, help_text="Deep-link payload")
     channels_sent = models.JSONField(default=list, blank=True)
+    # Channels that failed after the last attempt (Phase 5). Error codes only, never content.
+    failed_channels = models.JSONField(default=list, blank=True)
+    last_error_code = models.CharField(max_length=60, blank=True)
     read_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -35,3 +38,24 @@ class NotificationPreference(BaseModel):
     class Meta:
         db_table = "notification_preferences"
         constraints = [models.UniqueConstraint(fields=["user", "type"], name="uniq_notification_pref")]
+
+
+class Announcement(BaseModel):
+    """A platform announcement sent by an admin as an in-app notification (Phase 5)."""
+
+    class Audience(models.TextChoices):
+        ALL = "all"
+        CANDIDATES = "candidates"
+        GUARDIANS = "guardians"
+        BROKERS = "brokers"
+
+    audience = models.CharField(max_length=12, choices=Audience.choices)
+    title_en = models.CharField(max_length=120)
+    title_ml = models.CharField(max_length=120)
+    body_en = models.CharField(max_length=1000)
+    body_ml = models.CharField(max_length=1000)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    recipients = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "announcements"

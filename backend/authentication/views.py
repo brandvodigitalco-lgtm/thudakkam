@@ -54,6 +54,12 @@ class AuthConfigView(APIView):
                 "otp_length": 6,
                 "terms_version": ps.get("auth.terms_version"),
                 "languages": [code for code, _label in settings.LANGUAGES],
+                "registration_enabled": ps.get("features.registration_enabled"),
+                "maintenance": {
+                    "active": ps.get("platform.maintenance_mode"),
+                    "message_en": ps.get("platform.maintenance_message_en"),
+                    "message_ml": ps.get("platform.maintenance_message_ml"),
+                },
             }
         )
 
@@ -66,6 +72,10 @@ class SendOTPView(AuthThrottleMixin, APIView):
         ser = s.SendOTPSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         purpose = ser.validated_data["purpose"]
+        if purpose == OTPVerification.Purpose.REGISTER:
+            from core import features
+
+            features.require("registration")
         meta = {
             "expires_in": ps.get("auth.otp_ttl_seconds"),
             "resend_available_in": ps.get("auth.otp_resend_cooldown_seconds"),

@@ -120,6 +120,9 @@ def register(
     device_name: str = "",
     platform: str = "",
 ) -> tuple[User, dict]:
+    from core import features
+
+    features.require("registration")
     if account_type not in SELF_REGISTRATION_ROLES:
         raise ValidationError({"account_type": [_("Choose a valid account type.")]})
     if not is_adult_confirmed:

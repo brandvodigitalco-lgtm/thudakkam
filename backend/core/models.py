@@ -305,6 +305,27 @@ class TranslationString(BaseModel):
         return self.value_ml if language.startswith("ml") and self.value_ml else self.value_en
 
 
+class SettingChange(ImmutableModel):
+    """History of platform-setting changes (Phase 5), used for review and rollback."""
+
+    key = models.CharField(max_length=100, db_index=True)
+    before = models.JSONField(null=True)
+    after = models.JSONField(null=True)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    reason_code = models.CharField(max_length=60, blank=True)
+    reason_text = models.CharField(max_length=2000, blank=True)
+    rollback_of = models.UUIDField(null=True, blank=True)
+
+    class Meta:
+        db_table = "platform_setting_changes"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.key} @ {self.created_at:%Y-%m-%d %H:%M}"
+
+
 class PlatformSetting(BaseModel):
     """Key/value configuration editable by super admins. Only keys declared in
     core.platform_settings.DEFAULTS are accepted."""

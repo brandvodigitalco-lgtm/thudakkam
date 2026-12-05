@@ -7,6 +7,7 @@ from brokers import admin_api as brokers
 from candidates import admin_api as profiles
 from core import admin_api as core_admin
 from moderation import admin_api as moderation
+from notifications import admin_api as notifications
 from support import admin_api as support
 from verification import admin_api as verification
 
@@ -53,6 +54,12 @@ urlpatterns = [
     path("cms/pages/", core_admin.AdminCMSPageList.as_view(), name="admin-cms-pages"),
     path("cms/pages/<uuid:pk>/publish/", core_admin.AdminCMSPagePublish.as_view(), name="admin-cms-publish"),
     path("settings/", core_admin.AdminSettings.as_view(), name="admin-settings"),
+    path("settings/history/", core_admin.AdminSettingHistory.as_view(), name="admin-settings-history"),
+    path(
+        "settings/history/<uuid:pk>/rollback/",
+        core_admin.AdminSettingRollback.as_view(),
+        name="admin-settings-rollback",
+    ),
     path("profiles/", profiles.AdminProfileList.as_view(), name="admin-profiles"),
     path("profiles/<uuid:pk>/", profiles.AdminProfileDetail.as_view(), name="admin-profile"),
     path(
@@ -110,4 +117,15 @@ urlpatterns = [
     path("support/<uuid:pk>/", support.AdminSupportDetail.as_view(), name="admin-support-case"),
     path("support/<uuid:pk>/update/", support.AdminSupportUpdate.as_view(), name="admin-support-update"),
     path("support/<uuid:pk>/messages/", support.AdminSupportMessage.as_view(), name="admin-support-messages"),
+    path(
+        "notifications/templates/",
+        notifications.AdminNotificationTemplates.as_view(),
+        name="admin-notification-templates",
+    ),
+    path(
+        "notifications/templates/<str:key>/",
+        notifications.AdminNotificationTemplate.as_view(),
+        name="admin-notification-template",
+    ),
+    path("announcements/", notifications.AdminAnnouncements.as_view(), name="admin-announcements"),
 ]

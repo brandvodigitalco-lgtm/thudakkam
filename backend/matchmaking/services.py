@@ -47,8 +47,10 @@ def relationship_level(viewer: CandidateProfile, target: CandidateProfile) -> st
 
 
 def _check_can_send(from_profile: CandidateProfile, to_profile: CandidateProfile):
+    from core import features
     from moderation.services import is_restricted
 
+    features.require("interests")
     ensure_can_discover(from_profile)
     if from_profile.owner_user_id and is_restricted(from_profile.owner_user_id, "restrict_interests"):
         raise Forbidden(

@@ -68,7 +68,53 @@ DEFAULTS: dict[str, Any] = {
     "moderation.max_temporary_days": 90,
     # Support cases (Phase 5, provisional)
     "support.cases_per_day": 5,
+    # Platform-wide switches (Phase 5). Maintenance mode answers member API calls with 503;
+    # sign-in, admin, reference data, content pages and payment webhooks keep working.
+    "platform.maintenance_mode": False,
+    "platform.maintenance_message_en": "",
+    "platform.maintenance_message_ml": "",
+    # Feature flags (Phase 5)
+    "features.registration_enabled": True,
+    "features.discovery_enabled": True,
+    "features.interests_enabled": True,
+    "features.guardian_invitations_enabled": True,
+    "features.broker_invitations_enabled": True,
+    # Notification delivery switches (Phase 5). In-app notifications are always stored.
+    "notifications.email_enabled": True,
+    "notifications.push_enabled": True,
 }
+
+# Settings in these groups can be changed only by a super admin, even if another role is given
+# `settings.manage`: they control sign-in security.
+SUPER_ADMIN_ONLY_PREFIXES = ("auth.",)
+
+GROUPS = {
+    "auth": "security",
+    "i18n": "content",
+    "brand": "content",
+    "profile": "profiles",
+    "photos": "profiles",
+    "verification": "profiles",
+    "interests": "matching",
+    "features": "features",
+    "platform": "platform",
+    "guardian": "family",
+    "broker": "brokers",
+    "moderation": "moderation",
+    "support": "support",
+    "notifications": "notifications",
+}
+
+
+def group_of(key: str) -> str:
+    return GROUPS.get(key.split(".", 1)[0], "other")
+
+
+def super_admin_only(key: str) -> bool:
+    return key.startswith(SUPER_ADMIN_ONLY_PREFIXES)
+
+
+MAX_TEXT = {"platform.maintenance_message_en": 300, "platform.maintenance_message_ml": 300}
 
 ALLOWED_VALUES: dict[str, set] = {
     "i18n.default_language": {"en", "ml"},
@@ -112,6 +158,8 @@ def validate(key: str, value: Any) -> Any:
         supported = phonenumbers.SUPPORTED_REGIONS
         if not value or any(not isinstance(r, str) or r not in supported for r in value):
             raise SettingError("auth.allowed_phone_regions must list valid ISO region codes")
+    if key in MAX_TEXT and len(value) > MAX_TEXT[key]:
+        raise SettingError(f"{key} must be at most {MAX_TEXT[key]} characters")
     if key == "verification.document_types":
         from verification.models import DOCUMENT_TYPES
 

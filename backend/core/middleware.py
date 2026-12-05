@@ -55,3 +55,49 @@ class SecurityHeadersMiddleware:
         if path.startswith("/api/"):
             response.setdefault("Cache-Control", "no-store")
         return response
+
+
+class MaintenanceModeMiddleware:
+    """While `platform.maintenance_mode` is on, member API calls get 503 `maintenance`.
+    Sign-in (so admins can reach the dashboard), admin APIs, public reference data and content,
+    health checks and payment-provider webhooks keep working (Phase 5)."""
+
+    ALLOWED_PREFIXES = (
+        "/api/v1/auth/",
+        "/api/v1/admin/",
+        "/api/v1/reference/",
+        "/api/v1/cms/",
+        "/api/v1/i18n/",
+        "/api/v1/payments/webhooks/",
+        "/api/v1/schema/",
+        "/api/v1/docs/",
+    )
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path
+        if path.startswith("/api/v1/") and not path.startswith(self.ALLOWED_PREFIXES):
+            from core import platform_settings as ps
+
+            if ps.get("platform.maintenance_mode"):
+                return self._maintenance(request)
+        return self.get_response(request)
+
+    @staticmethod
+    def _maintenance(request):
+        from django.http import JsonResponse
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+
+        from core import platform_settings as ps
+
+        lang = (translation.get_language() or "en")[:2]
+        custom = ps.get(f"platform.maintenance_message_{'ml' if lang == 'ml' else 'en'}")
+        message = custom or _("THUDAKKAM is undergoing maintenance. Please try again soon.")
+        return JsonResponse(
+            {"success": False, "message": message, "error": {"code": "maintenance", "details": {}}},
+            status=503,
+            headers={"Retry-After": "600"},
+        )

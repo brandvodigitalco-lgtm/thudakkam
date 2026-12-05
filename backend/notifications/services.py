@@ -1,8 +1,13 @@
+import logging
+
 from django.db import transaction
 
 from notifications.models import Notification, NotificationPreference
 
 SECURITY_TYPES = {"security", "account"}  # always delivered in-app, cannot be switched off
+
+
+logger = logging.getLogger("thudakkam.notifications")
 
 
 def notify(
@@ -15,7 +20,12 @@ def notify(
     def _enqueue():
         from notifications.tasks import deliver_notification
 
-        deliver_notification.delay(str(notification.id))
+        try:
+            deliver_notification.delay(str(notification.id))
+        except Exception:  # noqa: BLE001 - the in-app notification is stored; delivery is retried
+            logger.warning(
+                "notification enqueue or delivery failed", extra={"notification_id": str(notification.id)}
+            )
 
     transaction.on_commit(_enqueue)
     return notification

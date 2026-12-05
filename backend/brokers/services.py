@@ -349,6 +349,9 @@ def create_invitation(
     from brokers.access import require_approved_broker
 
     require_approved_broker(broker)
+    from core import features
+
+    features.require("broker_invitations")
     throttle(broker, "invite")
     plan = subs.require_plan(broker)
     value = normalize_contact(channel, contact)

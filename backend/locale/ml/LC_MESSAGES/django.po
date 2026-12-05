@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 06:35+0000\n"
+"POT-Creation-Date: 2026-12-05 07:17+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
 "Language-Team: Malayalam (draft — pending native-speaker review)\n"
@@ -17,55 +17,246 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: authentication/admin_api.py:81 authentication/views.py:334
-#: authentication/views.py:459 core/admin_api.py:141 core/admin_api.py:184
-#: core/admin_api.py:349 core/exceptions.py:67
+#: authentication/admin_api.py:90 authentication/admin_api.py:319
+#: authentication/admin_api.py:609 authentication/views.py:345
+#: authentication/views.py:470 core/admin_api.py:214 core/admin_api.py:257
+#: core/admin_api.py:422 core/admin_api.py:571 core/exceptions.py:67
+#: moderation/services.py:205 moderation/services.py:324
+#: moderation/services.py:384 notifications/admin_api.py:87
+#: support/services.py:92 support/services.py:111 support/services.py:126
+#: verification/services.py:161 verification/services.py:178
+#: verification/services.py:227
 msgid "Not found."
 msgstr "കണ്ടെത്താനായില്ല."
 
-#: authentication/admin_api.py:128
+#: authentication/admin_api.py:140
 msgid "You cannot suspend your own account."
 msgstr "നിങ്ങളുടെ സ്വന്തം അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്യാൻ കഴിയില്ല."
 
-#: authentication/admin_api.py:130
+#: authentication/admin_api.py:142
 msgid "Only a super admin can suspend another admin."
 msgstr "മറ്റൊരു അഡ്മിനെ സസ്പെൻഡ് ചെയ്യാൻ സൂപ്പർ അഡ്മിനു മാത്രമേ കഴിയൂ."
 
-#: authentication/admin_api.py:132
+#: authentication/admin_api.py:144
 msgid "This account is already suspended."
 msgstr "ഈ അക്കൗണ്ട് ഇതിനകം സസ്പെൻഡ് ചെയ്തിട്ടുണ്ട്."
 
-#: authentication/admin_api.py:150
+#: authentication/admin_api.py:162
 msgid "The account has been suspended."
 msgstr "അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു."
 
-#: authentication/admin_api.py:162
+#: authentication/admin_api.py:178
 msgid "Only suspended accounts can be reactivated."
 msgstr "സസ്പെൻഡ് ചെയ്ത അക്കൗണ്ടുകൾ മാത്രമേ വീണ്ടും സജീവമാക്കാൻ കഴിയൂ."
 
 #: authentication/admin_api.py:180
+msgid "Only a super admin can reactivate an admin account."
+msgstr ""
+"ഒരു അഡ്മിൻ അക്കൗണ്ട് വീണ്ടും സജീവമാക്കാൻ സൂപ്പർ അഡ്മിന് മാത്രമേ കഴിയൂ."
+
+#: authentication/admin_api.py:204
 msgid "The account has been reactivated."
 msgstr "അക്കൗണ്ട് വീണ്ടും സജീവമാക്കി."
 
-#: authentication/admin_api.py:193
+#: authentication/admin_api.py:217
+msgid "You cannot change your own roles."
+msgstr "നിങ്ങളുടെ സ്വന്തം റോളുകൾ മാറ്റാനാവില്ല."
+
+#: authentication/admin_api.py:219
 msgid "The user already has this role."
 msgstr "ഈ ഉപയോക്താവിന് ഇതിനകം ഈ റോൾ ഉണ്ട്."
 
-#: authentication/admin_api.py:210
+#: authentication/admin_api.py:236
 msgid "Role granted."
 msgstr "റോൾ നൽകി."
 
-#: authentication/admin_api.py:222
+#: authentication/admin_api.py:248
 msgid "You cannot remove your own super admin role."
 msgstr "നിങ്ങളുടെ സ്വന്തം സൂപ്പർ അഡ്മിൻ റോൾ നീക്കം ചെയ്യാൻ കഴിയില്ല."
 
-#: authentication/admin_api.py:228
+#: authentication/admin_api.py:254
 msgid "The user does not have this role."
 msgstr "ഈ ഉപയോക്താവിന് ഈ റോൾ ഇല്ല."
 
-#: authentication/admin_api.py:241
+#: authentication/admin_api.py:267
 msgid "Role removed."
 msgstr "റോൾ നീക്കം ചെയ്തു."
+
+#: authentication/admin_api.py:321
+msgid "The super admin role always has every permission."
+msgstr "സൂപ്പർ അഡ്മിൻ റോളിന് എല്ലായ്പ്പോഴും എല്ലാ അനുമതികളുമുണ്ട്."
+
+#: authentication/admin_api.py:324
+msgid "You cannot change the permissions of a role you hold."
+msgstr "നിങ്ങൾ വഹിക്കുന്ന റോളിന്റെ അനുമതികൾ മാറ്റാനാവില്ല."
+
+#: authentication/admin_api.py:330
+msgid "Unknown permission."
+msgstr "അറിയാത്ത അനുമതി."
+
+#: authentication/admin_api.py:335
+msgid "This permission is reserved for super admins."
+msgstr "ഈ അനുമതി സൂപ്പർ അഡ്മിൻമാർക്ക് മാത്രമുള്ളതാണ്."
+
+# | msgid "Password updated"
+#: authentication/admin_api.py:356
+msgid "Role permissions saved."
+msgstr "റോൾ അനുമതികൾ സേവ് ചെയ്തു."
+
+#: authentication/admin_api.py:368
+msgid "You cannot do this to your own account."
+msgstr "നിങ്ങളുടെ സ്വന്തം അക്കൗണ്ടിൽ ഇത് ചെയ്യാനാവില്ല."
+
+#: authentication/admin_api.py:370
+msgid "Only a super admin can change another admin account."
+msgstr "മറ്റൊരു അഡ്മിൻ അക്കൗണ്ട് മാറ്റാൻ സൂപ്പർ അഡ്മിന് മാത്രമേ കഴിയൂ."
+
+#: authentication/admin_api.py:401
+msgid "This account cannot be deactivated."
+msgstr "ഈ അക്കൗണ്ട് നിർജ്ജീവമാക്കാനാവില്ല."
+
+#: authentication/admin_api.py:420
+msgid "The account has been deactivated."
+msgstr "അക്കൗണ്ട് നിർജ്ജീവമാക്കി."
+
+#: authentication/admin_api.py:441
+msgid "Recovery is only possible for active accounts."
+msgstr "സജീവ അക്കൗണ്ടുകൾക്ക് മാത്രമേ വീണ്ടെടുക്കൽ സാധ്യമാകൂ."
+
+#: authentication/admin_api.py:449
+msgid "Recovery was started too often today for this account."
+msgstr "ഈ അക്കൗണ്ടിനായി ഇന്ന് വളരെയധികം തവണ വീണ്ടെടുക്കൽ ആരംഭിച്ചു."
+
+#: authentication/admin_api.py:471
+msgid ""
+"Recovery codes have been sent to the member's own mobile number and email."
+msgstr ""
+"വീണ്ടെടുക്കൽ കോഡുകൾ അംഗത്തിന്റെ സ്വന്തം മൊബൈൽ നമ്പറിലേക്കും ഇമെയിലിലേക്കും "
+"അയച്ചു."
+
+#: authentication/admin_api.py:600 candidates/services.py:243
+#: moderation/services.py:247 moderation/services.py:312
+#: moderation/services.py:375 verification/services.py:250
+msgid "Give a reason for this decision."
+msgstr "ഈ തീരുമാനത്തിന് ഒരു കാരണം നൽകുക."
+
+# | msgid "This account is already suspended."
+#: authentication/admin_api.py:611
+msgid "This request has already been handled."
+msgstr "ഈ അഭ്യർത്ഥന ഇതിനകം കൈകാര്യം ചെയ്തു."
+
+#: authentication/admin_permissions.py:19
+msgid "View the admin dashboard"
+msgstr "അഡ്മിൻ ഡാഷ്ബോർഡ് കാണുക"
+
+#: authentication/admin_permissions.py:20
+msgid "View the audit log"
+msgstr "ഓഡിറ്റ് ലോഗ് കാണുക"
+
+#: authentication/admin_permissions.py:21
+msgid "Search and view accounts (masked contact details)"
+msgstr "അക്കൗണ്ടുകൾ തിരയുക, കാണുക (കോൺടാക്റ്റ് വിവരങ്ങൾ മറച്ച്)"
+
+#: authentication/admin_permissions.py:22
+msgid "See an account's full phone number and email"
+msgstr "ഒരു അക്കൗണ്ടിന്റെ പൂർണ്ണ ഫോൺ നമ്പറും ഇമെയിലും കാണുക"
+
+#: authentication/admin_permissions.py:23
+msgid "Suspend and reinstate accounts"
+msgstr "അക്കൗണ്ടുകൾ സസ്പെൻഡ് ചെയ്യുക, പുനഃസ്ഥാപിക്കുക"
+
+#: authentication/admin_permissions.py:24
+msgid "Deactivate accounts"
+msgstr "അക്കൗണ്ടുകൾ നിർജ്ജീവമാക്കുക"
+
+#: authentication/admin_permissions.py:25
+msgid "Start account recovery for a user"
+msgstr "ഒരു ഉപയോക്താവിനായി അക്കൗണ്ട് വീണ്ടെടുക്കൽ ആരംഭിക്കുക"
+
+#: authentication/admin_permissions.py:26
+msgid "Process account deletion requests"
+msgstr "അക്കൗണ്ട് ഇല്ലാതാക്കൽ അഭ്യർത്ഥനകൾ കൈകാര്യം ചെയ്യുക"
+
+#: authentication/admin_permissions.py:27
+msgid "Grant and remove admin roles"
+msgstr "അഡ്മിൻ റോളുകൾ നൽകുക, നീക്കം ചെയ്യുക"
+
+# | msgid "Choose a valid account type."
+#: authentication/admin_permissions.py:28
+msgid "Change admin role permissions"
+msgstr "അഡ്മിൻ റോൾ അനുമതികൾ മാറ്റുക"
+
+#: authentication/admin_permissions.py:29
+msgid "Review candidate profiles"
+msgstr "കാൻഡിഡേറ്റ് പ്രൊഫൈലുകൾ പരിശോധിക്കുക"
+
+#: authentication/admin_permissions.py:30
+msgid "Review profile photos"
+msgstr "പ്രൊഫൈൽ ഫോട്ടോകൾ പരിശോധിക്കുക"
+
+#: authentication/admin_permissions.py:31
+msgid "Decide identity verification cases"
+msgstr "തിരിച്ചറിയൽ പരിശോധനാ കേസുകളിൽ തീരുമാനമെടുക്കുക"
+
+#: authentication/admin_permissions.py:32
+msgid "Open identity documents"
+msgstr "തിരിച്ചറിയൽ രേഖകൾ തുറക്കുക"
+
+#: authentication/admin_permissions.py:33
+msgid "Review reports and complaints"
+msgstr "റിപ്പോർട്ടുകളും പരാതികളും പരിശോധിക്കുക"
+
+#: authentication/admin_permissions.py:34
+msgid "Warn, restrict or suspend accounts after a report"
+msgstr ""
+"റിപ്പോർട്ടിന് ശേഷം അക്കൗണ്ടുകൾക്ക് മുന്നറിയിപ്പ് നൽകുക, നിയന്ത്രിക്കുക "
+"അല്ലെങ്കിൽ സസ്പെൻഡ് ചെയ്യുക"
+
+#: authentication/admin_permissions.py:35
+msgid "View support cases"
+msgstr "സപ്പോർട്ട് കേസുകൾ കാണുക"
+
+#: authentication/admin_permissions.py:36
+msgid "Assign, answer and resolve support cases"
+msgstr "സപ്പോർട്ട് കേസുകൾ ഏൽപ്പിക്കുക, മറുപടി നൽകുക, പരിഹരിക്കുക"
+
+#: authentication/admin_permissions.py:37
+msgid "View brokers"
+msgstr "ബ്രോക്കർമാരെ കാണുക"
+
+#: authentication/admin_permissions.py:38
+msgid "Approve, reject, suspend or deactivate brokers"
+msgstr ""
+"ബ്രോക്കർമാരെ അംഗീകരിക്കുക, നിരസിക്കുക, സസ്പെൻഡ് ചെയ്യുക അല്ലെങ്കിൽ "
+"നിർജ്ജീവമാക്കുക"
+
+#: authentication/admin_permissions.py:39
+msgid "Handle reports about brokers"
+msgstr "ബ്രോക്കർമാരെക്കുറിച്ചുള്ള റിപ്പോർട്ടുകൾ കൈകാര്യം ചെയ്യുക"
+
+#: authentication/admin_permissions.py:40
+msgid "Manage plans and prices"
+msgstr "പ്ലാനുകളും വിലകളും കൈകാര്യം ചെയ്യുക"
+
+#: authentication/admin_permissions.py:41
+msgid "View payment orders and exceptions"
+msgstr "പേയ്‌മെന്റ് ഓർഡറുകളും പ്രശ്നങ്ങളും കാണുക"
+
+#: authentication/admin_permissions.py:42
+msgid "Edit content pages and translations"
+msgstr "ഉള്ളടക്ക പേജുകളും വിവർത്തനങ്ങളും തിരുത്തുക"
+
+#: authentication/admin_permissions.py:43
+msgid "Edit reference data"
+msgstr "റഫറൻസ് ഡാറ്റ തിരുത്തുക"
+
+#: authentication/admin_permissions.py:44
+msgid "Change platform settings and feature flags"
+msgstr "പ്ലാറ്റ്ഫോം ക്രമീകരണങ്ങളും ഫീച്ചർ സ്വിച്ചുകളും മാറ്റുക"
+
+#: authentication/admin_permissions.py:45
+msgid "Edit notification templates and send announcements"
+msgstr "അറിയിപ്പ് ടെംപ്ലേറ്റുകൾ തിരുത്തുക, പ്രഖ്യാപനങ്ങൾ അയയ്ക്കുക"
 
 #: authentication/jwt.py:31
 msgid "Your session has ended. Please sign in again."
@@ -97,14 +288,15 @@ msgstr "ഈ അക്കൗണ്ടിനായി ഓതന്റിക്ക�
 
 #: authentication/otp.py:40
 msgid "Too many verification codes requested. Please try again later."
-msgstr "വളരെയധികം വെരിഫിക്കേഷൻ കോഡുകൾ അഭ്യർത്ഥിച്ചു. ദയവായി പിന്നീട് ശ്രമിക്കുക."
+msgstr ""
+"വളരെയധികം വെരിഫിക്കേഷൻ കോഡുകൾ അഭ്യർത്ഥിച്ചു. ദയവായി പിന്നീട് ശ്രമിക്കുക."
 
 #: authentication/otp.py:74
 msgid "Please wait before requesting another code."
 msgstr "മറ്റൊരു കോഡ് അഭ്യർത്ഥിക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക."
 
 #: authentication/otp.py:129 authentication/otp.py:147
-#: authentication/services.py:327
+#: authentication/services.py:335
 msgid "The verification code is incorrect or has expired."
 msgstr "വെരിഫിക്കേഷൻ കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു."
 
@@ -135,55 +327,58 @@ msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ �
 
 #: authentication/services.py:55
 msgid "Your verification has expired. Please verify your mobile number again."
-msgstr "നിങ്ങളുടെ വെരിഫിക്കേഷൻ കാലഹരണപ്പെട്ടു. ദയവായി മൊബൈൽ നമ്പർ വീണ്ടും സ്ഥിരീകരിക്കുക."
+msgstr ""
+"നിങ്ങളുടെ വെരിഫിക്കേഷൻ കാലഹരണപ്പെട്ടു. ദയവായി മൊബൈൽ നമ്പർ വീണ്ടും "
+"സ്ഥിരീകരിക്കുക."
 
-#: authentication/services.py:124
+#: authentication/services.py:127
 msgid "Choose a valid account type."
 msgstr "സാധുവായ അക്കൗണ്ട് തരം തിരഞ്ഞെടുക്കുക."
 
-#: authentication/services.py:126 candidates/serializers.py:86
+#: authentication/services.py:129 candidates/serializers.py:86
 #: candidates/services.py:210
 msgid "You must be 18 or older to use THUDAKKAM."
 msgstr "THUDAKKAM ഉപയോഗിക്കാൻ നിങ്ങൾക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ആയിരിക്കണം."
 
-#: authentication/services.py:128
+#: authentication/services.py:131
 msgid "Please accept the current terms and privacy policy."
 msgstr "ദയവായി നിലവിലെ നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുക."
 
-#: authentication/services.py:130
+#: authentication/services.py:133
 msgid "Create a password for your account."
 msgstr "നിങ്ങളുടെ അക്കൗണ്ടിനായി ഒരു പാസ്‌വേഡ് സൃഷ്ടിക്കുക."
 
-#: authentication/services.py:136
+#: authentication/services.py:139
 msgid "This mobile number is already registered. Please sign in."
 msgstr "ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. ദയവായി സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/services.py:138 authentication/views.py:411
+#: authentication/services.py:141 authentication/views.py:422
 msgid "This email address is already registered."
 msgstr "ഈ ഇമെയിൽ വിലാസം ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
 
-#: authentication/services.py:156
+#: authentication/services.py:159
 msgid "This mobile number or email is already registered."
 msgstr "ഈ മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്."
 
-#: authentication/services.py:192
+#: authentication/services.py:195
 msgid "The mobile number or email, or the password, is incorrect."
 msgstr "മൊബൈൽ നമ്പർ/ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്."
 
-#: authentication/services.py:198
+#: authentication/services.py:201
 msgid "Too many failed attempts. Please try again later."
 msgstr "വളരെയധികം പരാജയപ്പെട്ട ശ്രമങ്ങൾ. ദയവായി പിന്നീട് ശ്രമിക്കുക."
 
-#: authentication/services.py:213
+#: authentication/services.py:216
 msgid "Your sign-in has expired. Please enter your password again."
 msgstr "സൈൻ ഇൻ സമയം കഴിഞ്ഞു. ദയവായി പാസ്‌വേഡ് വീണ്ടും നൽകുക."
 
-#: authentication/services.py:245 authentication/services.py:257
-#: authentication/views.py:185
+#: authentication/services.py:253 authentication/services.py:265
+#: authentication/views.py:196
 msgid "This account is not active. Contact support for help."
 msgstr "ഈ അക്കൗണ്ട് സജീവമല്ല. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
-#: authentication/services.py:294 authentication/views.py:413
+#: authentication/services.py:302 authentication/views.py:424
+#: authentication/views.py:509
 msgid "Your current password is incorrect."
 msgstr "നിങ്ങളുടെ നിലവിലെ പാസ്‌വേഡ് തെറ്റാണ്."
 
@@ -191,85 +386,108 @@ msgstr "നിങ്ങളുടെ നിലവിലെ പാസ്‌വേ�
 msgid "Your session has expired. Please sign in again."
 msgstr "നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു. ദയവായി വീണ്ടും സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/views.py:76
+#: authentication/views.py:87
 msgid "Please sign in first."
 msgstr "ദയവായി ആദ്യം സൈൻ ഇൻ ചെയ്യുക."
 
-#: authentication/views.py:81 authentication/views.py:88
+#: authentication/views.py:92 authentication/views.py:99
 msgid "A verification code has been sent to your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
 
-#: authentication/views.py:86
+#: authentication/views.py:97
 msgid "Enter your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പർ നൽകുക."
 
-#: authentication/views.py:107
+#: authentication/views.py:118
 msgid "Mobile number verified."
 msgstr "മൊബൈൽ നമ്പർ സ്ഥിരീകരിച്ചു."
 
-#: authentication/views.py:122
+#: authentication/views.py:133
 msgid "Your account has been created."
 msgstr "നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിച്ചു."
 
-#: authentication/views.py:169
+#: authentication/views.py:180
 msgid "Enter the verification code sent to your mobile number."
 msgstr "നിങ്ങളുടെ മൊബൈൽ നമ്പറിലേക്ക് അയച്ച വെരിഫിക്കേഷൻ കോഡ് നൽകുക."
 
-#: authentication/views.py:187
+#: authentication/views.py:198
 msgid "A new verification code has been sent."
 msgstr "പുതിയ വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
 
-#: authentication/views.py:209
+#: authentication/views.py:220
 msgid "Verify with your authenticator app to continue."
 msgstr "തുടരാൻ നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുക."
 
-#: authentication/views.py:210 authentication/views.py:258
+#: authentication/views.py:221 authentication/views.py:269
 msgid "Signed in successfully."
 msgstr "വിജയകരമായി സൈൻ ഇൻ ചെയ്തു."
 
-#: authentication/views.py:222
+#: authentication/views.py:233
 msgid "Scan the QR code with your authenticator app."
 msgstr "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പ് ഉപയോഗിച്ച് QR കോഡ് സ്കാൻ ചെയ്യുക."
 
-#: authentication/views.py:241
+#: authentication/views.py:252
 msgid "Authenticator set up. Store your recovery codes safely."
-msgstr "ഓതന്റിക്കേറ്റർ സജ്ജീകരിച്ചു. നിങ്ങളുടെ റിക്കവറി കോഡുകൾ സുരക്ഷിതമായി സൂക്ഷിക്കുക."
+msgstr ""
+"ഓതന്റിക്കേറ്റർ സജ്ജീകരിച്ചു. നിങ്ങളുടെ റിക്കവറി കോഡുകൾ സുരക്ഷിതമായി "
+"സൂക്ഷിക്കുക."
 
-#: authentication/views.py:282
+#: authentication/views.py:293
 msgid "Signed out."
 msgstr "സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:297
+#: authentication/views.py:308
 msgid "Signed out of all devices."
 msgstr "എല്ലാ ഉപകരണങ്ങളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:312
+#: authentication/views.py:323
 msgid "Your details have been updated."
 msgstr "നിങ്ങളുടെ വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു."
 
-#: authentication/views.py:336
+#: authentication/views.py:347
 msgid "The session has been signed out."
 msgstr "സെഷൻ സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:364
+#: authentication/views.py:375
 msgid "Your password has been changed. Other devices have been signed out."
-msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് മാറ്റി. മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു."
+msgstr ""
+"നിങ്ങളുടെ പാസ്‌വേഡ് മാറ്റി. മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു."
 
-#: authentication/views.py:384
+#: authentication/views.py:395
 msgid ""
 "If an account matches, we have sent one code to its mobile number and "
 "another to its email."
 msgstr ""
-"ഒരു അക്കൗണ്ട് പൊരുത്തപ്പെടുന്നുവെങ്കിൽ, അതിന്റെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു കോഡും ഇമെയിലിലേക്ക് "
-"മറ്റൊരു കോഡും അയച്ചിട്ടുണ്ട്."
+"ഒരു അക്കൗണ്ട് പൊരുത്തപ്പെടുന്നുവെങ്കിൽ, അതിന്റെ മൊബൈൽ നമ്പറിലേക്ക് ഒരു കോഡും"
+" ഇമെയിലിലേക്ക് മറ്റൊരു കോഡും അയച്ചിട്ടുണ്ട്."
 
-#: authentication/views.py:399
+#: authentication/views.py:410
 msgid "Your password has been reset. Please sign in with your new password."
-msgstr "നിങ്ങളുടെ പാസ്‌വേഡ് പുനഃസജ്ജമാക്കി. പുതിയ പാസ്‌വേഡ് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക."
+msgstr ""
+"നിങ്ങളുടെ പാസ്‌വേഡ് പുനഃസജ്ജമാക്കി. പുതിയ പാസ്‌വേഡ് ഉപയോഗിച്ച് സൈൻ ഇൻ "
+"ചെയ്യുക."
 
-#: authentication/views.py:428
+#: authentication/views.py:439
 msgid "Your email address has been updated."
 msgstr "നിങ്ങളുടെ ഇമെയിൽ വിലാസം അപ്ഡേറ്റ് ചെയ്തു."
+
+# | msgid "This account is already suspended."
+# | msgid "This suggestion has already been decided."
+#: authentication/views.py:518
+msgid "Your deletion request is already being processed."
+msgstr "നിങ്ങളുടെ ഇല്ലാതാക്കൽ അഭ്യർത്ഥന ഇതിനകം പരിഗണനയിലാണ്."
+
+#: authentication/views.py:520
+msgid "We have received your request to delete your account."
+msgstr "നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാക്കാനുള്ള അഭ്യർത്ഥന ഞങ്ങൾക്ക് ലഭിച്ചു."
+
+#: authentication/views.py:530
+msgid "There is no pending request."
+msgstr "തീർപ്പാകാത്ത അഭ്യർത്ഥനയൊന്നുമില്ല."
+
+#: authentication/views.py:534
+msgid "Your deletion request has been cancelled."
+msgstr "നിങ്ങളുടെ ഇല്ലാതാക്കൽ അഭ്യർത്ഥന റദ്ദാക്കി."
 
 #: brokers/access.py:63
 msgid "Your broker account is not approved for this."
@@ -291,7 +509,8 @@ msgstr "ഇതിനുള്ള അനുമതി ഉദ്യോഗാർത�
 
 #: brokers/access.py:97 guardians/access.py:79
 msgid "The candidate has not given you permission to edit these details."
-msgstr "ഈ വിവരങ്ങൾ തിരുത്താനുള്ള അനുമതി ഉദ്യോഗാർത്ഥി നിങ്ങൾക്ക് നൽകിയിട്ടില്ല."
+msgstr ""
+"ഈ വിവരങ്ങൾ തിരുത്താനുള്ള അനുമതി ഉദ്യോഗാർത്ഥി നിങ്ങൾക്ക് നൽകിയിട്ടില്ല."
 
 #: brokers/admin_api.py:212 brokers/admin_api.py:231
 msgid "Add an active price before activating a paid plan."
@@ -299,7 +518,8 @@ msgstr "പണമടച്ചുള്ള പ്ലാൻ സജീവമാക�
 
 #: brokers/admin_api.py:245
 msgid "A plan with this code already exists, or another free plan is active."
-msgstr "ഈ കോഡുള്ള ഒരു പ്ലാൻ നിലവിലുണ്ട്, അല്ലെങ്കിൽ മറ്റൊരു സൗജന്യ പ്ലാൻ സജീവമാണ്."
+msgstr ""
+"ഈ കോഡുള്ള ഒരു പ്ലാൻ നിലവിലുണ്ട്, അല്ലെങ്കിൽ മറ്റൊരു സൗജന്യ പ്ലാൻ സജീവമാണ്."
 
 # | msgid "Only suspended accounts can be reactivated."
 #: brokers/admin_api.py:283
@@ -312,7 +532,9 @@ msgstr "സൗജന്യ പ്ലാനിന് വിലയില്ല."
 
 #: brokers/candidate_views.py:73
 msgid "The broker is linked. They have no permissions until you grant them."
-msgstr "ബ്രോക്കറെ ബന്ധിപ്പിച്ചു. നിങ്ങൾ അനുമതി നൽകുന്നതുവരെ അവർക്ക് ഒരു അനുമതിയുമില്ല."
+msgstr ""
+"ബ്രോക്കറെ ബന്ധിപ്പിച്ചു. നിങ്ങൾ അനുമതി നൽകുന്നതുവരെ അവർക്ക് ഒരു "
+"അനുമതിയുമില്ല."
 
 # | msgid "This interest is no longer awaiting your approval."
 #: brokers/candidate_views.py:138
@@ -354,7 +576,7 @@ msgstr "സമർപ്പിക്കുന്നതിന് മുമ്പ�
 
 # | msgid "Choose a valid account type."
 # | msgid "Choose a valid option."
-#: brokers/services.py:204
+#: brokers/services.py:204 moderation/services.py:309
 msgid "Choose a valid action."
 msgstr "സാധുവായ ഒരു നടപടി തിരഞ്ഞെടുക്കുക."
 
@@ -373,145 +595,145 @@ msgid "The broker has not submitted an application."
 msgstr "ബ്രോക്കർ അപേക്ഷ സമർപ്പിച്ചിട്ടില്ല."
 
 # | msgid "You cannot remove your own super admin role."
-#: brokers/services.py:357 guardians/services.py:180
+#: brokers/services.py:360 guardians/services.py:183
 msgid "You cannot invite yourself."
 msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ക്ഷണിക്കാനാകില്ല."
 
-#: brokers/services.py:363 guardians/services.py:186
+#: brokers/services.py:366 guardians/services.py:189
 msgid "You have sent too many invitations today. Try again tomorrow."
 msgstr "ഇന്ന് നിങ്ങൾ വളരെയധികം ക്ഷണങ്ങൾ അയച്ചു. നാളെ വീണ്ടും ശ്രമിക്കുക."
 
 # | msgid "You do not have permission to perform this action."
-#: brokers/services.py:369 brokers/services.py:396 guardians/services.py:192
-#: guardians/services.py:221
+#: brokers/services.py:372 brokers/services.py:399 guardians/services.py:195
+#: guardians/services.py:224
 msgid "You already have a pending invitation for this contact."
 msgstr "ഈ കോൺടാക്റ്റിനായി ഇതിനകം ഒരു തീർപ്പാകാത്ത ക്ഷണമുണ്ട്."
 
 # | msgid "This email address is already registered."
 # | msgid "This profile is already in the shortlist."
-#: brokers/services.py:372
+#: brokers/services.py:375
 msgid "This person is already your client."
 msgstr "ഈ വ്യക്തി ഇതിനകം നിങ്ങളുടെ ക്ലയന്റാണ്."
 
 # | msgid "Only suspended accounts can be reactivated."
-#: brokers/services.py:423 guardians/services.py:245
+#: brokers/services.py:426 guardians/services.py:248
 msgid "Only a pending invitation can be resent."
 msgstr "തീർപ്പാകാത്ത ക്ഷണം മാത്രമേ വീണ്ടും അയക്കാനാകൂ."
 
-#: brokers/services.py:426
+#: brokers/services.py:429
 msgid "Enter the same contact the invitation was sent to."
 msgstr "ക്ഷണം അയച്ച അതേ കോൺടാക്റ്റ് നൽകുക."
 
-#: brokers/services.py:429 guardians/services.py:250
+#: brokers/services.py:432 guardians/services.py:253
 msgid "This invitation cannot be resent again."
 msgstr "ഈ ക്ഷണം ഇനി വീണ്ടും അയക്കാനാകില്ല."
 
 # | msgid "Please wait before requesting another code."
-#: brokers/services.py:431 guardians/services.py:255
+#: brokers/services.py:434 guardians/services.py:258
 msgid "Please wait before resending."
 msgstr "വീണ്ടും അയക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക."
 
 # | msgid "Only suspended accounts can be reactivated."
 # | msgid "Only a pending invitation can be resent."
-#: brokers/services.py:453
+#: brokers/services.py:456
 msgid "Only a pending invitation can be revoked."
 msgstr "തീർപ്പാകാത്ത ക്ഷണം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
 # | msgid "Only a candidate account can accept a family invitation."
-#: brokers/services.py:508
+#: brokers/services.py:511
 msgid "Only a candidate account can accept a broker invitation."
 msgstr "ഒരു കാൻഡിഡേറ്റ് അക്കൗണ്ടിന് മാത്രമേ ബ്രോക്കർ ക്ഷണം സ്വീകരിക്കാനാകൂ."
 
 # | msgid "This mobile number is already registered. Please sign in."
 # | msgid "This family member is already linked to your profile."
-#: brokers/services.py:513
+#: brokers/services.py:516
 msgid "This broker is already linked to your profile."
 msgstr "ഈ ബ്രോക്കർ ഇതിനകം നിങ്ങളുടെ പ്രൊഫൈലുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു."
 
 # | msgid "You have reached the maximum number of linked family members."
-#: brokers/services.py:517
+#: brokers/services.py:520
 msgid "You have reached the maximum number of linked brokers."
 msgstr "ബന്ധിപ്പിക്കാവുന്ന ബ്രോക്കർമാരുടെ പരമാവധി എണ്ണം എത്തി."
 
 # | msgid "This member is not accepting interests right now."
-#: brokers/services.py:527
+#: brokers/services.py:530
 msgid "This broker cannot take new clients right now."
 msgstr "ഈ ബ്രോക്കർക്ക് ഇപ്പോൾ പുതിയ ക്ലയന്റുകളെ സ്വീകരിക്കാനാവില്ല."
 
 # | msgid "Choose a valid account type."
-#: brokers/services.py:579 guardians/services.py:401
+#: brokers/services.py:582 guardians/services.py:404
 msgid "Choose a valid permission."
 msgstr "സാധുവായ ഒരു അനുമതി തിരഞ്ഞെടുക്കുക."
 
 # | msgid "These details cannot be edited by family members."
-#: brokers/services.py:585
+#: brokers/services.py:588
 msgid "These details cannot be edited by a broker."
 msgstr "ഈ വിവരങ്ങൾ ബ്രോക്കർക്ക് തിരുത്താനാവില്ല."
 
-#: brokers/services.py:590 guardians/services.py:412
+#: brokers/services.py:593 guardians/services.py:415
 msgid "Only profile editing can be limited to sections."
 msgstr "പ്രൊഫൈൽ തിരുത്തൽ മാത്രമേ വിഭാഗങ്ങളിലേക്ക് പരിമിതപ്പെടുത്താനാകൂ."
 
-#: brokers/services.py:596 guardians/services.py:418
+#: brokers/services.py:599 guardians/services.py:421
 msgid "This permission needs another permission first."
 msgstr "ഈ അനുമതിക്ക് ആദ്യം മറ്റൊരു അനുമതി ആവശ്യമാണ്."
 
 # | msgid "This account is already suspended."
 # | msgid "This family link has already ended."
-#: brokers/services.py:702
+#: brokers/services.py:705
 msgid "This broker link has already ended."
 msgstr "ഈ ബ്രോക്കർ ബന്ധം ഇതിനകം അവസാനിച്ചു."
 
 # | msgid "This account is not active."
-#: brokers/services.py:760 brokers/services.py:802 guardians/services.py:709
-#: matchmaking/services.py:52 matchmaking/services.py:148
-#: matchmaking/services.py:195 matchmaking/services.py:239
+#: brokers/services.py:763 brokers/services.py:805 guardians/services.py:712
+#: matchmaking/services.py:62 matchmaking/services.py:158
+#: matchmaking/services.py:205 matchmaking/services.py:249
 msgid "This profile is not available."
 msgstr "ഈ പ്രൊഫൈൽ ലഭ്യമല്ല."
 
 # | msgid "You are already connected with this member."
-#: brokers/services.py:769
+#: brokers/services.py:772
 msgid "Your client is already connected with this member."
 msgstr "നിങ്ങളുടെ ക്ലയന്റ് ഇതിനകം ഈ അംഗവുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു."
 
 # | msgid "This email address is already registered."
 # | msgid "This profile has already been suggested."
-#: brokers/services.py:784
+#: brokers/services.py:787
 msgid "This profile is already in your suggestions."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം നിങ്ങളുടെ നിർദ്ദേശങ്ങളിലുണ്ട്."
 
 # | msgid "Only a pending suggestion can be withdrawn."
-#: brokers/services.py:796
+#: brokers/services.py:799
 msgid "Only a saved suggestion can be shared."
 msgstr "സേവ് ചെയ്ത നിർദ്ദേശം മാത്രമേ പങ്കിടാനാകൂ."
 
 # | msgid "This interest can no longer be answered."
-#: brokers/services.py:828
+#: brokers/services.py:831
 msgid "This suggestion can no longer be removed."
 msgstr "ഈ നിർദ്ദേശം ഇനി നീക്കം ചെയ്യാനാവില്ല."
 
 # | msgid "This account is already suspended."
-#: brokers/services.py:841 guardians/services.py:643 guardians/services.py:757
+#: brokers/services.py:844 guardians/services.py:646 guardians/services.py:760
 msgid "This suggestion has already been decided."
 msgstr "ഈ നിർദ്ദേശത്തിൽ ഇതിനകം തീരുമാനമെടുത്തു."
 
-#: brokers/services.py:936
+#: brokers/services.py:939
 msgid "You can only report a broker you have dealt with."
 msgstr "നിങ്ങൾ ഇടപെട്ട ബ്രോക്കറെ മാത്രമേ റിപ്പോർട്ട് ചെയ്യാനാകൂ."
 
 # | msgid "Choose a country."
-#: brokers/services.py:939
+#: brokers/services.py:942
 msgid "Choose a reason."
 msgstr "ഒരു കാരണം തിരഞ്ഞെടുക്കുക."
 
 # | msgid "You have sent too many invitations today. Try again tomorrow."
-#: brokers/services.py:942
+#: brokers/services.py:945
 msgid "You have sent too many reports today."
 msgstr "ഇന്ന് നിങ്ങൾ വളരെയധികം റിപ്പോർട്ടുകൾ അയച്ചു."
 
 # | msgid "Choose a valid account type."
 # | msgid "Choose a valid option."
-#: brokers/services.py:960
+#: brokers/services.py:963
 msgid "Choose a valid status."
 msgstr "സാധുവായ ഒരു നില തിരഞ്ഞെടുക്കുക."
 
@@ -521,11 +743,11 @@ msgstr "അപേക്ഷ പരിശോധനയ്ക്കായി സമ�
 
 #: brokers/views.py:160
 msgid ""
-"Complete the payment on the provider page. Your plan starts once the payment "
-"is confirmed."
+"Complete the payment on the provider page. Your plan starts once the payment"
+" is confirmed."
 msgstr ""
-"പേയ്‌മെന്റ് ദാതാവിന്റെ പേജിൽ പണമടയ്ക്കൽ പൂർത്തിയാക്കുക. പണമടച്ചത് സ്ഥിരീകരിച്ചാൽ നിങ്ങളുടെ "
-"പ്ലാൻ ആരംഭിക്കും."
+"പേയ്‌മെന്റ് ദാതാവിന്റെ പേജിൽ പണമടയ്ക്കൽ പൂർത്തിയാക്കുക. പണമടച്ചത് "
+"സ്ഥിരീകരിച്ചാൽ നിങ്ങളുടെ പ്ലാൻ ആരംഭിക്കും."
 
 #: brokers/views.py:188
 msgid "Your plan will end at the end of the current period."
@@ -578,7 +800,8 @@ msgid "Interest sent on your client's behalf."
 msgstr "നിങ്ങളുടെ ക്ലയന്റിനുവേണ്ടി താൽപ്പര്യം അയച്ചു."
 
 # | msgid "Choose a valid account type."
-#: candidates/admin_api.py:75 candidates/services.py:228
+#: candidates/admin_api.py:152 candidates/services.py:240
+#: verification/services.py:247
 msgid "Choose a valid decision."
 msgstr "സാധുവായ ഒരു തീരുമാനം തിരഞ്ഞെടുക്കുക."
 
@@ -590,7 +813,8 @@ msgstr "ഫോട്ടോയുടെ വലുപ്പം കൂടുതല�
 msgid "You have reached the maximum number of photos."
 msgstr "പരമാവധി ഫോട്ടോകളുടെ എണ്ണം എത്തിക്കഴിഞ്ഞു."
 
-#: candidates/photos.py:43 candidates/photos.py:46
+#: candidates/photos.py:43 candidates/photos.py:46 verification/services.py:96
+#: verification/services.py:99
 msgid "Upload a JPEG, PNG or WebP image."
 msgstr "JPEG, PNG അല്ലെങ്കിൽ WebP ചിത്രം അപ്‌ലോഡ് ചെയ്യുക."
 
@@ -622,7 +846,8 @@ msgstr "കുറഞ്ഞ ഉയരം കൂടിയ ഉയരത്തേക
 
 #: candidates/services.py:20
 msgid "This profile was changed by someone else. Reload it and try again."
-msgstr "ഈ പ്രൊഫൈൽ മറ്റൊരാൾ മാറ്റിയിരിക്കുന്നു. വീണ്ടും ലോഡ് ചെയ്ത് ശ്രമിക്കുക."
+msgstr ""
+"ഈ പ്രൊഫൈൽ മറ്റൊരാൾ മാറ്റിയിരിക്കുന്നു. വീണ്ടും ലോഡ് ചെയ്ത് ശ്രമിക്കുക."
 
 #: candidates/services.py:200
 msgid "This profile cannot be submitted in its current state."
@@ -633,41 +858,64 @@ msgid "Complete the required details before submitting."
 msgstr "സമർപ്പിക്കുന്നതിന് മുമ്പ് ആവശ്യമായ വിവരങ്ങൾ പൂർത്തിയാക്കുക."
 
 # | msgid "Only suspended accounts can be reactivated."
-#: candidates/services.py:230
+#: candidates/services.py:247
 msgid "Only submitted profiles can be reviewed."
 msgstr "സമർപ്പിച്ച പ്രൊഫൈലുകൾ മാത്രമേ പരിശോധിക്കാനാകൂ."
 
-#: candidates/services.py:232
-msgid "Give a reason for this decision."
-msgstr "ഈ തീരുമാനത്തിന് ഒരു കാരണം നൽകുക."
+#: candidates/services.py:250
+msgid "This profile changed while you were reviewing it. Reload it."
+msgstr "നിങ്ങൾ പരിശോധിക്കുന്നതിനിടെ ഈ പ്രൊഫൈൽ മാറി. വീണ്ടും ലോഡ് ചെയ്യുക."
+
+#: candidates/services.py:253
+msgid "You cannot review your own profile."
+msgstr "നിങ്ങളുടെ സ്വന്തം പ്രൊഫൈൽ പരിശോധിക്കാനാവില്ല."
 
 #: candidates/views.py:168 guardians/views.py:402
 msgid "Choose a photo to upload."
 msgstr "അപ്‌ലോഡ് ചെയ്യാൻ ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക."
 
-#: config/settings/base.py:126
+#: config/settings/base.py:128
 msgid "English"
 msgstr "ഇംഗ്ലീഷ്"
 
-#: config/settings/base.py:126
+#: config/settings/base.py:128
 msgid "Malayalam"
 msgstr "മലയാളം"
 
-#: core/admin_api.py:174 core/admin_api.py:204
+#: core/admin_api.py:247 core/admin_api.py:277
 msgid "Saved."
 msgstr "സേവ് ചെയ്തു."
 
-#: core/admin_api.py:330
+#: core/admin_api.py:403
 msgid "Another edit was saved at the same time. Please try again."
 msgstr "അതേ സമയം മറ്റൊരു മാറ്റം സേവ് ചെയ്തു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
 
-#: core/admin_api.py:364
+#: core/admin_api.py:437
 msgid "Page published."
 msgstr "പേജ് പ്രസിദ്ധീകരിച്ചു."
 
-#: core/admin_api.py:410
+#: core/admin_api.py:474
+msgid "Only a super admin can change this setting."
+msgstr "ഈ ക്രമീകരണം മാറ്റാൻ സൂപ്പർ അഡ്മിന് മാത്രമേ കഴിയൂ."
+
+#: core/admin_api.py:527
 msgid "Settings saved."
 msgstr "ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു."
+
+# | msgid "This account is not active."
+# | msgid "This family link is no longer active."
+#: core/admin_api.py:573
+msgid "This setting no longer exists."
+msgstr "ഈ ക്രമീകരണം ഇപ്പോൾ നിലവിലില്ല."
+
+#: core/admin_api.py:576
+msgid "The setting has changed since then. Roll back the latest change first."
+msgstr ""
+"അതിനുശേഷം ക്രമീകരണം മാറിയിട്ടുണ്ട്. ആദ്യം ഏറ്റവും പുതിയ മാറ്റം പിൻവലിക്കുക."
+
+#: core/admin_api.py:586
+msgid "The previous value has been restored."
+msgstr "മുമ്പത്തെ മൂല്യം പുനഃസ്ഥാപിച്ചു."
 
 #: core/delegation.py:20
 msgid "Delegated access is not available."
@@ -697,6 +945,15 @@ msgstr "എന്തോ പിശക് സംഭവിച്ചു. ദയവ�
 msgid "Please correct the highlighted fields."
 msgstr "അടയാളപ്പെടുത്തിയ ഫീൽഡുകൾ ദയവായി തിരുത്തുക."
 
+#: core/features.py:16
+msgid "This feature is turned off for now. Please try again later."
+msgstr "ഈ സൗകര്യം ഇപ്പോൾ ഓഫാണ്. ദയവായി പിന്നീട് ശ്രമിക്കുക."
+
+#: core/middleware.py:98
+msgid "THUDAKKAM is undergoing maintenance. Please try again soon."
+msgstr ""
+"THUDAKKAM അറ്റകുറ്റപ്പണിയിലാണ്. ദയവായി അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക."
+
 #: core/views.py:72
 msgid "Choose a country."
 msgstr "ഒരു രാജ്യം തിരഞ്ഞെടുക്കുക."
@@ -720,70 +977,72 @@ msgstr "സാധുവായ ഇമെയിൽ വിലാസം നൽകു
 msgid "Choose mobile number or email."
 msgstr "മൊബൈൽ നമ്പറോ ഇമെയിലോ തിരഞ്ഞെടുക്കുക."
 
-#: guardians/services.py:195
+#: guardians/services.py:198
 msgid "You are already linked with this candidate."
 msgstr "നിങ്ങൾ ഇതിനകം ഈ ഉദ്യോഗാർത്ഥിയുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു."
 
-#: guardians/services.py:248
+#: guardians/services.py:251
 msgid "This does not match the invited contact."
 msgstr "ഇത് ക്ഷണിച്ച കോൺടാക്റ്റുമായി പൊരുത്തപ്പെടുന്നില്ല."
 
 # | msgid "Only suspended accounts can be reactivated."
-#: guardians/services.py:277
+#: guardians/services.py:280
 msgid "Only a pending invitation can be cancelled."
 msgstr "തീർപ്പാകാത്ത ക്ഷണം മാത്രമേ റദ്ദാക്കാനാകൂ."
 
-#: guardians/services.py:334
+#: guardians/services.py:337
 msgid "Only a candidate account can accept a family invitation."
 msgstr "ഉദ്യോഗാർത്ഥി അക്കൗണ്ടിന് മാത്രമേ കുടുംബ ക്ഷണം സ്വീകരിക്കാനാകൂ."
 
 # | msgid "This mobile number is already registered. Please sign in."
-#: guardians/services.py:339
+#: guardians/services.py:342
 msgid "This family member is already linked to your profile."
 msgstr "ഈ കുടുംബാംഗം ഇതിനകം നിങ്ങളുടെ പ്രൊഫൈലുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്."
 
-#: guardians/services.py:344
+#: guardians/services.py:347
 msgid "You have reached the maximum number of linked family members."
 msgstr "ബന്ധിപ്പിക്കാവുന്ന കുടുംബാംഗങ്ങളുടെ പരമാവധി എണ്ണം എത്തി."
 
-#: guardians/services.py:407
+#: guardians/services.py:410
 msgid "These details cannot be edited by family members."
 msgstr "ഈ വിവരങ്ങൾ കുടുംബാംഗങ്ങൾക്ക് തിരുത്താനാകില്ല."
 
 # | msgid "This account is already suspended."
-#: guardians/services.py:525
+#: guardians/services.py:528
 msgid "This family link has already ended."
 msgstr "ഈ കുടുംബ ബന്ധം ഇതിനകം അവസാനിച്ചു."
 
-#: guardians/services.py:612
+#: guardians/services.py:615
 msgid "Suggest at least one change."
 msgstr "കുറഞ്ഞത് ഒരു മാറ്റമെങ്കിലും നിർദ്ദേശിക്കുക."
 
-#: guardians/services.py:711
+#: guardians/services.py:714
 msgid "The candidate is already connected with this member."
 msgstr "ഉദ്യോഗാർത്ഥി ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
-#: guardians/services.py:715 matchmaking/services.py:68
-#: matchmaking/services.py:133
+#: guardians/services.py:718 matchmaking/services.py:78
+#: matchmaking/services.py:143
 msgid "An interest to this member is already open."
 msgstr "ഈ അംഗത്തിനുള്ള ഒരു താൽപ്പര്യം ഇതിനകം തുറന്നിരിക്കുന്നു."
 
 # | msgid "This email address is already registered."
-#: guardians/services.py:725
+#: guardians/services.py:728
 msgid "This profile has already been suggested."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം നിർദ്ദേശിച്ചിട്ടുണ്ട്."
 
-#: guardians/services.py:744 guardians/views.py:375
+#: guardians/services.py:747 guardians/views.py:375
 msgid "Only a pending suggestion can be withdrawn."
 msgstr "തീർപ്പാകാത്ത നിർദ്ദേശം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
-#: guardians/services.py:829
+#: guardians/services.py:832
 msgid "Write a note first."
 msgstr "ആദ്യം ഒരു കുറിപ്പ് എഴുതുക."
 
 #: guardians/views.py:267
-msgid "Only the candidate can change these details. Send a suggestion instead."
-msgstr "ഈ വിവരങ്ങൾ ഉദ്യോഗാർത്ഥിക്ക് മാത്രമേ മാറ്റാനാകൂ. പകരം ഒരു നിർദ്ദേശം അയക്കുക."
+msgid ""
+"Only the candidate can change these details. Send a suggestion instead."
+msgstr ""
+"ഈ വിവരങ്ങൾ ഉദ്യോഗാർത്ഥിക്ക് മാത്രമേ മാറ്റാനാകൂ. പകരം ഒരു നിർദ്ദേശം അയക്കുക."
 
 # | msgid "You cannot remove your own super admin role."
 #: guardians/views.py:432
@@ -794,61 +1053,177 @@ msgstr "നിങ്ങൾ അപ്‌ലോഡ് ചെയ്ത ഫോട്
 msgid "Sent to the candidate for approval."
 msgstr "അംഗീകാരത്തിനായി ഉദ്യോഗാർത്ഥിക്ക് അയച്ചു."
 
-#: matchmaking/eligibility.py:123
+#: matchmaking/eligibility.py:126
 msgid "Discovery opens once the profile is approved."
 msgstr "പ്രൊഫൈൽ അംഗീകരിച്ചാൽ മാത്രമേ തിരയൽ ലഭ്യമാകൂ."
 
-#: matchmaking/eligibility.py:128
+#: matchmaking/eligibility.py:131
 msgid "Choose whom you are looking for in partner preferences first."
-msgstr "ആദ്യം പങ്കാളി മുൻഗണനകളിൽ നിങ്ങൾ ആരെയാണ് തിരയുന്നതെന്ന് തിരഞ്ഞെടുക്കുക."
+msgstr ""
+"ആദ്യം പങ്കാളി മുൻഗണനകളിൽ നിങ്ങൾ ആരെയാണ് തിരയുന്നതെന്ന് തിരഞ്ഞെടുക്കുക."
 
-#: matchmaking/services.py:55
+#: matchmaking/services.py:58
+msgid "Sending interests is paused on this account. Contact support for help."
+msgstr ""
+"ഈ അക്കൗണ്ടിൽ താൽപ്പര്യം അയയ്ക്കുന്നത് താൽക്കാലികമായി നിർത്തിയിരിക്കുന്നു. "
+"സഹായത്തിന് സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+#: matchmaking/services.py:65
 msgid "This member is not accepting interests right now."
 msgstr "ഈ അംഗം ഇപ്പോൾ താൽപ്പര്യങ്ങൾ സ്വീകരിക്കുന്നില്ല."
 
-#: matchmaking/services.py:57
+#: matchmaking/services.py:67
 msgid "You are already connected with this member."
 msgstr "നിങ്ങൾ ഇതിനകം ഈ അംഗവുമായി ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
 # | msgid "This mobile number is already registered. Please sign in."
-#: matchmaking/services.py:62 matchmaking/services.py:153
+#: matchmaking/services.py:72 matchmaking/services.py:163
 msgid "This member has already sent you an interest. Respond to it instead."
-msgstr "ഈ അംഗം ഇതിനകം നിങ്ങൾക്ക് താൽപ്പര്യം അയച്ചിട്ടുണ്ട്. പകരം അതിന് മറുപടി നൽകുക."
+msgstr ""
+"ഈ അംഗം ഇതിനകം നിങ്ങൾക്ക് താൽപ്പര്യം അയച്ചിട്ടുണ്ട്. പകരം അതിന് മറുപടി നൽകുക."
 
-#: matchmaking/services.py:76
+#: matchmaking/services.py:86
 msgid "You have reached today's interest limit. Try again tomorrow."
 msgstr "ഇന്നത്തെ താൽപ്പര്യ പരിധി എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
 
-#: matchmaking/services.py:142 matchmaking/services.py:170
+#: matchmaking/services.py:152 matchmaking/services.py:180
 msgid "This interest is no longer awaiting your approval."
 msgstr "ഈ താൽപ്പര്യം ഇനി നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നില്ല."
 
-#: matchmaking/services.py:187
+#: matchmaking/services.py:197
 msgid "This interest can no longer be answered."
 msgstr "ഈ താൽപ്പര്യത്തിന് ഇനി മറുപടി നൽകാനാകില്ല."
 
-#: matchmaking/services.py:227
+#: matchmaking/services.py:237
 msgid "Only an open interest can be withdrawn."
 msgstr "തുറന്ന താൽപ്പര്യം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
 # | msgid "This email address is already registered."
-#: matchmaking/services.py:244
+#: matchmaking/services.py:254
 msgid "This profile is already in the shortlist."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം ഷോർട്ട്‌ലിസ്റ്റിലുണ്ട്."
 
 # | msgid "You cannot remove your own super admin role."
-#: matchmaking/services.py:252
+#: matchmaking/services.py:262
 msgid "You cannot block yourself."
 msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ബ്ലോക്ക് ചെയ്യാനാകില്ല."
+
+# | msgid "This account is not active."
+# | msgid "This profile is not available."
+#: moderation/services.py:18
+msgid "This member is not available."
+msgstr "ഈ അംഗം ലഭ്യമല്ല."
+
+#: moderation/services.py:143 support/services.py:44
+msgid "Choose a category."
+msgstr "ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക."
+
+#: moderation/services.py:145
+msgid "Describe what happened in a few words."
+msgstr "എന്താണ് സംഭവിച്ചതെന്ന് കുറച്ച് വാക്കുകളിൽ വിവരിക്കുക."
+
+# | msgid "You cannot remove your own super admin role."
+#: moderation/services.py:148
+msgid "You cannot report yourself."
+msgstr "നിങ്ങൾക്ക് സ്വയം റിപ്പോർട്ട് ചെയ്യാനാവില്ല."
+
+#: moderation/services.py:154
+msgid ""
+"Reporting is unavailable on your account. Contact support if you need help."
+msgstr ""
+"നിങ്ങളുടെ അക്കൗണ്ടിൽ റിപ്പോർട്ട് ചെയ്യൽ ലഭ്യമല്ല. സഹായം വേണമെങ്കിൽ "
+"സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+#: moderation/services.py:162
+msgid "You have reached today's limit for reports. Try again tomorrow."
+msgstr "ഇന്നത്തെ റിപ്പോർട്ട് പരിധി എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
+
+#: moderation/services.py:194
+msgid "You have already reported this member. Our team is looking at it."
+msgstr ""
+"നിങ്ങൾ ഈ അംഗത്തെ ഇതിനകം റിപ്പോർട്ട് ചെയ്തു. ഞങ്ങളുടെ ടീം അത് "
+"പരിശോധിക്കുന്നു."
+
+#: moderation/services.py:213 moderation/services.py:255
+msgid "This report is already closed."
+msgstr "ഈ റിപ്പോർട്ട് ഇതിനകം അവസാനിപ്പിച്ചു."
+
+#: moderation/services.py:215 moderation/services.py:257
+#: moderation/services.py:336
+msgid "You cannot handle a report that involves you."
+msgstr "നിങ്ങൾ ഉൾപ്പെട്ട ഒരു റിപ്പോർട്ട് കൈകാര്യം ചെയ്യാനാവില്ല."
+
+#: moderation/services.py:221
+msgid "Another moderator is handling this report."
+msgstr "മറ്റൊരു മോഡറേറ്റർ ഈ റിപ്പോർട്ട് കൈകാര്യം ചെയ്യുന്നു."
+
+# | msgid "Choose a valid account type."
+#: moderation/services.py:244
+msgid "Choose a valid outcome."
+msgstr "സാധുവായ ഒരു ഫലം തിരഞ്ഞെടുക്കുക."
+
+#: moderation/services.py:250
+msgid "Only a dismissed report can be marked as made in bad faith."
+msgstr ""
+"തള്ളിക്കളഞ്ഞ റിപ്പോർട്ട് മാത്രമേ ദുരുദ്ദേശ്യപരമായി അടയാളപ്പെടുത്താനാകൂ."
+
+#: moderation/services.py:318
+#, python-brace-format
+msgid "Choose a duration between 1 and {max} days."
+msgstr "1 മുതൽ {max} ദിവസം വരെയുള്ള കാലയളവ് തിരഞ്ഞെടുക്കുക."
+
+#: moderation/services.py:326 moderation/services.py:388
+msgid "You cannot moderate your own account."
+msgstr "നിങ്ങളുടെ സ്വന്തം അക്കൗണ്ടിൽ മോഡറേഷൻ നടപടി എടുക്കാനാവില്ല."
+
+#: moderation/services.py:328
+msgid "Only a super admin can take action on an admin account."
+msgstr "ഒരു അഡ്മിൻ അക്കൗണ്ടിൽ നടപടിയെടുക്കാൻ സൂപ്പർ അഡ്മിന് മാത്രമേ കഴിയൂ."
+
+#: moderation/services.py:333
+msgid "The report does not match this account."
+msgstr "റിപ്പോർട്ട് ഈ അക്കൗണ്ടുമായി പൊരുത്തപ്പെടുന്നില്ല."
+
+# | msgid "This email address is already registered."
+# | msgid "This profile is already in the shortlist."
+#: moderation/services.py:339
+msgid "This restriction is already active."
+msgstr "ഈ നിയന്ത്രണം ഇതിനകം സജീവമാണ്."
+
+#: moderation/services.py:386
+msgid "This action is not active."
+msgstr "ഈ നടപടി സജീവമല്ല."
+
+#: moderation/views.py:59
+msgid "Thank you. Our team will review your report."
+msgstr "നന്ദി. ഞങ്ങളുടെ ടീം നിങ്ങളുടെ റിപ്പോർട്ട് പരിശോധിക്കും."
+
+# | msgid "The user does not have this role."
+#: notifications/admin_api.py:89
+msgid "This message cannot be edited here."
+msgstr "ഈ സന്ദേശം ഇവിടെ തിരുത്താനാവില്ല."
+
+#: notifications/admin_api.py:105
+msgid "Enter the text."
+msgstr "വാചകം നൽകുക."
+
+#: notifications/admin_api.py:112
+#, python-brace-format
+msgid "Use exactly these placeholders: {names}"
+msgstr "ഈ പ്ലേസ്‌ഹോൾഡറുകൾ കൃത്യമായി ഉപയോഗിക്കുക: {names}"
+
+#: notifications/admin_api.py:186
+msgid "Announcement sent."
+msgstr "പ്രഖ്യാപനം അയച്ചു."
 
 #: notifications/templates_registry.py:8
 #, python-brace-format
 msgid ""
-"{code} is your THUDAKKAM verification code. It expires in {minutes} minutes. "
-"Do not share it with anyone."
+"{code} is your THUDAKKAM verification code. It expires in {minutes} minutes."
+" Do not share it with anyone."
 msgstr ""
-"{code} ആണ് നിങ്ങളുടെ THUDAKKAM വെരിഫിക്കേഷൻ കോഡ്. ഇത് {minutes} മിനിറ്റിനുള്ളിൽ "
-"കാലഹരണപ്പെടും. ആരുമായും പങ്കിടരുത്."
+"{code} ആണ് നിങ്ങളുടെ THUDAKKAM വെരിഫിക്കേഷൻ കോഡ്. ഇത് {minutes} "
+"മിനിറ്റിനുള്ളിൽ കാലഹരണപ്പെടും. ആരുമായും പങ്കിടരുത്."
 
 #: notifications/templates_registry.py:10
 msgid "Welcome to THUDAKKAM"
@@ -856,7 +1231,8 @@ msgstr "THUDAKKAM-ലേക്ക് സ്വാഗതം"
 
 #: notifications/templates_registry.py:11
 msgid "Your account is ready. A New Beginning. A Perfect Companion."
-msgstr "നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറാണ്. ഒരു പുതിയ തുടക്കം. ഒരു പൂർണ്ണ ജീവിതപങ്കാളി."
+msgstr ""
+"നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറാണ്. ഒരു പുതിയ തുടക്കം. ഒരു പൂർണ്ണ ജീവിതപങ്കാളി."
 
 #: notifications/templates_registry.py:12
 msgid "New sign-in to your account"
@@ -868,8 +1244,8 @@ msgid ""
 "Your THUDAKKAM account was signed in on {device}. If this wasn't you, sign "
 "out all sessions now."
 msgstr ""
-"{device}-ൽ നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്തു. ഇത് നിങ്ങളല്ലെങ്കിൽ, ഇപ്പോൾ "
-"എല്ലാ സെഷനുകളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്യുക."
+"{device}-ൽ നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്തു. ഇത് "
+"നിങ്ങളല്ലെങ്കിൽ, ഇപ്പോൾ എല്ലാ സെഷനുകളിൽ നിന്നും സൈൻ ഔട്ട് ചെയ്യുക."
 
 #: notifications/templates_registry.py:16
 msgid "Password updated"
@@ -894,7 +1270,8 @@ msgstr "അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു"
 #: notifications/templates_registry.py:21
 msgid "Your THUDAKKAM account has been suspended. Contact support for help."
 msgstr ""
-"നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+"നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്തു. സഹായത്തിനായി സപ്പോർട്ടുമായി "
+"ബന്ധപ്പെടുക."
 
 #: notifications/templates_registry.py:22
 msgid "Account reactivated"
@@ -918,7 +1295,9 @@ msgstr "നിങ്ങളുടെ പ്രൊഫൈലിൽ മാറ്റ�
 
 #: notifications/templates_registry.py:28
 msgid "Our team asked for some changes before your profile can be approved."
-msgstr "പ്രൊഫൈൽ അംഗീകരിക്കുന്നതിന് മുമ്പ് ചില മാറ്റങ്ങൾ വരുത്താൻ ഞങ്ങളുടെ ടീം ആവശ്യപ്പെട്ടു."
+msgstr ""
+"പ്രൊഫൈൽ അംഗീകരിക്കുന്നതിന് മുമ്പ് ചില മാറ്റങ്ങൾ വരുത്താൻ ഞങ്ങളുടെ ടീം "
+"ആവശ്യപ്പെട്ടു."
 
 #: notifications/templates_registry.py:29
 msgid "Profile not approved"
@@ -926,46 +1305,249 @@ msgstr "പ്രൊഫൈൽ അംഗീകരിച്ചില്ല"
 
 #: notifications/templates_registry.py:30
 msgid "Your profile could not be approved. Open THUDAKKAM to see the reason."
-msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ അംഗീകരിക്കാനായില്ല. കാരണം അറിയാൻ THUDAKKAM തുറക്കുക."
+msgstr ""
+"നിങ്ങളുടെ പ്രൊഫൈൽ അംഗീകരിക്കാനായില്ല. കാരണം അറിയാൻ THUDAKKAM തുറക്കുക."
 
 #: notifications/templates_registry.py:32
+msgid "Your identity is verified"
+msgstr "നിങ്ങളുടെ തിരിച്ചറിയൽ സ്ഥിരീകരിച്ചു"
+
+#: notifications/templates_registry.py:33
+msgid "Thank you. Our team has verified your identity document."
+msgstr "നന്ദി. ഞങ്ങളുടെ ടീം നിങ്ങളുടെ തിരിച്ചറിയൽ രേഖ സ്ഥിരീകരിച്ചു."
+
+# | msgid "Profile not approved"
+#: notifications/templates_registry.py:34
+msgid "Identity verification not approved"
+msgstr "തിരിച്ചറിയൽ പരിശോധന അംഗീകരിച്ചില്ല"
+
+#: notifications/templates_registry.py:35
+msgid "We could not verify your identity. Open THUDAKKAM to see the reason."
+msgstr ""
+"നിങ്ങളുടെ തിരിച്ചറിയൽ സ്ഥിരീകരിക്കാനായില്ല. കാരണം കാണാൻ THUDAKKAM തുറക്കുക."
+
+#: notifications/templates_registry.py:36
+msgid "Please upload your document again"
+msgstr "ദയവായി നിങ്ങളുടെ രേഖ വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക"
+
+#: notifications/templates_registry.py:38
+msgid ""
+"We need a clearer copy of your identity document. Open THUDAKKAM to see what"
+" to change."
+msgstr ""
+"നിങ്ങളുടെ തിരിച്ചറിയൽ രേഖയുടെ കൂടുതൽ വ്യക്തമായ പകർപ്പ് ആവശ്യമാണ്. എന്താണ് "
+"മാറ്റേണ്ടതെന്ന് കാണാൻ THUDAKKAM തുറക്കുക."
+
+#: notifications/templates_registry.py:41
+msgid "We received your report"
+msgstr "നിങ്ങളുടെ റിപ്പോർട്ട് ലഭിച്ചു"
+
+#: notifications/templates_registry.py:43
+msgid ""
+"Thank you. Our team will review it. We do not tell the other member who "
+"reported them."
+msgstr ""
+"നന്ദി. ഞങ്ങളുടെ ടീം ഇത് പരിശോധിക്കും. ആരാണ് റിപ്പോർട്ട് ചെയ്തതെന്ന് മറ്റേ "
+"അംഗത്തോട് ഞങ്ങൾ പറയില്ല."
+
+#: notifications/templates_registry.py:45
+msgid "Your report has been reviewed"
+msgstr "നിങ്ങളുടെ റിപ്പോർട്ട് പരിശോധിച്ചു"
+
+#: notifications/templates_registry.py:47
+msgid ""
+"Our team has reviewed your report and taken any action needed. Thank you for"
+" helping."
+msgstr ""
+"ഞങ്ങളുടെ ടീം നിങ്ങളുടെ റിപ്പോർട്ട് പരിശോധിച്ച് ആവശ്യമായ നടപടി സ്വീകരിച്ചു. "
+"സഹായിച്ചതിന് നന്ദി."
+
+#: notifications/templates_registry.py:49
+msgid "A warning on your account"
+msgstr "നിങ്ങളുടെ അക്കൗണ്ടിന് ഒരു മുന്നറിയിപ്പ്"
+
+#: notifications/templates_registry.py:51
+msgid ""
+"Our team found that your account broke the community guidelines. Repeated "
+"problems can lead to suspension."
+msgstr ""
+"നിങ്ങളുടെ അക്കൗണ്ട് കമ്മ്യൂണിറ്റി മാർഗ്ഗനിർദ്ദേശങ്ങൾ ലംഘിച്ചതായി ഞങ്ങളുടെ "
+"ടീം കണ്ടെത്തി. ആവർത്തിച്ചാൽ സസ്പെൻഷൻ ഉണ്ടാകാം."
+
+#: notifications/templates_registry.py:53
+msgid "Sending interests is paused"
+msgstr "താൽപ്പര്യം അയയ്ക്കുന്നത് താൽക്കാലികമായി നിർത്തി"
+
+#: notifications/templates_registry.py:55
+msgid ""
+"After a review, sending interests has been paused on your account. Contact "
+"support if you need help."
+msgstr ""
+"പരിശോധനയ്ക്ക് ശേഷം നിങ്ങളുടെ അക്കൗണ്ടിൽ താൽപ്പര്യം അയയ്ക്കുന്നത് "
+"താൽക്കാലികമായി നിർത്തി. സഹായം വേണമെങ്കിൽ സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+#: notifications/templates_registry.py:57
+msgid "Your profile is hidden from search"
+msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ തിരയലിൽ നിന്ന് മറച്ചിരിക്കുന്നു"
+
+#: notifications/templates_registry.py:59
+msgid ""
+"After a review, your profile is not shown in search for now. Contact support"
+" if you need help."
+msgstr ""
+"പരിശോധനയ്ക്ക് ശേഷം നിങ്ങളുടെ പ്രൊഫൈൽ ഇപ്പോൾ തിരയലിൽ കാണിക്കുന്നില്ല. സഹായം "
+"വേണമെങ്കിൽ സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+#: notifications/templates_registry.py:61
+msgid "Account suspended for a time"
+msgstr "അക്കൗണ്ട് താൽക്കാലികമായി സസ്പെൻഡ് ചെയ്തു"
+
+#: notifications/templates_registry.py:63
+#, python-brace-format
+msgid ""
+"After a review, your account is suspended until {date}. Contact support if "
+"you need help."
+msgstr ""
+"പരിശോധനയ്ക്ക് ശേഷം നിങ്ങളുടെ അക്കൗണ്ട് {date} വരെ സസ്പെൻഡ് ചെയ്തു. സഹായം "
+"വേണമെങ്കിൽ സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+#: notifications/templates_registry.py:65
+msgid "Account deactivated"
+msgstr "അക്കൗണ്ട് നിർജ്ജീവമാക്കി"
+
+#: notifications/templates_registry.py:66
+msgid "Your THUDAKKAM account has been deactivated. Contact support for help."
+msgstr ""
+"നിങ്ങളുടെ THUDAKKAM അക്കൗണ്ട് നിർജ്ജീവമാക്കി. സഹായത്തിന് സപ്പോർട്ടുമായി "
+"ബന്ധപ്പെടുക."
+
+#: notifications/templates_registry.py:67
+msgid "Account recovery started"
+msgstr "അക്കൗണ്ട് വീണ്ടെടുക്കൽ ആരംഭിച്ചു"
+
+#: notifications/templates_registry.py:69
+msgid ""
+"Our support team started account recovery. You have been signed out. Use the"
+" codes we sent to your mobile and email on the \"Forgot your password?\" "
+"page to choose a new password."
+msgstr ""
+"ഞങ്ങളുടെ സപ്പോർട്ട് ടീം അക്കൗണ്ട് വീണ്ടെടുക്കൽ ആരംഭിച്ചു. നിങ്ങളെ സൈൻ ഔട്ട് "
+"ചെയ്തു. പുതിയ പാസ്‌വേഡ് തിരഞ്ഞെടുക്കാൻ \"പാസ്‌വേഡ് മറന്നോ?\" പേജിൽ നിങ്ങളുടെ"
+" മൊബൈലിലേക്കും ഇമെയിലിലേക്കും അയച്ച കോഡുകൾ ഉപയോഗിക്കുക."
+
+#: notifications/templates_registry.py:72
+msgid "Account deletion request"
+msgstr "അക്കൗണ്ട് ഇല്ലാതാക്കൽ അഭ്യർത്ഥന"
+
+#: notifications/templates_registry.py:74
+msgid ""
+"We could not complete your deletion request yet. Open THUDAKKAM to see why."
+msgstr ""
+"നിങ്ങളുടെ ഇല്ലാതാക്കൽ അഭ്യർത്ഥന ഇതുവരെ പൂർത്തിയാക്കാനായില്ല. കാരണം കാണാൻ "
+"THUDAKKAM തുറക്കുക."
+
+#: notifications/templates_registry.py:77
+msgid "Support request received"
+msgstr "സപ്പോർട്ട് അഭ്യർത്ഥന ലഭിച്ചു"
+
+#: notifications/templates_registry.py:78
+#, python-brace-format
+msgid "We received your request \"{subject}\". Our team will reply soon."
+msgstr ""
+"നിങ്ങളുടെ \"{subject}\" എന്ന അഭ്യർത്ഥന ലഭിച്ചു. ഞങ്ങളുടെ ടീം ഉടൻ മറുപടി "
+"നൽകും."
+
+#: notifications/templates_registry.py:79
+msgid "New reply from support"
+msgstr "സപ്പോർട്ടിൽ നിന്ന് പുതിയ മറുപടി"
+
+#: notifications/templates_registry.py:80
+#, python-brace-format
+msgid "Support replied to your request \"{subject}\"."
+msgstr "നിങ്ങളുടെ \"{subject}\" എന്ന അഭ്യർത്ഥനയ്ക്ക് സപ്പോർട്ട് മറുപടി നൽകി."
+
+#: notifications/templates_registry.py:81
+msgid "Support request updated"
+msgstr "സപ്പോർട്ട് അഭ്യർത്ഥന പുതുക്കി"
+
+#: notifications/templates_registry.py:82
+#, python-brace-format
+msgid "Your request \"{subject}\" is open again."
+msgstr "നിങ്ങളുടെ \"{subject}\" എന്ന അഭ്യർത്ഥന വീണ്ടും തുറന്നു."
+
+#: notifications/templates_registry.py:83
+#, python-brace-format
+msgid "Our team is working on your request \"{subject}\"."
+msgstr "ഞങ്ങളുടെ ടീം നിങ്ങളുടെ \"{subject}\" എന്ന അഭ്യർത്ഥനയിൽ പ്രവർത്തിക്കുന്നു."
+
+#: notifications/templates_registry.py:85
+#, python-brace-format
+msgid "Support needs more information about \"{subject}\". Please reply."
+msgstr ""
+"\"{subject}\" സംബന്ധിച്ച് സപ്പോർട്ടിന് കൂടുതൽ വിവരങ്ങൾ ആവശ്യമാണ്. ദയവായി "
+"മറുപടി നൽകുക."
+
+#: notifications/templates_registry.py:87
+#, python-brace-format
+msgid "Your request \"{subject}\" has been resolved."
+msgstr "നിങ്ങളുടെ \"{subject}\" എന്ന അഭ്യർത്ഥന പരിഹരിച്ചു."
+
+#: notifications/templates_registry.py:88
+#, python-brace-format
+msgid "Your request \"{subject}\" has been closed."
+msgstr "നിങ്ങളുടെ \"{subject}\" എന്ന അഭ്യർത്ഥന അവസാനിപ്പിച്ചു."
+
+#: notifications/templates_registry.py:90
+#, python-brace-format
+msgid "{title}"
+msgstr "{title}"
+
+#: notifications/templates_registry.py:91
+#, python-brace-format
+msgid "{body}"
+msgstr "{body}"
+
+#: notifications/templates_registry.py:93
 msgid "New interest"
 msgstr "പുതിയ താൽപ്പര്യം"
 
-#: notifications/templates_registry.py:33
+#: notifications/templates_registry.py:94
 #, python-brace-format
 msgid "{name} is interested in your profile."
 msgstr "{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ താൽപ്പര്യം പ്രകടിപ്പിച്ചു."
 
-#: notifications/templates_registry.py:34
+#: notifications/templates_registry.py:95
 msgid "Interest accepted"
 msgstr "താൽപ്പര്യം സ്വീകരിച്ചു"
 
-#: notifications/templates_registry.py:35
+#: notifications/templates_registry.py:96
 #, python-brace-format
 msgid "{name} accepted your interest. You are now connected."
-msgstr "{name} നിങ്ങളുടെ താൽപ്പര്യം സ്വീകരിച്ചു. നിങ്ങൾ ഇപ്പോൾ ബന്ധപ്പെട്ടിരിക്കുന്നു."
+msgstr ""
+"{name} നിങ്ങളുടെ താൽപ്പര്യം സ്വീകരിച്ചു. നിങ്ങൾ ഇപ്പോൾ "
+"ബന്ധപ്പെട്ടിരിക്കുന്നു."
 
-#: notifications/templates_registry.py:38
+#: notifications/templates_registry.py:99
 #, python-brace-format
 msgid ""
 "{name} invited you to link them as a family member on THUDAKKAM. Nothing is "
 "shared until you sign in and choose what they can do: {link}"
 msgstr ""
-"THUDAKKAM-ൽ കുടുംബാംഗമായി ബന്ധിപ്പിക്കാൻ {name} നിങ്ങളെ ക്ഷണിച്ചു. നിങ്ങൾ സൈൻ ഇൻ ചെയ്ത് "
-"അവർക്ക് എന്ത് ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും പങ്കിടില്ല: {link}"
+"THUDAKKAM-ൽ കുടുംബാംഗമായി ബന്ധിപ്പിക്കാൻ {name} നിങ്ങളെ ക്ഷണിച്ചു. നിങ്ങൾ "
+"സൈൻ ഇൻ ചെയ്ത് അവർക്ക് എന്ത് ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും "
+"പങ്കിടില്ല: {link}"
 
-#: notifications/templates_registry.py:41
-#: notifications/templates_registry.py:88
+#: notifications/templates_registry.py:102
+#: notifications/templates_registry.py:149
 #, python-brace-format
 msgid "{name} invited you to THUDAKKAM"
 msgstr "{name} നിങ്ങളെ THUDAKKAM-ലേക്ക് ക്ഷണിച്ചു"
 
-#: notifications/templates_registry.py:42
+#: notifications/templates_registry.py:103
 msgid "Family member invitation"
 msgstr "കുടുംബാംഗത്തിന്റെ ക്ഷണം"
 
-#: notifications/templates_registry.py:44
+#: notifications/templates_registry.py:105
 #, python-brace-format
 msgid ""
 "{name} asked to help with your THUDAKKAM profile. Review the request; "
@@ -974,287 +1556,309 @@ msgstr ""
 "നിങ്ങളുടെ THUDAKKAM പ്രൊഫൈലിൽ സഹായിക്കാൻ {name} അനുമതി ചോദിച്ചു. അഭ്യർത്ഥന "
 "പരിശോധിക്കുക; നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും പങ്കിടില്ല."
 
-#: notifications/templates_registry.py:46
-#: notifications/templates_registry.py:93
+#: notifications/templates_registry.py:107
+#: notifications/templates_registry.py:154
 msgid "Invitation accepted"
 msgstr "ക്ഷണം സ്വീകരിച്ചു"
 
-#: notifications/templates_registry.py:48
-#: notifications/templates_registry.py:95
+#: notifications/templates_registry.py:109
+#: notifications/templates_registry.py:156
 #, python-brace-format
 msgid ""
 "{name} accepted your invitation. You can help with the tasks they allow."
 msgstr ""
-"{name} നിങ്ങളുടെ ക്ഷണം സ്വീകരിച്ചു. അവർ അനുവദിക്കുന്ന കാര്യങ്ങളിൽ നിങ്ങൾക്ക് സഹായിക്കാം."
+"{name} നിങ്ങളുടെ ക്ഷണം സ്വീകരിച്ചു. അവർ അനുവദിക്കുന്ന കാര്യങ്ങളിൽ നിങ്ങൾക്ക്"
+" സഹായിക്കാം."
 
-#: notifications/templates_registry.py:50
-#: notifications/templates_registry.py:97
+#: notifications/templates_registry.py:111
+#: notifications/templates_registry.py:158
 msgid "Invitation declined"
 msgstr "ക്ഷണം നിരസിച്ചു"
 
-#: notifications/templates_registry.py:51
+#: notifications/templates_registry.py:112
 msgid "Your family invitation was declined."
 msgstr "നിങ്ങളുടെ കുടുംബ ക്ഷണം നിരസിക്കപ്പെട്ടു."
 
 # | msgid "Password updated"
-#: notifications/templates_registry.py:52
-#: notifications/templates_registry.py:99
+#: notifications/templates_registry.py:113
+#: notifications/templates_registry.py:160
 msgid "Permissions updated"
 msgstr "അനുമതികൾ പുതുക്കി"
 
-#: notifications/templates_registry.py:53
-#: notifications/templates_registry.py:100
+#: notifications/templates_registry.py:114
+#: notifications/templates_registry.py:161
 #, python-brace-format
 msgid "{name} changed what you can help with."
 msgstr "നിങ്ങൾക്ക് സഹായിക്കാവുന്ന കാര്യങ്ങൾ {name} മാറ്റി."
 
-#: notifications/templates_registry.py:54
+#: notifications/templates_registry.py:115
 msgid "Family link ended"
 msgstr "കുടുംബ ബന്ധം അവസാനിച്ചു"
 
-#: notifications/templates_registry.py:55
+#: notifications/templates_registry.py:116
 #, python-brace-format
 msgid "The family link with {name} has ended."
 msgstr "{name}-മായുള്ള കുടുംബ ബന്ധം അവസാനിച്ചു."
 
-#: notifications/templates_registry.py:56
-#: notifications/templates_registry.py:103
+#: notifications/templates_registry.py:117
+#: notifications/templates_registry.py:164
 msgid "Your profile was edited"
 msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ തിരുത്തി"
 
-#: notifications/templates_registry.py:57
+#: notifications/templates_registry.py:118
 #, python-brace-format
 msgid "{name} updated details on your profile. Review the change history."
-msgstr "{name} നിങ്ങളുടെ പ്രൊഫൈലിലെ വിവരങ്ങൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം പരിശോധിക്കുക."
+msgstr ""
+"{name} നിങ്ങളുടെ പ്രൊഫൈലിലെ വിവരങ്ങൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം "
+"പരിശോധിക്കുക."
 
-#: notifications/templates_registry.py:58
+#: notifications/templates_registry.py:119
 msgid "Your partner preferences were edited"
 msgstr "നിങ്ങളുടെ പങ്കാളി മുൻഗണനകൾ തിരുത്തി"
 
-#: notifications/templates_registry.py:60
+#: notifications/templates_registry.py:121
 #, python-brace-format
 msgid "{name} updated your partner preferences. Review the change history."
-msgstr "{name} നിങ്ങളുടെ പങ്കാളി മുൻഗണനകൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം പരിശോധിക്കുക."
+msgstr ""
+"{name} നിങ്ങളുടെ പങ്കാളി മുൻഗണനകൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം "
+"പരിശോധിക്കുക."
 
-#: notifications/templates_registry.py:62
+#: notifications/templates_registry.py:123
 msgid "Photo added"
 msgstr "ഫോട്ടോ ചേർത്തു"
 
-#: notifications/templates_registry.py:64
+#: notifications/templates_registry.py:125
 #, python-brace-format
 msgid ""
 "{name} added a photo to your profile. It will be reviewed before others see "
 "it."
 msgstr ""
-"{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ ഒരു ഫോട്ടോ ചേർത്തു. മറ്റുള്ളവർ കാണുന്നതിന് മുമ്പ് അത് പരിശോധിക്കും."
+"{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ ഒരു ഫോട്ടോ ചേർത്തു. മറ്റുള്ളവർ കാണുന്നതിന് മുമ്പ്"
+" അത് പരിശോധിക്കും."
 
-#: notifications/templates_registry.py:66
+#: notifications/templates_registry.py:127
 msgid "Suggested profile changes"
 msgstr "നിർദ്ദേശിച്ച പ്രൊഫൈൽ മാറ്റങ്ങൾ"
 
-#: notifications/templates_registry.py:67
+#: notifications/templates_registry.py:128
 #, python-brace-format
 msgid "{name} suggested changes to your profile. Accept or reject them."
 msgstr ""
-"{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ മാറ്റങ്ങൾ നിർദ്ദേശിച്ചു. അവ സ്വീകരിക്കുകയോ നിരസിക്കുകയോ ചെയ്യുക."
+"{name} നിങ്ങളുടെ പ്രൊഫൈലിൽ മാറ്റങ്ങൾ നിർദ്ദേശിച്ചു. അവ സ്വീകരിക്കുകയോ "
+"നിരസിക്കുകയോ ചെയ്യുക."
 
-#: notifications/templates_registry.py:68
+#: notifications/templates_registry.py:129
 msgid "Suggestion reviewed"
 msgstr "നിർദ്ദേശം പരിശോധിച്ചു"
 
-#: notifications/templates_registry.py:69
+#: notifications/templates_registry.py:130
 #, python-brace-format
 msgid "{name} accepted your suggested changes."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച മാറ്റങ്ങൾ {name} സ്വീകരിച്ചു."
 
-#: notifications/templates_registry.py:70
+#: notifications/templates_registry.py:131
 #, python-brace-format
 msgid "{name} did not accept your suggested changes."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച മാറ്റങ്ങൾ {name} സ്വീകരിച്ചില്ല."
 
-#: notifications/templates_registry.py:71
+#: notifications/templates_registry.py:132
 msgid "A family member suggested a match"
 msgstr "ഒരു കുടുംബാംഗം ഒരു ആലോചന നിർദ്ദേശിച്ചു"
 
-#: notifications/templates_registry.py:73
+#: notifications/templates_registry.py:134
 #, python-brace-format
 msgid ""
 "{name} suggested a profile for you. You decide whether to send interest."
 msgstr ""
-"{name} നിങ്ങൾക്കായി ഒരു പ്രൊഫൈൽ നിർദ്ദേശിച്ചു. താൽപ്പര്യം അയക്കണോ എന്ന് നിങ്ങൾ തീരുമാനിക്കുക."
+"{name} നിങ്ങൾക്കായി ഒരു പ്രൊഫൈൽ നിർദ്ദേശിച്ചു. താൽപ്പര്യം അയക്കണോ എന്ന് "
+"നിങ്ങൾ തീരുമാനിക്കുക."
 
-#: notifications/templates_registry.py:75
-#: notifications/templates_registry.py:109
+#: notifications/templates_registry.py:136
+#: notifications/templates_registry.py:170
 msgid "Match suggestion reviewed"
 msgstr "ആലോചന നിർദ്ദേശം പരിശോധിച്ചു"
 
-#: notifications/templates_registry.py:76
-#: notifications/templates_registry.py:110
+#: notifications/templates_registry.py:137
+#: notifications/templates_registry.py:171
 #, python-brace-format
 msgid "{name} sent interest to a profile you suggested."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലിലേക്ക് {name} താൽപ്പര്യം അയച്ചു."
 
-#: notifications/templates_registry.py:77
-#: notifications/templates_registry.py:111
+#: notifications/templates_registry.py:138
+#: notifications/templates_registry.py:172
 #, python-brace-format
 msgid "{name} decided not to pursue a profile you suggested."
-msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലുമായി മുന്നോട്ട് പോകേണ്ടെന്ന് {name} തീരുമാനിച്ചു."
+msgstr ""
+"നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലുമായി മുന്നോട്ട് പോകേണ്ടെന്ന് {name} "
+"തീരുമാനിച്ചു."
 
-#: notifications/templates_registry.py:78
+#: notifications/templates_registry.py:139
 msgid "Interest waiting for your approval"
 msgstr "നിങ്ങളുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്ന താൽപ്പര്യം"
 
-#: notifications/templates_registry.py:80
+#: notifications/templates_registry.py:141
 #, python-brace-format
-msgid "{name} prepared an interest for you. It is sent only if you approve it."
+msgid ""
+"{name} prepared an interest for you. It is sent only if you approve it."
 msgstr ""
-"{name} നിങ്ങൾക്കായി ഒരു താൽപ്പര്യം തയ്യാറാക്കി. നിങ്ങൾ അംഗീകരിച്ചാൽ മാത്രമേ അത് അയക്കൂ."
+"{name} നിങ്ങൾക്കായി ഒരു താൽപ്പര്യം തയ്യാറാക്കി. നിങ്ങൾ അംഗീകരിച്ചാൽ മാത്രമേ "
+"അത് അയക്കൂ."
 
-#: notifications/templates_registry.py:82
+#: notifications/templates_registry.py:143
 msgid "New family note"
 msgstr "പുതിയ കുടുംബ കുറിപ്പ്"
 
-#: notifications/templates_registry.py:83
+#: notifications/templates_registry.py:144
 #, python-brace-format
 msgid "{name} added a family coordination note."
 msgstr "{name} ഒരു കുടുംബ ഏകോപന കുറിപ്പ് ചേർത്തു."
 
 # | msgid ""
-# | "{name} invited you to link them as a family member on THUDAKKAM. Nothing "
+# | "{name} invited you to link them as a family member on THUDAKKAM. Nothing
+# "
 # | "is shared until you sign in and choose what they can do: {link}"
-#: notifications/templates_registry.py:86
+#: notifications/templates_registry.py:147
 #, python-brace-format
 msgid ""
 "{name}, a marriage broker, invited you to work with them on THUDAKKAM. "
 "Nothing is shared until you sign in and choose what they can do: {link}"
 msgstr ""
-"വിവാഹ ബ്രോക്കറായ {name} THUDAKKAM-ൽ അവരോടൊപ്പം പ്രവർത്തിക്കാൻ നിങ്ങളെ ക്ഷണിച്ചു. നിങ്ങൾ "
-"സൈൻ ഇൻ ചെയ്ത് അവർക്ക് എന്തെല്ലാം ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും പങ്കിടില്ല: {link}"
+"വിവാഹ ബ്രോക്കറായ {name} THUDAKKAM-ൽ അവരോടൊപ്പം പ്രവർത്തിക്കാൻ നിങ്ങളെ "
+"ക്ഷണിച്ചു. നിങ്ങൾ സൈൻ ഇൻ ചെയ്ത് അവർക്ക് എന്തെല്ലാം ചെയ്യാമെന്ന് "
+"തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും പങ്കിടില്ല: {link}"
 
 # | msgid "Family member invitation"
-#: notifications/templates_registry.py:89
+#: notifications/templates_registry.py:150
 msgid "Broker invitation"
 msgstr "ബ്രോക്കർ ക്ഷണം"
 
 # | msgid ""
 # | "{name} asked to help with your THUDAKKAM profile. Review the request; "
 # | "nothing is shared unless you approve."
-#: notifications/templates_registry.py:91
+#: notifications/templates_registry.py:152
 #, python-brace-format
 msgid ""
-"{name} asked to help you find a match. Review the request; nothing is shared "
-"unless you approve."
+"{name} asked to help you find a match. Review the request; nothing is shared"
+" unless you approve."
 msgstr ""
-"അനുയോജ്യമായ ഒരാളെ കണ്ടെത്താൻ സഹായിക്കാൻ {name} അനുവാദം ചോദിച്ചു. അഭ്യർത്ഥന പരിശോധിക്കുക; "
-"നിങ്ങൾ അനുവദിക്കാതെ ഒന്നും പങ്കിടില്ല."
+"അനുയോജ്യമായ ഒരാളെ കണ്ടെത്താൻ സഹായിക്കാൻ {name} അനുവാദം ചോദിച്ചു. അഭ്യർത്ഥന "
+"പരിശോധിക്കുക; നിങ്ങൾ അനുവദിക്കാതെ ഒന്നും പങ്കിടില്ല."
 
 # | msgid "{name} added a family coordination note."
-#: notifications/templates_registry.py:98
+#: notifications/templates_registry.py:159
 #, python-brace-format
 msgid "{name} declined your invitation."
 msgstr "{name} നിങ്ങളുടെ ക്ഷണം നിരസിച്ചു."
 
 # | msgid "Family link ended"
-#: notifications/templates_registry.py:101
+#: notifications/templates_registry.py:162
 msgid "Broker link ended"
 msgstr "ബ്രോക്കർ ബന്ധം അവസാനിച്ചു"
 
 # | msgid "The family link with {name} has ended."
-#: notifications/templates_registry.py:102
+#: notifications/templates_registry.py:163
 #, python-brace-format
 msgid "The broker link with {name} has ended."
 msgstr "{name} ഉമായുള്ള ബ്രോക്കർ ബന്ധം അവസാനിച്ചു."
 
 # | msgid "{name} updated details on your profile. Review the change history."
-#: notifications/templates_registry.py:105
+#: notifications/templates_registry.py:166
 #, python-brace-format
 msgid ""
 "Your broker {name} updated details on your profile. Review the change "
 "history."
 msgstr ""
-"നിങ്ങളുടെ ബ്രോക്കർ {name} പ്രൊഫൈലിലെ വിവരങ്ങൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം പരിശോധിക്കുക."
+"നിങ്ങളുടെ ബ്രോക്കർ {name} പ്രൊഫൈലിലെ വിവരങ്ങൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം"
+" പരിശോധിക്കുക."
 
 # | msgid "A family member suggested a match"
-#: notifications/templates_registry.py:107
+#: notifications/templates_registry.py:168
 msgid "Your broker suggested a match"
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ ഒരു പൊരുത്തം നിർദ്ദേശിച്ചു"
 
 # | msgid ""
 # | "{name} suggested a profile for you. You decide whether to send interest."
-#: notifications/templates_registry.py:108
+#: notifications/templates_registry.py:169
 #, python-brace-format
 msgid "{name} shared a profile with you. You decide whether to send interest."
 msgstr ""
-"{name} ഒരു പ്രൊഫൈൽ നിങ്ങളുമായി പങ്കിട്ടു. താൽപ്പര്യം അയയ്ക്കണോ എന്ന് നിങ്ങൾ തീരുമാനിക്കുക."
+"{name} ഒരു പ്രൊഫൈൽ നിങ്ങളുമായി പങ്കിട്ടു. താൽപ്പര്യം അയയ്ക്കണോ എന്ന് നിങ്ങൾ "
+"തീരുമാനിക്കുക."
 
 # | msgid "Interest waiting for your approval"
-#: notifications/templates_registry.py:112
+#: notifications/templates_registry.py:173
 msgid "Interest sent for you"
 msgstr "നിങ്ങൾക്കുവേണ്ടി താൽപ്പര്യം അയച്ചു"
 
-#: notifications/templates_registry.py:114
+#: notifications/templates_registry.py:175
 #, python-brace-format
 msgid ""
 "Your broker {name} sent an interest on your behalf, as you allowed. You can "
 "withdraw it."
 msgstr ""
-"നിങ്ങൾ അനുവദിച്ചതുപോലെ നിങ്ങളുടെ ബ്രോക്കർ {name} നിങ്ങൾക്കുവേണ്ടി ഒരു താൽപ്പര്യം അയച്ചു. "
-"നിങ്ങൾക്ക് അത് പിൻവലിക്കാം."
+"നിങ്ങൾ അനുവദിച്ചതുപോലെ നിങ്ങളുടെ ബ്രോക്കർ {name} നിങ്ങൾക്കുവേണ്ടി ഒരു "
+"താൽപ്പര്യം അയച്ചു. നിങ്ങൾക്ക് അത് പിൻവലിക്കാം."
 
 # | msgid "Profile not approved"
-#: notifications/templates_registry.py:116
+#: notifications/templates_registry.py:177
 msgid "Broker account approved"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് അംഗീകരിച്ചു"
 
-#: notifications/templates_registry.py:117
+#: notifications/templates_registry.py:178
 msgid "Your broker account is approved. You can now invite clients."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് അംഗീകരിച്ചു. ഇനി ക്ലയന്റുകളെ ക്ഷണിക്കാം."
 
 # | msgid "Profile not approved"
-#: notifications/templates_registry.py:118
+#: notifications/templates_registry.py:179
 msgid "Broker application not approved"
 msgstr "ബ്രോക്കർ അപേക്ഷ അംഗീകരിച്ചില്ല"
 
 # | msgid ""
 # | "Your profile could not be approved. Open THUDAKKAM to see the reason."
-#: notifications/templates_registry.py:120
+#: notifications/templates_registry.py:181
 msgid ""
 "Your broker application was not approved. Open THUDAKKAM to see the reason."
-msgstr "നിങ്ങളുടെ ബ്രോക്കർ അപേക്ഷ അംഗീകരിച്ചില്ല. കാരണം അറിയാൻ THUDAKKAM തുറക്കുക."
+msgstr ""
+"നിങ്ങളുടെ ബ്രോക്കർ അപേക്ഷ അംഗീകരിച്ചില്ല. കാരണം അറിയാൻ THUDAKKAM തുറക്കുക."
 
 # | msgid "Account suspended"
-#: notifications/templates_registry.py:122
+#: notifications/templates_registry.py:183
 msgid "Broker account suspended"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് താൽക്കാലികമായി നിർത്തി"
 
-# | msgid "Your THUDAKKAM account has been suspended. Contact support for help."
-#: notifications/templates_registry.py:123
+# | msgid "Your THUDAKKAM account has been suspended. Contact support for
+# help."
+#: notifications/templates_registry.py:184
 msgid "Your broker features are suspended. Contact support for help."
 msgstr ""
-"നിങ്ങളുടെ ബ്രോക്കർ സൗകര്യങ്ങൾ താൽക്കാലികമായി നിർത്തിവച്ചു. സഹായത്തിന് സപ്പോർട്ടുമായി "
-"ബന്ധപ്പെടുക."
+"നിങ്ങളുടെ ബ്രോക്കർ സൗകര്യങ്ങൾ താൽക്കാലികമായി നിർത്തിവച്ചു. സഹായത്തിന് "
+"സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
 
 # | msgid "Account reactivated"
-#: notifications/templates_registry.py:124
+#: notifications/templates_registry.py:185
 msgid "Broker account reinstated"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് പുനഃസ്ഥാപിച്ചു"
 
-#: notifications/templates_registry.py:125
+#: notifications/templates_registry.py:186
 msgid "Your broker features are available again."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ സൗകര്യങ്ങൾ വീണ്ടും ലഭ്യമാണ്."
 
 # | msgid "Account reactivated"
-#: notifications/templates_registry.py:126
+#: notifications/templates_registry.py:187
 msgid "Broker account deactivated"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി"
 
-#: notifications/templates_registry.py:128
+#: notifications/templates_registry.py:189
 msgid "Your broker account was deactivated and your client links have ended."
-msgstr "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി; ക്ലയന്റ് ബന്ധങ്ങൾ അവസാനിച്ചു."
+msgstr ""
+"നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി; ക്ലയന്റ് ബന്ധങ്ങൾ അവസാനിച്ചു."
 
 #: payments/providers/__init__.py:60
-msgid "Online payment is not available yet. Please contact support to upgrade."
-msgstr "ഓൺലൈൻ പേയ്‌മെന്റ് ഇതുവരെ ലഭ്യമല്ല. അപ്‌ഗ്രേഡ് ചെയ്യാൻ സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+msgid ""
+"Online payment is not available yet. Please contact support to upgrade."
+msgstr ""
+"ഓൺലൈൻ പേയ്‌മെന്റ് ഇതുവരെ ലഭ്യമല്ല. അപ്‌ഗ്രേഡ് ചെയ്യാൻ സപ്പോർട്ടുമായി "
+"ബന്ധപ്പെടുക."
 
 # | msgid "This account is not active."
 # | msgid "This profile is not available."
@@ -1269,7 +1873,9 @@ msgstr "ഈ സൗകര്യം ഉപയോഗിക്കാൻ ഒരു �
 #: subscriptions/services.py:78
 msgid ""
 "Your plan limit has been reached. Upgrade your plan or free up capacity."
-msgstr "നിങ്ങളുടെ പ്ലാനിന്റെ പരിധി എത്തി. പ്ലാൻ അപ്‌ഗ്രേഡ് ചെയ്യുക അല്ലെങ്കിൽ ശേഷി ഒഴിവാക്കുക."
+msgstr ""
+"നിങ്ങളുടെ പ്ലാനിന്റെ പരിധി എത്തി. പ്ലാൻ അപ്‌ഗ്രേഡ് ചെയ്യുക അല്ലെങ്കിൽ ശേഷി "
+"ഒഴിവാക്കുക."
 
 #: subscriptions/services.py:88
 msgid "There is no paid plan to cancel."
@@ -1278,3 +1884,115 @@ msgstr "റദ്ദാക്കാൻ പണമടച്ചുള്ള പ്�
 #: subscriptions/services.py:100
 msgid "There is no cancellation to undo."
 msgstr "പിൻവലിക്കാൻ റദ്ദാക്കലൊന്നുമില്ല."
+
+#: support/services.py:46
+msgid "Add a subject and describe your question."
+msgstr "ഒരു വിഷയം ചേർത്ത് നിങ്ങളുടെ ചോദ്യം വിവരിക്കുക."
+
+#: support/services.py:52
+msgid ""
+"You have opened the maximum number of requests today. Try again tomorrow."
+msgstr ""
+"ഇന്ന് തുറക്കാവുന്ന പരമാവധി അഭ്യർത്ഥനകൾ നിങ്ങൾ തുറന്നു. നാളെ വീണ്ടും "
+"ശ്രമിക്കുക."
+
+#: support/services.py:88 support/services.py:204
+msgid "Write a message."
+msgstr "ഒരു സന്ദേശം എഴുതുക."
+
+#: support/services.py:95
+msgid "This request is closed. Open a new one if you still need help."
+msgstr ""
+"ഈ അഭ്യർത്ഥന അവസാനിപ്പിച്ചു. ഇനിയും സഹായം വേണമെങ്കിൽ പുതിയൊരെണ്ണം തുറക്കുക."
+
+#: support/services.py:113
+msgid "This request is already closed."
+msgstr "ഈ അഭ്യർത്ഥന ഇതിനകം അവസാനിപ്പിച്ചു."
+
+#: support/services.py:132
+msgid "You cannot handle your own support request."
+msgstr "നിങ്ങളുടെ സ്വന്തം സപ്പോർട്ട് അഭ്യർത്ഥന കൈകാര്യം ചെയ്യാനാവില്ല."
+
+# | msgid "Choose a country."
+#: support/services.py:161 support/services.py:163
+msgid "Choose a support admin."
+msgstr "ഒരു സപ്പോർട്ട് അഡ്മിനെ തിരഞ്ഞെടുക്കുക."
+
+# | msgid "Choose a valid account type."
+#: support/services.py:169
+msgid "Choose a valid priority."
+msgstr "സാധുവായ ഒരു മുൻഗണന തിരഞ്ഞെടുക്കുക."
+
+# | msgid "This account is not active."
+# | msgid "This profile is not available."
+#: support/services.py:173
+msgid "This status change is not allowed."
+msgstr "ഈ നില മാറ്റം അനുവദനീയമല്ല."
+
+#: support/services.py:209
+msgid "This request is closed."
+msgstr "ഈ അഭ്യർത്ഥന അവസാനിപ്പിച്ചു."
+
+#: verification/services.py:87
+msgid "The file is too large."
+msgstr "ഫയൽ വളരെ വലുതാണ്."
+
+#: verification/services.py:109
+msgid "Identity verification is not available right now."
+msgstr "തിരിച്ചറിയൽ പരിശോധന ഇപ്പോൾ ലഭ്യമല്ല."
+
+#: verification/services.py:111
+msgid "Choose an accepted document type."
+msgstr "സ്വീകാര്യമായ ഒരു രേഖാ തരം തിരഞ്ഞെടുക്കുക."
+
+#: verification/services.py:113
+msgid "Upload the front of the document."
+msgstr "രേഖയുടെ മുൻവശം അപ്‌ലോഡ് ചെയ്യുക."
+
+# | msgid "This account is already suspended."
+# | msgid "This suggestion has already been decided."
+#: verification/services.py:115
+msgid "Your identity is already verified."
+msgstr "നിങ്ങളുടെ തിരിച്ചറിയൽ ഇതിനകം സ്ഥിരീകരിച്ചു."
+
+#: verification/services.py:121
+msgid "You have reached today's limit. Try again tomorrow."
+msgstr "ഇന്നത്തെ പരിധി എത്തി. നാളെ വീണ്ടും ശ്രമിക്കുക."
+
+# | msgid "You do not have permission to perform this action."
+#: verification/services.py:152
+msgid "You already have a verification request waiting for review."
+msgstr "പരിശോധനയ്ക്കായി കാത്തിരിക്കുന്ന ഒരു അഭ്യർത്ഥന നിങ്ങൾക്ക് ഇതിനകമുണ്ട്."
+
+#: verification/services.py:163
+msgid "Only a request waiting for review can be withdrawn."
+msgstr "പരിശോധനയ്ക്കായി കാത്തിരിക്കുന്ന അഭ്യർത്ഥന മാത്രമേ പിൻവലിക്കാനാകൂ."
+
+# | msgid "This account is already suspended."
+#: verification/services.py:186 verification/services.py:254
+msgid "This case has already been decided."
+msgstr "ഈ കേസിൽ ഇതിനകം തീരുമാനമെടുത്തു."
+
+#: verification/services.py:188 verification/services.py:260
+msgid "You cannot review your own verification."
+msgstr "നിങ്ങളുടെ സ്വന്തം പരിശോധന അവലോകനം ചെയ്യാനാവില്ല."
+
+#: verification/services.py:192
+msgid "This case is assigned to another reviewer."
+msgstr "ഈ കേസ് മറ്റൊരു പരിശോധകനെ ഏൽപ്പിച്ചിരിക്കുന്നു."
+
+#: verification/services.py:196
+msgid "Another reviewer has already taken this case."
+msgstr "മറ്റൊരു പരിശോധകൻ ഈ കേസ് ഇതിനകം ഏറ്റെടുത്തു."
+
+#: verification/services.py:214
+msgid "Only the reviewer this case is assigned to can open its documents."
+msgstr "ഈ കേസ് ഏൽപ്പിച്ച പരിശോധകന് മാത്രമേ ഇതിന്റെ രേഖകൾ തുറക്കാനാകൂ."
+
+#: verification/services.py:223
+msgid "The documents for this case are no longer available."
+msgstr "ഈ കേസിന്റെ രേഖകൾ ഇനി ലഭ്യമല്ല."
+
+#: verification/services.py:257
+msgid "This case changed while you were reviewing it. Reload it."
+msgstr "നിങ്ങൾ പരിശോധിക്കുന്നതിനിടെ ഈ കേസ് മാറി. വീണ്ടും ലോഡ് ചെയ്യുക."
