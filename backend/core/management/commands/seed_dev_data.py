@@ -65,6 +65,7 @@ class Command(BaseCommand):
                 grant_role(user, role)
             self.stdout.write(f"{'created' if created else 'exists '} {phone} {', '.join(roles)}")
         self._seed_profiles(now)
+        self._seed_broker(now)
         if set_count and not given:
             self.stdout.write(f"Password set for {set_count} synthetic user(s): {password}")
         elif set_count:
@@ -117,3 +118,26 @@ class Command(BaseCommand):
             prefs.seeking_genders = seeking
             prefs.save(update_fields=["seeking_genders"])
             self.stdout.write(f"profile  {phone} approved (synthetic)")
+
+    def _seed_broker(self, now):
+        """An approved synthetic broker profile so the broker dashboard can be tried locally. It is
+        linked to no candidate: candidates still have to accept an invitation and grant permissions."""
+        from brokers.models import BrokerProfile
+        from core.models import Language
+
+        user = User.objects.filter(phone="+919000000004").first()
+        if user is None:
+            return
+        bp, created = BrokerProfile.objects.get_or_create(user=user)
+        if not created and bp.submitted_at:
+            return
+        bp.business_name = "Synthetic Marriage Bureau"
+        bp.service_areas = ["Kochi", "Thrissur"]
+        bp.about = "Synthetic development broker."
+        bp.status = BrokerProfile.Status.APPROVED
+        bp.submitted_at = bp.decided_at = now
+        bp.save()
+        malayalam = Language.objects.filter(code="ml").first()
+        if malayalam:
+            bp.languages.add(malayalam)
+        self.stdout.write("broker   +919000000004 approved (synthetic)")

@@ -6,7 +6,7 @@ export const bff: BffConfig = {
   accountTypes: [],
   supportsMfa: true,
   proxyAllow: ["admin/", "auth/me/"],
-  protectedPrefixes: ["/dashboard", "/users", "/audit", "/reference", "/translations", "/cms", "/settings"],
+  protectedPrefixes: ["/dashboard", "/users", "/brokers", "/plans", "/audit", "/reference", "/translations", "/cms", "/settings"],
   loginPath: "/login",
   homePath: "/dashboard",
 };

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: THUDAKKAM 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 06:17+0000\n"
+"POT-Creation-Date: 2026-12-05 06:35+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: THUDAKKAM engineering (draft)\n"
 "Language-Team: Malayalam (draft — pending native-speaker review)\n"
@@ -293,225 +293,225 @@ msgstr "ഇതിനുള്ള അനുമതി ഉദ്യോഗാർത�
 msgid "The candidate has not given you permission to edit these details."
 msgstr "ഈ വിവരങ്ങൾ തിരുത്താനുള്ള അനുമതി ഉദ്യോഗാർത്ഥി നിങ്ങൾക്ക് നൽകിയിട്ടില്ല."
 
-#: brokers/admin_api.py:179 brokers/admin_api.py:198
+#: brokers/admin_api.py:212 brokers/admin_api.py:231
 msgid "Add an active price before activating a paid plan."
 msgstr "പണമടച്ചുള്ള പ്ലാൻ സജീവമാക്കുന്നതിന് മുമ്പ് ഒരു സജീവ വില ചേർക്കുക."
 
-#: brokers/admin_api.py:205
+#: brokers/admin_api.py:245
 msgid "A plan with this code already exists, or another free plan is active."
 msgstr "ഈ കോഡുള്ള ഒരു പ്ലാൻ നിലവിലുണ്ട്, അല്ലെങ്കിൽ മറ്റൊരു സൗജന്യ പ്ലാൻ സജീവമാണ്."
 
 # | msgid "Only suspended accounts can be reactivated."
-#: brokers/admin_api.py:233
+#: brokers/admin_api.py:283
 msgid "Only one free plan can be active."
 msgstr "ഒരു സൗജന്യ പ്ലാൻ മാത്രമേ സജീവമാകാൻ പാടുള്ളൂ."
 
-#: brokers/admin_api.py:247
+#: brokers/admin_api.py:297
 msgid "A free plan has no price."
 msgstr "സൗജന്യ പ്ലാനിന് വിലയില്ല."
 
-#: brokers/candidate_views.py:71
+#: brokers/candidate_views.py:73
 msgid "The broker is linked. They have no permissions until you grant them."
 msgstr "ബ്രോക്കറെ ബന്ധിപ്പിച്ചു. നിങ്ങൾ അനുമതി നൽകുന്നതുവരെ അവർക്ക് ഒരു അനുമതിയുമില്ല."
 
 # | msgid "This interest is no longer awaiting your approval."
-#: brokers/candidate_views.py:130
+#: brokers/candidate_views.py:138
 msgid "The broker no longer has access to your profile."
 msgstr "ബ്രോക്കർക്ക് ഇനി നിങ്ങളുടെ പ്രൊഫൈലിലേക്ക് പ്രവേശനമില്ല."
 
-#: brokers/candidate_views.py:184
+#: brokers/candidate_views.py:202
 msgid "Thank you. Our team will review this."
 msgstr "നന്ദി. ഞങ്ങളുടെ ടീം ഇത് പരിശോധിക്കും."
 
 # | msgid "The verification code is incorrect or has expired."
-#: brokers/services.py:53 guardians/services.py:49
+#: brokers/services.py:56 guardians/services.py:49
 msgid "This invitation is not valid or has expired."
 msgstr "ഈ ക്ഷണം സാധുവല്ല അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു."
 
 # | msgid "Too many requests. Please try again later."
-#: brokers/services.py:72
+#: brokers/services.py:75
 msgid "Too many requests. Please slow down."
 msgstr "വളരെയധികം അഭ്യർത്ഥനകൾ. ദയവായി അൽപ്പം കാത്തിരിക്കുക."
 
-#: brokers/services.py:120
+#: brokers/services.py:127
 msgid "Your broker account cannot be edited right now."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് ഇപ്പോൾ തിരുത്താനാവില്ല."
 
-#: brokers/services.py:129
+#: brokers/services.py:136
 msgid "Too many service areas."
 msgstr "സേവന മേഖലകൾ വളരെയധികമാണ്."
 
 # | msgid "This account is already suspended."
 # | msgid "This suggestion has already been decided."
-#: brokers/services.py:145
+#: brokers/services.py:152
 msgid "Your application has already been decided."
 msgstr "നിങ്ങളുടെ അപേക്ഷയിൽ ഇതിനകം തീരുമാനമെടുത്തു."
 
 # | msgid "Complete the required details before submitting."
-#: brokers/services.py:157
+#: brokers/services.py:164
 msgid "Complete your broker details before submitting."
 msgstr "സമർപ്പിക്കുന്നതിന് മുമ്പ് നിങ്ങളുടെ ബ്രോക്കർ വിവരങ്ങൾ പൂർത്തിയാക്കുക."
 
 # | msgid "Choose a valid account type."
 # | msgid "Choose a valid option."
-#: brokers/services.py:192
+#: brokers/services.py:204
 msgid "Choose a valid action."
 msgstr "സാധുവായ ഒരു നടപടി തിരഞ്ഞെടുക്കുക."
 
 # | msgid "Give a reason for this decision."
-#: brokers/services.py:196
+#: brokers/services.py:208
 msgid "A reason is required for this action."
 msgstr "ഈ നടപടിക്ക് ഒരു കാരണം ആവശ്യമാണ്."
 
 # | msgid "This profile cannot be submitted in its current state."
-#: brokers/services.py:200
+#: brokers/services.py:212
 msgid "This action is not possible in the current status."
 msgstr "നിലവിലെ അവസ്ഥയിൽ ഈ നടപടി സാധ്യമല്ല."
 
-#: brokers/services.py:202
+#: brokers/services.py:214
 msgid "The broker has not submitted an application."
 msgstr "ബ്രോക്കർ അപേക്ഷ സമർപ്പിച്ചിട്ടില്ല."
 
 # | msgid "You cannot remove your own super admin role."
-#: brokers/services.py:327 guardians/services.py:180
+#: brokers/services.py:357 guardians/services.py:180
 msgid "You cannot invite yourself."
 msgstr "നിങ്ങൾക്ക് നിങ്ങളെത്തന്നെ ക്ഷണിക്കാനാകില്ല."
 
-#: brokers/services.py:332 guardians/services.py:186
+#: brokers/services.py:363 guardians/services.py:186
 msgid "You have sent too many invitations today. Try again tomorrow."
 msgstr "ഇന്ന് നിങ്ങൾ വളരെയധികം ക്ഷണങ്ങൾ അയച്ചു. നാളെ വീണ്ടും ശ്രമിക്കുക."
 
 # | msgid "You do not have permission to perform this action."
-#: brokers/services.py:336 brokers/services.py:359 guardians/services.py:192
+#: brokers/services.py:369 brokers/services.py:396 guardians/services.py:192
 #: guardians/services.py:221
 msgid "You already have a pending invitation for this contact."
 msgstr "ഈ കോൺടാക്റ്റിനായി ഇതിനകം ഒരു തീർപ്പാകാത്ത ക്ഷണമുണ്ട്."
 
 # | msgid "This email address is already registered."
 # | msgid "This profile is already in the shortlist."
-#: brokers/services.py:338
+#: brokers/services.py:372
 msgid "This person is already your client."
 msgstr "ഈ വ്യക്തി ഇതിനകം നിങ്ങളുടെ ക്ലയന്റാണ്."
 
 # | msgid "Only suspended accounts can be reactivated."
-#: brokers/services.py:382 guardians/services.py:245
+#: brokers/services.py:423 guardians/services.py:245
 msgid "Only a pending invitation can be resent."
 msgstr "തീർപ്പാകാത്ത ക്ഷണം മാത്രമേ വീണ്ടും അയക്കാനാകൂ."
 
-#: brokers/services.py:385
+#: brokers/services.py:426
 msgid "Enter the same contact the invitation was sent to."
 msgstr "ക്ഷണം അയച്ച അതേ കോൺടാക്റ്റ് നൽകുക."
 
-#: brokers/services.py:388 guardians/services.py:250
+#: brokers/services.py:429 guardians/services.py:250
 msgid "This invitation cannot be resent again."
 msgstr "ഈ ക്ഷണം ഇനി വീണ്ടും അയക്കാനാകില്ല."
 
 # | msgid "Please wait before requesting another code."
-#: brokers/services.py:390 guardians/services.py:255
+#: brokers/services.py:431 guardians/services.py:255
 msgid "Please wait before resending."
 msgstr "വീണ്ടും അയക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക."
 
 # | msgid "Only suspended accounts can be reactivated."
 # | msgid "Only a pending invitation can be resent."
-#: brokers/services.py:406
+#: brokers/services.py:453
 msgid "Only a pending invitation can be revoked."
 msgstr "തീർപ്പാകാത്ത ക്ഷണം മാത്രമേ പിൻവലിക്കാനാകൂ."
 
 # | msgid "Only a candidate account can accept a family invitation."
-#: brokers/services.py:453
+#: brokers/services.py:508
 msgid "Only a candidate account can accept a broker invitation."
 msgstr "ഒരു കാൻഡിഡേറ്റ് അക്കൗണ്ടിന് മാത്രമേ ബ്രോക്കർ ക്ഷണം സ്വീകരിക്കാനാകൂ."
 
 # | msgid "This mobile number is already registered. Please sign in."
 # | msgid "This family member is already linked to your profile."
-#: brokers/services.py:456
+#: brokers/services.py:513
 msgid "This broker is already linked to your profile."
 msgstr "ഈ ബ്രോക്കർ ഇതിനകം നിങ്ങളുടെ പ്രൊഫൈലുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു."
 
 # | msgid "You have reached the maximum number of linked family members."
-#: brokers/services.py:460
+#: brokers/services.py:517
 msgid "You have reached the maximum number of linked brokers."
 msgstr "ബന്ധിപ്പിക്കാവുന്ന ബ്രോക്കർമാരുടെ പരമാവധി എണ്ണം എത്തി."
 
 # | msgid "This member is not accepting interests right now."
-#: brokers/services.py:471
+#: brokers/services.py:527
 msgid "This broker cannot take new clients right now."
 msgstr "ഈ ബ്രോക്കർക്ക് ഇപ്പോൾ പുതിയ ക്ലയന്റുകളെ സ്വീകരിക്കാനാവില്ല."
 
 # | msgid "Choose a valid account type."
-#: brokers/services.py:522 guardians/services.py:401
+#: brokers/services.py:579 guardians/services.py:401
 msgid "Choose a valid permission."
 msgstr "സാധുവായ ഒരു അനുമതി തിരഞ്ഞെടുക്കുക."
 
 # | msgid "These details cannot be edited by family members."
-#: brokers/services.py:528
+#: brokers/services.py:585
 msgid "These details cannot be edited by a broker."
 msgstr "ഈ വിവരങ്ങൾ ബ്രോക്കർക്ക് തിരുത്താനാവില്ല."
 
-#: brokers/services.py:531 guardians/services.py:412
+#: brokers/services.py:590 guardians/services.py:412
 msgid "Only profile editing can be limited to sections."
 msgstr "പ്രൊഫൈൽ തിരുത്തൽ മാത്രമേ വിഭാഗങ്ങളിലേക്ക് പരിമിതപ്പെടുത്താനാകൂ."
 
-#: brokers/services.py:537 guardians/services.py:418
+#: brokers/services.py:596 guardians/services.py:418
 msgid "This permission needs another permission first."
 msgstr "ഈ അനുമതിക്ക് ആദ്യം മറ്റൊരു അനുമതി ആവശ്യമാണ്."
 
 # | msgid "This account is already suspended."
 # | msgid "This family link has already ended."
-#: brokers/services.py:634
+#: brokers/services.py:702
 msgid "This broker link has already ended."
 msgstr "ഈ ബ്രോക്കർ ബന്ധം ഇതിനകം അവസാനിച്ചു."
 
 # | msgid "This account is not active."
-#: brokers/services.py:687 brokers/services.py:723 guardians/services.py:709
+#: brokers/services.py:760 brokers/services.py:802 guardians/services.py:709
 #: matchmaking/services.py:52 matchmaking/services.py:148
 #: matchmaking/services.py:195 matchmaking/services.py:239
 msgid "This profile is not available."
 msgstr "ഈ പ്രൊഫൈൽ ലഭ്യമല്ല."
 
 # | msgid "You are already connected with this member."
-#: brokers/services.py:696
+#: brokers/services.py:769
 msgid "Your client is already connected with this member."
 msgstr "നിങ്ങളുടെ ക്ലയന്റ് ഇതിനകം ഈ അംഗവുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു."
 
 # | msgid "This email address is already registered."
 # | msgid "This profile has already been suggested."
-#: brokers/services.py:706
+#: brokers/services.py:784
 msgid "This profile is already in your suggestions."
 msgstr "ഈ പ്രൊഫൈൽ ഇതിനകം നിങ്ങളുടെ നിർദ്ദേശങ്ങളിലുണ്ട്."
 
 # | msgid "Only a pending suggestion can be withdrawn."
-#: brokers/services.py:717
+#: brokers/services.py:796
 msgid "Only a saved suggestion can be shared."
 msgstr "സേവ് ചെയ്ത നിർദ്ദേശം മാത്രമേ പങ്കിടാനാകൂ."
 
 # | msgid "This interest can no longer be answered."
-#: brokers/services.py:749
+#: brokers/services.py:828
 msgid "This suggestion can no longer be removed."
 msgstr "ഈ നിർദ്ദേശം ഇനി നീക്കം ചെയ്യാനാവില്ല."
 
 # | msgid "This account is already suspended."
-#: brokers/services.py:762 guardians/services.py:643 guardians/services.py:757
+#: brokers/services.py:841 guardians/services.py:643 guardians/services.py:757
 msgid "This suggestion has already been decided."
 msgstr "ഈ നിർദ്ദേശത്തിൽ ഇതിനകം തീരുമാനമെടുത്തു."
 
-#: brokers/services.py:850
+#: brokers/services.py:936
 msgid "You can only report a broker you have dealt with."
 msgstr "നിങ്ങൾ ഇടപെട്ട ബ്രോക്കറെ മാത്രമേ റിപ്പോർട്ട് ചെയ്യാനാകൂ."
 
 # | msgid "Choose a country."
-#: brokers/services.py:852
+#: brokers/services.py:939
 msgid "Choose a reason."
 msgstr "ഒരു കാരണം തിരഞ്ഞെടുക്കുക."
 
 # | msgid "You have sent too many invitations today. Try again tomorrow."
-#: brokers/services.py:855
+#: brokers/services.py:942
 msgid "You have sent too many reports today."
 msgstr "ഇന്ന് നിങ്ങൾ വളരെയധികം റിപ്പോർട്ടുകൾ അയച്ചു."
 
 # | msgid "Choose a valid account type."
 # | msgid "Choose a valid option."
-#: brokers/services.py:865
+#: brokers/services.py:960
 msgid "Choose a valid status."
 msgstr "സാധുവായ ഒരു നില തിരഞ്ഞെടുക്കുക."
 
@@ -519,7 +519,7 @@ msgstr "സാധുവായ ഒരു നില തിരഞ്ഞെടുക
 msgid "Application submitted for review."
 msgstr "അപേക്ഷ പരിശോധനയ്ക്കായി സമർപ്പിച്ചു."
 
-#: brokers/views.py:151
+#: brokers/views.py:160
 msgid ""
 "Complete the payment on the provider page. Your plan starts once the payment "
 "is confirmed."
@@ -527,45 +527,53 @@ msgstr ""
 "പേയ്‌മെന്റ് ദാതാവിന്റെ പേജിൽ പണമടയ്ക്കൽ പൂർത്തിയാക്കുക. പണമടച്ചത് സ്ഥിരീകരിച്ചാൽ നിങ്ങളുടെ "
 "പ്ലാൻ ആരംഭിക്കും."
 
-#: brokers/views.py:173
+#: brokers/views.py:188
 msgid "Your plan will end at the end of the current period."
 msgstr "നിലവിലെ കാലയളവ് കഴിയുമ്പോൾ നിങ്ങളുടെ പ്ലാൻ അവസാനിക്കും."
 
-#: brokers/views.py:208 guardians/views.py:134
+#: brokers/views.py:223 guardians/views.py:134
 msgid "Invitation sent."
 msgstr "ക്ഷണം അയച്ചു."
 
-#: brokers/views.py:220 guardians/views.py:163
+#: brokers/views.py:230
+msgid ""
+"The invitation was saved, but the message could not be sent right now. The "
+"candidate can still see it after signing in, or you can resend it later."
+msgstr ""
+"ക്ഷണം സേവ് ചെയ്തു, പക്ഷേ ഇപ്പോൾ സന്ദേശം അയയ്ക്കാനായില്ല. സൈൻ ഇൻ ചെയ്താൽ "
+"ഉദ്യോഗാർത്ഥിക്ക് ഇത് കാണാം, അല്ലെങ്കിൽ പിന്നീട് വീണ്ടും അയയ്ക്കാം."
+
+#: brokers/views.py:244 guardians/views.py:163
 msgid "Invitation sent again."
 msgstr "ക്ഷണം വീണ്ടും അയച്ചു."
 
 # | msgid "You are already linked with this candidate."
-#: brokers/views.py:283
+#: brokers/views.py:307
 msgid "You are no longer linked with this client."
 msgstr "നിങ്ങൾ ഇനി ഈ ക്ലയന്റുമായി ബന്ധിപ്പിച്ചിട്ടില്ല."
 
 # | msgid "The user does not have this role."
-#: brokers/views.py:302 guardians/views.py:260 guardians/views.py:333
+#: brokers/views.py:327 guardians/views.py:260 guardians/views.py:333
 #: guardians/views.py:345
 msgid "These details cannot be changed here."
 msgstr "ഈ വിവരങ്ങൾ ഇവിടെ മാറ്റാനാകില്ല."
 
 # | msgid "Only the candidate can do this."
-#: brokers/views.py:307
+#: brokers/views.py:334
 msgid "Only the candidate can change these details."
 msgstr "ഈ വിവരങ്ങൾ കാൻഡിഡേറ്റിന് മാത്രമേ മാറ്റാനാകൂ."
 
 # | msgid "{name} accepted your suggested changes."
-#: brokers/views.py:382
+#: brokers/views.py:417
 msgid "Saved to your suggestions."
 msgstr "നിങ്ങളുടെ നിർദ്ദേശങ്ങളിൽ സേവ് ചെയ്തു."
 
 # | msgid "Give a reason for this decision."
-#: brokers/views.py:399
+#: brokers/views.py:436
 msgid "Shared with your client for their decision."
 msgstr "തീരുമാനത്തിനായി നിങ്ങളുടെ ക്ലയന്റുമായി പങ്കിട്ടു."
 
-#: brokers/views.py:438
+#: brokers/views.py:477
 msgid "Interest sent on your client's behalf."
 msgstr "നിങ്ങളുടെ ക്ലയന്റിനുവേണ്ടി താൽപ്പര്യം അയച്ചു."
 
@@ -948,7 +956,7 @@ msgstr ""
 "അവർക്ക് എന്ത് ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും പങ്കിടില്ല: {link}"
 
 #: notifications/templates_registry.py:41
-#: notifications/templates_registry.py:86
+#: notifications/templates_registry.py:88
 #, python-brace-format
 msgid "{name} invited you to THUDAKKAM"
 msgstr "{name} നിങ്ങളെ THUDAKKAM-ലേക്ക് ക്ഷണിച്ചു"
@@ -967,12 +975,12 @@ msgstr ""
 "പരിശോധിക്കുക; നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും പങ്കിടില്ല."
 
 #: notifications/templates_registry.py:46
-#: notifications/templates_registry.py:89
+#: notifications/templates_registry.py:93
 msgid "Invitation accepted"
 msgstr "ക്ഷണം സ്വീകരിച്ചു"
 
 #: notifications/templates_registry.py:48
-#: notifications/templates_registry.py:90
+#: notifications/templates_registry.py:95
 #, python-brace-format
 msgid ""
 "{name} accepted your invitation. You can help with the tasks they allow."
@@ -980,7 +988,7 @@ msgstr ""
 "{name} നിങ്ങളുടെ ക്ഷണം സ്വീകരിച്ചു. അവർ അനുവദിക്കുന്ന കാര്യങ്ങളിൽ നിങ്ങൾക്ക് സഹായിക്കാം."
 
 #: notifications/templates_registry.py:50
-#: notifications/templates_registry.py:91
+#: notifications/templates_registry.py:97
 msgid "Invitation declined"
 msgstr "ക്ഷണം നിരസിച്ചു"
 
@@ -990,12 +998,12 @@ msgstr "നിങ്ങളുടെ കുടുംബ ക്ഷണം നിര
 
 # | msgid "Password updated"
 #: notifications/templates_registry.py:52
-#: notifications/templates_registry.py:93
+#: notifications/templates_registry.py:99
 msgid "Permissions updated"
 msgstr "അനുമതികൾ പുതുക്കി"
 
 #: notifications/templates_registry.py:53
-#: notifications/templates_registry.py:94
+#: notifications/templates_registry.py:100
 #, python-brace-format
 msgid "{name} changed what you can help with."
 msgstr "നിങ്ങൾക്ക് സഹായിക്കാവുന്ന കാര്യങ്ങൾ {name} മാറ്റി."
@@ -1010,7 +1018,7 @@ msgid "The family link with {name} has ended."
 msgstr "{name}-മായുള്ള കുടുംബ ബന്ധം അവസാനിച്ചു."
 
 #: notifications/templates_registry.py:56
-#: notifications/templates_registry.py:97
+#: notifications/templates_registry.py:103
 msgid "Your profile was edited"
 msgstr "നിങ്ങളുടെ പ്രൊഫൈൽ തിരുത്തി"
 
@@ -1076,18 +1084,18 @@ msgstr ""
 "{name} നിങ്ങൾക്കായി ഒരു പ്രൊഫൈൽ നിർദ്ദേശിച്ചു. താൽപ്പര്യം അയക്കണോ എന്ന് നിങ്ങൾ തീരുമാനിക്കുക."
 
 #: notifications/templates_registry.py:75
-#: notifications/templates_registry.py:101
+#: notifications/templates_registry.py:109
 msgid "Match suggestion reviewed"
 msgstr "ആലോചന നിർദ്ദേശം പരിശോധിച്ചു"
 
 #: notifications/templates_registry.py:76
-#: notifications/templates_registry.py:102
+#: notifications/templates_registry.py:110
 #, python-brace-format
 msgid "{name} sent interest to a profile you suggested."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലിലേക്ക് {name} താൽപ്പര്യം അയച്ചു."
 
 #: notifications/templates_registry.py:77
-#: notifications/templates_registry.py:103
+#: notifications/templates_registry.py:111
 #, python-brace-format
 msgid "{name} decided not to pursue a profile you suggested."
 msgstr "നിങ്ങൾ നിർദ്ദേശിച്ച പ്രൊഫൈലുമായി മുന്നോട്ട് പോകേണ്ടെന്ന് {name} തീരുമാനിച്ചു."
@@ -1114,7 +1122,7 @@ msgstr "{name} ഒരു കുടുംബ ഏകോപന കുറിപ്�
 # | msgid ""
 # | "{name} invited you to link them as a family member on THUDAKKAM. Nothing "
 # | "is shared until you sign in and choose what they can do: {link}"
-#: notifications/templates_registry.py:85
+#: notifications/templates_registry.py:86
 #, python-brace-format
 msgid ""
 "{name}, a marriage broker, invited you to work with them on THUDAKKAM. "
@@ -1124,14 +1132,14 @@ msgstr ""
 "സൈൻ ഇൻ ചെയ്ത് അവർക്ക് എന്തെല്ലാം ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുന്നതുവരെ ഒന്നും പങ്കിടില്ല: {link}"
 
 # | msgid "Family member invitation"
-#: notifications/templates_registry.py:87
+#: notifications/templates_registry.py:89
 msgid "Broker invitation"
 msgstr "ബ്രോക്കർ ക്ഷണം"
 
 # | msgid ""
 # | "{name} asked to help with your THUDAKKAM profile. Review the request; "
 # | "nothing is shared unless you approve."
-#: notifications/templates_registry.py:88
+#: notifications/templates_registry.py:91
 #, python-brace-format
 msgid ""
 "{name} asked to help you find a match. Review the request; nothing is shared "
@@ -1141,24 +1149,24 @@ msgstr ""
 "നിങ്ങൾ അനുവദിക്കാതെ ഒന്നും പങ്കിടില്ല."
 
 # | msgid "{name} added a family coordination note."
-#: notifications/templates_registry.py:92
+#: notifications/templates_registry.py:98
 #, python-brace-format
 msgid "{name} declined your invitation."
 msgstr "{name} നിങ്ങളുടെ ക്ഷണം നിരസിച്ചു."
 
 # | msgid "Family link ended"
-#: notifications/templates_registry.py:95
+#: notifications/templates_registry.py:101
 msgid "Broker link ended"
 msgstr "ബ്രോക്കർ ബന്ധം അവസാനിച്ചു"
 
 # | msgid "The family link with {name} has ended."
-#: notifications/templates_registry.py:96
+#: notifications/templates_registry.py:102
 #, python-brace-format
 msgid "The broker link with {name} has ended."
 msgstr "{name} ഉമായുള്ള ബ്രോക്കർ ബന്ധം അവസാനിച്ചു."
 
 # | msgid "{name} updated details on your profile. Review the change history."
-#: notifications/templates_registry.py:98
+#: notifications/templates_registry.py:105
 #, python-brace-format
 msgid ""
 "Your broker {name} updated details on your profile. Review the change "
@@ -1167,24 +1175,24 @@ msgstr ""
 "നിങ്ങളുടെ ബ്രോക്കർ {name} പ്രൊഫൈലിലെ വിവരങ്ങൾ പുതുക്കി. മാറ്റങ്ങളുടെ ചരിത്രം പരിശോധിക്കുക."
 
 # | msgid "A family member suggested a match"
-#: notifications/templates_registry.py:99
+#: notifications/templates_registry.py:107
 msgid "Your broker suggested a match"
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ ഒരു പൊരുത്തം നിർദ്ദേശിച്ചു"
 
 # | msgid ""
 # | "{name} suggested a profile for you. You decide whether to send interest."
-#: notifications/templates_registry.py:100
+#: notifications/templates_registry.py:108
 #, python-brace-format
 msgid "{name} shared a profile with you. You decide whether to send interest."
 msgstr ""
 "{name} ഒരു പ്രൊഫൈൽ നിങ്ങളുമായി പങ്കിട്ടു. താൽപ്പര്യം അയയ്ക്കണോ എന്ന് നിങ്ങൾ തീരുമാനിക്കുക."
 
 # | msgid "Interest waiting for your approval"
-#: notifications/templates_registry.py:104
+#: notifications/templates_registry.py:112
 msgid "Interest sent for you"
 msgstr "നിങ്ങൾക്കുവേണ്ടി താൽപ്പര്യം അയച്ചു"
 
-#: notifications/templates_registry.py:105
+#: notifications/templates_registry.py:114
 #, python-brace-format
 msgid ""
 "Your broker {name} sent an interest on your behalf, as you allowed. You can "
@@ -1194,53 +1202,53 @@ msgstr ""
 "നിങ്ങൾക്ക് അത് പിൻവലിക്കാം."
 
 # | msgid "Profile not approved"
-#: notifications/templates_registry.py:106
+#: notifications/templates_registry.py:116
 msgid "Broker account approved"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് അംഗീകരിച്ചു"
 
-#: notifications/templates_registry.py:107
+#: notifications/templates_registry.py:117
 msgid "Your broker account is approved. You can now invite clients."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് അംഗീകരിച്ചു. ഇനി ക്ലയന്റുകളെ ക്ഷണിക്കാം."
 
 # | msgid "Profile not approved"
-#: notifications/templates_registry.py:108
+#: notifications/templates_registry.py:118
 msgid "Broker application not approved"
 msgstr "ബ്രോക്കർ അപേക്ഷ അംഗീകരിച്ചില്ല"
 
 # | msgid ""
 # | "Your profile could not be approved. Open THUDAKKAM to see the reason."
-#: notifications/templates_registry.py:109
+#: notifications/templates_registry.py:120
 msgid ""
 "Your broker application was not approved. Open THUDAKKAM to see the reason."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ അപേക്ഷ അംഗീകരിച്ചില്ല. കാരണം അറിയാൻ THUDAKKAM തുറക്കുക."
 
 # | msgid "Account suspended"
-#: notifications/templates_registry.py:110
+#: notifications/templates_registry.py:122
 msgid "Broker account suspended"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് താൽക്കാലികമായി നിർത്തി"
 
 # | msgid "Your THUDAKKAM account has been suspended. Contact support for help."
-#: notifications/templates_registry.py:111
+#: notifications/templates_registry.py:123
 msgid "Your broker features are suspended. Contact support for help."
 msgstr ""
 "നിങ്ങളുടെ ബ്രോക്കർ സൗകര്യങ്ങൾ താൽക്കാലികമായി നിർത്തിവച്ചു. സഹായത്തിന് സപ്പോർട്ടുമായി "
 "ബന്ധപ്പെടുക."
 
 # | msgid "Account reactivated"
-#: notifications/templates_registry.py:112
+#: notifications/templates_registry.py:124
 msgid "Broker account reinstated"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് പുനഃസ്ഥാപിച്ചു"
 
-#: notifications/templates_registry.py:113
+#: notifications/templates_registry.py:125
 msgid "Your broker features are available again."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ സൗകര്യങ്ങൾ വീണ്ടും ലഭ്യമാണ്."
 
 # | msgid "Account reactivated"
-#: notifications/templates_registry.py:114
+#: notifications/templates_registry.py:126
 msgid "Broker account deactivated"
 msgstr "ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി"
 
-#: notifications/templates_registry.py:115
+#: notifications/templates_registry.py:128
 msgid "Your broker account was deactivated and your client links have ended."
 msgstr "നിങ്ങളുടെ ബ്രോക്കർ അക്കൗണ്ട് നിർജ്ജീവമാക്കി; ക്ലയന്റ് ബന്ധങ്ങൾ അവസാനിച്ചു."
 
@@ -1250,11 +1258,11 @@ msgstr "ഓൺലൈൻ പേയ്‌മെന്റ് ഇതുവരെ ല
 
 # | msgid "This account is not active."
 # | msgid "This profile is not available."
-#: payments/services.py:27
+#: payments/services.py:29
 msgid "This plan is not available."
 msgstr "ഈ പ്ലാൻ ലഭ്യമല്ല."
 
-#: subscriptions/services.py:69
+#: subscriptions/services.py:70
 msgid "Choose a plan to use this feature."
 msgstr "ഈ സൗകര്യം ഉപയോഗിക്കാൻ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക."
 

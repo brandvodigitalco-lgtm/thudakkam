@@ -40,6 +40,12 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
               <span className="text-sm text-muted">{t("account.candidateWorkspaceHint")}</span>
             </Link>
           )}
+          {me.workspaces.includes("candidate") && (
+            <Link href={`/${locale}/candidate/brokers`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
+              <span className="block font-semibold text-fg">{t("candidate.nav.brokers")}</span>
+              <span className="text-sm text-muted">{t("account.brokersHint")}</span>
+            </Link>
+          )}
           {me.workspaces.includes("guardian") && (
             <Link href={`/${locale}/guardian`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
               <span className="block font-semibold text-fg">{t("guardian.workspace")}</span>

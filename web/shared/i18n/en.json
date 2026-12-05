@@ -150,14 +150,184 @@
     "currentPassword": "Current password",
     "workspaces": "Your workspaces",
     "candidateWorkspaceHint": "Family links, suggestions, interests and your profile history.",
-    "guardianWorkspaceHint": "Help a family member with their search, with their consent."
+    "guardianWorkspaceHint": "Help a family member with their search, with their consent.",
+    "brokersHint": "Invite, review and control marriage brokers who help you."
   },
   "broker": {
     "title": "Broker dashboard",
-    "statusTitle": "Account status",
-    "statusIntro": "Your broker account is registered.",
-    "nextRelease": "Agency verification and candidate management open in a later release. You will be notified when your agency can be submitted for verification.",
-    "consentNote": "Brokers can only work with candidates who give explicit consent."
+    "consentNote": "Brokers can only work with candidates who give explicit consent. Candidates decide every permission and can withdraw it at any time.",
+    "verified": "Verified",
+    "filterStatus": "Status",
+    "nav": {
+      "overview": "Overview",
+      "clients": "Clients",
+      "invitations": "Invitations",
+      "plan": "Plan and usage",
+      "notifications": "Notifications",
+      "account": "Account",
+      "application": "Application"
+    },
+    "status": {
+      "pending": "Pending approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "suspended": "Suspended",
+      "deactivated": "Deactivated"
+    },
+    "clientStatus": {
+      "active": "Active",
+      "revoked": "Ended by client",
+      "ended": "Ended by you",
+      "closed": "Closed by admin"
+    },
+    "application": {
+      "title": "Broker application",
+      "intro": "Complete your business details and submit them for review. Broker features open only after an administrator approves your application.",
+      "saved": "Business details saved.",
+      "underReview": "Application under review",
+      "submittedOn": "Submitted on {date}. You will be notified when it is decided.",
+      "rejected": "Application not approved",
+      "resubmit": "You can update your details and submit again.",
+      "suspended": "Your broker account is suspended",
+      "deactivated": "Your broker account is deactivated",
+      "contact": "Contact details",
+      "business": "Business details",
+      "submitTitle": "Submit for review",
+      "submitIntro": "Add at least one service area and one language before submitting.",
+      "submit": "Submit application",
+      "submitted": "Submitted"
+    },
+    "field": {
+      "businessName": "Business name",
+      "serviceAreas": "Service areas",
+      "serviceAreasHint": "Places you work in, separated by commas (up to 10).",
+      "languages": "Languages",
+      "officeAddress": "Office address",
+      "about": "About your service"
+    },
+    "overview": {
+      "title": "Overview",
+      "intro": "Your clients, invitations and the items that need attention.",
+      "clients": "Active clients",
+      "pendingInvitations": "Pending invitations",
+      "sharedWaiting": "Suggestions awaiting a decision",
+      "interestsAttention": "Interests needing attention",
+      "activeMatches": "Active matches",
+      "countsNote": "Interest counts include only clients who let you see their interest status."
+    },
+    "plan": {
+      "unlimited": "Unlimited",
+      "none": "No plan available",
+      "noneBody": "No broker plan is active at the moment. Contact support.",
+      "usageTitle": "Usage on {plan}",
+      "clients": "Clients",
+      "viewsToday": "Profile views today",
+      "suggestionsMonth": "Suggestions this month",
+      "clientsNote": "Client usage counts active clients and pending invitations.",
+      "intro": "Your current plan, its limits and the plans you can choose.",
+      "current": "Current plan",
+      "name": "Plan",
+      "renewsOn": "Renews on",
+      "endsOn": "Ends on",
+      "noRenewal": "Free plan — no renewal",
+      "cancel": "Cancel at end of period",
+      "resume": "Keep my plan",
+      "pendingTitle": "Payment pending",
+      "pendingBody": "Your new plan starts only after the payment provider confirms the payment to us.",
+      "available": "Available plans",
+      "free": "Free — included with registration.",
+      "buy": "{price} for {months} month(s)",
+      "checkoutStarted": "Checkout started.",
+      "paymentNote": "Paid plans are activated only after the payment provider confirms the payment to THUDAKKAM, never from this page alone.",
+      "status": {
+        "free": "Free plan",
+        "pending": "Payment pending",
+        "active": "Active",
+        "cancelled": "Cancelled",
+        "expired": "Expired",
+        "failed": "Payment failed"
+      }
+    },
+    "invite": {
+      "cta": "Invite a client",
+      "intro": "Invite a candidate by mobile number or email. They must have their own account and accept the invitation themselves.",
+      "label": "Client name (for you)",
+      "labelHint": "Only you see this name.",
+      "channel": "Send by",
+      "contactHint": "We store only a masked copy of this contact.",
+      "message": "Message",
+      "consent": "Accepting gives you no access. The candidate chooses each permission separately and can withdraw it at any time.",
+      "send": "Send invitation",
+      "listTitle": "Sent invitations",
+      "sentTo": "Sent to",
+      "expires": "Expires",
+      "resend": "Resend",
+      "revoke": "Withdraw",
+      "revokeTitle": "Withdraw invitation",
+      "revokeBody": "Withdraw the invitation for {label}? The link will stop working.",
+      "reenter": "Contact",
+      "reenterHint": "Enter the contact again ({masked}). We do not store it in full."
+    },
+    "clients": {
+      "intro": "Candidates who accepted your invitation. You can act only within the permissions each one granted.",
+      "searchHint": "Client name or profile code",
+      "empty": "No clients here",
+      "emptyBody": "Clients appear after they accept your invitation.",
+      "displayName": "Profile",
+      "permissions": "Permissions",
+      "permissionCount": "Granted: {count}",
+      "linked": "Linked on"
+    },
+    "client": {
+      "workspace": "Client workspace",
+      "lockedBody": "Your client has not granted “{scope}”. Only they can grant it.",
+      "ownership": "This profile belongs to your client. They approve every interest and decide who can contact them.",
+      "summary": "Summary",
+      "profileStatus": "Profile status",
+      "completeness": "Completeness",
+      "permissions": "Permissions granted",
+      "noScopes": "No permissions granted yet.",
+      "grantedOn": "Granted on {date}",
+      "permissionsNote": "Your client can change or withdraw these permissions at any time.",
+      "contact": "Contact details",
+      "recentActivity": "Your recent actions",
+      "end": "End this client relationship",
+      "endTitle": "End client relationship",
+      "endBody": "End your link with {label}? All permissions stop immediately and your saved suggestions are removed."
+    },
+    "tab": {
+      "overview": "Overview",
+      "profile": "Profile",
+      "discovery": "Find matches",
+      "suggestions": "Suggestions",
+      "interests": "Interests"
+    },
+    "profile": {
+      "editExplain": "You can edit only the sections your client allowed. Identity details stay with the candidate. Every change is recorded and shown to them.",
+      "viewOnly": "You can view this profile. Your client has not allowed editing.",
+      "saved": "Profile updated. Your client has been notified."
+    },
+    "discovery": {
+      "explain": "Results follow your client's own preferences and the other member's preferences and privacy. Views count towards your daily limit. Photos are not shown to brokers."
+    },
+    "suggestions": {
+      "save": "Save as suggestion",
+      "saveExplain": "Save {name} to your private list. Share it when you want your client to decide.",
+      "note": "Note for your client",
+      "explain": "Saved suggestions are private to you. Shared suggestions wait for your client: only they can send an interest.",
+      "share": "Share with client",
+      "remove": "Remove",
+      "savedOn": "Saved on {date}",
+      "sharedOn": "Shared on {date}"
+    },
+    "interests": {
+      "explain": "Interest status only. Conversations and contact details stay private.",
+      "explainSubmit": "Interests you send are marked as sent by you. The other member decides; chat opens only after both accept.",
+      "submit": "Send interest for client",
+      "submitTitle": "Send interest on your client's behalf",
+      "submitBody": "Send an interest to {name} for your client? It will show that you sent it. Contact details are not shared.",
+      "byYou": "Sent by you"
+    }
   },
   "admin": {
     "title": "Admin",
@@ -249,7 +419,81 @@
     "settingsIntro": "Changes apply within a minute and are recorded in the audit log with your reason.",
     "settingDefault": "Default: {value}",
     "settingsSaved": "Settings saved.",
-    "noChanges": "No changes to save."
+    "noChanges": "No changes to save.",
+    "nav_brokers": "Brokers",
+    "nav_plans": "Plans",
+    "brokers": {
+      "intro": "Review broker applications and manage broker accounts. Candidate data is never shown here.",
+      "reportsLink": "Broker reports",
+      "searchHint": "Name or business",
+      "submittedOnly": "Submitted applications only",
+      "submitted": "Submitted",
+      "decision": "Decision",
+      "notSubmitted": "The broker has not submitted the application yet.",
+      "action": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "suspend": "Suspend",
+        "reinstate": "Reinstate",
+        "deactivate": "Deactivate"
+      },
+      "explain": {
+        "approve": "The broker can start inviting clients within their plan limits.",
+        "reject": "The broker sees your reason and can update and resubmit.",
+        "suspend": "All broker features stop on the next request. Client links stay in place but cannot be used.",
+        "reinstate": "Broker features resume within the permissions candidates granted.",
+        "deactivate": "Ends every client link and pending invitation. This cannot be undone from here."
+      },
+      "reason": "Reason",
+      "reasonRequired": "Required. The broker will see this reason.",
+      "reasonShown": "The broker will see this reason.",
+      "openReports": "Open reports: {count}",
+      "lastDecision": "Last decision on {date}",
+      "documentsPending": "Broker document verification is not available yet (pending product decision D-4).",
+      "clientsByStatus": "Client links",
+      "subscription": "Subscriptions",
+      "noSubscriptions": "No paid subscriptions. The broker is on the free plan.",
+      "started": "Started",
+      "activity": "Activity and audit",
+      "activityKind": "Log type",
+      "kindActivity": "Broker actions",
+      "kindAudit": "Audit log",
+      "reportsTitle": "Broker reports",
+      "reportsIntro": "Reports from candidates about brokers. Reporters are not identified to the broker.",
+      "broker": "Broker",
+      "updateReport": "Update report",
+      "adminNote": "Internal note",
+      "reportStatus": {
+        "open": "Open",
+        "reviewing": "Reviewing",
+        "actioned": "Action taken",
+        "dismissed": "Dismissed"
+      }
+    },
+    "plans": {
+      "intro": "Broker plans, limits and prices. Changes are audited.",
+      "pendingTitle": "Prices and payment provider need approval",
+      "pendingBody": "Paid plans stay inactive until the product owner approves prices (D-2) and a payment provider is configured (D-6).",
+      "active": "Active",
+      "inactive": "Inactive",
+      "nameEn": "Name (English)",
+      "nameMl": "Name (Malayalam)",
+      "blankUnlimited": "Leave blank for unlimited.",
+      "freeActiveHint": "Only one free plan can be active. New brokers start on it.",
+      "paidActiveHint": "A paid plan needs an active price before it can be activated.",
+      "prices": "Prices",
+      "noPrices": "No prices yet.",
+      "period": "Billing period",
+      "months": "{count} month(s)",
+      "amount": "Amount",
+      "currency": "Currency",
+      "market": "Market",
+      "priceActive": "Active",
+      "priceInactive": "Inactive",
+      "deactivatePrice": "Deactivate",
+      "addPrice": "Add price",
+      "priceNote": "Prices are never edited: adding a price for the same period and market replaces the previous one, so past payments keep their price."
+    }
   },
   "status": {
     "active": "Active",
@@ -338,7 +582,13 @@
       "unavailable": "No longer available",
       "draft": "Draft",
       "changes_required": "Changes requested",
-      "paused": "Paused"
+      "paused": "Paused",
+      "saved": "Saved",
+      "shared": "Shared",
+      "removed": "Removed",
+      "ended": "Ended",
+      "closed": "Closed",
+      "failed": "Failed"
     }
   },
   "scopes": {
@@ -660,7 +910,8 @@
       "notes": "Family notes",
       "history": "Profile history",
       "notifications": "Notifications",
-      "account": "Account"
+      "account": "Account",
+      "brokers": "Brokers"
     },
     "family": {
       "intro": "Invite family to help, choose exactly what each person may do, and change it at any time.",
@@ -747,6 +998,89 @@
     },
     "history": {
       "explain": "Every change to your profile, photos and preferences — by you, your family or a moderator."
+    },
+    "brokers": {
+      "intro": "Brokers can help only after you accept their invitation and grant permissions. You can change or withdraw any permission at any time.",
+      "invitationsTitle": "Broker invitations",
+      "inviteFrom": "{name} invited you to work with them",
+      "serviceAreas": "Service areas: {areas}",
+      "acceptExplain": "Accepting links the broker to your profile with no permissions. You then choose exactly what they may do.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "declined": "Invitation declined.",
+      "linkedTitle": "Your brokers",
+      "none": "You have no brokers.",
+      "linkedOn": "Linked on {date}",
+      "endedOn": "ended on {date}",
+      "noPermissions": "This broker has no permissions yet. Choose “Manage permissions” to grant what you want.",
+      "permissionsExplain": "Grant only what you are comfortable with. Changes apply immediately.",
+      "revokeTitle": "Remove this broker",
+      "revokeBody": "The broker immediately loses all access to your profile.",
+      "revoke": "Remove broker",
+      "revokeConfirm": "Remove {name}? They lose access immediately.",
+      "report": "Report this broker",
+      "reportTitle": "Report {name}",
+      "reportExplain": "Our support team reviews every report. The broker is not told who reported them.",
+      "reportReason": "Reason",
+      "reportDetails": "Details",
+      "reportSend": "Send report",
+      "suggestionsTitle": "Suggestions from brokers",
+      "suggestionsExplain": "Approving sends an interest from you. Nothing is sent unless you approve.",
+      "suggestedBy": "Suggested by {name} on {date}",
+      "approve": "Send interest",
+      "approved": "Interest sent.",
+      "dismiss": "Not interested",
+      "activityTitle": "Broker activity",
+      "activityExplain": "Everything a broker did for you.",
+      "landingTitle": "Broker invitation",
+      "notCandidate": "Broker invitations are for candidates. Sign in with the candidate's own account."
     }
+  },
+  "brokerScopes": {
+    "view_profile": {
+      "title": "View profile",
+      "description": "See your profile details (not photos or contact details)."
+    },
+    "edit_profile": {
+      "title": "Edit chosen profile sections",
+      "description": "Change only the sections you choose. Every change is recorded and you are notified."
+    },
+    "view_contact_details": {
+      "title": "See my contact details",
+      "description": "See your mobile number and email so the broker can reach you."
+    },
+    "suggest_matches": {
+      "title": "Suggest matches",
+      "description": "Search eligible profiles for you and share suggestions. You decide on each one."
+    },
+    "send_interest": {
+      "title": "Send interests for me",
+      "description": "Send interests on your behalf, marked as sent by the broker. You still accept or decline every reply."
+    },
+    "view_interest_status": {
+      "title": "See interest status",
+      "description": "See whether interests are sent, accepted or declined — never your conversations."
+    }
+  },
+  "brokerActivity": {
+    "profile": {
+      "edited": "Edited your profile"
+    },
+    "match": {
+      "saved": "Saved a suggestion",
+      "shared": "Shared a suggestion",
+      "removed": "Removed a suggestion"
+    },
+    "interest": {
+      "submitted": "Sent an interest"
+    }
+  },
+  "brokerReport": {
+    "misrepresentation": "Misrepresentation",
+    "harassment": "Harassment",
+    "privacy": "Privacy concern",
+    "payment_demand": "Unexpected payment demand",
+    "unauthorised_action": "Action I did not allow",
+    "other": "Other"
   }
 }

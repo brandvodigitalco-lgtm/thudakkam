@@ -6,9 +6,7 @@ import {
   Button,
   Card,
   FormField,
-  Input,
   Modal,
-  Select,
   StatCard,
   Textarea,
   upload,
@@ -20,10 +18,11 @@ import {
 import type { Query } from "@thudakkam/shared/components";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-import { BackLink, MemberCardView, PhotoThumb, QueryView, StatusBadge, fmtDate, useMutation, usePaged, useRefList } from "./common";
+import { BackLink, MemberCardView, PhotoThumb, QueryView, StatusBadge, fmtDate, useMutation, usePaged } from "./common";
 import { PreferencesForm, ProfileSections, SectionForm } from "./profile-forms";
+import { EMPTY_SEARCH, SearchFilters, type SearchForm, searchQuery } from "@thudakkam/shared/profile";
 import type { ChangeSuggestion, FamilyNote, GuardianLink, Interest, MatchSuggestion, MemberCard, Photo, Preferences, ProfileData, Scope, ShortlistEntry } from "./types";
 import { SCOPES } from "./types";
 
@@ -340,18 +339,6 @@ function PreferencesTab({ base }: { base: string }) {
   );
 }
 
-interface SearchForm {
-  age_min: string;
-  age_max: string;
-  religion: string;
-  mother_tongue: string;
-  country: string;
-  marital_status: string;
-  education_level: string;
-  city: string;
-}
-const EMPTY_SEARCH: SearchForm = { age_min: "", age_max: "", religion: "", mother_tongue: "", country: "", marital_status: "", education_level: "", city: "" };
-
 function CardActions({ base, card, granted, onDone }: { base: string; card: MemberCard; granted: Set<Scope>; onDone: () => void }) {
   const { t } = useI18n();
   const { run, busy } = useMutation();
@@ -404,92 +391,14 @@ function CardActions({ base, card, granted, onDone }: { base: string; card: Memb
 
 function DiscoveryTab({ base, granted }: { base: string; granted: Set<Scope> }) {
   const { t } = useI18n();
-  const [form, setForm] = useState<SearchForm>(EMPTY_SEARCH);
   const [applied, setApplied] = useState<SearchForm>(EMPTY_SEARCH);
-  const religions = useRefList("religions");
-  const languages = useRefList("languages");
-  const countries = useRefList("countries");
-  const qs = new URLSearchParams(Object.entries(applied).filter(([, v]) => v !== "")).toString();
+  const qs = searchQuery(applied);
   const { query, pager } = usePaged<MemberCard>(`${base}/search${qs ? `?${qs}` : ""}`);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    setApplied(form);
-  }
-  const set = (k: keyof SearchForm) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   return (
     <div className="space-y-4">
       <Alert tone="info">{t("guardian.discovery.explain")}</Alert>
-      <Card title={t("guardian.discovery.filters")}>
-        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <FormField label={t("prefs.ageMin")}>
-            <Input type="number" min={18} max={99} value={form.age_min} onChange={set("age_min")} />
-          </FormField>
-          <FormField label={t("prefs.ageMax")}>
-            <Input type="number" min={18} max={99} value={form.age_max} onChange={set("age_max")} />
-          </FormField>
-          <FormField label={t("profile.field.religion")}>
-            <Select value={form.religion} onChange={set("religion")}>
-              <option value="">{t("guardian.discovery.any")}</option>
-              {religions.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField label={t("profile.field.mother_tongue")}>
-            <Select value={form.mother_tongue} onChange={set("mother_tongue")}>
-              <option value="">{t("guardian.discovery.any")}</option>
-              {languages.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField label={t("profile.field.current_country")}>
-            <Select value={form.country} onChange={set("country")}>
-              <option value="">{t("guardian.discovery.any")}</option>
-              {countries.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField label={t("profile.field.marital_status")}>
-            <Select value={form.marital_status} onChange={set("marital_status")}>
-              <option value="">{t("guardian.discovery.any")}</option>
-              {["never_married", "divorced", "widowed", "awaiting_divorce", "annulled"].map((m) => (
-                <option key={m} value={m}>
-                  {t(`profile.opt.${m}`)}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField label={t("profile.field.education_level")}>
-            <Select value={form.education_level} onChange={set("education_level")}>
-              <option value="">{t("guardian.discovery.any")}</option>
-              {["high_school", "diploma", "bachelors", "masters", "doctorate", "other"].map((m) => (
-                <option key={m} value={m}>
-                  {t(`profile.opt.${m}`)}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField label={t("profile.field.city")}>
-            <Input value={form.city} maxLength={100} onChange={set("city")} />
-          </FormField>
-          <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
-            <Button type="submit">{t("guardian.discovery.search")}</Button>
-            <Button type="button" variant="ghost" onClick={() => { setForm(EMPTY_SEARCH); setApplied(EMPTY_SEARCH); }}>
-              {t("guardian.discovery.clear")}
-            </Button>
-          </div>
-        </form>
-      </Card>
+      <SearchFilters onApply={setApplied} />
       <QueryView query={query} empty={(d) => d.length === 0}>
         {(cards) => (
           <div className="grid gap-4 lg:grid-cols-2">

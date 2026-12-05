@@ -23,7 +23,7 @@ export const bff: BffConfig = {
   ],
   uploadPaths: [new RegExp(`^candidate/photos/$`), new RegExp(`^guardians/candidates/${UUID}/photos/$`)],
   binaryPaths: [new RegExp(`^photos/${UUID}/$`)],
-  protectedPrefixes: ["/account", "/guardian", "/candidate", "/family"],
+  protectedPrefixes: ["/account", "/guardian", "/candidate", "/family", "/brokers"],
   loginPath: "/login",
   homePath: "/account",
 };

@@ -171,7 +171,8 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   await p2.waitForTimeout(31000); // OTP resend cool-down for the same number
   await signIn(p2, "9000000004", SEED_PASSWORD);
   await p2.waitForURL((u) => u.pathname === "/en/dashboard", { timeout: 15000 });
-  check("broker dashboard", await p2.getByRole("heading", { name: "Broker dashboard" }).isVisible());
+  const brokerHeading = p2.getByRole("heading", { level: 1, name: /^(Overview|Broker application)$/ });
+  check("broker dashboard", await brokerHeading.waitFor({ timeout: 10000 }).then(() => true, () => false));
   await p2.screenshot({ path: `${OUT}/04-broker.png`, fullPage: true });
 
   // 6. Admin: password + OTP + authenticator enrolment

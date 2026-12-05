@@ -220,7 +220,16 @@ class InvitationListView(APIView):
         ser = InvitationCreateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         inv = services.create_invitation(request.user, request=request, **ser.validated_data)
-        return ok(invitation_for_broker(inv), _("Invitation sent."), status=201)
+        return ok(invitation_for_broker(inv), _delivery_message(inv, _("Invitation sent.")), status=201)
+
+
+def _delivery_message(inv, sent_message):
+    if getattr(inv, "delivered", True):
+        return sent_message
+    return _(
+        "The invitation was saved, but the message could not be sent right now. The candidate can "
+        "still see it after signing in, or you can resend it later."
+    )
 
 
 @extend_schema(tags=TAG)
@@ -232,7 +241,7 @@ class InvitationResendView(APIView):
         ser = ResendSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         inv = services.resend_invitation(inv, contact=ser.validated_data["contact"], request=request)
-        return ok(invitation_for_broker(inv), _("Invitation sent again."))
+        return ok(invitation_for_broker(inv), _delivery_message(inv, _("Invitation sent again.")))
 
 
 @extend_schema(tags=TAG)

@@ -13,6 +13,7 @@ Invariants:
   with the broker profile row locked so concurrent requests cannot overshoot.
 """
 
+import logging
 import secrets
 from datetime import timedelta
 
@@ -49,6 +50,8 @@ from matchmaking.eligibility import ensure_can_discover, is_eligible
 from matchmaking.models import InterestRequest
 from notifications.services import notify
 from subscriptions import services as subs
+
+logger = logging.getLogger(__name__)
 
 INVALID_INVITATION = _("This invitation is not valid or has expired.")
 ROLE = "broker"
@@ -289,7 +292,23 @@ def expire_invitations():
     )
 
 
-def _deliver_invitation(invitation: BrokerInvitation, contact: str, token: str):
+def _deliver_invitation(invitation: BrokerInvitation, contact: str, token: str) -> bool:
+    """Send the invitation link. The invitation is already saved, so a provider outage must not
+    turn into an error for a row that exists: it is logged (never the contact or the token),
+    the broker is told, and the broker can resend. Returns whether the message was handed over."""
+    try:
+        _send_invitation(invitation, contact, token)
+    except Exception:  # noqa: BLE001 — any provider failure; details go to the log only
+        logger.warning(
+            "broker invitation delivery failed",
+            extra={"invitation_id": str(invitation.pk), "channel": invitation.channel},
+            exc_info=True,
+        )
+        return False
+    return True
+
+
+def _send_invitation(invitation: BrokerInvitation, contact: str, token: str):
     from notifications.providers import send_email, sms_provider
     from notifications.templates_registry import render
 
@@ -376,7 +395,7 @@ def create_invitation(
         raise Conflict(
             _("You already have a pending invitation for this contact."), code="invitation_pending"
         ) from exc
-    _deliver_invitation(invitation, value, token)
+    invitation.delivered = _deliver_invitation(invitation, value, token)
     return invitation
 
 
@@ -423,7 +442,7 @@ def resend_invitation(invitation: BrokerInvitation, *, contact: str, request=Non
         target=invitation,
         request=request,
     )
-    _deliver_invitation(invitation, value, token)
+    invitation.delivered = _deliver_invitation(invitation, value, token)
     return invitation
 
 

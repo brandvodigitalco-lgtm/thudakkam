@@ -616,3 +616,23 @@ def test_broker_errors_and_notifications_are_localised(lang):
     for key in [k for k in TEMPLATES if k.startswith("broker.")]:
         text = render(key, lang, {"name": "N", "link": "L"})
         assert any("ഀ" <= ch <= "ൿ" for ch in text) == (lang == "ml"), key
+
+
+def test_invitation_saved_when_delivery_fails(monkeypatch, caplog):
+    """A provider outage does not turn into a 500 for an invitation that exists: the broker is told
+    the message was not sent, the candidate still sees it in-app, and the contact is not logged."""
+    broker = make_broker()
+    cand = make_user("candidate")
+
+    def boom(*args, **kwargs):
+        raise ConnectionRefusedError("smtp down")
+
+    monkeypatch.setattr(bs, "_send_invitation", boom)
+    r = invite(broker_api(broker), cand.phone)
+    assert r.status_code == 201
+    assert "could not be sent" in r.json()["message"]
+    inv = BrokerInvitation.objects.get(broker=broker)
+    assert inv.status == "pending"
+    assert cand.phone not in caplog.text and cand.phone[3:] not in caplog.text
+    listed = client_for(cand).get("/api/v1/candidate/brokers/invitations/").json()["data"]
+    assert [i["id"] for i in listed] == [str(inv.pk)]
