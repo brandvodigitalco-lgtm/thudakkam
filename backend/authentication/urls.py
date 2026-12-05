@@ -27,6 +27,7 @@ urlpatterns = [
     ),
     path("auth/password/reset/", views.PasswordResetView.as_view(), name="auth-password-reset"),
     path("auth/email/change/", views.EmailChangeView.as_view(), name="auth-email-change"),
+    path("account/export/", views.DataExportView.as_view(), name="account-export"),
     path(
         "account/deletion-request/",
         views.AccountDeletionRequestView.as_view(),

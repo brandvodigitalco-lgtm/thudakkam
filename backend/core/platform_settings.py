@@ -56,6 +56,8 @@ DEFAULTS: dict[str, Any] = {
     "broker.max_active_per_candidate": 1,
     "broker.max_service_areas": 10,
     "broker.actions_per_minute": 60,
+    # Self-service data export (Phase 8, provisional)
+    "account.data_exports_per_day": 3,
     # Identity verification (Phase 5, provisional — PHASE_5_REPORT P5D-*; document list is D-4)
     "verification.enabled": True,
     "verification.document_types": ["passport", "driving_licence", "voter_id", "pan_card"],
@@ -177,6 +179,7 @@ INT_RANGES: dict[str, tuple[int, int]] = {
     "messaging.messages_per_minute": (1, 120),
     "messaging.messages_per_day": (10, 5000),
     "messaging.max_length": (100, 2000),
+    "account.data_exports_per_day": (1, 20),
 }
 
 

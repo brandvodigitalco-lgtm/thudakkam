@@ -217,6 +217,27 @@ def test_temporary_suspension_signs_out_and_ends_automatically_at_sign_in(api):
     assert ModerationAction.objects.get(target_user=target).lift_reason == "expired"
 
 
+def test_scheduled_job_ends_expired_suspensions_without_a_sign_in():
+    from django.conf import settings
+
+    from moderation.tasks import lift_expired_actions
+
+    schedule = {e["task"] for e in settings.CELERY_BEAT_SCHEDULE.values()}
+    assert "moderation.tasks.lift_expired_actions" in schedule
+    target, still = make_user("candidate"), make_user("candidate")
+    _m, mod = admin_client("moderator")
+    for user in (target, still):
+        body = {"user_id": str(user.pk), "action": "temporary_suspension", "reason": "Harassment", "days": 3}
+        assert mod.post(A + "moderation/actions/", body, format="json").status_code == 201
+    ModerationAction.objects.filter(target_user=target).update(ends_at=timezone.now() - timedelta(minutes=1))
+    assert lift_expired_actions() == 1
+    assert lift_expired_actions() == 0
+    target.refresh_from_db()
+    still.refresh_from_db()
+    assert target.status == "active" and still.status == "suspended"
+    assert AuditLog.objects.filter(action="moderation.action_expired").count() == 1
+
+
 def test_moderation_guards_self_admin_and_permissions():
     mod_user, mod = admin_client("moderator")
     body = {"action": "suspension", "reason": "x"}

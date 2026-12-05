@@ -135,6 +135,7 @@ GOOD_ENV = {
     "FIELD_ENCRYPTION_KEY": Fernet.generate_key().decode(),
     "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
     "SMS_PROVIDER": "synthetic-sms",
+    "REDIS_URL": "redis://synthetic-redis:6379/0",
     "PAYMENT_PROVIDER": "",
     "PAYMENTS_ALLOW_SANDBOX": "false",
     "AWS_PROFILE_MEDIA_BUCKET": "synthetic-media",
@@ -168,6 +169,8 @@ def _load_prod(**changes) -> str:
         ({"EMAIL_BACKEND": "django.core.mail.backends.locmem.EmailBackend"}, "EMAIL_BACKEND must deliver"),
         ({"OTP_HMAC_KEY": "change-me"}, "OTP_HMAC_KEY is missing or weak"),
         ({"FIELD_ENCRYPTION_KEY": "not-a-fernet-key"}, "FIELD_ENCRYPTION_KEY must be a valid Fernet key"),
+        ({"REDIS_URL": ""}, "REDIS_URL is required"),
+        ({"DB_POOL_MAX_SIZE": "0"}, "DB_POOL_MAX_SIZE must be at least 1"),
         ({"PAYMENT_PROVIDER": "sandbox"}, "sandbox payment provider"),
         ({"PAYMENTS_ALLOW_SANDBOX": "true"}, "sandbox payment provider"),
         # With every other value safe, production still refuses: no real SMS adapter exists yet.
@@ -177,6 +180,32 @@ def _load_prod(**changes) -> str:
 def test_production_settings_refuse_unsafe_configuration(changes, message):
     out = _load_prod(**changes)
     assert "ImproperlyConfigured" in out and message in out, out[-500:]
+
+
+@pytest.mark.parametrize(
+    "changes, expected",
+    [
+        # Development default: no pool and no persistent connections (P8-D4: under ASGI every
+        # worker thread kept its own connection and exhausted the database).
+        ({"DB_POOL_MAX_SIZE": "0"}, {"conn_max_age": 0, "pool": None}),
+        (
+            {"DB_POOL_MAX_SIZE": "7", "DB_POOL_MIN_SIZE": "9", "DB_CONN_MAX_AGE": "60"},
+            {"conn_max_age": 0, "pool": {"min_size": 7, "max_size": 7, "timeout": 10}},
+        ),
+    ],
+)
+def test_database_pool_settings(changes, expected):
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("DB_POOL", "DB_CONN"))}
+    env.update(changes, DJANGO_SETTINGS_MODULE="config.settings.dev")
+    code = (
+        "import json; from config.settings import dev as s; d = s.DATABASES['default'];"
+        "print(json.dumps({'conn_max_age': d['CONN_MAX_AGE'], 'pool': d.get('OPTIONS', {}).get('pool')}))"
+    )
+    res = subprocess.run(
+        [sys.executable, "-c", code], cwd=BACKEND, env=env, capture_output=True, text=True, timeout=60
+    )
+    assert res.returncode == 0, res.stderr[-500:]
+    assert json.loads(res.stdout.strip().splitlines()[-1]) == expected
 
 
 def test_production_sms_allow_list_matches_the_implemented_adapters():
@@ -290,3 +319,26 @@ def test_json_log_formatter_keeps_exceptions():
         record = logging.LogRecord("p8", logging.ERROR, __file__, 1, "failed", None, sys.exc_info())
     data = json.loads(JSONFormatter().format(record))
     assert "ValueError" in data.get("exc", "")
+
+
+# ------------------------------------------------------------------ delegated access entry point
+
+
+@pytest.mark.django_db
+def test_delegation_entry_point_dispatches_and_refuses_unknown_kinds():
+    from django.http import Http404
+
+    from core.delegation import authorize_delegate
+    from core.exceptions import AppError
+
+    guardian = make_guardian()
+    broker = make_user("broker_owner")
+    missing = uuid.uuid4()
+    for actor, kind in ((guardian, "guardian"), (broker, "broker")):
+        # An unknown relationship id is refused by that kind's own access check (no existence oracle).
+        with pytest.raises((AppError, Http404)) as err:
+            authorize_delegate(actor, missing, "view_profile", kind=kind)
+        assert getattr(err.value, "status_code", 404) in (403, 404)
+    with pytest.raises(AppError) as err:
+        authorize_delegate(guardian, missing, "view_profile", kind="agency")
+    assert err.value.status_code == 403 and err.value.error_code == "permission_denied"

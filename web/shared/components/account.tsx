@@ -230,6 +230,41 @@ export function PasswordCard({ onChanged }: { onChanged: () => void }) {
   );
 }
 
+/** Self-service data export (product report §9, §14): a step-up code, then the member's own
+ * data is saved as a JSON file. Nothing is stored on the server or in the browser. */
+export function DataExportCard() {
+  const { t, locale } = useI18n();
+  const toast = useToast();
+  return (
+    <Card title={t("account.exportTitle")}>
+      <p className="text-muted">{t("account.exportIntro")}</p>
+      <p className="mt-2 text-sm text-muted">{t("account.exportNotIncluded")}</p>
+      <div className="mt-4">
+        <StepUp
+          submitLabel={t("account.exportButton")}
+          onSubmit={async (code) => {
+            const result = await api<unknown>("/api/backend/account/export", {
+              method: "POST",
+              body: { code },
+              locale,
+            });
+            const blob = new Blob([JSON.stringify(result.data, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `thudakkam-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            toast(t("account.exportDone"));
+          }}
+        />
+      </div>
+    </Card>
+  );
+}
+
 export function SessionsCard() {
   const { t, locale, formatDate } = useI18n();
   const toast = useToast();

@@ -532,3 +532,33 @@ class AccountDeletionRequestView(APIView):
             req.save(update_fields=["status", "updated_at"])
             audit("account.deletion_cancelled", actor=request.user, target=request.user, request=request)
         return ok(_deletion_data(req), _("Your deletion request has been cancelled."))
+
+
+class DataExportView(APIView):
+    """Self-service data export (product report §9 and §14). Needs a step-up OTP sent to the
+    registered mobile, is limited per account per day, is audited, and returns the member's
+    own data as JSON (see authentication/data_export.py for what is and is not included)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=s.StepUpSerializer)
+    def post(self, request):
+        from django.core.cache import cache
+
+        from authentication.data_export import build_export
+        from core.exceptions import RateLimited
+
+        ser = s.StepUpSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        key = f"data-export:{request.user.pk}:{timezone.localdate().isoformat()}"
+        limit = ps.get("account.data_exports_per_day")
+        if (cache.get(key) or 0) >= limit:
+            raise RateLimited(
+                _("You have downloaded your data the maximum number of times today. Try again tomorrow."),
+                code="export_limit",
+            )
+        _step_up(request, ser.validated_data["code"])
+        data = build_export(request.user)
+        cache.set(key, (cache.get(key) or 0) + 1, 60 * 60 * 24)
+        audit("account.data_exported", actor=request.user, target=request.user, request=request)
+        return ok(data, _("Your data is ready."))

@@ -108,7 +108,7 @@ A legal-hold flag pauses purges for a specific account or case when required (li
 | Right (DPDP Act; to be confirmed by legal) | How THUDAKKAM provides it |
 |---|---|
 | Information about processing | Privacy notice in English and Malayalam; in-app "your data" page |
-| Access | Self-service data export (encrypted archive, 24-h link, step-up OTP) |
+| Access | Self-service data export. **Built in Phase 8 as:** step-up OTP → one JSON document returned to the signed-in user and saved by the browser (no server-side archive, no link); limited per day; audited. Excludes messages other members sent, reports about the user, identity document files and other members' data (owner/counsel question, PHASE_8_REPORT OD-6). The encrypted archive with a 24-h link remains the design if exports grow too large for one response. |
 | Correction and completion | Profile editing; support-assisted correction for verified fields |
 | Erasure | Account deletion workflow (hidden now, purged after the grace period) |
 | Withdraw consent | Revoke guardian or broker access, contact sharing and marketing at any time, effective on the next request; recorded in the consent ledger |

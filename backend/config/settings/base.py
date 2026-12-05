@@ -102,12 +102,24 @@ TEMPLATES = [
     }
 ]
 
+# Phase 8 (load test defect P8-D4): the API runs under ASGI (Daphne), where every request runs its
+# sync code in its own thread. Persistent connections (CONN_MAX_AGE > 0) then pile up one per
+# thread until PostgreSQL refuses new ones, so they are off by default; Django recommends a
+# connection pool instead. DB_POOL_MAX_SIZE > 0 turns on psycopg's pool (production default: 20
+# per process, see settings/prod.py); with the pool, CONN_MAX_AGE must be 0.
+DB_POOL_MAX_SIZE = int(env("DB_POOL_MAX_SIZE", "0"))
 DATABASES = {
     "default": dj_database_url.parse(
         env("DATABASE_URL", "postgres://thudakkam:thudakkam@localhost:5432/thudakkam"),
-        conn_max_age=int(env("DB_CONN_MAX_AGE", "60")),
+        conn_max_age=0 if DB_POOL_MAX_SIZE else int(env("DB_CONN_MAX_AGE", "0")),
     )
 }
+if DB_POOL_MAX_SIZE:
+    DATABASES["default"].setdefault("OPTIONS", {})["pool"] = {
+        "min_size": min(int(env("DB_POOL_MIN_SIZE", "2")), DB_POOL_MAX_SIZE),
+        "max_size": DB_POOL_MAX_SIZE,
+        "timeout": int(env("DB_POOL_TIMEOUT", "10")),
+    }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "authentication.User"
@@ -170,6 +182,7 @@ CELERY_TIMEZONE = "UTC"
 CELERY_BEAT_SCHEDULE = {
     "billing-jobs": {"task": "subscriptions.tasks.billing_jobs", "schedule": 15 * 60},
     "publish-due-announcements": {"task": "notifications.tasks.publish_due_announcements", "schedule": 60},
+    "lift-expired-moderation-actions": {"task": "moderation.tasks.lift_expired_actions", "schedule": 15 * 60},
 }
 
 # Django REST Framework

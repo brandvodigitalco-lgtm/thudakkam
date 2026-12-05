@@ -14,6 +14,7 @@ import {
   PasswordCard,
   Select,
   SessionsCard,
+  DataExportCard,
   SignOutButton,
   StatCard,
   Textarea,
@@ -323,6 +324,7 @@ export function GuardianSettings({ me: initialMe }: { me: Me }) {
       <EmailCard me={me} onSaved={setMe} />
       <PasswordCard onChanged={() => undefined} />
       <SessionsCard />
+      <DataExportCard />
     </div>
   );
 }

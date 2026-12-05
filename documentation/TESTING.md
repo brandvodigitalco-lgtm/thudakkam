@@ -6,9 +6,9 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 
 ## 1. Summary
 
-| Suite | Command (from) | Tests at end of Phase 7 |
+| Suite | Command (from) | Tests at end of Phase 8 |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 1071 |
+| Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 1114 |
 | Web shared package (Vitest) | `npm run test` (`web/`) | 35 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 24 checks |
@@ -18,6 +18,8 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 | Candidate journey end-to-end (Playwright) | `node tests/e2e/candidate_flow.js` (repository root) | 45 checks |
 | Billing end-to-end, sandbox provider (Playwright) | `node tests/e2e/billing_flow.js` (repository root) | 48 checks |
 | Messaging and notifications end-to-end (Playwright) | `node tests/e2e/messaging_flow.js` (repository root) | 32 checks |
+| Data export, accessibility basics, 390 px layouts (Playwright) | `node tests/e2e/privacy_flow.js` (repository root) | 32 checks |
+| Local load test (standard library; local hosts only) | `python3 tests/load/local_load_test.py` (repository root) | pass/fail on error rate and p95 |
 
 Static checks, also in CI:
 
@@ -232,11 +234,37 @@ The flow, in order:
 
 Run the backend with the console email backend when Mailpit is not running (`EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`).
 
-**Order.** On one database, run the flows in this order: `web_smoke`, `candidate_flow`, `family_flow`, `broker_flow`, `admin_flow`, `billing_flow`, `messaging_flow`. `messaging_flow` connects Anu and Arjun, so a later `broker_flow` on the same data fails with `409 already_connected` when it suggests Arjun; use a freshly seeded database to repeat the whole set. A fresh database also has the default OTP limits (3 per phone per 10 minutes); for back-to-back runs raise `auth.otp_send_limit_per_phone_10min` and `auth.otp_send_limit_per_ip_hour` in that local database only. Phase 7 ran all seven flows this way: 24, 45, 28, 29, 36, 48 and 32 checks, all passed.
+**Order.** On one database, run the flows in this order: `web_smoke`, `candidate_flow`, `family_flow`, `broker_flow`, `admin_flow`, `billing_flow`, `messaging_flow`, `privacy_flow`. `messaging_flow` connects Anu and Arjun, so a later `broker_flow` on the same data fails with `409 already_connected` when it suggests Arjun; use a freshly seeded database to repeat the whole set. A fresh database also has the default OTP limits (3 per phone per 10 minutes); for back-to-back runs raise `auth.otp_send_limit_per_phone_10min` and `auth.otp_send_limit_per_ip_hour` in that local database only. Phase 7 ran all seven flows this way: 24, 45, 28, 29, 36, 48 and 32 checks, all passed. Phase 8 ran all eight on a freshly seeded database: the same counts plus 32 for `privacy_flow`, all passed.
+
+Start the web apps with `BACKEND_URL=http://127.0.0.1:8000`: on some machines `localhost` resolves to `::1` first while the backend listens on IPv4 only, and every BFF call then fails.
 
 ```bash
 DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/messaging_flow.js
 ```
+
+## 5g. Data export, accessibility and responsive layout test (Phase 8)
+
+`tests/e2e/privacy_flow.js` runs after `messaging_flow.js` (Anu needs a conversation with Arjun). It checks:
+
+1. **Keyboard-only sign-in** on the portal: Tab order from identifier to password, Enter submits both steps.
+2. **Accessibility basics** that need no extra library, on the login, account and public pages: every visible form control and link has an accessible name, every image has `alt`, exactly one visible `<h1>`, and `<html lang>` is set. This is not a WCAG audit: colour contrast is checked separately for the brand tokens (`generate_brand_tokens.py --check`), and screen-reader and full WCAG 2.2 AA review have not been done.
+3. **Data export**: step-up code → JSON file `thudakkam-my-data-YYYY-MM-DD.json` downloaded. It contains Anu's account, profile and her own messages, and none of Arjun's messages, other members' contact details, hashes, secrets, encrypted values or tokens.
+4. **Malayalam** account page with the export card and `<html lang="ml">`.
+5. **No horizontal scrolling at 390 px** on the public site (EN, ML), the three login pages and seven portal pages.
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/privacy_flow.js
+```
+
+## 5h. Local load test (Phase 8)
+
+`tests/load/local_load_test.py` (standard library only) signs in one seed candidate and sends a fixed mix of anonymous and signed-in **read** requests with N workers. It refuses any host other than `localhost`, `127.0.0.1` or `::1`; staging load tests need a written plan and the owner's approval, and production is never load-tested (DEPLOYMENT_RUNBOOK §9, which also lists the Phase 8 results).
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' python3 tests/load/local_load_test.py --workers 16 --requests 2000 --out load.json
+```
+
+With the default throttles many signed-in requests return 429 (expected). To measure latency, start the local backend with `THROTTLE_USER=100000/min THROTTLE_ANON=100000/min`; never change throttles anywhere else.
 
 ## 6. Writing new tests
 

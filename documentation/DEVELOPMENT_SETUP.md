@@ -156,6 +156,14 @@ npm run build
 
 To run a production build on plain-http localhost, start each app with `NODE_ENV=production COOKIE_SECURE=false npx next start -p <port>` from its folder. Without `COOKIE_SECURE=false` the apps set `Secure` `__Host-` cookies, which browsers only accept over https.
 
+If the backend listens on `127.0.0.1` only (for example `runserver 127.0.0.1:8000`), also set `BACKEND_URL=http://127.0.0.1:8000`: Node resolves `localhost` to the IPv6 address `::1` first, and the apps then cannot reach the backend. After rebuilding, stop the old servers completely (`next start` leaves a child process named `next-server`); otherwise the old server keeps the port and serves the previous build.
+
+Local load test (local stack only; it refuses any other host — DEPLOYMENT_RUNBOOK §9):
+
+```bash
+DEV_SEED_PASSWORD='choose-a-synthetic-password' python tests/load/local_load_test.py --workers 16 --requests 2000
+```
+
 ### 4.4 Mobile app
 
 See [mobile_app/README.md](../mobile_app/README.md). In short:

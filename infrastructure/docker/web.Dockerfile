@@ -13,7 +13,11 @@ RUN npm ci
 FROM deps AS build
 ARG APP
 COPY web/ ./
-RUN npm run build --workspace=${APP}
+# Phase 8: the runtime needs only production dependencies (next, react, shared); type checkers,
+# linters and build tools are removed before the files are copied to the runtime stage.
+RUN npm run build --workspace=${APP} \
+    && npm prune --omit=dev \
+    && rm -rf ${APP}/.next/cache
 
 FROM node:22-alpine AS runtime
 ARG APP

@@ -6,7 +6,9 @@ THUDAKKAM is a consent-led, adult-only (18+) matrimony platform for Kerala, the 
 
 ## Project status
 
-**Phase 1 (Foundation) is complete** — see [documentation/PHASE_1_REPORT.md](documentation/PHASE_1_REPORT.md).
+**Phases 1–7 are built and Phase 8 (QA and launch readiness) has audited them** — see [documentation/PHASE_8_REPORT.md](documentation/PHASE_8_REPORT.md). The platform is **not launch-ready**: there is no SMS or payment provider adapter, no cloud environment, no monitoring, and legal review has not been done (DEPLOYMENT_RUNBOOK §1). Earlier phase reports: PHASE_1_REPORT … PHASE_7_REPORT in `documentation/`.
+
+The paragraphs below describe Phase 1 as delivered.
 
 Working today: registration with a mobile OTP, a mandatory email and a mandatory password; sign-in with the mobile number or email + password **and** a mobile OTP every time (D-15, D-16); account recovery with an SMS code and an email code; authenticator-app MFA for administrators; device sessions, roles, audit logs, admin user management, reference data, CMS pages, admin-managed translations and platform settings. These are available through the API, the four web apps and the Flutter app (candidates and guardians).
 
@@ -69,6 +71,8 @@ documentation/     planning, design and phase reports
 
 | Document | Contents |
 |---|---|
+| [PHASE_8_REPORT.md](documentation/PHASE_8_REPORT.md) | **QA, security and launch-readiness audit of Phases 1–7: verified status, defects, checks run, blockers** |
+| [DEPLOYMENT_RUNBOOK.md](documentation/DEPLOYMENT_RUNBOOK.md) | Launch blockers, environment variables, deploy order, rollback, health checks, load-test policy (never executed on cloud) |
 | [PHASE_1_REPORT.md](documentation/PHASE_1_REPORT.md) | What Phase 1 delivered, test results, open issues |
 | [PRODUCT_DECISIONS.md](documentation/PRODUCT_DECISIONS.md) | Product-owner decision log (binding) |
 | [DEVELOPMENT_SETUP.md](documentation/DEVELOPMENT_SETUP.md) | Run the backend, web apps and mobile app locally |

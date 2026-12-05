@@ -2465,3 +2465,11 @@ msgstr "നിങ്ങൾ പരിശോധിക്കുന്നതിന�
 #: authentication/otp.py:122
 msgid "We could not send the verification code right now. Please try again in a few minutes."
 msgstr "ഇപ്പോൾ വെരിഫിക്കേഷൻ കോഡ് അയയ്ക്കാൻ കഴിഞ്ഞില്ല. കുറച്ച് മിനിറ്റുകൾക്ക് ശേഷം വീണ്ടും ശ്രമിക്കുക."
+
+#: authentication/views.py
+msgid "You have downloaded your data the maximum number of times today. Try again tomorrow."
+msgstr "ഇന്ന് അനുവദനീയമായ പരമാവധി തവണ നിങ്ങൾ ഡാറ്റ ഡൗൺലോഡ് ചെയ്തു. നാളെ വീണ്ടും ശ്രമിക്കുക."
+
+#: authentication/views.py
+msgid "Your data is ready."
+msgstr "നിങ്ങളുടെ ഡാറ്റ തയ്യാറാണ്."

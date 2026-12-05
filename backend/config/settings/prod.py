@@ -9,6 +9,7 @@ from .base import (
     EMAIL_BACKEND,
     FIELD_ENCRYPTION_KEY,
     OTP_HMAC_KEY,
+    REDIS_URL,
     SECRET_KEY,
     SMS_PROVIDER,
     env,
@@ -38,8 +39,25 @@ try:
     Fernet(FIELD_ENCRYPTION_KEY)
 except Exception as exc:  # noqa: BLE001
     raise ImproperlyConfigured("FIELD_ENCRYPTION_KEY must be a valid Fernet key") from exc
+# Rate limits, lockouts, throttles, the WebSocket layer and Celery all need one shared Redis; a
+# per-process memory cache would let each instance count separately.
+if not REDIS_URL:
+    raise ImproperlyConfigured("REDIS_URL is required outside development")
 if env("PAYMENT_PROVIDER", "") == "sandbox" or env_bool("PAYMENTS_ALLOW_SANDBOX", False):
     raise ImproperlyConfigured("The sandbox payment provider is for development and tests only")
+
+# A connection pool per process (see base.py, DB_POOL_MAX_SIZE): size it so that
+# processes x DB_POOL_MAX_SIZE stays below the database's max_connections.
+if not DATABASES["default"].get("OPTIONS", {}).get("pool"):  # noqa: F405
+    _pool_max = int(env("DB_POOL_MAX_SIZE", "20"))
+    if _pool_max < 1:
+        raise ImproperlyConfigured("DB_POOL_MAX_SIZE must be at least 1 in production")
+    DATABASES["default"]["CONN_MAX_AGE"] = 0  # noqa: F405
+    DATABASES["default"].setdefault("OPTIONS", {})["pool"] = {  # noqa: F405
+        "min_size": min(int(env("DB_POOL_MIN_SIZE", "2")), _pool_max),
+        "max_size": _pool_max,
+        "timeout": int(env("DB_POOL_TIMEOUT", "10")),
+    }
 
 # Real SMS adapters available in notifications/providers.py. None exists yet: the provider is an
 # owner decision (PHASE_8_REPORT, OD-1), so production and staging refuse to start until one is

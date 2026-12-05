@@ -7,6 +7,7 @@ import {
   EmailCard,
   PasswordCard,
   SessionsCard,
+  DataExportCard,
   SignOutButton,
   api,
   useI18n,
@@ -66,6 +67,7 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
         <EmailCard me={me} onSaved={setMe} />
         <PasswordCard onChanged={reload} />
         <SessionsCard />
+        <DataExportCard />
         <DeletionRequestCard />
       </div>
     </AppShell>

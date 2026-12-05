@@ -153,7 +153,12 @@
     "workspaces": "Your workspaces",
     "candidateWorkspaceHint": "Your profile, photos, preferences, privacy and discovery.",
     "guardianWorkspaceHint": "Help a family member with their search, with their consent.",
-    "brokersHint": "Invite, review and control marriage brokers who help you."
+    "brokersHint": "Invite, review and control marriage brokers who help you.",
+    "exportTitle": "Download my data",
+    "exportIntro": "Get a copy of the information THUDAKKAM holds about your account: your details, profile, preferences, interests, connections, the messages you sent, family and broker links, consents, billing and support history. For your security we send a code to your mobile first.",
+    "exportNotIncluded": "Not included: messages other members sent you, reports about you, identity document files and other members' personal details.",
+    "exportButton": "Download (JSON file)",
+    "exportDone": "Your data file has been downloaded."
   },
   "broker": {
     "title": "Broker dashboard",

@@ -14,6 +14,7 @@ import {
   PasswordCard,
   Select,
   SessionsCard,
+  DataExportCard,
   StatCard,
   Textarea,
   api,
@@ -344,6 +345,7 @@ export function AccountPage() {
       <EmailCard me={me} onSaved={setMe} />
       <PasswordCard onChanged={reloadMe} />
       <SessionsCard />
+      <DataExportCard />
       <DeletionRequestCard />
     </div>
   );

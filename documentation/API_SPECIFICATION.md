@@ -127,7 +127,7 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | POST | `/profiles/{id}/pause/` · `/resume/` | owner | Pause / resume |
 | GET/POST | `/profiles/{id}/photos/` | owner / `manage_photos` | List / upload (validated, scanned) |
 | PATCH/DELETE | `/profiles/{id}/photos/{pid}/` | owner / `manage_photos` | Set primary, visibility, order, delete |
-| POST | `/account/export/` | user | Request data export (async, emailed link) |
+| POST | `/account/export/` | user | Data export — **as built in Phase 8: synchronous JSON, see §2.13b** (the async emailed archive above is the earlier plan) |
 | POST | `/account/delete/` | user (re-auth) | Request deletion (soft delete → purge) |
 
 ### 2.4 Verification — `verification`
@@ -399,6 +399,21 @@ Legend — **Auth**: `public`, `user` (any authenticated), or role codes. Every 
 | GET | `admin/notifications/stats/?days=1..90` | `notifications.manage` + MFA | Counts by channel and status and by category, `stuck_sending`, recent failures (time, channel, provider, error class — no member or content) |
 | GET | `admin/notifications/providers/` | `notifications.manage` + MFA | Per channel: platform switch, configured provider, whether it is a development simulator |
 
+### 2.13b Data export (Phase 8, as built)
+
+`POST /api/v1/account/export/` — any signed-in user (candidate, guardian, broker, admin).
+
+| | |
+|---|---|
+| Body | `{"code": "123456"}` — a step-up OTP requested with `POST /auth/send-otp/ {"purpose": "step_up"}` (sent to the registered mobile) |
+| Limit | `account.data_exports_per_day` (platform setting, default 3, range 1–20) per account per day → `429 export_limit` |
+| Errors | `400 otp_invalid` (wrong/expired code), `401` signed out, `429 export_limit` |
+| Audit | `account.data_exported` (actor = target = the user) |
+| Response | Envelope `data` = one JSON document, `format_version: 1`: `account` (details, roles, sessions without IP), `candidate` (profile, partner preferences, privacy, photos metadata, interests, connections, shortlist, blocked profiles, **messages the user sent**), guardian/broker links, `consent_history`, `billing` (subscriptions, orders, invoices), `notifications`, `notification_preferences`, `support_cases`, `reports_i_filed`, `identity_verification` (status only), `not_included` |
+| Never included | Messages other members sent; reports about the user, moderation evidence and staff notes; identity document files; other members' personal data; hashes, secrets, encrypted values, IP addresses (owner/counsel question OD-6) |
+
+The web apps save the document as `thudakkam-my-data-YYYY-MM-DD.json` in the browser; nothing is stored on the server.
+
 ### 2.14 Reports — `moderation`
 
 > **As built in Phase 5:** `GET/POST /reports/` (§2.15a). Message and photo reports and appeals are not built (Phase 5B).
@@ -460,6 +475,7 @@ Admin routes need an admin role, a completed MFA sign-in and the listed permissi
 | GET | `/support/cases/{id}/` | One request with its non-internal messages |
 | POST | `/support/cases/{id}/messages/` · `/support/cases/{id}/close/` | Reply · close |
 | GET · POST · DELETE | `/account/deletion-request/` | Current request; request deletion (`current_password`, `reason`); cancel |
+| POST | `/account/export/` | Phase 8 (§2.13b): self-service data export; any signed-in user |
 
 **Admin**
 

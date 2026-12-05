@@ -407,6 +407,19 @@ flowchart LR
 - **Realtime.** Not built. The portal polls the open conversation every 15 s while the tab is visible. The Channels/WebSocket design in §2 stays the target; routing WebSockets through the web apps' server layer is a deployment decision (PHASE_7_REPORT P7D-4).
 - **Web.** `Notifications` and `NotificationSettings` in `@thudakkam/shared/profile` serve candidates, guardians and brokers with role-specific category lists. Messaging pages are in `web/individual_portal/components/candidate/messages.tsx`. Admin: announcement scheduling with mandatory preview, and a Delivery section.
 
+### 14.7 Phase 8 changes (as built, 2026-12-05)
+
+Recorded under rule 13. Details and evidence: [PHASE_8_REPORT](PHASE_8_REPORT.md).
+
+- **Database connections.** Persistent connections (`CONN_MAX_AGE`) are off by default. Under Daphne/ASGI each synchronous view runs on a worker thread that kept its own connection, which exhausted PostgreSQL in the local load test (P8-D4). Production uses a psycopg connection pool per process (`DB_POOL_MAX_SIZE`, default 20; `DB_POOL_MIN_SIZE`, `DB_POOL_TIMEOUT`), which needs `psycopg[pool]`. Size the pool so that *processes × max size* stays below the database's connection limit.
+- **List rendering.** `core.pagination.paginate(..., render_page=)` lets a list view load the related data for one page at once. Member cards (`candidates.serializers.preload_member_cards`), relationship flags (`matchmaking.services.Relations`), conversation summaries (`messaging.services.list_summaries`) and notification template overrides are loaded per page, so every member list runs a fixed number of queries whatever the page size (`test_phase8_performance.py`).
+- **Discovery.** `matchmaking.eligibility` applies every hard filter that can be written in SQL, in both directions, before the exact Python check `satisfies()`, which still decides. A search no longer loads every approved profile.
+- **Production start-up guards.** `config/settings/prod.py` also refuses local email backends, weak OTP or encryption keys, an empty `REDIS_URL`, a pool size below 1 and any SMS provider without a real adapter (none exists yet, so production cannot start until OD-1 is decided and built).
+- **Failure behaviour.** An OTP provider failure answers 503 `otp_delivery_failed` and withdraws the unsent code. Password-reset requests answer the same way for every account state. Health endpoints accept GET and HEAD only.
+- **Data export.** `authentication/data_export.py` builds one JSON document of the signed-in user's own data after a step-up OTP (`POST /api/v1/auth/account/export/`, 3 per day). The design for large exports (encrypted archive, 24-hour link) is unchanged and not built.
+- **Scheduled jobs.** Celery beat also runs `moderation.tasks.lift_expired_actions` every 15 minutes, so temporary suspensions end on time for members who do not sign in.
+- **Web image.** The web Docker image prunes development dependencies and the Next.js build cache after building.
+
 ## 15. Security architecture changes (proposed 2026-12-04, pending approval)
 
 Recorded under rule 13. Full design: [SECURITY_ARCHITECTURE](SECURITY_ARCHITECTURE.md), [CLOUD_INFRASTRUCTURE](CLOUD_INFRASTRUCTURE.md), [DATABASE_SECURITY](DATABASE_SECURITY.md), [PAYMENT_SECURITY](PAYMENT_SECURITY.md), [PRIVACY_AND_DATA_PROTECTION](PRIVACY_AND_DATA_PROTECTION.md). Backlog: [SECURITY_BACKLOG](SECURITY_BACKLOG.md).
