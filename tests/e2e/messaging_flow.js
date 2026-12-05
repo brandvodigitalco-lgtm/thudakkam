@@ -105,7 +105,8 @@ async function act(page, urlPart, click) {
     await messageLink.first().click();
     await arjun.waitForURL(/\/candidate\/messages\/[0-9a-f-]{36}$/);
     const conversationId = arjun.url().split("/").pop();
-    check("conversation page opens", await visible(arjun.getByRole("heading", { level: 1, name: "Anu C." })));
+    // Display name is the first name and an initial; the initial depends on earlier flows' edits.
+    check("conversation page opens", await visible(arjun.getByRole("heading", { level: 1, name: /^Anu [A-Z]\.$/ })));
     check("privacy reminder shown", await visible(arjun.getByText(/Keep personal details/)));
 
     await arjun.getByLabel("Your message").fill(hello);

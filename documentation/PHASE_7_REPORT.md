@@ -134,7 +134,9 @@ The check runs on every list, open, history read, send and read-mark, not only w
 | `admin_dashboard/components/notifications.tsx`, `(app)/settings/page.tsx` | Announcement scheduling and preview, delivery section, settings groups |
 | `shared/i18n/en.json`, `ml.json` | 105 new keys in each language, 2 reworded |
 
-**Tests**: `tests/backend/test_phase7_notifications.py`, `tests/backend/test_phase7_messaging.py`, `tests/e2e/messaging_flow.js` (new); `test_notifications.py`, `test_candidates_matchmaking.py`, `test_phase2_candidate.py` updated (connections now report `chat_available: true`, delivery statuses are honest).
+**Tests**: `tests/backend/test_phase7_notifications.py`, `tests/backend/test_phase7_messaging.py`, `tests/e2e/messaging_flow.js` (new); `test_notifications.py`, `test_candidates_matchmaking.py`, `test_phase2_candidate.py` updated (connections now report `chat_available: true`, delivery statuses are honest); `tests/e2e/candidate_flow.js` now expects "Send a message" on a connection instead of "Chat is not available yet".
+
+**Also changed**: `core/management/commands/seed_dev_data.py` and the setup docs no longer say OTP codes appear in the backend log (the console SMS adapter stopped logging message text in this phase).
 
 ## 7. Blockers and required configuration
 
@@ -163,8 +165,8 @@ Every check below was actually run on this branch.
 | Web typecheck, lint | clean (all four apps and shared) |
 | Web unit tests | 35 passed |
 | Web production builds | all four apps built |
-| `tests/e2e/messaging_flow.js` | 32/32 passed |
-| Earlier browser tests (`web_smoke`, `candidate_flow`, `family_flow`, `broker_flow`, `admin_flow`, `billing_flow`) | See TESTING.md §E2E for the results of this phase's rerun |
+| All browser tests, in order on a freshly migrated and seeded synthetic database | `web_smoke` 24/24, `candidate_flow` 45/45, `family_flow` 28/28, `broker_flow` 29/29, `admin_flow` 36/36, `billing_flow` 48/48, `messaging_flow` 32/32 |
+| CI on the pushed commits | backend, web, mobile, i18n and brand tokens, Docker Compose: all green |
 
 The messaging browser test covers:
 - the consent gate: no conversation before acceptance, an unknown conversation id refused;

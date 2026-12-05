@@ -75,8 +75,8 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 "Synthetic users ready. Sign in with the mobile number or email and the password, then the "
-                "mobile OTP; with the console SMS provider the code appears in the backend log and in the "
-                "dev_code field of the response."
+                "mobile OTP; with the console SMS provider in development the code is returned in the "
+                "dev_code field of the response (it is never written to the log)."
             )
         )
 

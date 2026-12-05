@@ -11,7 +11,7 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 | Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 1071 |
 | Web shared package (Vitest) | `npm run test` (`web/`) | 35 |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
-| Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 23 checks |
+| Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 24 checks |
 | Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 28 checks |
 | Broker ⇄ candidate end-to-end (Playwright) | `node tests/e2e/broker_flow.js` (repository root) | 29 checks |
 | Admin and platform end-to-end (Playwright) | `node tests/e2e/admin_flow.js` (repository root) | 36 checks |
@@ -231,6 +231,8 @@ The flow, in order:
 8. The admin Delivery section shows providers and statistics and no message text. An announcement is previewed in both languages, scheduled and cancelled.
 
 Run the backend with the console email backend when Mailpit is not running (`EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`).
+
+**Order.** On one database, run the flows in this order: `web_smoke`, `candidate_flow`, `family_flow`, `broker_flow`, `admin_flow`, `billing_flow`, `messaging_flow`. `messaging_flow` connects Anu and Arjun, so a later `broker_flow` on the same data fails with `409 already_connected` when it suggests Arjun; use a freshly seeded database to repeat the whole set. A fresh database also has the default OTP limits (3 per phone per 10 minutes); for back-to-back runs raise `auth.otp_send_limit_per_phone_10min` and `auth.otp_send_limit_per_ip_hour` in that local database only. Phase 7 ran all seven flows this way: 24, 45, 28, 29, 36, 48 and 32 checks, all passed.
 
 ```bash
 DEV_SEED_PASSWORD='choose-a-synthetic-password' node tests/e2e/messaging_flow.js
