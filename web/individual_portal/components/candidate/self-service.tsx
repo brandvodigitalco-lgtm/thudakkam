@@ -8,7 +8,7 @@
  * contact details: there is no contact or chat before — or, until D-11/D-12 are decided,
  * after — mutual acceptance. */
 
-import { Alert, Badge, Button, Card, FormField, Modal, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { Alert, Badge, Button, Card, FormField, Modal, SegmentedTabs, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
 import {
   BackLink,
   EMPTY_SEARCH,
@@ -39,7 +39,7 @@ import {
 } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 
 const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
 const STATUS_TONE: Record<string, "info" | "success" | "warning" | "danger"> = {
@@ -379,32 +379,7 @@ const DISCOVER_TABS: DiscoverTab[] = ["recommended", "search", "recent"];
 
 function DiscoverTabs({ tab, onChange }: { tab: DiscoverTab; onChange: (tab: DiscoverTab) => void }) {
   const { t } = useI18n();
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const i = DISCOVER_TABS.indexOf(tab);
-    const next = DISCOVER_TABS[(i + (e.key === "ArrowRight" ? 1 : DISCOVER_TABS.length - 1)) % DISCOVER_TABS.length]!;
-    onChange(next);
-    document.getElementById(`th-tab-${next}`)?.focus();
-  }
-  return (
-    <div role="tablist" aria-label={t("me.nav.discover")} className="grid grid-cols-3 border-b border-line sm:flex sm:gap-1" onKeyDown={onKey}>
-      {DISCOVER_TABS.map((key) => (
-        <button
-          key={key}
-          id={`th-tab-${key}`}
-          type="button"
-          role="tab"
-          aria-selected={tab === key}
-          aria-controls={`th-discover-${key}`}
-          tabIndex={tab === key ? 0 : -1}
-          onClick={() => onChange(key)}
-          className={`-mb-px min-h-touch border-b-2 px-2 py-2 text-sm font-medium sm:px-4 sm:text-base ${tab === key ? "border-gold-400 text-navy-900 dark:text-gold-200" : "border-transparent text-muted hover:text-fg"}`}
-        >
-          {t(`me.discover.tab.${key}`)}
-        </button>
-      ))}
-    </div>
-  );
+  return <SegmentedTabs idPrefix="th-discover" label={t("me.nav.discover")} value={tab} onChange={onChange} tabs={DISCOVER_TABS.map((key) => ({ key, label: t(`me.discover.tab.${key}`) }))} />;
 }
 
 /** Ranked suggestions with the backend's reasons; no score is returned or shown (D-10). */
@@ -514,7 +489,7 @@ export function DiscoverPage() {
             <>
               <Alert tone="info">{t("me.discover.explain")}</Alert>
               <DiscoverTabs tab={tab} onChange={setTab} />
-              <div id={`th-discover-${tab}`} role="tabpanel" aria-labelledby={`th-tab-${tab}`} className="space-y-6">
+              <div id={`th-discover-panel-${tab}`} role="tabpanel" aria-labelledby={`th-discover-tab-${tab}`} className="space-y-6">
                 {tab === "recommended" ? (
                   <RecommendedPanel onSearch={() => setTab("search")} />
                 ) : tab === "recent" ? (

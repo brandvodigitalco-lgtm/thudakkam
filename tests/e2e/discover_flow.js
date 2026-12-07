@@ -1,7 +1,7 @@
 // End-to-end test of the photo-first Discover page on the member portal (port 3001). Synthetic
 // data only: signs in as the seed_dev_data candidate (+919000000001) with DEV_SEED_PASSWORD.
 //
-// recommendations first → verified badge only where the API says so → arrow keys to search →
+// home → recommendations first → verified badge only where the API says so → arrow keys to search →
 // open a profile → recently viewed → Malayalam → 390px.
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -53,6 +53,11 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
   page.on("pageerror", (e) => errors.push(e.message));
   try {
     await signIn(page, PORTAL, ME.phone, SEED_PASSWORD, /\/en\/(account|candidate)/);
+    await page.goto(`${PORTAL}/en/candidate/home`);
+    await settle(page);
+    check("home greets the member by display name", await visible(page.getByRole("heading", { level: 1 })));
+    check("home shows the recommendations rail", await visible(page.getByRole("region", { name: "Recommended for you" })));
+    await shot(page, "00-home");
     const [rec] = await Promise.all([
       page.waitForResponse((r) => r.url().includes("/api/backend/candidate/recommendations")),
       page.goto(`${PORTAL}/en/candidate/discover`),
@@ -101,6 +106,13 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await settle(page);
     const wide = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > 391).slice(0, 4).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}`));
     check("discover fits 390px (main)", wide.length === 0, wide.join(" | "));
+    const tabbar = page.getByRole("navigation", { name: "Quick navigation" });
+    check("bottom tab bar on phones", await tabbar.isVisible());
+    check("Discover is the current tab", (await tabbar.getByRole("link", { name: "Discover" }).getAttribute("aria-current")) === "page");
+    await page.getByRole("button", { name: "Menu" }).click();
+    check("menu opens as a slide-over", await visible(page.locator("#th-sidebar")));
+    await page.keyboard.press("Escape");
+    check("Escape closes the menu", (await page.locator("#th-sidebar").count()) === 0);
     await shot(page, "04-mobile");
   } catch (e) {
     check("unexpected error", false, e.message);

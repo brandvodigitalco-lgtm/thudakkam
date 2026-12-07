@@ -31,7 +31,7 @@ const renderCard = (card: MemberCard) =>
 describe("ProfilePhotoCard", () => {
   it("links the name to the profile and shows a placeholder when no photo may be shown", () => {
     renderCard(base);
-    expect(screen.getByRole("link", { name: /Anu K\.\s*,\s*27/ })).toHaveAttribute("href", "/en/candidate/profiles/c1");
+    expect(screen.getByRole("link", { name: /Anu K\.\s*27/ })).toHaveAttribute("href", "/en/candidate/profiles/c1");
     expect(screen.getByText("No photo to show")).toBeInTheDocument();
     expect(document.querySelector("img")).toBeNull();
   });

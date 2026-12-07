@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { type Locale, otherLocale, switchLocalePath } from "../i18n";
 import { api } from "../lib/api";
+import { Icon } from "./icons";
 import { useI18n } from "./i18n-context";
 import { Button, cx } from "./primitives";
 import { ToastProvider } from "./toast";
@@ -29,7 +30,7 @@ export function Logo({ href, subtitle, onDark = false }: { href: string; subtitl
         <span className={cx("block font-display text-xl italic", onDark ? "text-gold-200" : "text-navy-900 dark:text-gold-200")}>
           Thudakkam
         </span>
-        <span className={cx("block text-[0.65rem] font-semibold uppercase tracking-[0.3em] [&:lang(ml)]:tracking-normal", onDark ? "text-gold-200/80" : "text-gold-600")}>
+        <span className={cx("hidden text-[0.65rem] font-semibold uppercase min-[400px]:block tracking-[0.3em] [&:lang(ml)]:tracking-normal", onDark ? "text-gold-200/80" : "text-gold-600")}>
           {subtitle ?? "Matrimony"}
         </span>
       </span>
@@ -81,13 +82,23 @@ export function SignOutButton({ variant = "secondary" }: { variant?: "secondary"
 export interface NavItem {
   href: string;
   label: string;
+  /** Icon name from ./icons (sidebar and bottom tabs). */
+  icon?: string;
+  /** Sidebar group heading; consecutive items with the same group are listed together. */
+  group?: string;
 }
 
-/** Top bar + optional sidebar navigation, with skip link and landmarks. */
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Top bar + sidebar navigation, with skip link and landmarks. On phones the sidebar becomes a
+ * slide-over menu, and `tabs` (up to five) become a floating bottom tab bar. */
 export function AppShell({
   logoHref,
   logoSubtitle,
   nav = [],
+  tabs = [],
   userName,
   children,
   topActions,
@@ -95,6 +106,7 @@ export function AppShell({
   logoHref: string;
   logoSubtitle?: string;
   nav?: NavItem[];
+  tabs?: NavItem[];
   userName?: string;
   children: ReactNode;
   topActions?: ReactNode;
@@ -102,68 +114,122 @@ export function AppShell({
   const { t } = useI18n();
   const pathname = usePathname() ?? "";
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+  // Tab bar items are matched most-specific first, so only one is current.
+  const currentTab = [...tabs].sort((a, b) => b.href.length - a.href.length).find((tab) => isActive(pathname, tab.href))?.href;
+
+  const navList = (
+    <ul className="space-y-0.5">
+      {nav.map((item, i) => {
+        const active = isActive(pathname, item.href);
+        const heading = item.group && item.group !== nav[i - 1]?.group ? item.group : null;
+        return (
+          <li key={item.href}>
+            {heading && <p className={cx("px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted [&:lang(ml)]:tracking-normal", i > 0 && "pt-5")}>{heading}</p>}
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              onClick={() => setMenuOpen(false)}
+              className={cx(
+                "flex min-h-touch items-center gap-3 rounded-full px-3 font-medium no-underline transition-colors hover:no-underline",
+                active ? "bg-navy-900 text-gold-200 shadow-md dark:bg-gold-200 dark:text-navy-900" : "text-fg hover:bg-blue-50 dark:hover:bg-accent-soft",
+              )}
+            >
+              {item.icon && <Icon name={item.icon} className="h-5 w-5 shrink-0" />}
+              <span className="min-w-0">{item.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div className="min-h-screen">
       <a href="#main" className="th-skip-link">
         {t("common.skipToContent")}
       </a>
-      <header className="sticky top-0 z-30 border-b border-navy-900/20 bg-header text-header-fg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-header text-header-fg shadow-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-6">
           <Logo href={logoHref} subtitle={logoSubtitle} onDark />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {userName && <span className="hidden text-sm text-header-fg/90 md:inline">{t("common.signedInAs", { name: userName })}</span>}
             <LanguageSwitcher className="text-header-fg hover:bg-white/10 hover:no-underline" />
-            {topActions}
-            {nav.length > 0 && (
+            {topActions && <div className="hidden sm:flex">{topActions}</div>}
+            {(nav.length > 0 || topActions) && (
               <button
                 type="button"
-                className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md hover:bg-white/10 lg:hidden"
+                className={cx("inline-flex min-h-touch min-w-touch items-center justify-center rounded-full hover:bg-white/10", nav.length > 0 ? "lg:hidden" : "sm:hidden")}
                 aria-expanded={menuOpen}
                 aria-controls="th-sidebar"
-                onClick={() => setMenuOpen((v) => !v)}
+                onClick={() => setMenuOpen(true)}
               >
                 <span className="sr-only">{t("common.menu")}</span>
-                <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+                <Icon name="menu" className="h-6 w-6" />
               </button>
             )}
           </div>
         </div>
       </header>
-      <div className="mx-auto flex max-w-7xl gap-8 px-4 py-6 sm:px-6">
-        {nav.length > 0 && (
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button type="button" aria-label={t("common.close")} className="absolute inset-0 h-full w-full bg-navy-900/50 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
           <nav
             id="th-sidebar"
             aria-label={t("common.mainNavigation")}
-            className={cx("w-56 shrink-0 lg:block", menuOpen ? "block" : "hidden")}
+            className="absolute right-0 top-0 flex h-full w-[min(20rem,88vw)] flex-col overflow-y-auto rounded-l-3xl bg-surface p-4 shadow-2xl"
           >
-            <ul className="space-y-1">
-              {nav.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setMenuOpen(false)}
-                      className={cx(
-                        "flex min-h-touch items-center rounded-md px-3 font-medium no-underline hover:no-underline",
-                        active ? "bg-blue-50 text-navy-900 dark:bg-accent-soft dark:text-gold-200" : "text-fg hover:bg-blue-50/60 dark:hover:bg-accent-soft",
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="mb-3 flex items-center justify-between">
+              {userName ? <p className="truncate px-3 text-sm text-muted">{t("common.signedInAs", { name: userName })}</p> : <span />}
+              <button type="button" className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-full hover:bg-blue-50" onClick={() => setMenuOpen(false)}>
+                <span className="sr-only">{t("common.close")}</span>
+                <Icon name="close" className="h-6 w-6" />
+              </button>
+            </div>
+            {navList}
+            {topActions && <div className="mt-6 border-t border-line pt-4 [&_button]:w-full">{topActions}</div>}
+          </nav>
+        </div>
+      )}
+      <div className="mx-auto flex max-w-7xl gap-8 px-4 py-6 sm:px-6">
+        {nav.length > 0 && (
+          <nav aria-label={t("common.mainNavigation")} className="hidden w-60 shrink-0 lg:block">
+            <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pb-6 pr-1">{navList}</div>
           </nav>
         )}
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+        <main id="main" tabIndex={-1} className={cx("min-w-0 flex-1 focus:outline-none", tabs.length > 0 && "pb-28 lg:pb-0")}>
           {children}
         </main>
       </div>
+      {tabs.length > 0 && (
+        <nav aria-label={t("common.quickNavigation")} className="fixed inset-x-3 bottom-3 z-30 lg:hidden">
+          <ul className="mx-auto flex max-w-md items-stretch justify-between rounded-full border border-white/10 bg-navy-900/95 px-2 py-1.5 shadow-2xl shadow-navy-900/30 backdrop-blur">
+            {tabs.map((tab) => {
+              const active = tab.href === currentTab;
+              return (
+                <li key={tab.href} className="flex-1">
+                  <Link
+                    href={tab.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cx(
+                      "flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[0.7rem] font-medium no-underline transition-colors hover:no-underline",
+                      active ? "bg-gold-200 text-navy-900" : "text-blue-100 hover:text-white",
+                    )}
+                  >
+                    {tab.icon && <Icon name={tab.icon} className="h-5 w-5" />}
+                    <span className="max-w-full truncate">{tab.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }
@@ -210,7 +276,7 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
           <LanguageSwitcher />
         </div>
         <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-12 pt-4 lg:max-w-lg">
-          <div className="rounded-lg border border-line bg-surface p-6 shadow-sm sm:p-8">{children}</div>
+          <div className="rounded-3xl border border-line/70 bg-surface p-6 shadow-[0_8px_30px_-12px_rgb(7_42_99/0.18)] sm:p-8">{children}</div>
         </main>
       </div>
     </div>

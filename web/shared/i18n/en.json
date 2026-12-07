@@ -40,7 +40,8 @@
     "delete": "Delete",
     "notSpecified": "Not specified",
     "progress": "Progress",
-    "stepOf": "Step {step} of {total}"
+    "stepOf": "Step {step} of {total}",
+    "quickNavigation": "Quick navigation"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -2276,5 +2277,38 @@
     "cardTitle": "Guided setup",
     "cardBody": "Prefer to go step by step? The guided setup walks you through each part of your profile.",
     "cardCta": "Continue guided setup"
+  },
+  "nav": {
+    "group": {
+      "matches": "Matches",
+      "profile": "My profile",
+      "family": "Family and brokers",
+      "account": "Account"
+    }
+  },
+  "home": {
+    "nav": "Home",
+    "greeting": {
+      "hello": "Hello",
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "liveBody": "Your profile is live. Here are today’s suggestions and what is waiting for you.",
+    "status": {
+      "draft": "Your profile is {pct}% complete. Finish it and send it for review to start seeing matches.",
+      "changes_required": "Our team asked for a few changes before approval. Update your profile and send it again.",
+      "submitted": "Your profile is with our team for review. We will let you know as soon as it is approved.",
+      "approved": "Your profile is approved. Tell us who you are looking for to start seeing matches.",
+      "paused": "Your profile is paused, so others cannot see you. Show it again from your profile page.",
+      "rejected": "Your profile was not approved. You can see why and appeal from your profile page."
+    },
+    "discoverCta": "Find matches",
+    "seeAll": "See all",
+    "interestsTitle": "New interests",
+    "noInterests": "No new interests right now.",
+    "reviewInterests": "Review interests",
+    "plansTitle": "Plans and membership",
+    "plansBody": "See what each plan includes and manage your membership."
   }
 }
