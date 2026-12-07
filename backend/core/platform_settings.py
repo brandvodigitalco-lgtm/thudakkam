@@ -76,6 +76,12 @@ DEFAULTS: dict[str, Any] = {
     "verification.submissions_per_day": 3,
     # 0 keeps documents until retention (D-12) is decided.
     "verification.purge_documents_after_days": 0,
+    # Retention purge jobs (core/retention.py). 0 keeps the data: every period stays 0 until the
+    # retention decision D-12 is made (proposed values: PRIVACY_AND_DATA_PROTECTION §6).
+    "retention.messages_after_connection_end_days": 0,
+    "retention.otp_records_days": 0,
+    "retention.ended_sessions_days": 0,
+    "retention.recently_viewed_days": 0,
     # Reports and moderation (Phase 5, provisional)
     "moderation.reports_per_day": 5,
     "moderation.malicious_report_limit": 3,
@@ -137,7 +143,7 @@ DEFAULTS: dict[str, Any] = {
 # Settings in these groups can be changed only by a super admin, even if another role is given
 # `settings.manage`: they control sign-in security.
 # Billing settings state tax treatment and the seller's legal details, so they are restricted too.
-SUPER_ADMIN_ONLY_PREFIXES = ("auth.", "billing.")
+SUPER_ADMIN_ONLY_PREFIXES = ("auth.", "billing.", "retention.")
 
 GROUPS = {
     "auth": "security",
@@ -159,6 +165,7 @@ GROUPS = {
     "notifications": "notifications",
     "billing": "billing",
     "messaging": "messaging",
+    "retention": "security",
 }
 
 
@@ -208,6 +215,20 @@ INT_RANGES: dict[str, tuple[int, int]] = {
     "messaging.messages_per_day": (10, 5000),
     "messaging.max_length": (100, 2000),
     "account.data_exports_per_day": (1, 20),
+    # 0 = off. Upper bound ten years; the lower bound is enforced by MIN_RETENTION_DAYS below.
+    "retention.messages_after_connection_end_days": (0, 3650),
+    "retention.otp_records_days": (0, 3650),
+    "retention.ended_sessions_days": (0, 3650),
+    "retention.recently_viewed_days": (0, 3650),
+}
+
+# A retention period, once switched on, may not be shorter than this. Guards against a typo such
+# as 1 instead of 180 deleting every ended conversation's messages the next night.
+MIN_RETENTION_DAYS: dict[str, int] = {
+    "retention.messages_after_connection_end_days": 30,
+    "retention.otp_records_days": 1,
+    "retention.ended_sessions_days": 7,
+    "retention.recently_viewed_days": 7,
 }
 
 
@@ -250,6 +271,8 @@ def validate(key: str, value: Any) -> Any:
             raise SettingError("auth.allowed_phone_regions must list valid ISO region codes")
     if key in INT_RANGES and not (INT_RANGES[key][0] <= value <= INT_RANGES[key][1]):
         raise SettingError(f"{key} must be between {INT_RANGES[key][0]} and {INT_RANGES[key][1]}")
+    if key in MIN_RETENTION_DAYS and 0 < value < MIN_RETENTION_DAYS[key]:
+        raise SettingError(f"{key} must be 0 (keep) or at least {MIN_RETENTION_DAYS[key]} days")
     if key == "billing.enabled_currencies":
         if not value or any(not isinstance(c, str) or not re.fullmatch(r"[A-Z]{3}", c) for c in value):
             raise SettingError("billing.enabled_currencies must list ISO 4217 codes such as INR")

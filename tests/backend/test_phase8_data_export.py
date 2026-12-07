@@ -124,3 +124,41 @@ def test_export_message_in_malayalam():
     res = api.post(EXPORT, {"code": _code(api, au)}, format="json", HTTP_ACCEPT_LANGUAGE="ml")
     assert res.status_code == 200
     assert any("ഀ" <= ch <= "ൿ" for ch in res.json()["message"])
+
+
+def test_export_includes_moderation_actions_and_own_appeals_without_internal_details():
+    from moderation import services as ms
+
+    from .conftest import admin_client
+
+    au, _alice = make_candidate(name="Alice Export")
+    mod_user, _mod = admin_client("moderator")
+    action = ms.take_action(
+        target_id=au.pk,
+        action="restrict_interests",
+        reason="Internal note: synthetic spam signal",
+        actor=mod_user,
+        actor_role="moderator",
+    )
+    api = client_for(au)
+    statement = "I believe this restriction was a mistake; please look again at my account."
+    assert (
+        api.post(
+            "/api/v1/account/appeals/",
+            {"kind": "moderation_action", "moderation_action_id": str(action.pk), "statement": statement},
+            format="json",
+        ).status_code
+        == 201
+    )
+    res = _export(api, au)
+    assert res.status_code == 200, res.content
+    body = res.json()["data"]
+    actions = body["moderation_actions_on_my_account"]
+    assert [a["id"] for a in actions] == [str(action.pk)]
+    assert actions[0]["action"] == "restrict_interests" and actions[0]["lifted_at"] is None
+    appeals = body["my_appeals"]
+    assert len(appeals) == 1 and appeals[0]["statement"] == statement and appeals[0]["status"] == "open"
+    text = json.dumps(body)
+    assert "Internal note" not in text
+    assert str(mod_user.pk) not in text
+    assert "decided_by" not in appeals[0] and "reason" not in actions[0]

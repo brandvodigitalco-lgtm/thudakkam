@@ -77,15 +77,18 @@ Each of these writes an audit record with actor, role, target, reason (where req
 | Deleted account | Hidden immediately; purged or anonymised after **30 days** (grace period for mistaken deletion), except records with a legal retention duty | Deletion job (SEC-04.09) |
 | Identity documents | Purged **90 days** after the verification decision; decision metadata kept | Purge job; all S3 versions deleted (SEC-09.05) |
 | Unverified uploads (abandoned, quarantined, malware-flagged) | 7 days | Lifecycle rule |
-| Chat messages | While the connection exists; purged **180 days** after the connection ends or account deletion | Purge job — **not built**: proposal pending D-12. Phase 7 stores messages encrypted and keeps them until D-12 is decided |
+| Chat messages | While the connection exists; purged **180 days** after the connection ends or account deletion | Purge job built, off until D-12: `retention.messages_after_connection_end_days` (0 = keep). Held while either member has an open report against the other |
 | Moderation evidence | **2 years** after case closure | Purge job |
 | Orders, payments, invoices | As required by Indian tax and accounting law (commonly 8 years under the Companies Act and GST rules; **legal to confirm**), minimised after account deletion | Retained; personal fields minimised |
 | Audit logs, consent ledger | **2 years** minimum (longer if required by law) | Purge role (DATABASE_SECURITY §4) |
-| OTP records | 30 days | Purge job |
-| Revoked or expired sessions | 90 days | Purge job |
+| OTP records | 30 days | Purge job built, off until D-12: `retention.otp_records_days` |
+| Revoked or expired sessions | 90 days | Purge job built, off until D-12: `retention.ended_sessions_days` |
 | Application logs | 30 days hot, 1 year archive (redacted) | Log retention |
 | Backups | Up to 35 days (PITR) and the vault plan; deletions honoured as backups expire (DATABASE_SECURITY §6.2) | Backup expiry |
 | Data exports | 24 hours | Lifecycle rule |
+| Recently viewed profiles | Proposal pending D-12 | Purge job built, off: `retention.recently_viewed_days` |
+
+The purge jobs live in `backend/core/retention.py` (daily Celery beat job `retention-purge`, or `manage.py purge_expired_data`). Every `retention.*` setting is super-admin only, defaults to 0 and, once on, has a minimum period so a typo cannot purge at once.
 
 A legal-hold flag pauses purges for a specific account or case when required (litigation, law-enforcement request), with an audit record.
 
