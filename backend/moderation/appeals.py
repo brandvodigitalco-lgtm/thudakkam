@@ -5,8 +5,8 @@ overturns it with a reason. Views stay thin; every rule lives here.
 * Window: `moderation.appeal_window_days` after the action or rejection (platform setting).
 * One appeal per moderation action; one open appeal per profile. Lifted or expired actions
   cannot be appealed: there is nothing left to overturn.
-* Suspended members cannot sign in, so they cannot appeal in the app (support escalation outside
-  the app is a policy question, documented in BACKEND_AUDIT.md).
+* Suspended members cannot sign in, so they appeal through the signed link sent with the
+  suspension notice (moderation/appeal_links.py), which calls `submit` for that one action.
 * The member never sees the internal reason of the original action or who decided.
 """
 
