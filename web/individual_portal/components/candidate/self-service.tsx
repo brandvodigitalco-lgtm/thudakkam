@@ -18,6 +18,8 @@ import {
   PhotoThumb,
   type Preferences,
   PreferencesForm,
+  ProfileRejectionAppeal,
+  ProfileVisibilityCard,
   type ProfileData,
   ProfileSections,
   QueryView,
@@ -72,6 +74,8 @@ export function MyProfilePage() {
                   </span>
                 )}
               </Alert>
+              {status === "rejected" && <ProfileRejectionAppeal />}
+              <ProfileVisibilityCard profile={p} onChange={query.setData} />
               {!p.looking_for_set && (
                 <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
                   {t("me.profile.lookingForBody")}{" "}
@@ -372,7 +376,14 @@ export function DiscoverPage() {
       <h1 className="text-2xl font-semibold">{t("me.nav.discover")}</h1>
       <QueryView query={me}>
         {(p) =>
-          p.status !== "approved" ? (
+          p.status === "paused" ? (
+            <Alert tone="info" title={t("me.discover.pausedTitle")}>
+              {t("me.discover.pausedBody")}{" "}
+              <Link className="text-link" href={`/${locale}/candidate/profile`}>
+                {t("me.nav.profile")}
+              </Link>
+            </Alert>
+          ) : p.status !== "approved" ? (
             <Alert tone="info" title={t("me.discover.notApprovedTitle")}>
               {t("me.discover.notApprovedBody")}{" "}
               <Link className="text-link" href={`/${locale}/candidate/profile`}>

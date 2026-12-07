@@ -12,6 +12,7 @@ export function MemberShell({ me, children }: { me: Me; children: ReactNode }) {
     { href: `/${locale}/account`, label: t("candidate.nav.account") },
     { href: `/${locale}/support`, label: t("safety.nav.support") },
     { href: `/${locale}/account/reports`, label: t("safety.nav.reports") },
+    { href: `/${locale}/account/appeals`, label: t("appeals.nav") },
     ...(me.workspaces.includes("candidate") ? [{ href: `/${locale}/candidate/family`, label: t("candidate.workspace") }] : []),
     ...(me.workspaces.includes("guardian") ? [{ href: `/${locale}/guardian`, label: t("guardian.workspace") }] : []),
   ];

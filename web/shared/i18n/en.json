@@ -52,7 +52,8 @@
     "invitation_invalid": "This invitation is not valid. It may have expired or been cancelled.",
     "file_too_large": "The file is too large.",
     "conversation_unavailable": "This conversation is no longer available.",
-    "message_limit": "You have reached today's message limit. Try again tomorrow."
+    "message_limit": "You have reached today's message limit. Try again tomorrow.",
+    "profile_paused": "Your profile is paused. Show your profile again from the Profile page to search and send interests."
   },
   "auth": {
     "phoneLabel": "Mobile number",
@@ -1609,8 +1610,8 @@
         "submitted": "Our team is reviewing your profile. Other members cannot see it yet.",
         "approved": "Your profile is approved and visible to other members.",
         "changes_required": "Our team asked for some changes. Update your profile and submit it again.",
-        "rejected": "Your profile was not approved. Contact support if you need help.",
-        "paused": "Your profile is paused and hidden from other members."
+        "rejected": "Your profile was not approved. You can appeal the decision below, or contact support if you need help.",
+        "paused": "Your profile is paused and hidden from other members. You can show it again below."
       }
     },
     "verification": {
@@ -1825,7 +1826,9 @@
       "notApprovedBody": "Other members are shown once your profile is approved. Check your profile status here:",
       "view": "View profile",
       "sendInterest": "Send interest",
-      "interestSent": "Interest sent. You will be notified when they reply."
+      "interestSent": "Interest sent. You will be notified when they reply.",
+      "pausedTitle": "Your profile is paused",
+      "pausedBody": "You cannot search or send interests while your profile is paused. Show your profile again from the Profile page."
     },
     "member": {
       "privacyNote": "You see only what this member chose to share with you. Contact details are never shown."
@@ -2063,5 +2066,65 @@
     "blocked": "Blocked. The conversation is closed.",
     "reportIntro": "Tell our safety team what happened. The other member is never told who reported them. Our team sees your report, not your conversation.",
     "alsoBlock": "Also block this member now"
+  },
+  "appeals": {
+    "title": "Restrictions and appeals",
+    "intro": "If our team limited your account or did not approve your profile, you can see it here and ask for a second review. A different team member will review your appeal.",
+    "nav": "Restrictions and appeals",
+    "hint": "See limits on your account and appeal a decision",
+    "visibility": {
+      "title": "Profile visibility",
+      "activeBody": "Your profile is visible to members who match. You can pause it at any time, for example while you talk to someone.",
+      "pausedBody": "Your profile is paused. Other members cannot find it and cannot send you new interests. Interests you already received and your existing conversations stay open.",
+      "pause": "Pause my profile",
+      "resume": "Show my profile again",
+      "confirmTitle": "Pause your profile?",
+      "confirmBody": "Other members will not find you in search or recommendations, and you will not be able to search or send interests until you show your profile again.",
+      "confirm": "Pause profile",
+      "paused": "Your profile is paused.",
+      "resumed": "Your profile is visible again."
+    },
+    "rejection": {
+      "title": "Disagree with this decision?",
+      "body": "You can appeal once. Explain why you think the decision should change. If the appeal succeeds, you can edit your profile and submit it again.",
+      "start": "Appeal this decision"
+    },
+    "form": {
+      "statement": "Why should we review this decision?",
+      "hint": "At least {min} characters. {count} of {max} used. Do not include phone numbers, email addresses or ID numbers.",
+      "tooShort": "Please write at least {min} characters.",
+      "send": "Send appeal",
+      "sent": "Your appeal was received.",
+      "sentBody": "Your appeal was received. We will tell you the outcome. You can follow it under Restrictions and appeals in your account."
+    },
+    "restrictions": {
+      "title": "Limits on your account",
+      "none": "There are no limits on your account.",
+      "since": "Since {when}",
+      "until": "until {when}",
+      "noEnd": "no end date",
+      "appealed": "Appeal sent",
+      "windowClosed": "The time to appeal this decision has passed. Contact support if you need help.",
+      "appeal": "Appeal"
+    },
+    "history": {
+      "title": "Your appeals",
+      "none": "You have not sent any appeals.",
+      "sent": "Sent {when}",
+      "outcome": "Outcome"
+    },
+    "kind": {
+      "moderation_action": "Account restriction",
+      "profile_rejection": "Profile decision"
+    },
+    "status": {
+      "open": "Under review",
+      "upheld": "Decision kept",
+      "overturned": "Decision changed"
+    },
+    "outcome": {
+      "upheld": "After review, the original decision stays.",
+      "overturned": "After review, the decision was changed."
+    }
   }
 }
