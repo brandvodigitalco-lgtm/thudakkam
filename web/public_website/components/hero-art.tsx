@@ -63,7 +63,7 @@ function Couple({ x, y }: { x: number; y: number }) {
   );
 }
 
-export function HeroArt({ className, viewBox = "0 0 1440 720" }: { className?: string; viewBox?: string }) {
+export function HeroArt({ className, viewBox = "0 0 1440 720", couple = true }: { className?: string; viewBox?: string; couple?: boolean }) {
   return (
     <svg aria-hidden viewBox={viewBox} preserveAspectRatio="xMidYMid slice" className={className}>
       <defs>
@@ -126,7 +126,7 @@ export function HeroArt({ className, viewBox = "0 0 1440 720" }: { className?: s
         <path d="M1080 576 V 612" />
         <path d="M1150 576 V 616" />
       </g>
-      <Couple x={1065} y={566} />
+      {couple && <Couple x={1065} y={566} />}
       <Palm x={90} y={530} scale={1.15} />
       <Palm x={210} y={530} scale={0.85} flip />
       <Palm x={1330} y={525} scale={1.05} flip />

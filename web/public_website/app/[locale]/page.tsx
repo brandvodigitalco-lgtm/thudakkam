@@ -52,7 +52,7 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
   const field = "block w-full min-h-touch rounded-full border border-transparent bg-blue-50 px-5 text-base text-fg ring-1 ring-line/70 transition-shadow focus:bg-surface focus:ring-2 focus:ring-blue-500";
   return (
     <section className="relative isolate overflow-hidden bg-navy-900 text-white">
-      <HeroArt className="absolute inset-0 -z-10 h-full w-full" />
+      <HeroArt className="absolute inset-0 -z-10 h-full w-full" couple={false} />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/80 via-navy-900/50 to-navy-900/70 lg:bg-gradient-to-r lg:from-navy-900/95 lg:via-navy-900/50 lg:to-transparent" />
       <div aria-hidden className="absolute -left-32 top-10 -z-10 h-96 w-96 rounded-full bg-blue-500/30 blur-3xl" />
       {/* butterflies */}
@@ -63,12 +63,13 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
       <Butterfly className="absolute right-[18%] top-[48%] hidden lg:inline-block" size={30} tone="light" duration={11} delay={-8} />
 
       <div className="mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20 lg:pb-20 lg:pt-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
         <div className="max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-semibold text-gold-200 backdrop-blur">
             <span className="h-2 w-2 rounded-full bg-gold-200" />
             {t("public.heroEyebrow")}
           </p>
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight [&:lang(ml)]:leading-[1.45] [&:lang(ml)]:tracking-normal text-white sm:text-5xl lg:text-[4rem]">
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight [&:lang(ml)]:leading-[1.45] [&:lang(ml)]:tracking-normal text-white sm:text-5xl lg:text-[3.5rem]">
             {t("public.heroTitleA")}{" "}
             <span className="rounded-2xl bg-gold-200 px-3 text-navy-900 [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">{t("public.heroTitleB")}</span>
           </h1>
@@ -89,23 +90,7 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
           </div>
         </div>
 
-        {/* On phones and tablets the background is cropped, so the couple gets its own card. */}
-        <div className="relative mt-10 aspect-[5/4] overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-white/15 sm:aspect-[16/9] lg:hidden">
-          <HeroArt className="absolute inset-0 h-full w-full" viewBox="800 110 520 520" />
-          <Butterfly className="absolute left-[12%] top-[14%]" size={38} duration={12} />
-          <Butterfly className="absolute right-[14%] top-[22%]" size={28} tone="light" duration={10} delay={-4} />
-        </div>
-
-        {/* floating promise chips beside the couple (desktop) */}
-        <div aria-hidden className="pointer-events-none absolute right-[4%] top-[18%] hidden flex-col items-end gap-3 xl:flex">
-          <span className="th-float inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-navy-900"><BadgeCheck className="h-4 w-4" /></span>
-            {t("public.trust1Title")}
-          </span>
-          <span className="th-float mr-16 inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md [animation-delay:-3s]">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-navy-900"><HandHeart className="h-4 w-4" /></span>
-            {t("public.trust2Title")}
-          </span>
+        <HeroPhoto t={t} />
         </div>
 
         <QuickSearchForm
@@ -158,6 +143,41 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
         </QuickSearchForm>
       </div>
     </section>
+  );
+}
+
+/** The couple portrait supplied by the owner (decorative: it is not a member profile). */
+function HeroPhoto({ t }: { t: T }) {
+  return (
+    <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+      <div aria-hidden className="absolute -inset-3 rotate-3 rounded-[2.75rem] bg-gradient-to-br from-gold-200/70 via-gold-400/30 to-blue-500/30" />
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-2xl shadow-navy-900/60 ring-4 ring-white/15">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-couple-1200.webp"
+          srcSet="/images/hero-couple-800.webp 800w, /images/hero-couple-1200.webp 1200w"
+          sizes="(min-width: 1024px) 480px, 90vw"
+          alt=""
+          width={1200}
+          height={800}
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover object-[45%_center]"
+        />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy-900/70 to-transparent" />
+        <p className="absolute inset-x-5 bottom-5 font-display text-lg italic text-gold-200">{t("common.tagline")}</p>
+      </div>
+      <Butterfly className="absolute -left-6 top-10" size={54} duration={15} />
+      <Butterfly className="absolute -right-4 top-1/3" size={40} tone="light" duration={12} delay={-4} />
+      <Butterfly className="absolute bottom-24 -left-3" size={30} tone="blue" duration={13} delay={-7} />
+      <span aria-hidden className="th-float absolute -right-3 top-6 hidden items-center gap-2 rounded-2xl border border-white/30 bg-white/20 px-4 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md sm:inline-flex">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-navy-900"><BadgeCheck className="h-4 w-4" /></span>
+        {t("public.trust1Title")}
+      </span>
+      <span aria-hidden className="th-float absolute -left-4 bottom-20 hidden items-center gap-2 rounded-2xl border border-white/30 bg-white/20 px-4 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md [animation-delay:-3s] sm:inline-flex">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-navy-900"><HandHeart className="h-4 w-4" /></span>
+        {t("public.trust2Title")}
+      </span>
+    </div>
   );
 }
 
