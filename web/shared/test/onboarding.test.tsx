@@ -10,7 +10,7 @@ function renderForm(onSubmit: (changes: Record<string, unknown>) => void, locale
     <Providers locale={locale}>
       <WizardSectionsForm
         sections={["education_career"]}
-        profile={{ status: "draft", version: 2, occupation: "Teacher", field_of_study: "" }}
+        profile={{ id: "p1", profile_code: "TH-TEST", completeness_pct: 40, age: 28, status: "draft", version: 2, occupation: "Teacher", field_of_study: "" }}
         busy={false}
         onSubmit={onSubmit}
         submitLabel="Save and continue"
