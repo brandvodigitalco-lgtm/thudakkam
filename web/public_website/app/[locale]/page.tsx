@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Butterfly } from "@/components/butterfly";
-import { HeroArt } from "@/components/hero-art";
 import { ArrowUpRight, BadgeCheck, Briefcase, Chat, Check, ChevronDown, Family, HandHeart, Language, Search, ShieldCheck, UserPlus } from "@/components/icons";
 import { QuickSearchForm } from "@/components/quick-search-form";
 import { SiteChrome } from "@/components/site-chrome";
@@ -52,7 +51,9 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
   const field = "block w-full min-h-touch rounded-full border border-transparent bg-blue-50 px-5 text-base text-fg ring-1 ring-line/70 transition-shadow focus:bg-surface focus:ring-2 focus:ring-blue-500";
   return (
     <section className="relative isolate overflow-hidden bg-navy-900 text-white">
-      <HeroArt className="absolute inset-0 -z-10 h-full w-full" couple={false} />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgb(var(--th-blue-700))_0%,rgb(var(--th-navy-900))_55%)]" />
+      <div aria-hidden className="absolute inset-0 -z-10 opacity-[0.07] [background-image:radial-gradient(rgb(var(--th-gold-200))_1px,transparent_1px)] [background-size:22px_22px]" />
+      <div aria-hidden className="absolute -right-24 top-1/4 -z-10 h-[28rem] w-[28rem] rounded-full bg-gold-200/15 blur-3xl" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/80 via-navy-900/50 to-navy-900/70 lg:bg-gradient-to-r lg:from-navy-900/95 lg:via-navy-900/50 lg:to-transparent" />
       <div aria-hidden className="absolute -left-32 top-10 -z-10 h-96 w-96 rounded-full bg-blue-500/30 blur-3xl" />
       {/* butterflies */}
