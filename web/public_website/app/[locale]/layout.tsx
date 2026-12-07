@@ -26,17 +26,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#072A63" },
-    { media: "(prefers-color-scheme: dark)", color: "#041431" },
-  ],
+  // The public site is designed for one fixed palette, so it stays light even
+  // when the visitor's device is in dark mode.
+  themeColor: "#072A63",
+  colorScheme: "light",
 };
 
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale}>
+    <html lang={locale} data-theme="light">
       <body>
         <Providers locale={locale}>{children}</Providers>
       </body>
