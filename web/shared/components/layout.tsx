@@ -29,7 +29,7 @@ export function Logo({ href, subtitle, onDark = false }: { href: string; subtitl
         <span className={cx("block font-display text-xl italic", onDark ? "text-gold-200" : "text-navy-900 dark:text-gold-200")}>
           Thudakkam
         </span>
-        <span className={cx("block text-[0.65rem] font-semibold uppercase tracking-[0.3em]", onDark ? "text-gold-200/80" : "text-gold-600")}>
+        <span className={cx("block text-[0.65rem] font-semibold uppercase tracking-[0.3em] [&:lang(ml)]:tracking-normal", onDark ? "text-gold-200/80" : "text-gold-600")}>
           {subtitle ?? "Matrimony"}
         </span>
       </span>

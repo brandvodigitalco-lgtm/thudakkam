@@ -8,3 +8,4 @@ export * from "./search";
 export * from "./safety";
 export * from "./notifications";
 export * from "./appeals";
+export * from "./photo-card";

@@ -225,6 +225,8 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await me.goto(`${PORTAL}/en/candidate/discover`);
     await settle(me);
     check("discovery open after approval", await visible(me.getByText(/You see approved members who match/)));
+    check("recommendations tab shown first", (await me.getByRole("tab", { name: "Recommended for you" }).getAttribute("aria-selected")) === "true");
+    await me.getByRole("tab", { name: "Search" }).click();
     await me.locator("form").filter({ has: me.getByRole("button", { name: "Search" }) }).getByLabel("City").fill(OTHER.city);
     await Promise.all([me.waitForResponse((r) => r.url().includes("/candidate/search") && r.url().includes("city=")), me.getByRole("button", { name: "Search" }).click()]);
     await settle(me);
@@ -232,7 +234,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     check("eligible member listed", await visible(arjun));
     check("sub-community and rashi filters present", (await me.getByLabel("Sub-community").count()) > 0 && (await me.getByLabel("Rashi").count()) > 0);
     await shot(me, "04-discover");
-    await arjun.getByRole("link", { name: "View profile" }).click();
+    await arjun.getByRole("link", { name: new RegExp(OTHER.name) }).click();
     await me.waitForURL(/\/candidate\/profiles\//);
     await settle(me);
     const body = await me.locator("main").innerText();

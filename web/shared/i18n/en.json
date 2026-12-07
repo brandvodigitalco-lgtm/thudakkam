@@ -1915,7 +1915,16 @@
       "sendInterest": "Send interest",
       "interestSent": "Interest sent. You will be notified when they reply.",
       "pausedTitle": "Your profile is paused",
-      "pausedBody": "You cannot search or send interests while your profile is paused. Show your profile again from the Profile page."
+      "pausedBody": "You cannot search or send interests while your profile is paused. Show your profile again from the Profile page.",
+      "tab": {
+        "recommended": "Recommended for you",
+        "search": "Search",
+        "recent": "Recently viewed"
+      },
+      "recommendedIntro": "A short daily list of members you are both eligible to see, with the reasons each one was suggested.",
+      "noRecommendations": "No new suggestions today. Try searching, or widen your partner preferences.",
+      "recentIntro": "Profiles you opened recently. Only you can see this list.",
+      "noRecent": "You have not opened any profiles yet."
     },
     "member": {
       "privacyNote": "You see only what this member chose to share with you. Contact details are never shown."
@@ -1936,6 +1945,18 @@
       "explain": "Members who accepted your interest, or whose interest you accepted. You can send each other messages; your phone number and email stay private.",
       "since": "Connected {date}",
       "noChat": "Messaging is not available for this connection right now."
+    },
+    "card": {
+      "verified": "ID verified",
+      "noPhoto": "No photo to show",
+      "matches": "Matches {matched} of {considered} of your preferences",
+      "reason": {
+        "matches_your_preferences": "Matches your preferences",
+        "recently_active": "Recently active",
+        "complete_profile": "Complete profile",
+        "has_photo": "Has a photo",
+        "identity_verified": "ID verified"
+      }
     }
   },
   "billing": {

@@ -44,6 +44,7 @@ Nothing sensitive is kept in browser storage: no `localStorage`/`sessionStorage`
 | `GET /account/appeals/` · `POST /account/appeals/` | Appeal history and the appeal form (`kind`, `moderation_action_id`, `statement` ≥ 20 characters) |
 | `POST /appeal-link/check/` · `POST /appeal-link/` (backend PR 14) | Public `/[locale]/appeal` page for the signed link in a suspension notice. The token is read once, removed from the address bar, kept in memory and sent only in POST bodies. The BFF forwards these two routes without any session (`publicPaths`) |
 | `GET/PATCH /candidate/profile/` (with `version`) · `GET/PATCH /candidate/preferences/` · `GET/POST /candidate/photos/` · `POST /candidate/profile/submit/` | Guided onboarding at `/[locale]/candidate/onboarding` (seven steps, each saved to the backend before moving on; an unchanged step sends nothing). New candidates land here after registering. No new endpoint |
+| `GET /candidate/recommendations/` · `GET /candidate/recently-viewed/` · `GET /candidate/search/` | Discover tabs with photo-first cards. Reasons and "matches N of M of your preferences" come from the API; no score is shown (D-10). The "ID verified" badge appears only when the API gives the `identity_verified` reason: plain member cards carry no verification state, so search results never show it |
 
 The portal and broker BFF allow-lists already permitted `candidate/` and `account/`, so no proxy change was needed. The internal moderation reason and the identity of the reviewer are never returned by these endpoints and are never shown.
 

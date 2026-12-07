@@ -15,7 +15,9 @@ import {
   type MemberCard,
   MemberCardView,
   type Photo,
+  PhotoCardGrid,
   PhotoThumb,
+  ProfilePhotoCard,
   type Preferences,
   PreferencesForm,
   ProfileRejectionAppeal,
@@ -37,7 +39,7 @@ import {
 } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
 const STATUS_TONE: Record<string, "info" | "success" | "warning" | "danger"> = {
@@ -372,6 +374,93 @@ function MemberActions({ card, onDone, showView = true }: { card: MemberCard; on
   );
 }
 
+type DiscoverTab = "recommended" | "search" | "recent";
+const DISCOVER_TABS: DiscoverTab[] = ["recommended", "search", "recent"];
+
+function DiscoverTabs({ tab, onChange }: { tab: DiscoverTab; onChange: (tab: DiscoverTab) => void }) {
+  const { t } = useI18n();
+  function onKey(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const i = DISCOVER_TABS.indexOf(tab);
+    const next = DISCOVER_TABS[(i + (e.key === "ArrowRight" ? 1 : DISCOVER_TABS.length - 1)) % DISCOVER_TABS.length]!;
+    onChange(next);
+    document.getElementById(`th-tab-${next}`)?.focus();
+  }
+  return (
+    <div role="tablist" aria-label={t("me.nav.discover")} className="grid grid-cols-3 border-b border-line sm:flex sm:gap-1" onKeyDown={onKey}>
+      {DISCOVER_TABS.map((key) => (
+        <button
+          key={key}
+          id={`th-tab-${key}`}
+          type="button"
+          role="tab"
+          aria-selected={tab === key}
+          aria-controls={`th-discover-${key}`}
+          tabIndex={tab === key ? 0 : -1}
+          onClick={() => onChange(key)}
+          className={`-mb-px min-h-touch border-b-2 px-2 py-2 text-sm font-medium sm:px-4 sm:text-base ${tab === key ? "border-gold-400 text-navy-900 dark:text-gold-200" : "border-transparent text-muted hover:text-fg"}`}
+        >
+          {t(`me.discover.tab.${key}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Ranked suggestions with the backend's reasons; no score is returned or shown (D-10). */
+function RecommendedPanel({ onSearch }: { onSearch: () => void }) {
+  const { t, locale } = useI18n();
+  const query = useApiQuery<MemberCard[]>("/api/backend/candidate/recommendations");
+  return (
+    <>
+      <p className="text-muted">{t("me.discover.recommendedIntro")}</p>
+      <QueryView query={query}>
+        {(cards) =>
+          cards.length === 0 ? (
+            <Card>
+              <p className="font-medium">{t("me.discover.noRecommendations")}</p>
+              <Button className="mt-3" variant="secondary" onClick={onSearch}>
+                {t("me.discover.tab.search")}
+              </Button>
+            </Card>
+          ) : (
+            <PhotoCardGrid>
+              {cards.map((card) => (
+                <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
+              ))}
+            </PhotoCardGrid>
+          )
+        }
+      </QueryView>
+    </>
+  );
+}
+
+/** The viewer's own recently viewed profiles; ones no longer visible drop out on the backend. */
+function RecentPanel() {
+  const { t, locale } = useI18n();
+  const { query, pager } = usePaged<MemberCard>("/api/backend/candidate/recently-viewed");
+  return (
+    <>
+      <p className="text-muted">{t("me.discover.recentIntro")}</p>
+      <QueryView query={query}>
+        {(cards) =>
+          cards.length === 0 ? (
+            <p className="text-muted">{t("me.discover.noRecent")}</p>
+          ) : (
+            <PhotoCardGrid>
+              {cards.map((card) => (
+                <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
+              ))}
+            </PhotoCardGrid>
+          )
+        }
+      </QueryView>
+      {pager}
+    </>
+  );
+}
+
 export function DiscoverPage() {
   const { t, locale } = useI18n();
   const me = useApiQuery<ProfileData>("/api/backend/candidate/profile");
@@ -387,9 +476,13 @@ export function DiscoverPage() {
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);
+  const [tab, setTab] = useState<DiscoverTab>("recommended");
+  useEffect(() => {
+    if (linked) setTab("search");
+  }, [linked]);
   const qs = searchQuery(applied);
   const ready = me.data?.status === "approved" && me.data?.looking_for_set;
-  const { query, pager } = usePaged<MemberCard>(ready ? `/api/backend/candidate/search${qs ? `?${qs}` : ""}` : null);
+  const { query, pager } = usePaged<MemberCard>(ready && tab === "search" ? `/api/backend/candidate/search${qs ? `?${qs}` : ""}` : null);
 
   return (
     <div className="space-y-6">
@@ -420,17 +513,28 @@ export function DiscoverPage() {
           ) : (
             <>
               <Alert tone="info">{t("me.discover.explain")}</Alert>
-              <SearchFilters key={linked ? "linked" : "blank"} initial={linked ?? EMPTY_SEARCH} onApply={setApplied} />
-              <QueryView query={query} empty={(d) => d.length === 0}>
-                {(cards) => (
-                  <div className="grid gap-4 lg:grid-cols-2">
-                    {cards.map((card) => (
-                      <MemberCardView key={card.id} card={card} actions={<MemberActions card={card} onDone={query.reload} />} />
-                    ))}
-                  </div>
+              <DiscoverTabs tab={tab} onChange={setTab} />
+              <div id={`th-discover-${tab}`} role="tabpanel" aria-labelledby={`th-tab-${tab}`} className="space-y-6">
+                {tab === "recommended" ? (
+                  <RecommendedPanel onSearch={() => setTab("search")} />
+                ) : tab === "recent" ? (
+                  <RecentPanel />
+                ) : (
+                  <>
+                    <SearchFilters key={linked ? "linked" : "blank"} initial={linked ?? EMPTY_SEARCH} onApply={setApplied} />
+                    <QueryView query={query} empty={(d) => d.length === 0}>
+                      {(cards) => (
+                        <PhotoCardGrid>
+                          {cards.map((card) => (
+                            <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
+                          ))}
+                        </PhotoCardGrid>
+                      )}
+                    </QueryView>
+                    {pager}
+                  </>
                 )}
-              </QueryView>
-              {pager}
+              </div>
             </>
           )
         }
