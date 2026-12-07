@@ -38,7 +38,9 @@
     "signedInAs": "Signed in as {name}",
     "menu": "Menu",
     "delete": "Delete",
-    "notSpecified": "Not specified"
+    "notSpecified": "Not specified",
+    "progress": "Progress",
+    "stepOf": "Step {step} of {total}"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -123,7 +125,14 @@
     "resetSubmit": "Reset password",
     "resetDone": "Your password has been reset. Please sign in with your new password.",
     "resendCodes": "Send new codes",
-    "backToSignIn": "Back to sign in"
+    "backToSignIn": "Back to sign in",
+    "panel1": "Every profile is reviewed by our team before anyone sees it.",
+    "panel2": "Your phone number and email are never shown to other members.",
+    "panel3": "Conversations open only when both of you accept.",
+    "panelFooter": "Consent-led matrimony for Malayalis, in English and Malayalam.",
+    "stepPhone": "Mobile number",
+    "stepCode": "Verify",
+    "stepDetails": "Your details"
   },
   "account": {
     "title": "My account",

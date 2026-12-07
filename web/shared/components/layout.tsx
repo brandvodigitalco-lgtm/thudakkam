@@ -168,25 +168,69 @@ export function AppShell({
   );
 }
 
-/** Centered card layout for sign-in and registration screens. */
-export function AuthLayout({ children, homeHref }: { children: ReactNode; homeHref: string }) {
+/** Sign-in, registration and recovery screens. On large screens a brand panel sits beside the
+ * form; on phones it shrinks to a compact header so the form starts near the top. `highlights`
+ * (member apps) lists what the platform promises; staff screens pass an empty list. */
+export function AuthLayout({ children, homeHref, highlights }: { children: ReactNode; homeHref: string; highlights?: string[] }) {
   const { t } = useI18n();
+  const points = highlights ?? [t("auth.panel1"), t("auth.panel2"), t("auth.panel3")];
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col lg:flex-row">
       <a href="#main" className="th-skip-link">
         {t("common.skipToContent")}
       </a>
-      <div className="flex justify-end px-4 pt-3">
-        <LanguageSwitcher />
-      </div>
-      <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-12">
-        <Link href={homeHref} className="mx-auto mb-6 block" aria-label="THUDAKKAM">
+      <aside className="relative hidden overflow-hidden bg-navy-900 text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:p-12">
+        <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold-200/10" />
+        <div aria-hidden className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-blue-500/20" />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-600 via-gold-200 to-gold-600" />
+        <Link href={homeHref} className="relative self-start" aria-label="THUDAKKAM">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-stacked.png" alt="" width={140} height={197} className="h-auto w-[140px]" />
+          <img src="/brand/logo-stacked.png" alt="" width={140} height={197} className="h-auto w-[120px] rounded-xl bg-white p-2.5 shadow-lg" />
         </Link>
-        <p className="mb-6 text-center font-display italic text-muted">{t("common.tagline")}</p>
-        <div className="rounded-lg border border-line bg-surface p-6 shadow-sm">{children}</div>
-      </main>
+        <div className="relative max-w-md">
+          <p className="font-display text-3xl italic leading-snug text-gold-200">{t("common.tagline")}</p>
+          {points.length > 0 && (
+            <ul className="mt-8 space-y-4">
+              {points.map((p) => (
+                <li key={p} className="flex items-start gap-3 text-blue-50">
+                  <span aria-hidden className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-200 text-xs font-bold text-navy-900">✓</span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <p className="relative text-sm text-blue-100/80">{t("auth.panelFooter")}</p>
+      </aside>
+      <div className="flex flex-1 flex-col bg-bg">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <span className="lg:invisible">
+            <Logo href={homeHref} />
+          </span>
+          <LanguageSwitcher />
+        </div>
+        <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-12 pt-4 lg:max-w-lg">
+          <div className="rounded-lg border border-line bg-surface p-6 shadow-sm sm:p-8">{children}</div>
+        </main>
+      </div>
     </div>
+  );
+}
+
+/** "Step 2 of 3" progress for multi-step forms; the current step is announced to screen readers. */
+export function StepIndicator({ steps, current }: { steps: string[]; current: number }) {
+  const { t } = useI18n();
+  return (
+    <nav aria-label={t("common.progress")} className="mb-6">
+      <p className="mb-2 text-sm font-medium text-muted">{t("common.stepOf", { step: current + 1, total: steps.length })}</p>
+      <ol className="flex gap-2">
+        {steps.map((label, i) => (
+          <li key={label} aria-current={i === current ? "step" : undefined} className="flex-1">
+            <span className={cx("block h-1.5 rounded-full", i <= current ? "bg-gold-400" : "bg-line")} />
+            <span className={cx("mt-1.5 block text-xs", i === current ? "font-semibold text-fg" : "text-muted")}>{label}</span>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
