@@ -36,6 +36,14 @@
 }
 
 @layer components {
+  /* Small spaced capitals above headings. Letter-spacing breaks Malayalam conjuncts, so it is
+     turned off for Malayalam text. */
+  .th-eyebrow {
+    @apply text-sm font-semibold uppercase tracking-[0.25em];
+  }
+  :lang(ml) .th-eyebrow {
+    letter-spacing: normal;
+  }
   .th-skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-fg focus:shadow-lg;
   }

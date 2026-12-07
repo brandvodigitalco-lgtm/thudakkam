@@ -30,6 +30,7 @@ import {
   type ShortlistEntry,
   StatusBadge,
   fmtDate,
+  searchFromParams,
   searchQuery,
   useMutation,
   usePaged,
@@ -367,6 +368,17 @@ export function DiscoverPage() {
   const { t, locale } = useI18n();
   const me = useApiQuery<ProfileData>("/api/backend/candidate/profile");
   const [applied, setApplied] = useState<SearchForm>(EMPTY_SEARCH);
+  const [linked, setLinked] = useState<SearchForm | null>(null);
+  // Filters from a link (the homepage quick search) are applied once, then removed from the
+  // address bar so they are not kept in history or shared by accident.
+  useEffect(() => {
+    const fromLink = searchFromParams(new URLSearchParams(window.location.search));
+    if (fromLink) {
+      setLinked(fromLink);
+      setApplied(fromLink);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
   const qs = searchQuery(applied);
   const ready = me.data?.status === "approved" && me.data?.looking_for_set;
   const { query, pager } = usePaged<MemberCard>(ready ? `/api/backend/candidate/search${qs ? `?${qs}` : ""}` : null);
@@ -400,7 +412,7 @@ export function DiscoverPage() {
           ) : (
             <>
               <Alert tone="info">{t("me.discover.explain")}</Alert>
-              <SearchFilters onApply={setApplied} />
+              <SearchFilters key={linked ? "linked" : "blank"} initial={linked ?? EMPTY_SEARCH} onApply={setApplied} />
               <QueryView query={query} empty={(d) => d.length === 0}>
                 {(cards) => (
                   <div className="grid gap-4 lg:grid-cols-2">
