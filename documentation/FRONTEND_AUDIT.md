@@ -52,10 +52,9 @@ The portal and broker BFF allow-lists already permitted `candidate/` and `accoun
 
 All verified by backend tests (BACKEND_AUDIT.md §3):
 
-- `GET /candidate/recommendations/` (reasons, no score)
 - `compatibility` on `GET /candidate/profiles/{id}/`
 - `GET /candidate/compare/?ids=`
-- `GET/DELETE /candidate/recently-viewed/`
+- `DELETE /candidate/recently-viewed/` (clear history; the list itself is shown in Discover)
 - `POST /candidate/connections/{id}/end/`
 - `GET /admin/appeals/` · `GET /admin/appeals/{id}/` · `POST /admin/appeals/{id}/decision/`
 - `GET/POST /admin/access-review/`
