@@ -24,9 +24,48 @@ function Palm({ x, y, scale = 1, flip = false }: { x: number; y: number; scale?:
   );
 }
 
-export function HeroArt({ className }: { className?: string }) {
+/** Bride and groom in silhouette, holding hands: groom in kurta and mundu, bride in a sari with
+ * jasmine in her hair. Simple shapes only; no real person is depicted. */
+function Couple({ x, y }: { x: number; y: number }) {
+  const ink = "#041A3F";
+  const arm = { fill: "none", stroke: ink, strokeWidth: 13, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
-    <svg aria-hidden viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" className={className}>
+    <g transform={`translate(${x} ${y})`}>
+      {/* groom */}
+      <g transform="translate(-48 0)" fill={ink}>
+        <circle cx="0" cy="-272" r="18" />
+        <path d="M-17 -282 C -14 -296, 14 -298, 18 -282 C 10 -288, -8 -289, -17 -282 Z" />
+        <rect x="-6" y="-258" width="12" height="14" />
+        <path d="M-31 -242 Q 0 -252 31 -242 L 35 -150 L 31 -148 L 33 0 L -33 0 L -31 -148 L -35 -150 Z" />
+        <path d="M-31 -234 L -40 -165 L -38 -112" {...arm} />
+        <path d="M31 -234 L 40 -180 L 60 -142" {...arm} />
+      </g>
+      {/* bride */}
+      <g transform="translate(48 0)" fill={ink}>
+        <circle cx="0" cy="-257" r="16" />
+        <circle cx="15" cy="-262" r="10" />
+        <rect x="-5" y="-244" width="10" height="13" />
+        <path d="M-25 -230 Q 0 -238 25 -230 L 29 -150 C 35 -100 41 -50 48 0 L -42 0 C -36 -50 -31 -100 -27 -150 Z" />
+        <path d="M19 -230 C 44 -200, 54 -150, 64 -96 L 52 -94 C 44 -146, 32 -190, 14 -214 Z" />
+        <path d="M-25 -222 L -34 -172 L -45 -142" {...arm} strokeWidth={11} />
+        <path d="M25 -222 L 32 -165 L 30 -120" {...arm} strokeWidth={11} />
+      </g>
+      {/* jasmine */}
+      <g fill="#F5E4B0">
+        <circle cx="74" cy="-270" r="2.6" />
+        <circle cx="76" cy="-262" r="2.6" />
+        <circle cx="74" cy="-254" r="2.6" />
+        <circle cx="70" cy="-248" r="2.4" />
+      </g>
+      {/* reflection on the water */}
+      <path d="M-80 18 H 100" stroke="#EED790" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+export function HeroArt({ className, viewBox = "0 0 1440 720" }: { className?: string; viewBox?: string }) {
+  return (
+    <svg aria-hidden viewBox={viewBox} preserveAspectRatio="xMidYMid slice" className={className}>
       <defs>
         <linearGradient id="th-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#051F4A" />
@@ -44,20 +83,22 @@ export function HeroArt({ className }: { className?: string }) {
         </radialGradient>
       </defs>
       <rect width="1440" height="720" fill="url(#th-sky)" />
-      <circle cx="1080" cy="250" r="190" fill="url(#th-glow)" />
-      <circle cx="1080" cy="250" r="62" fill="#EED790" />
-      <circle cx="1080" cy="250" r="62" fill="none" stroke="#D4A853" strokeWidth="3" />
+      <circle cx="1065" cy="330" r="300" fill="url(#th-glow)" />
+      <circle cx="1065" cy="330" r="150" fill="#EED790" />
+      <circle cx="1065" cy="330" r="150" fill="none" stroke="#D4A853" strokeWidth="4" />
+      <circle cx="1020" cy="290" r="26" fill="#E4C572" opacity="0.45" />
+      <circle cx="1110" cy="380" r="16" fill="#E4C572" opacity="0.4" />
       {/* distant tree line */}
       <path d="M0 470 C 120 440, 200 455, 300 445 S 520 430, 640 448 S 880 425, 1010 444 S 1260 430, 1440 450 V 500 H 0 Z" fill="#0A2D5E" />
       <path d="M0 488 C 160 470, 330 482, 480 474 S 820 470, 980 480 S 1300 468, 1440 478 V 505 H 0 Z" fill="#072A63" />
       {/* water */}
       <rect y="500" width="1440" height="220" fill="url(#th-water)" />
       <g stroke="#EED790" strokeLinecap="round" opacity="0.7">
-        <path d="M1030 528 H 1130" strokeWidth="4" />
-        <path d="M1000 552 H 1160" strokeWidth="3" />
-        <path d="M1045 578 H 1115" strokeWidth="3" />
-        <path d="M985 606 H 1175" strokeWidth="2" opacity="0.6" />
-        <path d="M1050 634 H 1110" strokeWidth="2" opacity="0.5" />
+        <path d="M960 590 H 1170" strokeWidth="4" />
+        <path d="M930 614 H 1200" strokeWidth="3" />
+        <path d="M990 640 H 1140" strokeWidth="3" />
+        <path d="M940 668 H 1190" strokeWidth="2" opacity="0.6" />
+        <path d="M1010 694 H 1120" strokeWidth="2" opacity="0.5" />
       </g>
       <g stroke="#3876A9" strokeLinecap="round" opacity="0.5" strokeWidth="2">
         <path d="M120 560 H 260" />
@@ -77,6 +118,15 @@ export function HeroArt({ className }: { className?: string }) {
       {/* palms and banks */}
       <path d="M0 520 C 80 500, 200 505, 300 530 L 320 720 H 0 Z" fill="#041A3F" />
       <path d="M1200 540 C 1280 515, 1380 510, 1440 520 V 720 H 1180 Z" fill="#041A3F" />
+      {/* a small wooden jetty, and the couple standing on it in front of the moon */}
+      <path d="M930 566 H 1200 V 576 H 930 Z" fill="#041A3F" />
+      <g stroke="#041A3F" strokeWidth="6">
+        <path d="M950 576 V 610" />
+        <path d="M1010 576 V 615" />
+        <path d="M1080 576 V 612" />
+        <path d="M1150 576 V 616" />
+      </g>
+      <Couple x={1065} y={566} />
       <Palm x={90} y={530} scale={1.15} />
       <Palm x={210} y={530} scale={0.85} flip />
       <Palm x={1330} y={525} scale={1.05} flip />

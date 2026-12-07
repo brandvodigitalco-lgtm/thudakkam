@@ -48,3 +48,42 @@
     @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-fg focus:shadow-lg;
   }
 }
+
+/* Decorative butterflies (public site). Wings flap and the butterfly drifts on a slow loop;
+   both stop for people who ask for reduced motion (see the base layer above). */
+@layer utilities {
+  .th-wing-l,
+  .th-wing-r {
+    transform-box: view-box;
+    transform-origin: 32px 32px;
+    animation: th-flap 0.45s ease-in-out infinite alternate;
+  }
+  .th-wing-r {
+    animation-name: th-flap-r;
+  }
+  .th-drift {
+    animation: th-drift var(--th-drift-duration, 14s) ease-in-out infinite;
+    animation-delay: var(--th-drift-delay, 0s);
+  }
+  .th-float {
+    animation: th-float 6s ease-in-out infinite;
+  }
+  @keyframes th-flap {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0.35); }
+  }
+  @keyframes th-flap-r {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0.35); }
+  }
+  @keyframes th-drift {
+    0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+    25% { transform: translate(18px, -22px) rotate(6deg); }
+    50% { transform: translate(-6px, -40px) rotate(-4deg); }
+    75% { transform: translate(-20px, -14px) rotate(8deg); }
+  }
+  @keyframes th-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+}

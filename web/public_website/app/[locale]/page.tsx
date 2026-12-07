@@ -4,8 +4,9 @@ import { siteUrls } from "@thudakkam/shared/server/urls";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { HeroArt, KasavuRule } from "@/components/hero-art";
-import { BadgeCheck, Briefcase, Chat, Check, ChevronDown, Family, HandHeart, Language, Search, ShieldCheck, UserPlus } from "@/components/icons";
+import { Butterfly } from "@/components/butterfly";
+import { HeroArt } from "@/components/hero-art";
+import { ArrowUpRight, BadgeCheck, Briefcase, Chat, Check, ChevronDown, Family, HandHeart, Language, Search, ShieldCheck, UserPlus } from "@/components/icons";
 import { QuickSearchForm } from "@/components/quick-search-form";
 import { SiteChrome } from "@/components/site-chrome";
 
@@ -48,37 +49,78 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 /* ------------------------------------------------------------------ hero + quick search */
 
 function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: string; religions: Ref[] }) {
-  const field = "block w-full min-h-touch rounded-md border border-line bg-surface px-3 text-base text-fg";
+  const field = "block w-full min-h-touch rounded-full border border-transparent bg-blue-50 px-5 text-base text-fg ring-1 ring-line/70 transition-shadow focus:bg-surface focus:ring-2 focus:ring-blue-500";
   return (
     <section className="relative isolate overflow-hidden bg-navy-900 text-white">
       <HeroArt className="absolute inset-0 -z-10 h-full w-full" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/70 to-navy-900/30 lg:bg-gradient-to-r lg:from-navy-900/90 lg:via-navy-900/40 lg:to-transparent" />
-      <div className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:pb-16">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/80 via-navy-900/50 to-navy-900/70 lg:bg-gradient-to-r lg:from-navy-900/95 lg:via-navy-900/50 lg:to-transparent" />
+      <div aria-hidden className="absolute -left-32 top-10 -z-10 h-96 w-96 rounded-full bg-blue-500/30 blur-3xl" />
+      {/* butterflies */}
+      <Butterfly className="absolute left-[6%] top-[14%] hidden sm:inline-block" size={40} duration={16} rotate={-12} />
+      <Butterfly className="absolute left-[46%] top-[10%] hidden sm:inline-block" size={34} tone="light" duration={12} delay={-3} rotate={10} />
+      <Butterfly className="absolute right-[30%] top-[22%] hidden lg:inline-block" size={56} duration={18} delay={-6} rotate={-8} />
+      <Butterfly className="absolute right-[8%] top-[12%] hidden lg:inline-block" size={38} tone="blue" duration={13} delay={-2} rotate={14} />
+      <Butterfly className="absolute right-[18%] top-[48%] hidden lg:inline-block" size={30} tone="light" duration={11} delay={-8} />
+
+      <div className="mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20 lg:pb-20 lg:pt-24">
         <div className="max-w-2xl">
-          <p className="th-eyebrow text-gold-200">{t("public.heroEyebrow")}</p>
-          <h1 className="mt-4 font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">
-            {t("public.heroTitleA")} <span className="text-gold-200">{t("public.heroTitleB")}</span>
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-semibold text-gold-200 backdrop-blur">
+            <span className="h-2 w-2 rounded-full bg-gold-200" />
+            {t("public.heroEyebrow")}
+          </p>
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight [&:lang(ml)]:leading-[1.45] [&:lang(ml)]:tracking-normal text-white sm:text-5xl lg:text-[4rem]">
+            {t("public.heroTitleA")}{" "}
+            <span className="rounded-2xl bg-gold-200 px-3 text-navy-900 [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">{t("public.heroTitleB")}</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-blue-50">{t("public.heroBody2")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`${portal}/${locale}/register`} className="inline-flex min-h-touch items-center rounded-md bg-gold-200 px-6 font-semibold text-navy-900 no-underline shadow-lg shadow-navy-900/30 hover:bg-gold-50 hover:no-underline">
+          <p className="mt-6 max-w-xl text-lg text-blue-50/90">{t("public.heroBody2")}</p>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <a
+              href={`${portal}/${locale}/register`}
+              className="group inline-flex min-h-[3.25rem] items-center gap-3 rounded-full bg-gold-200 py-1.5 pl-6 pr-1.5 font-bold text-navy-900 no-underline shadow-xl shadow-navy-900/40 transition-transform hover:-translate-y-0.5 hover:no-underline"
+            >
               {t("public.ctaRegister")}
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-navy-900 text-gold-200 transition-transform group-hover:rotate-45">
+                <ArrowUpRight className="h-5 w-5" />
+              </span>
             </a>
-            <a href="#how" className="inline-flex min-h-touch items-center rounded-md border border-white/60 px-6 font-semibold text-white no-underline hover:bg-white/10 hover:no-underline">
+            <a href="#how" className="inline-flex min-h-[3.25rem] items-center rounded-full border border-white/25 bg-white/10 px-6 font-semibold text-white no-underline backdrop-blur hover:bg-white/20 hover:no-underline">
               {t("public.nav_how")}
             </a>
           </div>
         </div>
 
+        {/* On phones and tablets the background is cropped, so the couple gets its own card. */}
+        <div className="relative mt-10 aspect-[5/4] overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-white/15 sm:aspect-[16/9] lg:hidden">
+          <HeroArt className="absolute inset-0 h-full w-full" viewBox="800 110 520 520" />
+          <Butterfly className="absolute left-[12%] top-[14%]" size={38} duration={12} />
+          <Butterfly className="absolute right-[14%] top-[22%]" size={28} tone="light" duration={10} delay={-4} />
+        </div>
+
+        {/* floating promise chips beside the couple (desktop) */}
+        <div aria-hidden className="pointer-events-none absolute right-[4%] top-[18%] hidden flex-col items-end gap-3 xl:flex">
+          <span className="th-float inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-navy-900"><BadgeCheck className="h-4 w-4" /></span>
+            {t("public.trust1Title")}
+          </span>
+          <span className="th-float mr-16 inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md [animation-delay:-3s]">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-navy-900"><HandHeart className="h-4 w-4" /></span>
+            {t("public.trust2Title")}
+          </span>
+        </div>
+
         <QuickSearchForm
           action={`${portal}/${locale}/candidate/discover`}
           labelledBy="th-quick-search"
-          className="mt-12 rounded-lg bg-surface p-5 text-fg shadow-2xl shadow-navy-900/40 ring-1 ring-gold-200/60 sm:p-6"
+          className="relative mt-14 rounded-[2rem] bg-surface/95 p-5 text-fg shadow-2xl shadow-navy-900/50 ring-1 ring-white/40 backdrop-blur sm:p-7"
         >
-          <h2 id="th-quick-search" className="flex items-center gap-2 font-display text-xl text-navy-900">
-            <Search className="h-5 w-5 text-gold-600" /> {t("public.quickTitle")}
+          <Butterfly className="absolute -right-3 -top-6" size={44} drift={false} rotate={18} />
+          <h2 id="th-quick-search" className="flex items-center gap-3 text-xl font-bold text-navy-900">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-50 text-gold-600 ring-1 ring-gold-200">
+              <Search className="h-5 w-5" />
+            </span>
+            {t("public.quickTitle")}
           </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_1.4fr_auto] lg:items-end">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_1.4fr_auto] lg:items-end">
             <QuickField label={t("public.quickAgeFrom")} id="qs-age-min">
               <select id="qs-age-min" name="age_min" defaultValue="" className={field}>
                 <option value="">{t("public.quickAny")}</option>
@@ -108,11 +150,11 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
             <QuickField label={t("profile.field.city")} id="qs-city">
               <input id="qs-city" name="city" maxLength={100} placeholder={t("public.quickCityPlaceholder")} className={`${field} placeholder:text-muted`} />
             </QuickField>
-            <button type="submit" className="inline-flex min-h-touch items-center justify-center gap-2 rounded-md bg-primary px-6 font-semibold text-primary-fg hover:bg-primary-hover">
+            <button type="submit" className="inline-flex min-h-touch items-center justify-center gap-2 rounded-full bg-navy-900 px-7 font-bold text-gold-200 shadow-lg shadow-navy-900/30 transition-transform hover:-translate-y-0.5">
               <Search className="h-5 w-5" /> {t("public.quickSubmit")}
             </button>
           </div>
-          <p className="mt-3 text-sm text-muted">{t("public.quickNote")}</p>
+          <p className="mt-4 text-sm text-muted">{t("public.quickNote")}</p>
         </QuickSearchForm>
       </div>
     </section>
@@ -122,13 +164,15 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
 function QuickField({ label, id, children }: { label: string; id: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-fg">{label}</label>
+      <label htmlFor={id} className="block pl-4 text-sm font-semibold text-fg">{label}</label>
       {children}
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ sections */
+
+const tile = "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-900 to-blue-700 text-gold-200 shadow-lg shadow-navy-900/20";
 
 function TrustStrip({ t }: { t: T }) {
   const items = [
@@ -138,14 +182,14 @@ function TrustStrip({ t }: { t: T }) {
     { icon: <Language />, title: t("public.trust4Title"), body: t("public.trust4Body") },
   ];
   return (
-    <section aria-label={t("public.trustLabel")} className="border-b border-gold-200/60 bg-gold-50">
-      <ul className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+    <section aria-label={t("public.trustLabel")} className="relative z-10 -mt-6 px-4 sm:px-6">
+      <ul className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((i) => (
-          <li key={i.title} className="flex items-start gap-3">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-gold-600 ring-1 ring-gold-200">{i.icon}</span>
+          <li key={i.title} className="flex items-start gap-4 rounded-3xl bg-surface p-5 shadow-[0_12px_40px_-16px_rgb(7_42_99/0.35)] ring-1 ring-line/60">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold-50 text-gold-600 ring-1 ring-gold-200">{i.icon}</span>
             <span>
-              <span className="block font-semibold text-navy-900">{i.title}</span>
-              <span className="block text-sm text-muted">{i.body}</span>
+              <span className="block font-bold text-navy-900 dark:text-gold-200">{i.title}</span>
+              <span className="mt-0.5 block text-sm text-muted">{i.body}</span>
             </span>
           </li>
         ))}
@@ -154,12 +198,14 @@ function TrustStrip({ t }: { t: T }) {
   );
 }
 
-function SectionHeading({ eyebrow, title, intro, id }: { eyebrow: string; title: string; intro?: string; id: string }) {
+function SectionHeading({ eyebrow, title, intro, id, align = "center" }: { eyebrow: string; title: string; intro?: string; id: string; align?: "center" | "left" }) {
   return (
-    <header className="mx-auto max-w-2xl text-center">
-      <p className="th-eyebrow text-gold-600">{eyebrow}</p>
-      <h2 id={id} className="mt-3 font-display text-3xl text-navy-900 dark:text-gold-200 sm:text-4xl">{title}</h2>
-      <KasavuRule className="mt-4" />
+    <header className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+      <p className="inline-flex items-center gap-2 rounded-full bg-gold-50 px-4 py-1.5 text-sm font-semibold text-gold-600 ring-1 ring-gold-200 dark:bg-accent-soft">
+        <Butterfly size={20} drift={false} />
+        {eyebrow}
+      </p>
+      <h2 id={id} className="mt-4 text-3xl font-extrabold tracking-tight text-navy-900 dark:text-gold-200 sm:text-[2.6rem] sm:leading-tight">{title}</h2>
       {intro && <p className="mt-4 text-lg text-muted">{intro}</p>}
     </header>
   );
@@ -173,16 +219,16 @@ function HowItWorks({ t }: { t: T }) {
     { icon: <Chat />, title: t("public.step4Title"), body: t("public.step4Body") },
   ];
   return (
-    <section id="how" aria-labelledby="th-how" className="scroll-mt-20 py-16 sm:py-20">
+    <section id="how" aria-labelledby="th-how" className="scroll-mt-20 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading id="th-how" eyebrow={t("public.howEyebrow")} title={t("public.howTitle")} intro={t("public.howIntro")} />
-        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
-            <li key={s.title} className="relative rounded-lg border border-line bg-surface p-6 shadow-sm">
-              <span aria-hidden className="absolute -top-3 left-6 rounded-full bg-navy-900 px-3 py-0.5 text-sm font-semibold text-gold-200">{String(i + 1).padStart(2, "0")}</span>
-              <span className="mt-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">{s.icon}</span>
-              <h3 className="mt-4 text-lg font-semibold text-navy-900 dark:text-gold-200">{s.title}</h3>
-              <p className="mt-2 text-muted">{s.body}</p>
+            <li key={s.title} className="group relative overflow-hidden rounded-[1.75rem] bg-surface p-6 shadow-[0_10px_30px_-14px_rgb(7_42_99/0.3)] ring-1 ring-line/60 transition-transform hover:-translate-y-1">
+              <span aria-hidden className="absolute -right-2 -top-4 text-7xl font-extrabold text-blue-50 dark:text-accent-soft">{String(i + 1).padStart(2, "0")}</span>
+              <span className={`relative ${tile}`}>{s.icon}</span>
+              <h3 className="relative mt-5 text-lg font-bold text-navy-900 dark:text-gold-200">{s.title}</h3>
+              <p className="relative mt-2 text-muted">{s.body}</p>
             </li>
           ))}
         </ol>
@@ -194,16 +240,14 @@ function HowItWorks({ t }: { t: T }) {
 function WhyThudakkam({ t }: { t: T }) {
   const points = [1, 2, 3, 4, 5, 6].map((n) => t(`public.why${n}`));
   return (
-    <section id="why" aria-labelledby="th-why" className="scroll-mt-20 bg-surface py-16 sm:py-20">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+    <section id="why" aria-labelledby="th-why" className="scroll-mt-20 overflow-hidden bg-surface py-20 sm:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
         <div>
-          <p className="th-eyebrow text-gold-600">{t("public.whyEyebrow")}</p>
-          <h2 id="th-why" className="mt-3 font-display text-3xl text-navy-900 dark:text-gold-200 sm:text-4xl">{t("public.whyTitle")}</h2>
-          <p className="mt-4 text-lg text-muted">{t("public.whyIntro")}</p>
-          <ul className="mt-8 space-y-3">
+          <SectionHeading id="th-why" eyebrow={t("public.whyEyebrow")} title={t("public.whyTitle")} intro={t("public.whyIntro")} align="left" />
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {points.map((p) => (
-              <li key={p} className="flex items-start gap-3 rounded-md border border-line bg-bg px-4 py-3">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold-200 text-navy-900">
+              <li key={p} className="flex items-start gap-3 rounded-2xl bg-bg px-4 py-3.5 ring-1 ring-line/60">
+                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-200">
                   <Check className="h-4 w-4" />
                 </span>
                 <span>{p}</span>
@@ -212,12 +256,15 @@ function WhyThudakkam({ t }: { t: T }) {
           </ul>
         </div>
         <figure className="relative mx-auto w-full max-w-md">
-          <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-gold-50 to-blue-50" />
-          <div className="relative overflow-hidden rounded-[1.5rem] bg-navy-900 p-8 text-center shadow-xl">
+          <div aria-hidden className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-gold-200/50 via-blue-50 to-blue-100 blur-sm" />
+          <Butterfly className="absolute -left-6 top-6 z-10" size={52} duration={15} />
+          <Butterfly className="absolute -right-4 bottom-16 z-10" size={36} tone="blue" duration={12} delay={-4} />
+          <div className="relative overflow-hidden rounded-[2rem] bg-navy-900 p-8 text-center shadow-2xl">
+            <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold-200/20 blur-2xl" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-stacked.png" alt="" width={280} height={395} className="mx-auto h-auto w-40 rounded-xl bg-white p-3 sm:w-48" />
-            <blockquote className="mt-6 font-display text-xl italic text-gold-200">{t("public.whyQuote")}</blockquote>
-            <figcaption className="mt-3 text-sm text-blue-100">{t("common.tagline")}</figcaption>
+            <img src="/brand/logo-stacked.png" alt="" width={280} height={395} className="relative mx-auto h-auto w-40 rounded-3xl bg-white p-3 shadow-xl sm:w-48" />
+            <blockquote className="relative mt-6 font-display text-xl italic text-gold-200">{t("public.whyQuote")}</blockquote>
+            <figcaption className="relative mt-3 text-sm text-blue-100">{t("common.tagline")}</figcaption>
           </div>
         </figure>
       </div>
@@ -228,17 +275,17 @@ function WhyThudakkam({ t }: { t: T }) {
 function Safety({ t }: { t: T }) {
   const items = [1, 2, 3, 4].map((n) => ({ title: t(`public.safe${n}Title`), body: t(`public.safety${n}`) }));
   return (
-    <section id="safety" aria-labelledby="th-safety" className="scroll-mt-20 py-16 sm:py-20">
+    <section id="safety" aria-labelledby="th-safety" className="scroll-mt-20 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading id="th-safety" eyebrow={t("public.safetyEyebrow")} title={t("public.safetyTitle")} />
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2">
+        <ul className="mt-14 grid gap-5 sm:grid-cols-2">
           {items.map((i) => (
-            <li key={i.title} className="flex gap-4 rounded-lg border border-line bg-surface p-6">
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-200">
+            <li key={i.title} className="flex gap-5 rounded-[1.75rem] bg-surface p-6 shadow-[0_10px_30px_-14px_rgb(7_42_99/0.3)] ring-1 ring-line/60">
+              <span className={tile}>
                 <ShieldCheck />
               </span>
               <span>
-                <span className="block text-lg font-semibold text-navy-900 dark:text-gold-200">{i.title}</span>
+                <span className="block text-lg font-bold text-navy-900 dark:text-gold-200">{i.title}</span>
                 <span className="mt-1 block text-muted">{i.body}</span>
               </span>
             </li>
@@ -251,24 +298,25 @@ function Safety({ t }: { t: T }) {
 
 function Families({ t, locale, portal, broker }: { t: T; locale: Locale; portal: string; broker: string }) {
   return (
-    <section aria-labelledby="th-families" className="bg-gold-50 py-16 sm:py-20">
+    <section aria-labelledby="th-families" className="relative overflow-hidden bg-gradient-to-b from-gold-50 to-bg py-20 sm:py-24">
+      <Butterfly className="absolute right-[8%] top-12 hidden sm:inline-block" size={44} duration={17} />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading id="th-families" eyebrow={t("public.familiesEyebrow")} title={t("public.familiesTitle")} intro={t("public.familiesIntro")} />
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          <article className="flex flex-col rounded-lg border border-gold-200 bg-surface p-6 shadow-sm">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Family /></span>
-            <h3 className="mt-4 text-xl font-semibold text-navy-900">{t("public.parentsTitle")}</h3>
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          <article className="flex flex-col rounded-[2rem] bg-surface p-7 shadow-[0_12px_40px_-16px_rgb(7_42_99/0.35)] ring-1 ring-gold-200/70">
+            <span className={tile}><Family /></span>
+            <h3 className="mt-5 text-xl font-bold text-navy-900">{t("public.parentsTitle")}</h3>
             <p className="mt-2 flex-1 text-muted">{t("public.parentsBody")}</p>
-            <a href={`${portal}/${locale}/register`} className="mt-6 inline-flex min-h-touch items-center self-start rounded-md bg-primary px-5 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
-              {t("public.parentsCta")}
+            <a href={`${portal}/${locale}/register`} className="mt-7 inline-flex min-h-touch items-center gap-2 self-start rounded-full bg-navy-900 px-6 font-bold text-gold-200 no-underline shadow-lg shadow-navy-900/20 hover:no-underline">
+              {t("public.parentsCta")} <ArrowUpRight className="h-4 w-4" />
             </a>
           </article>
-          <article className="flex flex-col rounded-lg border border-gold-200 bg-surface p-6 shadow-sm">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Briefcase /></span>
-            <h3 className="mt-4 text-xl font-semibold text-navy-900">{t("public.brokersTitle")}</h3>
+          <article className="flex flex-col rounded-[2rem] bg-surface p-7 shadow-[0_12px_40px_-16px_rgb(7_42_99/0.35)] ring-1 ring-gold-200/70">
+            <span className={tile}><Briefcase /></span>
+            <h3 className="mt-5 text-xl font-bold text-navy-900">{t("public.brokersTitle")}</h3>
             <p className="mt-2 flex-1 text-muted">{t("public.brokersBody")}</p>
-            <a href={`${broker}/${locale}/register`} className="mt-6 inline-flex min-h-touch items-center self-start rounded-md border border-blue-700 px-5 font-semibold text-blue-700 no-underline hover:bg-blue-50 hover:no-underline">
-              {t("public.ctaBroker")}
+            <a href={`${broker}/${locale}/register`} className="mt-7 inline-flex min-h-touch items-center gap-2 self-start rounded-full border border-navy-900/20 bg-blue-50 px-6 font-bold text-navy-900 no-underline hover:bg-blue-100 hover:no-underline">
+              {t("public.ctaBroker")} <ArrowUpRight className="h-4 w-4" />
             </a>
           </article>
         </div>
@@ -280,17 +328,19 @@ function Families({ t, locale, portal, broker }: { t: T; locale: Locale; portal:
 function Faq({ t }: { t: T }) {
   const items = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ q: t(`public.faq${n}Q`), a: t(`public.faq${n}A`) }));
   return (
-    <section id="faq" aria-labelledby="th-faq" className="scroll-mt-20 py-16 sm:py-20">
+    <section id="faq" aria-labelledby="th-faq" className="scroll-mt-20 py-20 sm:py-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <SectionHeading id="th-faq" eyebrow={t("public.faqEyebrow")} title={t("public.faqTitle")} />
-        <div className="mt-10 divide-y divide-line rounded-lg border border-line bg-surface">
+        <div className="mt-12 space-y-3">
           {items.map((i) => (
-            <details key={i.q} className="group px-5">
-              <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-navy-900 dark:text-gold-200 [&::-webkit-details-marker]:hidden">
+            <details key={i.q} className="group rounded-3xl bg-surface px-6 shadow-sm ring-1 ring-line/60 open:shadow-[0_10px_30px_-14px_rgb(7_42_99/0.3)]">
+              <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-4 py-5 font-bold text-navy-900 dark:text-gold-200 [&::-webkit-details-marker]:hidden">
                 {i.q}
-                <ChevronDown className="h-5 w-5 shrink-0 text-gold-600 transition-transform group-open:rotate-180" />
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-navy-900 transition-transform group-open:rotate-180 group-open:bg-gold-200">
+                  <ChevronDown className="h-5 w-5" />
+                </span>
               </summary>
-              <p className="pb-5 text-muted">{i.a}</p>
+              <p className="pb-6 text-muted">{i.a}</p>
             </details>
           ))}
         </div>
@@ -301,13 +351,23 @@ function Faq({ t }: { t: T }) {
 
 function ClosingCta({ t, locale, portal }: { t: T; locale: Locale; portal: string }) {
   return (
-    <section className="px-4 pb-16 sm:px-6 sm:pb-20">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[1.5rem] bg-navy-900 px-6 py-12 text-center text-white sm:px-12">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-600 via-gold-200 to-gold-600" />
-        <h2 className="font-display text-3xl text-white sm:text-4xl">{t("public.closingTitle")}</h2>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100">{t("public.closingBody")}</p>
-        <a href={`${portal}/${locale}/register`} className="mt-8 inline-flex min-h-touch items-center rounded-md bg-gold-200 px-8 font-semibold text-navy-900 no-underline hover:bg-gold-50 hover:no-underline">
+    <section className="px-4 pb-20 sm:px-6 sm:pb-24">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-navy-900 px-6 py-16 text-center text-white shadow-2xl sm:px-12">
+        <div aria-hidden className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-blue-500/40 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-gold-200/25 blur-3xl" />
+        <Butterfly className="absolute left-[10%] top-10" size={46} duration={14} />
+        <Butterfly className="absolute right-[12%] top-16 hidden sm:inline-block" size={34} tone="light" duration={11} delay={-5} />
+        <Butterfly className="absolute bottom-10 right-[22%] hidden sm:inline-block" size={28} tone="blue" duration={13} delay={-2} />
+        <h2 className="relative text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{t("public.closingTitle")}</h2>
+        <p className="relative mx-auto mt-5 max-w-xl text-lg text-blue-100">{t("public.closingBody")}</p>
+        <a
+          href={`${portal}/${locale}/register`}
+          className="group relative mt-9 inline-flex min-h-[3.25rem] items-center gap-3 rounded-full bg-gold-200 py-1.5 pl-7 pr-1.5 font-bold text-navy-900 no-underline shadow-xl hover:no-underline"
+        >
           {t("public.ctaRegister")}
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-navy-900 text-gold-200 transition-transform group-hover:rotate-45">
+            <ArrowUpRight className="h-5 w-5" />
+          </span>
         </a>
       </div>
     </section>

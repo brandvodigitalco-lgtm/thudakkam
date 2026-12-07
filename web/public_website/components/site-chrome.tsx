@@ -15,44 +15,46 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
     { href: `/${locale}#safety`, label: t("public.nav_safety") },
     { href: `/${locale}#faq`, label: t("public.nav_faq") },
   ];
+  // Malayalam labels are longer, so the full desktop header needs a wider screen.
+  const wide = locale === "ml" ? { show: "hidden 2xl:flex", hide: "2xl:hidden" } : { show: "hidden xl:flex", hide: "xl:hidden" };
   const signIn = (
-    <a href={`${portal}/${locale}/login`} className="inline-flex min-h-touch items-center rounded-md border border-blue-700 px-4 font-semibold text-blue-700 no-underline hover:bg-blue-50 hover:no-underline">
+    <a href={`${portal}/${locale}/login`} className="inline-flex min-h-touch items-center justify-center whitespace-nowrap rounded-full px-5 font-semibold text-navy-900 no-underline hover:bg-blue-50 hover:no-underline dark:text-gold-200">
       {t("public.ctaSignIn")}
     </a>
   );
   const register = (
-    <a href={`${portal}/${locale}/register`} className="inline-flex min-h-touch items-center rounded-md bg-primary px-4 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
+    <a href={`${portal}/${locale}/register`} className="inline-flex min-h-touch items-center justify-center whitespace-nowrap rounded-full bg-navy-900 px-5 font-bold text-gold-200 no-underline shadow-md shadow-navy-900/20 hover:no-underline">
       {t("public.ctaRegisterShort")}
     </a>
   );
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="th-skip-link">{t("common.skipToContent")}</a>
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+      <header className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-lg supports-[backdrop-filter]:bg-surface/75">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <Logo href={`/${locale}`} />
-          <nav aria-label={t("common.mainNavigation")} className="hidden items-center gap-1 lg:flex">
+          <nav aria-label={t("common.mainNavigation")} className={`${wide.show} items-center gap-1 rounded-full bg-blue-50/80 p-1 ring-1 ring-line/60`}>
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="inline-flex min-h-touch items-center rounded-md px-3 text-fg no-underline hover:text-blue-700 hover:no-underline">
+              <Link key={l.href} href={l.href} className="inline-flex min-h-[2.5rem] items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold text-fg no-underline hover:bg-surface hover:shadow-sm hover:no-underline">
                 {l.label}
               </Link>
             ))}
           </nav>
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className={`${wide.show} items-center gap-2`}>
             <LanguageSwitcher className="text-fg" />
             {signIn}
             {register}
           </div>
           {/* Mobile menu: a native disclosure, so it works before any script loads. */}
-          <details className="group relative lg:hidden">
-            <summary className="inline-flex min-h-touch min-w-touch cursor-pointer list-none items-center justify-center rounded-md border border-line [&::-webkit-details-marker]:hidden">
+          <details className={`group relative ${wide.hide}`}>
+            <summary className="inline-flex min-h-touch min-w-touch cursor-pointer list-none items-center justify-center rounded-full bg-blue-50 ring-1 ring-line/60 [&::-webkit-details-marker]:hidden">
               <Menu />
               <span className="sr-only">{t("common.menu")}</span>
             </summary>
-            <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-3 shadow-xl">
+            <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-3xl border border-line/60 bg-surface p-3 shadow-2xl">
               <nav aria-label={t("common.mainNavigation")} className="flex flex-col">
                 {links.map((l) => (
-                  <Link key={l.href} href={l.href} className="inline-flex min-h-touch items-center rounded-md px-3 text-fg no-underline hover:bg-blue-50 hover:no-underline">
+                  <Link key={l.href} href={l.href} className="inline-flex min-h-touch items-center rounded-full px-4 text-fg no-underline hover:bg-blue-50 hover:no-underline">
                     {l.label}
                   </Link>
                 ))}
