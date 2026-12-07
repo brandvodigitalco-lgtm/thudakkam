@@ -2203,6 +2203,14 @@
     "outcome": {
       "upheld": "After review, the original decision stays.",
       "overturned": "After review, the decision was changed."
+    },
+    "link": {
+      "title": "Appeal a suspension",
+      "explain": "Your account is suspended, so you cannot sign in. You can still ask for a second review of this decision. A different team member will review your appeal, and we will email you the outcome.",
+      "invalidTitle": "This link cannot be used",
+      "invalidBody": "The link is not valid or has expired. This happens after the appeal window closes, once an appeal has been sent, or when the suspension has ended. Contact support for help.",
+      "help": "Get help",
+      "sentBody": "Your appeal has been sent. We will email you the outcome."
     }
   }
 }

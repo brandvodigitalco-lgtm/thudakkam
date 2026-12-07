@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 import { Providers } from "@thudakkam/shared/components";
-import { AppealForm, ProfileVisibilityCard, RestrictionsAndAppeals } from "@thudakkam/shared/profile";
+import { AppealForm, AppealLinkPage, ProfileVisibilityCard, RestrictionsAndAppeals } from "@thudakkam/shared/profile";
 
 /* Synthetic data only. Each test stubs fetch with the backend envelope the BFF passes through. */
 
@@ -170,5 +170,52 @@ describe("RestrictionsAndAppeals", () => {
     fails = false;
     fireEvent.click(retry);
     expect(await screen.findByText("There are no limits on your account.")).toBeInTheDocument();
+  });
+});
+
+describe("AppealLinkPage (signed link for suspended members)", () => {
+  const suspension = { action: "temporary_suspension", created_at: "2026-12-01T10:00:00Z", ends_at: "2026-12-15T10:00:00Z", appealed: false };
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("reads the token once, removes it from the address bar and sends it only in POST bodies", async () => {
+    window.history.replaceState(null, "", "/en/appeal?token=signed-token-1");
+    const calls = stubFetch((url) => (url.endsWith("/check") ? ok(suspension) : { status: 201, body: { success: true, message: "Your appeal was received.", data: { id: "a9", status: "open" } } }));
+    wrap(<AppealLinkPage helpHref="/help" />);
+    expect(await screen.findByText("Temporary suspension")).toBeInTheDocument();
+    expect(window.location.search).toBe("");
+    expect(calls[0]!.url).toBe("/api/backend/appeal-link/check");
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ token: "signed-token-1" });
+
+    fireEvent.change(screen.getByLabelText("Why should we review this decision?"), { target: { value: "I did not send the messages that were reported." } });
+    fireEvent.click(screen.getByRole("button", { name: "Send appeal" }));
+    expect(await screen.findByText("Your appeal has been sent. We will email you the outcome.")).toBeInTheDocument();
+    expect(calls[1]!.url).toBe("/api/backend/appeal-link");
+    expect(JSON.parse(String(calls[1]!.init.body))).toEqual({ token: "signed-token-1", statement: "I did not send the messages that were reported." });
+    expect(calls.every((c) => !c.url.includes("signed-token-1"))).toBe(true);
+  });
+
+  it("explains an invalid or expired link, with a help link", async () => {
+    window.history.replaceState(null, "", "/en/appeal?token=bad");
+    stubFetch(() => fail(400, "appeal_link_invalid", "This appeal link is not valid or has expired."));
+    wrap(<AppealLinkPage helpHref="/help" />);
+    expect(await screen.findByText("This link cannot be used")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Get help" })).toHaveAttribute("href", "/help");
+  });
+
+  it("treats a missing token as invalid without calling the backend", async () => {
+    window.history.replaceState(null, "", "/en/appeal");
+    const calls = stubFetch(() => ok(suspension));
+    wrap(<AppealLinkPage />, "ml");
+    expect(await screen.findByText("ഈ ലിങ്ക് ഉപയോഗിക്കാനാവില്ല")).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("shows that an appeal was already sent instead of the form", async () => {
+    window.history.replaceState(null, "", "/en/appeal?token=t2");
+    stubFetch(() => ok({ ...suspension, appealed: true }));
+    wrap(<AppealLinkPage />);
+    expect(await screen.findByText("Appeal sent")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send appeal" })).toBeNull();
   });
 });

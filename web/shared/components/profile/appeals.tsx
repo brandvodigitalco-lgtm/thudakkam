@@ -12,7 +12,8 @@
  * show what it returned. The internal moderation reason and who decided are never returned,
  * so they are never shown. */
 
-import { Alert, Badge, Button, Card, FormField, Textarea, api, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { Alert, Badge, Button, Card, ErrorState, FormField, LoadingBlock, Textarea, api, type ApiResult, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { useEffect } from "react";
 import { type FormEvent, useState } from "react";
 
 import { QueryView, usePaged } from "./common";
@@ -106,11 +107,14 @@ export function AppealForm({
   moderationActionId,
   onDone,
   onCancel,
+  send,
 }: {
   kind: Appeal["kind"];
   moderationActionId?: string;
   onDone: (appeal: Appeal) => void;
   onCancel?: () => void;
+  /** Override where the statement goes (the signed appeal link posts the token with it). */
+  send?: (statement: string) => Promise<ApiResult<Appeal>>;
 }) {
   const { t, locale } = useI18n();
   const toast = useToast();
@@ -130,7 +134,7 @@ export function AppealForm({
     setError(undefined);
     try {
       const body = kind === "moderation_action" ? { kind, moderation_action_id: moderationActionId, statement: statement.trim() } : { kind, statement: statement.trim() };
-      const r = await api<Appeal>("/api/backend/account/appeals", { method: "POST", body, locale });
+      const r = send ? await send(statement.trim()) : await api<Appeal>("/api/backend/account/appeals", { method: "POST", body, locale });
       toast(r.message || t("appeals.form.sent"));
       onDone(r.data);
     } catch (err) {
@@ -275,4 +279,99 @@ export function RestrictionsAndAppeals() {
       </Card>
     </div>
   );
+}
+
+/* ------------------------------------------------------------------ signed appeal link */
+
+/* Suspended members cannot sign in, so their suspension notice links here with a signed token
+ * (backend: POST appeal-link/check/ and appeal-link/, both public). The token is read once from
+ * the address bar, removed from it straight away, kept only in memory and sent in POST bodies,
+ * so it stays out of history, logs and referrers. It never signs anyone in. */
+
+interface LinkedAction {
+  action: string;
+  created_at: string;
+  ends_at: string | null;
+  appealed: boolean;
+}
+
+export function AppealLinkPage({ helpHref }: { helpHref?: string }) {
+  const { t, locale, formatDate } = useI18n();
+  const errorMessage = useErrorMessage();
+  const [token, setToken] = useState<string | null>(null);
+  const [state, setState] = useState<{ loading: boolean; data?: LinkedAction; error?: unknown }>({ loading: true });
+  const [sent, setSent] = useState(false);
+  const [nonce, setNonce] = useState(0);
+
+  useEffect(() => {
+    const found = new URLSearchParams(window.location.search).get("token");
+    if (found) window.history.replaceState(null, "", window.location.pathname);
+    setToken(found ?? "");
+  }, []);
+
+  useEffect(() => {
+    if (token === null) return;
+    if (!token) {
+      setState({ loading: false, error: new ApiErrorLike("appeal_link_invalid") });
+      return;
+    }
+    setState({ loading: true });
+    api<LinkedAction>("/api/backend/appeal-link/check", { method: "POST", body: { token }, locale })
+      .then((r) => setState({ loading: false, data: r.data }))
+      .catch((error: unknown) => setState({ loading: false, error }));
+  }, [token, locale, nonce]);
+
+  const invalid = (e: unknown) => (e as { code?: string })?.code === "appeal_link_invalid";
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{t("appeals.link.title")}</h1>
+      {state.loading ? (
+        <LoadingBlock />
+      ) : state.error ? (
+        invalid(state.error) ? (
+          <Alert tone="warning" title={t("appeals.link.invalidTitle")}>
+            {t("appeals.link.invalidBody")}
+            {helpHref && (
+              <>
+                {" "}
+                <a href={helpHref}>{t("appeals.link.help")}</a>
+              </>
+            )}
+          </Alert>
+        ) : (
+          <ErrorState message={errorMessage(state.error)} onRetry={() => setNonce((n) => n + 1)} />
+        )
+      ) : state.data ? (
+        <>
+          <Card title={t(`modAction.${state.data.action}`)}>
+            <p className="text-sm text-muted">
+              {t("appeals.restrictions.since", { when: formatDate(state.data.created_at) })}
+              {" · "}
+              {state.data.ends_at ? t("appeals.restrictions.until", { when: formatDate(state.data.ends_at) }) : t("appeals.restrictions.noEnd")}
+            </p>
+            <p className="mt-3">{t("appeals.link.explain")}</p>
+          </Card>
+          {sent || state.data.appealed ? (
+            <Alert tone="success" title={t("appeals.restrictions.appealed")}>
+              {t("appeals.link.sentBody")}
+            </Alert>
+          ) : (
+            <Card title={t("appeals.restrictions.appeal")}>
+              <AppealForm
+                kind="moderation_action"
+                send={(statement) => api<Appeal>("/api/backend/appeal-link", { method: "POST", body: { token, statement }, locale })}
+                onDone={() => setSent(true)}
+              />
+            </Card>
+          )}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+/** A missing token is shown exactly like an invalid one, without calling the backend. */
+class ApiErrorLike {
+  constructor(public readonly code: string) {}
 }

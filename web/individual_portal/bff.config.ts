@@ -24,7 +24,10 @@ export const bff: BffConfig = {
     "support/",
     "account/",
     "billing/",
+    "appeal-link/",
   ],
+  // Signed appeal links for suspended members, who cannot sign in (POST only; token in the body).
+  publicPaths: ["appeal-link/"],
   uploadPaths: [new RegExp(`^candidate/photos/$`), new RegExp(`^candidate/verification/$`), new RegExp(`^guardians/candidates/${UUID}/photos/$`)],
   binaryPaths: [new RegExp(`^photos/${UUID}/$`), new RegExp(`^billing/invoices/${UUID}/download/$`)],
   protectedPrefixes: ["/account", "/guardian", "/candidate", "/family", "/brokers", "/support"],

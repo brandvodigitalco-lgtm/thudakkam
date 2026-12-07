@@ -42,6 +42,7 @@ Nothing sensitive is kept in browser storage: no `localStorage`/`sessionStorage`
 | `POST /candidate/profile/pause/` · `POST /candidate/profile/resume/` | Profile visibility card; response replaces the profile shown |
 | `GET /account/restrictions/` | Restrictions list (action, since, until, `appealed`, `can_appeal`) |
 | `GET /account/appeals/` · `POST /account/appeals/` | Appeal history and the appeal form (`kind`, `moderation_action_id`, `statement` ≥ 20 characters) |
+| `POST /appeal-link/check/` · `POST /appeal-link/` (backend PR 14) | Public `/[locale]/appeal` page for the signed link in a suspension notice. The token is read once, removed from the address bar, kept in memory and sent only in POST bodies. The BFF forwards these two routes without any session (`publicPaths`) |
 
 The portal and broker BFF allow-lists already permitted `candidate/` and `account/`, so no proxy change was needed. The internal moderation reason and the identity of the reviewer are never returned by these endpoints and are never shown.
 
@@ -66,7 +67,6 @@ All verified by backend tests (BACKEND_AUDIT.md §3):
 | Checkout and invoices with real money | B-2 / OD-2 / D-2 | A payment adapter and prices. Screens run against the sandbox provider and never activate a plan from the client |
 | Push notifications | B-3 / OD-3 | A push provider |
 | Contact sharing after a match | D-11 | A decision and an endpoint; the UI shows no contact details |
-| In-app appeals for suspended members | Backend: suspended accounts cannot sign in | Support channel only, as today |
 
 ## 6. Checks run for this increment (2026-12-07)
 
