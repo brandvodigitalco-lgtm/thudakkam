@@ -2,10 +2,11 @@
 
 A suspended member cannot sign in, so the suspension notice carries a signed link instead. The
 link can do exactly one thing: show the suspension (type and dates, never the internal reason)
-and submit one appeal against that one action. It stops working when:
+and submit one appeal against that one action. Once an appeal exists the link can no longer
+submit (one appeal per action, database constraint) but still shows the suspension with
+`appealed: true`, so the page can say the appeal was sent. It stops working entirely when:
 
 * the appeal window (`moderation.appeal_window_days`) closes — the signature's max age;
-* an appeal has been submitted — one appeal per action (database constraint);
 * the suspension is lifted or has expired — nothing is left to overturn.
 
 The token is signed with the project secret and a dedicated salt; it names the action and the
