@@ -102,10 +102,10 @@ Missing but not blocked (backlog): broker follow-ups/calendar/notes (B-07), brok
 
 ## 6. Exact commands
 
-Run from the repository root with the local PostgreSQL and Redis running and `.env` holding local, synthetic-only values.
+Run from the repository root with the local PostgreSQL and Redis running and `.env` holding local, synthetic-only values. `--ds config.settings.test` matters: `.env.example` sets the development settings module, and the test suite refuses to run under anything but the test settings.
 
 ```bash
-cd backend && set -a && source ../.env && set +a && python -m pytest ../tests/backend -o addopts="--reuse-db" -q -p no:cacheprovider
+cd backend && set -a && source ../.env && set +a && python -m pytest ../tests/backend --ds config.settings.test -o addopts="--reuse-db" -q -p no:cacheprovider
 ```
 
 ```bash
