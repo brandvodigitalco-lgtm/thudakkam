@@ -22,6 +22,7 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 | Profile pause/resume and appeals end-to-end (Playwright) | `node tests/e2e/appeals_flow.js` (repository root; run with the backend's environment so it can add a synthetic warning) | 13 checks |
 | Public homepage and quick search end-to-end (Playwright) | `node tests/e2e/home_flow.js` (repository root) | 16 checks |
 | Signed appeal link for suspended members end-to-end (Playwright) | `node tests/e2e/appeal_link_flow.js` (repository root; needs the backend appeal-link routes from PR 14 and the backend's environment) | 10 checks |
+| Guided onboarding for a new candidate end-to-end (Playwright) | `node tests/e2e/onboarding_flow.js` (repository root) | 24 checks |
 | Local load test (standard library; local hosts only) | `python3 tests/load/local_load_test.py` (repository root) | pass/fail on error rate and p95 |
 
 Static checks, also in CI:

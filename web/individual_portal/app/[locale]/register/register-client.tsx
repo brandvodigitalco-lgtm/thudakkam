@@ -14,7 +14,8 @@ export function RegisterClient({ termsHref, privacyHref }: { termsHref: string; 
         termsHref={termsHref}
         privacyHref={privacyHref}
         onRegistered={(me) => {
-          router.replace(`/${me.preferred_language}/account`);
+          // New candidates go straight to the guided profile setup; guardians to their account.
+          router.replace(me.workspaces.includes("candidate") ? `/${me.preferred_language}/candidate/onboarding` : `/${me.preferred_language}/account`);
           router.refresh();
         }}
       />

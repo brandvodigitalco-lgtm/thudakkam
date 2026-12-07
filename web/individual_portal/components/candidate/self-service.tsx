@@ -75,6 +75,14 @@ export function MyProfilePage() {
                   </span>
                 )}
               </Alert>
+              {canSubmit && (
+                <Card title={t("onboarding.cardTitle")}>
+                  <p>{t("onboarding.cardBody")}</p>
+                  <Link href={`/${locale}/candidate/onboarding`} className="mt-4 inline-flex min-h-touch items-center rounded-md bg-primary px-5 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
+                    {t("onboarding.cardCta")}
+                  </Link>
+                </Card>
+              )}
               {status === "rejected" && <ProfileRejectionAppeal />}
               <ProfileVisibilityCard profile={p} onChange={query.setData} />
               {!p.looking_for_set && (

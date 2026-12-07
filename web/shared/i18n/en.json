@@ -2221,5 +2221,39 @@
       "help": "Get help",
       "sentBody": "Your appeal has been sent. We will email you the outcome."
     }
+  },
+  "onboarding": {
+    "eyebrow": "Profile setup",
+    "title": "Let's build your profile",
+    "intro": "Seven short steps. Each one is saved as you go, so you can stop and come back at any time. Only required fields are marked; everything else is optional.",
+    "step": {
+      "basics": "About you",
+      "faith": "Faith and horoscope",
+      "work": "Education and work",
+      "home": "Home and family",
+      "preferences": "Partner preferences",
+      "photos": "Photos",
+      "review": "Review and submit"
+    },
+    "hint": {
+      "basics": "Your name as shown to others, date of birth and a few personal details.",
+      "faith": "Share only what you are comfortable with. You can control who sees horoscope details in privacy settings.",
+      "work": "Your education and what you do.",
+      "home": "Where you live, your family, and a few words about yourself.",
+      "preferences": "Who you are looking for. You will only see people whose preferences match yours, and who match theirs.",
+      "photos": "A clear, recent photo helps. Every photo is checked by our team before others see it, and your privacy settings decide who sees it.",
+      "review": "Check what is still needed, then send your profile to our team for review."
+    },
+    "saveContinue": "Save and continue",
+    "continue": "Continue",
+    "noPhotos": "You have not added a photo yet. You can add one now or later.",
+    "missingTitle": "Still needed before you can submit",
+    "readyTitle": "Ready for review",
+    "readyBody": "Your profile has everything required. When you submit it, our team will review it before other members can see it.",
+    "finishLater": "Finish later",
+    "alreadySubmitted": "Your profile has already been submitted. You can make changes from your profile page.",
+    "cardTitle": "Guided setup",
+    "cardBody": "Prefer to go step by step? The guided setup walks you through each part of your profile.",
+    "cardCta": "Continue guided setup"
   }
 }

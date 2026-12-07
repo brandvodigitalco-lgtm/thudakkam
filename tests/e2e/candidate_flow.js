@@ -143,7 +143,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await me.getByLabel("I confirm that I am 18").check();
     await me.getByLabel(/I have read and accept/).check();
     await me.getByRole("button", { name: "Create account" }).click();
-    await me.waitForURL(/\/en\/account/, { timeout: 15000 });
+    await me.waitForURL(/\/en\/(account|candidate\/onboarding)/, { timeout: 15000 });
     check("register candidate → account", true);
 
     // ---- 2. profile editor: draft, missing fields, looking-for warning

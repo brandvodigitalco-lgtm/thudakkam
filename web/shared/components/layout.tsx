@@ -222,12 +222,19 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
   const { t } = useI18n();
   return (
     <nav aria-label={t("common.progress")} className="mb-6">
-      <p className="mb-2 text-sm font-medium text-muted">{t("common.stepOf", { step: current + 1, total: steps.length })}</p>
-      <ol className="flex gap-2">
+      <p className="mb-2 text-sm font-medium text-muted">
+        {t("common.stepOf", { step: current + 1, total: steps.length })}
+        {/* On phones the labels under the bars would not fit, so the current one is shown here. */}
+        <span className="text-fg sm:hidden" aria-hidden="true">
+          {" · "}
+          {steps[current]}
+        </span>
+      </p>
+      <ol className="flex gap-1.5 sm:gap-2">
         {steps.map((label, i) => (
-          <li key={label} aria-current={i === current ? "step" : undefined} className="flex-1">
+          <li key={label} aria-current={i === current ? "step" : undefined} className="min-w-0 flex-1">
             <span className={cx("block h-1.5 rounded-full", i <= current ? "bg-gold-400" : "bg-line")} />
-            <span className={cx("mt-1.5 block text-xs", i === current ? "font-semibold text-fg" : "text-muted")}>{label}</span>
+            <span className={cx("sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:break-words sm:text-xs", i === current ? "font-semibold text-fg" : "text-muted")}>{label}</span>
           </li>
         ))}
       </ol>
