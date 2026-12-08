@@ -76,10 +76,10 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
 
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-24 sm:px-6 lg:min-h-[42rem] lg:grid-cols-[1fr_25rem] lg:items-end lg:pb-32 lg:pt-16">
         <div className="relative -mt-16 sm:-mt-24 lg:mt-0 lg:max-w-xl lg:pb-4">
-          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_12px_rgb(0_0_0/0.35)] [&:lang(ml)]:leading-[1.45] [&:lang(ml)]:tracking-normal sm:text-5xl lg:text-[3.4rem]">
+          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_12px_rgb(0_0_0/0.35)] sm:text-5xl lg:text-[3.4rem] [&:lang(ml)]:text-[1.95rem] [&:lang(ml)]:font-bold [&:lang(ml)]:leading-[1.35] sm:[&:lang(ml)]:text-[2.65rem] lg:[&:lang(ml)]:text-[3rem]">
             {t("public.heroTitleA")} <span className="text-gold-200">{t("public.heroTitleB")}</span>
           </h1>
-          <p className="mt-5 max-w-lg text-lg text-blue-50/90">{t("public.heroBody2")}</p>
+          <p className="mt-5 max-w-lg text-lg text-blue-50/90 [&:lang(ml)]:mt-4 [&:lang(ml)]:leading-[1.65]">{t("public.heroBody2")}</p>
           <a href="#how" className="mt-6 inline-flex min-h-touch items-center gap-2 font-semibold text-gold-200 no-underline hover:underline">
             {t("public.nav_how")} <ArrowUpRight className="h-4 w-4" />
           </a>
@@ -97,12 +97,15 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
   const option = (value: string, id: string, icon: ReactNode, title: string, hint: string, checked = false) => (
     <label htmlFor={id} className="relative block cursor-pointer">
       <input id={id} type="radio" name="for" value={value} defaultChecked={checked} className="peer sr-only" />
-      <span className="flex h-full flex-col gap-2 rounded-2xl bg-bg p-4 ring-1 ring-line transition peer-checked:bg-blue-50 peer-checked:ring-2 peer-checked:ring-navy-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 text-gold-200">{icon}</span>
-        <span className="font-bold leading-snug text-navy-900">{title}</span>
-        <span className="text-sm leading-snug text-muted">{hint}</span>
+      <span className="flex h-full flex-col gap-2 rounded-2xl bg-bg p-4 ring-1 [&:lang(ml)]:flex-row [&:lang(ml)]:items-center [&:lang(ml)]:gap-3 [&:lang(ml)]:py-3 [&:lang(ml)]:pr-11 ring-line transition peer-checked:bg-blue-50 peer-checked:ring-2 peer-checked:ring-navy-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-200">{icon}</span>
+        {/* Malayalam labels are longer: there the two options stack and each reads as one row. */}
+        <span className="flex flex-col gap-2 [&:lang(ml)]:gap-0.5">
+          <span className="font-bold leading-snug text-navy-900 [&:lang(ml)]:leading-[1.45]">{title}</span>
+          <span className="text-sm leading-snug text-muted [&:lang(ml)]:leading-normal">{hint}</span>
+        </span>
       </span>
-      <span aria-hidden className="absolute right-3 top-3 hidden h-6 w-6 items-center justify-center rounded-full bg-navy-900 text-gold-200 peer-checked:inline-flex">
+      <span aria-hidden className="absolute right-3 top-3 hidden h-6 w-6 items-center justify-center rounded-full bg-navy-900 text-gold-200 peer-checked:inline-flex [&:lang(ml)]:top-1/2 [&:lang(ml)]:-translate-y-1/2">
         <Check className="h-4 w-4" />
       </span>
     </label>
@@ -111,13 +114,13 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
     <div className="relative self-center overflow-hidden rounded-[2rem] bg-surface text-fg shadow-2xl shadow-navy-900/60 ring-1 ring-white/30 lg:mt-8">
       <div className="relative flex items-center gap-3 bg-gradient-to-r from-navy-900 to-blue-700 px-6 py-4">
         <Butterfly size={30} drift={false} rotate={-10} />
-        <h2 id="th-register" className="text-lg font-bold text-gold-200">{t("public.regTitle")}</h2>
+        <h2 id="th-register" className="text-lg font-bold text-gold-200 [&:lang(ml)]:text-[1.0625rem]">{t("public.regTitle")}</h2>
       </div>
-      <QuickSearchForm action={`${portal}/${locale}/register`} labelledBy="th-register" className="group/reg space-y-5 p-6">
+      <QuickSearchForm action={`${portal}/${locale}/register`} labelledBy="th-register" className="group/reg space-y-5 p-6 [&:lang(ml)]:space-y-4">
         <p className="text-muted">{t("public.regSub")}</p>
         <fieldset>
           <legend className="mb-3 font-semibold text-fg">{t("public.regFor")}</legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 [&:lang(ml)]:grid-cols-1 [&:lang(ml)]:gap-2.5">
             {option("", "reg-self", <UserPlus className="h-5 w-5" />, t("public.regSelf"), t("public.regSelfHint"), true)}
             {option("family", "reg-family", <Family className="h-5 w-5" />, t("public.regFamily"), t("public.regFamilyHint"))}
           </div>
@@ -129,7 +132,7 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
             <ArrowUpRight className="h-4 w-4" />
           </span>
         </button>
-        <ul className="space-y-2 text-sm text-fg">
+        <ul className="space-y-2 text-sm text-fg [&:lang(ml)]:leading-normal">
           {[1, 2, 3].map((n) => (
             <li key={n} className="flex items-start gap-2.5">
               <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-50 text-gold-600 ring-1 ring-gold-200">
@@ -199,7 +202,7 @@ function SearchBar({ locale, t, portal, religions }: { locale: Locale; t: T; por
             <Search className="h-5 w-5" /> {t("public.quickSubmit")}
           </button>
         </div>
-        <p className="mt-4 text-sm text-muted">{t("public.quickNote")}</p>
+        <p className="mt-4 text-sm text-muted [&:lang(ml)]:leading-relaxed">{t("public.quickNote")}</p>
       </QuickSearchForm>
     </section>
   );
@@ -208,7 +211,7 @@ function SearchBar({ locale, t, portal, religions }: { locale: Locale; t: T; por
 function QuickField({ label, id, children }: { label: string; id: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block pl-4 text-sm font-semibold text-fg">{label}</label>
+      <label htmlFor={id} className="block pl-4 text-sm font-semibold text-fg [&:lang(ml)]:leading-normal">{label}</label>
       {children}
     </div>
   );
@@ -232,8 +235,8 @@ function TrustStrip({ t }: { t: T }) {
           <li key={i.title} className="flex items-start gap-4 rounded-3xl bg-surface p-5 shadow-[0_12px_40px_-16px_rgb(7_42_99/0.35)] ring-1 ring-line/60">
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold-50 text-gold-600 ring-1 ring-gold-200">{i.icon}</span>
             <span>
-              <span className="block font-bold text-navy-900 dark:text-gold-200">{i.title}</span>
-              <span className="mt-0.5 block text-sm text-muted">{i.body}</span>
+              <span className="block font-bold text-navy-900 dark:text-gold-200 [&:lang(ml)]:leading-snug">{i.title}</span>
+              <span className="mt-0.5 block text-sm text-muted [&:lang(ml)]:mt-1.5 [&:lang(ml)]:text-[0.9375rem] [&:lang(ml)]:leading-normal">{i.body}</span>
             </span>
           </li>
         ))}
@@ -249,7 +252,7 @@ function SectionHeading({ eyebrow, title, intro, id, align = "center" }: { eyebr
         <Butterfly size={20} drift={false} />
         {eyebrow}
       </p>
-      <h2 id={id} className="mt-4 text-3xl font-extrabold tracking-tight text-navy-900 dark:text-gold-200 sm:text-[2.6rem] sm:leading-tight">{title}</h2>
+      <h2 id={id} className="mt-4 text-3xl font-extrabold tracking-tight text-navy-900 dark:text-gold-200 sm:text-[2.6rem] sm:leading-tight [&:lang(ml)]:text-[1.7rem] [&:lang(ml)]:font-bold [&:lang(ml)]:leading-[1.4] sm:[&:lang(ml)]:text-[2.2rem]">{title}</h2>
       {intro && <p className="mt-4 text-lg text-muted">{intro}</p>}
     </header>
   );
@@ -426,7 +429,7 @@ function ClosingCta({ t, locale, portal }: { t: T; locale: Locale; portal: strin
         <Butterfly className="absolute left-[10%] top-10" size={46} duration={14} />
         <Butterfly className="absolute right-[12%] top-16 hidden sm:inline-block" size={34} tone="light" duration={11} delay={-5} />
         <Butterfly className="absolute bottom-10 right-[22%] hidden sm:inline-block" size={28} tone="blue" duration={13} delay={-2} />
-        <h2 className="relative text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{t("public.closingTitle")}</h2>
+        <h2 className="relative text-3xl font-extrabold tracking-tight text-white sm:text-5xl [&:lang(ml)]:text-[1.75rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.6rem]">{t("public.closingTitle")}</h2>
         <p className="relative mx-auto mt-5 max-w-xl text-lg text-blue-100">{t("public.closingBody")}</p>
         <a
           href={`${portal}/${locale}/register`}

@@ -1,5 +1,18 @@
 @import "./tokens.css";
 
+/* Malayalam font, self-hosted (Noto Sans Malayalam, variable weight, SIL Open Font License, see fonts/).
+   Without it each device falls back to its own Malayalam font (Nirmala UI, Kartika, Malayalam
+   Sangam MN, FreeSans...), which look very different and are often too thin or too heavy.
+   unicode-range limits it to Malayalam characters, so English text is unchanged. */
+@font-face {
+  font-family: "Thudakkam Malayalam";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/NotoSansMalayalam-Variable-malayalam.woff2") format("woff2");
+  unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -15,7 +28,15 @@
     min-height: 100vh;
   }
   :lang(ml) body {
-    line-height: 1.75; /* Malayalam glyphs need extra leading */
+    line-height: 1.7; /* Malayalam glyphs need extra leading */
+  }
+  /* Malayalam headings: tighter than body text but with room for stacked conjuncts, no negative
+     letter-spacing (it breaks conjuncts), and balanced line breaks. These selectors are more
+     specific than single utility classes, so they also win over tracking-tight and leading-tight. */
+  :lang(ml) :is(h1, h2, h3, h4) {
+    letter-spacing: normal;
+    line-height: 1.4;
+    text-wrap: balance;
   }
   a {
     @apply text-link underline-offset-2 hover:underline;
