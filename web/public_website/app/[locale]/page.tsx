@@ -76,11 +76,7 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
 
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-24 sm:px-6 lg:min-h-[42rem] lg:grid-cols-[1fr_25rem] lg:items-end lg:pb-32 lg:pt-16">
         <div className="relative -mt-16 sm:-mt-24 lg:mt-0 lg:max-w-xl lg:pb-4">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-navy-900/50 px-4 py-1.5 text-sm font-semibold text-gold-200 backdrop-blur">
-            <span className="h-2 w-2 rounded-full bg-gold-200" />
-            {t("public.heroEyebrow")}
-          </p>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_12px_rgb(0_0_0/0.35)] [&:lang(ml)]:leading-[1.45] [&:lang(ml)]:tracking-normal sm:text-5xl lg:text-[3.4rem]">
+          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_12px_rgb(0_0_0/0.35)] [&:lang(ml)]:leading-[1.45] [&:lang(ml)]:tracking-normal sm:text-5xl lg:text-[3.4rem]">
             {t("public.heroTitleA")} <span className="text-gold-200">{t("public.heroTitleB")}</span>
           </h1>
           <p className="mt-5 max-w-lg text-lg text-blue-50/90">{t("public.heroBody2")}</p>
