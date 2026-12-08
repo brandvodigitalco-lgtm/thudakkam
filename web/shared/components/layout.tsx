@@ -23,7 +23,7 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
 /** Placeholder horizontal lockup derived from the supplied logo (brand README: variant 1). */
 export function Logo({ href, subtitle, onDark = false }: { href: string; subtitle?: string; onDark?: boolean }) {
   return (
-    <Link href={href} className="flex items-center gap-2.5 no-underline hover:no-underline" aria-label="THUDAKKAM">
+    <Link href={href} className="flex items-center gap-2.5 no-underline hover:no-underline" aria-label="Thudakkam">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/mark.png" alt="" width={40} height={40} className={cx("h-10 w-10", onDark && "rounded-md bg-white p-0.5")} />
       <span className="leading-tight">
@@ -249,7 +249,7 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
         <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold-200/10" />
         <div aria-hidden className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-blue-500/20" />
         <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-600 via-gold-200 to-gold-600" />
-        <Link href={homeHref} className="relative self-start" aria-label="THUDAKKAM">
+        <Link href={homeHref} className="relative self-start" aria-label="Thudakkam">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-stacked.png" alt="" width={140} height={197} className="h-auto w-[120px] rounded-xl bg-white p-2.5 shadow-lg" />
         </Link>

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const lang = isLocale(locale) ? locale : "en";
   return {
-    title: { default: "THUDAKKAM — Matrimony", template: "%s · THUDAKKAM" },
+    title: { default: "Thudakkam — Matrimony", template: "%s · Thudakkam" },
     description: translate(lang, "common.tagline"),
     icons: { icon: "/brand/icon-64.png", apple: "/brand/apple-icon.png" },
     robots: "index, follow",
