@@ -89,3 +89,14 @@ export const ArrowUpRight = (p: P) => (
     <path d="M7 17 17 7M9 7h8v8" />
   </Icon>
 );
+export const XMark = (p: P) => (
+  <Icon {...p}>
+    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+  </Icon>
+);
+export const Phone = (p: P) => (
+  <Icon {...p}>
+    <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+    <path d="M11 18.5h2" />
+  </Icon>
+);

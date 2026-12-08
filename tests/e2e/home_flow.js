@@ -31,13 +31,29 @@ function check(name, ok) {
     const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
     check("hero heading", await desk.getByRole("heading", { level: 1 }).isVisible());
-    for (const name of ["How Thudakkam works", "A matrimony platform made for today's Kerala", "Built around consent and safety", "Frequently asked questions"]) {
+    for (const name of ["How Thudakkam works", "A matrimony platform made for today's Kerala", "Matrimony, the respectful way", "Frequently asked questions"]) {
       check(`section: ${name}`, await desk.getByRole("heading", { name }).isVisible());
     }
     check("religions loaded from the backend", (await desk.locator("#qs-religion option").count()) > 1);
     check("no profiles, counts or stories on the public page", (await desk.locator("img[src*='/photos/']").count()) === 0);
     await desk.getByText("Who can see my profile?").click();
     check("FAQ answer opens", await desk.getByText(/Only signed-in members whose preferences match yours/).isVisible());
+    check("promise ticker", await desk.getByRole("region", { name: "What Thudakkam promises" }).isVisible());
+    await desk.getByText("Parent or guardian", { exact: true }).click();
+    check("sign-up card: family note shown for a parent", await desk.getByText(/creates their own profile and invites you/).isVisible());
+    await Promise.all([desk.waitForURL(/\/en\/register\?for=family$/, { waitUntil: "commit" }), desk.getByRole("button", { name: "Register free" }).click({ noWaitAfter: true })]);
+    await desk.waitForLoadState("networkidle");
+    // The account type is asked after the mobile number is verified: use a fresh synthetic number.
+    await desk.getByLabel("Mobile number").fill(`98${String(Date.now()).slice(-8)}`);
+    const [otp] = await Promise.all([
+      desk.waitForResponse((r) => r.url().includes("/api/auth/send-otp") && r.request().method() === "POST"),
+      desk.getByRole("button", { name: "Send code" }).click(),
+    ]);
+    await desk.getByLabel("Verification code").fill((await otp.json()).data?.dev_code ?? "");
+    await desk.getByRole("button", { name: "Verify" }).click();
+    await desk.getByRole("radio", { name: /A parent or guardian/ }).waitFor();
+    check("sign-up card opens registration with the parent account type chosen", await desk.getByRole("radio", { name: /A parent or guardian/ }).isChecked());
+    await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
     check("desktop: no horizontal scroll", (await desk.evaluate(() => document.documentElement.scrollWidth)) <= 1440);
 
     // Phone, Malayalam, mobile menu

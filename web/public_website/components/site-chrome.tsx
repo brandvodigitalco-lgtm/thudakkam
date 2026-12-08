@@ -30,6 +30,7 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="th-skip-link">{t("common.skipToContent")}</a>
+      <PromiseTicker t={t} />
       <header className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-lg supports-[backdrop-filter]:bg-surface/75">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <Logo href={`/${locale}`} />
@@ -42,6 +43,7 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
           </nav>
           <div className={`${wide.show} items-center gap-2`}>
             <LanguageSwitcher className="text-fg" />
+            <span className="hidden pl-2 text-sm text-muted 2xl:inline">{t("auth.haveAccount")}</span>
             {signIn}
             {register}
           </div>
@@ -101,6 +103,30 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
         </div>
       </footer>
     </div>
+  );
+}
+
+/** A thin navy band of promises above the header. Each one is a rule the backend enforces. The
+ * list is rendered twice for a seamless loop; the copy is hidden from screen readers. */
+function PromiseTicker({ t }: { t: (key: string) => string }) {
+  const items = [1, 2, 3, 4, 5, 6].map((n) => t(`public.ticker${n}`));
+  const row = (hidden: boolean) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {items.map((i) => (
+        <li key={i} className="flex items-center gap-3 whitespace-nowrap px-5">
+          <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-gold-200" />
+          {i}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-label={t("public.tickerLabel")} className="overflow-hidden bg-[rgb(4_20_49)] py-2 text-[0.8125rem] font-medium text-gold-200">
+      <div className="th-marquee flex w-max">
+        {row(false)}
+        {row(true)}
+      </div>
+    </section>
   );
 }
 

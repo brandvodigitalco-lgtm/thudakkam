@@ -4,13 +4,13 @@ import { AuthLayout, RegisterFlow, useI18n } from "@thudakkam/shared/components"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-export function RegisterClient({ termsHref, privacyHref }: { termsHref: string; privacyHref: string }) {
+export function RegisterClient({ family = false, termsHref, privacyHref }: { family?: boolean; termsHref: string; privacyHref: string }) {
   const { locale, t } = useI18n();
   const router = useRouter();
   return (
     <AuthLayout homeHref={`/${locale}`}>
       <RegisterFlow
-        accountTypes={["candidate", "guardian"]}
+        accountTypes={family ? ["guardian", "candidate"] : ["candidate", "guardian"]}
         termsHref={termsHref}
         privacyHref={privacyHref}
         onRegistered={(me) => {
