@@ -68,7 +68,8 @@ export function createMiddleware(config: BffConfig) {
     if (isProtected && !access) {
       const url = request.nextUrl.clone();
       url.pathname = `/${locale}${config.loginPath}`;
-      url.search = `?next=${encodeURIComponent(pathname)}`;
+      // Keep the query (e.g. search filters from the public homepage) so it survives sign-in.
+      url.search = `?next=${encodeURIComponent(pathname + search)}`;
       response = NextResponse.redirect(url);
     } else {
       response = NextResponse.next({ request: { headers: withCookies(request, updates) } });

@@ -13,7 +13,7 @@ function Inner() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   return (
-    <AuthLayout homeHref={`/${locale}`}>
+    <AuthLayout homeHref={`/${locale}`} highlights={[]}>
       <SignInFlow
         forgotPasswordHref={`/${locale}/forgot-password`}
         onSignedIn={() => {

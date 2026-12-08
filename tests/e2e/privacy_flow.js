@@ -49,6 +49,8 @@ async function a11yProblems(page) {
     const shown = (el) => {
       const s = getComputedStyle(el);
       const r = el.getBoundingClientRect();
+      // checkVisibility also covers content inside a closed <details> menu.
+      if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) return false;
       return s.visibility !== "hidden" && s.display !== "none" && r.width > 0 && r.height > 0;
     };
     const name = (el) => {
@@ -111,7 +113,7 @@ async function noHorizontalScroll(page) {
     check("account page: labels, alt text, one h1, lang", accountProblems.length === 0, accountProblems.join("; "));
     const [sent] = await Promise.all([
       anu.waitForResponse((r) => r.url().includes("/auth/send-otp") && r.request().method() === "POST"),
-      card.getByRole("button", { name: "Send code to my mobile" }).click(),
+      card.getByRole("button", { name: "Text me a code" }).click(),
     ]);
     const stepUp = (await sent.json()).data?.dev_code;
     check("step-up code sent", sent.status() === 200 && !!stepUp);
@@ -136,7 +138,7 @@ async function noHorizontalScroll(page) {
     // ---------------------------------------------------------------- Malayalam
     await anu.goto(`${PORTAL}/ml/account`);
     await settle(anu);
-    check("Malayalam account page shows the export card", await anu.getByRole("heading", { name: "എന്റെ ഡാറ്റ ഡൗൺലോഡ് ചെയ്യുക" }).isVisible());
+    check("Malayalam account page shows the export card", await anu.getByRole("heading", { name: "എന്റെ ഡാറ്റ ഡൗൺലോഡ് ചെയ്യൂ" }).isVisible());
     check("<html lang> is ml", (await anu.evaluate(() => document.documentElement.lang)) === "ml");
     await shot(anu, "account-ml");
 

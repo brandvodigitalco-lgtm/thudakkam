@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { Button, FormField, I18nProvider, Input, OTPInput } from "../components";
+import { Button, FormField, I18nProvider, Input, OTPInput, StepIndicator } from "../components";
 
 describe("components", () => {
   it("wires label, hint and error to the input", () => {
@@ -34,5 +34,18 @@ describe("components", () => {
     );
     fireEvent.change(screen.getByLabelText("Code"), { target: { value: "12a34567" } });
     expect(value).toBe("123456");
+  });
+});
+
+describe("StepIndicator", () => {
+  it("announces the current step and marks it for assistive technology", () => {
+    render(
+      <I18nProvider locale="ml">
+        <StepIndicator steps={["One", "Two", "Three"]} current={1} />
+      </I18nProvider>,
+    );
+    expect(screen.getByText("ഘട്ടം 2 / 3")).toBeInTheDocument();
+    expect(screen.getByText("Two").closest("li")).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText("One").closest("li")).not.toHaveAttribute("aria-current");
   });
 });
