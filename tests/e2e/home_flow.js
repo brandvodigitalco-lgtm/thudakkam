@@ -31,16 +31,16 @@ function check(name, ok) {
     const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
     check("hero heading", await desk.getByRole("heading", { level: 1 }).isVisible());
-    for (const name of ["How Thudakkam works", "A matrimony platform made for today's Kerala", "Matrimony, the respectful way", "Frequently asked questions"]) {
+    for (const name of ["How Thudakkam works", "Made for how Kerala looks for a partner", "A few things we take seriously", "Common questions"]) {
       check(`section: ${name}`, await desk.getByRole("heading", { name }).isVisible());
     }
     check("religions loaded from the backend", (await desk.locator("#qs-religion option").count()) > 1);
     check("no profiles, counts or stories on the public page", (await desk.locator("img[src*='/photos/']").count()) === 0);
     await desk.getByText("Who can see my profile?").click();
-    check("FAQ answer opens", await desk.getByText(/Only signed-in members whose preferences match yours/).isVisible());
-    check("promise ticker", await desk.getByRole("region", { name: "What Thudakkam promises" }).isVisible());
-    await desk.getByText("Parent or guardian", { exact: true }).click();
-    check("sign-up card: family note shown for a parent", await desk.getByText(/creates their own profile and invites you/).isVisible());
+    check("FAQ answer opens", await desk.getByText(/only signed-in members who suit what you're looking for/).isVisible());
+    check("promise ticker", await desk.getByRole("region", { name: "Our promises" }).isVisible());
+    await desk.getByText("A parent or guardian", { exact: true }).click();
+    check("sign-up card: family note shown for a parent", await desk.getByText(/creates their own profile and then invites you/).isVisible());
     await Promise.all([desk.waitForURL(/\/en\/register\?for=family$/, { waitUntil: "commit" }), desk.getByRole("button", { name: "Register free" }).click({ noWaitAfter: true })]);
     await desk.waitForLoadState("networkidle");
     // The account type is asked after the mobile number is verified: use a fresh synthetic number.
@@ -62,7 +62,7 @@ function check(name, ok) {
     check("Malayalam hero", await phone.getByRole("heading", { level: 1 }).isVisible());
     check("phone 360 px: no horizontal scroll", (await phone.evaluate(() => document.documentElement.scrollWidth)) <= 360);
     await phone.locator("summary").first().click();
-    check("mobile menu opens", await phone.getByRole("link", { name: "ചോദ്യങ്ങൾ" }).first().isVisible());
+    check("mobile menu opens", await phone.getByRole("link", { name: "സംശയങ്ങൾ" }).first().isVisible());
     await phone.screenshot({ path: `${OUT}/home-ml-menu.png` });
 
     // Quick search → sign in → Discover with filters

@@ -56,7 +56,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await page.goto(`${PORTAL}/en/candidate/home`);
     await settle(page);
     check("home greets the member by display name", await visible(page.getByRole("heading", { level: 1 })));
-    check("home shows the recommendations rail", await visible(page.getByRole("region", { name: "Recommended for you" })));
+    check("home shows the recommendations rail", await visible(page.getByRole("heading", { level: 2, name: "For you", exact: true })));
     await shot(page, "00-home");
     const [rec] = await Promise.all([
       page.waitForResponse((r) => r.url().includes("/api/backend/candidate/recommendations")),
@@ -65,7 +65,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await settle(page);
     const recJson = await rec.json();
     check("recommendations requested first", rec.status() === 200, `(${rec.status()})`);
-    check("recommended tab selected", (await page.getByRole("tab", { name: "Recommended for you" }).getAttribute("aria-selected")) === "true");
+    check("recommended tab selected", (await page.getByRole("tab", { name: "For you" }).getAttribute("aria-selected")) === "true");
     const cards = page.locator("article");
     const n = recJson.data.length;
     check("one photo card per recommendation", (await cards.count()) === n, `(${n})`);
@@ -75,7 +75,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await shot(page, "01-recommended");
 
     // keyboard: arrow keys move between tabs
-    await page.getByRole("tab", { name: "Recommended for you" }).focus();
+    await page.getByRole("tab", { name: "For you" }).focus();
     await page.keyboard.press("ArrowRight");
     check("arrow key opens the search tab", (await page.getByRole("tab", { name: "Search" }).getAttribute("aria-selected")) === "true");
     await page.waitForResponse((r) => r.url().includes("/api/backend/candidate/search")).catch(() => undefined);
@@ -106,7 +106,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await settle(page);
     const wide = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > 391).slice(0, 4).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}`));
     check("discover fits 390px (main)", wide.length === 0, wide.join(" | "));
-    const tabbar = page.getByRole("navigation", { name: "Quick navigation" });
+    const tabbar = page.getByRole("navigation", { name: "Quick links" });
     check("bottom tab bar on phones", await tabbar.isVisible());
     check("Discover is the current tab", (await tabbar.getByRole("link", { name: "Discover" }).getAttribute("aria-current")) === "page");
     await page.getByRole("button", { name: "Menu" }).click();

@@ -85,12 +85,12 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     await page.getByLabel("Verification code").fill(regCode);
     await page.getByRole("button", { name: "Verify" }).click();
     await page.getByLabel("Full name").fill("Synthetic Onboarding");
-    await page.getByLabel("Email address").fill(`onb${stamp}@example.test`);
+    await page.getByLabel("Email", { exact: true }).fill(`onb${stamp}@example.test`);
     await page.getByLabel("Myself").check();
-    await page.getByLabel("Create a password").fill(PASSWORD);
-    await page.getByLabel("Confirm password").fill(PASSWORD);
-    await page.getByLabel("I confirm that I am 18").check();
-    await page.getByLabel(/I have read and accept/).check();
+    await page.getByLabel("Choose a password").fill(PASSWORD);
+    await page.getByLabel("Type it again").fill(PASSWORD);
+    await page.getByLabel("I'm 18 or older").check();
+    await page.getByLabel(/I've read and agree/).check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/en\/candidate\/onboarding/, { timeout: 15000 });
     check("register lands on guided setup", true);
@@ -99,7 +99,7 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     await shot(page, "01-basics");
 
     // ---- 2. step 1 saves through the version-checked PATCH
-    await page.getByLabel(/^Display name/).fill(`Lekha ${stamp.slice(-4)}`);
+    await page.getByLabel(/^Name shown on your profile/).fill(`Lekha ${stamp.slice(-4)}`);
     await page.getByLabel(/^Gender/).selectOption("woman");
     await page.getByLabel(/^Date of birth/).fill("1997-05-20");
     await page.getByLabel(/^Marital status/).selectOption("never_married");
@@ -109,7 +109,7 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     ]);
     check("basics saved (PATCH 200)", patch.status() === 200);
     check("PATCH carried the profile version", typeof patch.request().postDataJSON().version === "number");
-    check("moved to faith step", await visible(stepHeading(page, "Faith and horoscope")));
+    check("moved to faith step", await visible(stepHeading(page, "Religion and horoscope")));
     check("focus moved to the step heading", await page.evaluate(() => document.activeElement?.tagName === "H2"));
 
     // ---- 3. an unchanged step advances without saving
@@ -131,14 +131,14 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     check("home saved", (await act(page, "/candidate/profile", () => next(page).click())) === 200);
 
     // ---- 5. preferences
-    check("preferences step shown", await visible(stepHeading(page, "Partner preferences")));
+    check("preferences step shown", await visible(stepHeading(page, "Who you're looking for")));
     await page.getByLabel("Man", { exact: true }).check();
     await page.getByLabel("Minimum age").fill("26");
     check("preferences saved", (await act(page, "/candidate/preferences", () => next(page).click())) === 200);
 
     // ---- 6. photos
     check("photos step shown", await visible(stepHeading(page, "Photos")));
-    check("no-photo hint shown", await visible(page.getByText("You have not added a photo yet")));
+    check("no-photo hint shown", await visible(page.getByText("No photo yet")));
     const status = await act(page, "/candidate/photos", () =>
       page.locator("#th-onboarding-photo").setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: pngBytes() }),
     );
@@ -147,8 +147,8 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     await page.getByRole("button", { name: "Continue", exact: true }).click();
 
     // ---- 7. review and submit
-    check("review step shown", await visible(stepHeading(page, "Review and submit")));
-    check("ready for review", await visible(page.getByText("Ready for review")));
+    check("review step shown", await visible(stepHeading(page, "Check and send")));
+    check("ready for review", await visible(page.getByText("All set")));
     await shot(page, "03-review");
     check("submitted", (await act(page, "/candidate/profile/submit", () => page.getByRole("button", { name: "Submit for review" }).click())) === 200);
     await page.waitForURL(/\/en\/candidate\/profile/, { timeout: 15000 });
@@ -156,7 +156,7 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
 
     // ---- 8. returning to the wizard after submitting shows a notice, not the forms
     await page.goto(`${PORTAL}/en/candidate/onboarding`);
-    check("already-submitted notice", await visible(page.getByText("already been submitted")));
+    check("already-submitted notice", await visible(page.getByText("already sent your profile")));
 
     // ---- 9. Malayalam and 390px
     await page.goto(`${PORTAL}/ml/candidate/onboarding`);

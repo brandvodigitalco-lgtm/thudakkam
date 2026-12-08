@@ -32,7 +32,7 @@ describe("ProfilePhotoCard", () => {
   it("links the name to the profile and shows a placeholder when no photo may be shown", () => {
     renderCard(base);
     expect(screen.getByRole("link", { name: /Anu K\.\s*27/ })).toHaveAttribute("href", "/en/candidate/profiles/c1");
-    expect(screen.getByText("No photo to show")).toBeInTheDocument();
+    expect(screen.getByText("No photo")).toBeInTheDocument();
     expect(document.querySelector("img")).toBeNull();
   });
 
@@ -49,8 +49,8 @@ describe("ProfilePhotoCard", () => {
       compatibility: { criteria: [], matched: 3, considered: 4 },
     });
     expect(screen.getByText("ID verified")).toBeInTheDocument();
-    expect(screen.getByText("Recently active")).toBeInTheDocument();
-    expect(screen.getByText("Matches 3 of 4 of your preferences")).toBeInTheDocument();
+    expect(screen.getByText("Active recently")).toBeInTheDocument();
+    expect(screen.getByText("Matches 3 of your 4 preferences")).toBeInTheDocument();
     expect(document.querySelector("img")?.getAttribute("src")).toBe("/api/backend/photos/ph1");
   });
 });

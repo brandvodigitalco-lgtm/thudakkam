@@ -240,7 +240,7 @@ async function dialogConfirm(page, fieldLabel, text, buttonName) {
     await cand.goto(`${PORTAL}/en/account`);
     const blocked = await bff(cand, "GET", "notifications/");
     check("member API answers 503 during maintenance", blocked.status === 503, `status=${blocked.status}`);
-    check("member sees maintenance banner", await visible(cand.getByText("THUDAKKAM is undergoing maintenance. Please try again soon.")));
+    check("member sees maintenance banner", await visible(cand.getByText("Thudakkam is down for maintenance. Please try again in a little while.")));
     await shot(cand, "07-maintenance");
     await adm.reload();
     await settle(adm);

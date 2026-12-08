@@ -70,7 +70,7 @@ async function signIn(page) {
 
     // Pause / resume
     await page.goto(`${PORTAL}/en/candidate/profile`);
-    await page.getByRole("heading", { name: "Profile visibility" }).waitFor();
+    await page.getByRole("heading", { name: "Who can see your profile" }).waitFor();
     check("visibility card shown for an approved profile", true);
     await page.getByRole("button", { name: "Pause my profile" }).click();
     check("pause asks for confirmation", await page.getByText("Pause your profile?").isVisible());
@@ -96,7 +96,7 @@ async function signIn(page) {
 
     // Restrictions and appeals
     await page.goto(`${PORTAL}/en/account/appeals`);
-    await page.getByRole("heading", { name: "Restrictions and appeals" }).waitFor();
+    await page.getByRole("heading", { name: "Account limits and appeals" }).waitFor();
     const item = page.locator("li").filter({ hasText: "Warning" }).filter({ has: page.getByRole("button", { name: "Appeal" }) }).first();
     await item.waitFor({ timeout: 10000 });
     check("new warning listed and can be appealed", await item.isVisible());

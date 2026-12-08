@@ -73,9 +73,9 @@ for a in ModerationAction.objects.filter(target_user__phone="+919000000002", lif
 
     const again = await browser.newPage();
     await again.goto(`${PORTAL}/ml/appeal?token=${encodeURIComponent(token)}`);
-    await again.getByText("നിങ്ങളുടെ അപ്പീൽ അയച്ചു. ഫലം ഇമെയിലിൽ അറിയിക്കും.").waitFor({ timeout: 15000 });
+    await again.getByText("നിങ്ങളുടെ അപ്പീൽ അയച്ചു. തീരുമാനം ഇമെയിലിൽ അറിയിക്കും.").waitFor({ timeout: 15000 });
     check("reopened link shows the appeal was sent, in Malayalam", true);
-    check("reopened link offers no second appeal", (await again.getByRole("button", { name: "അപ്പീൽ അയയ്ക്കുക" }).count()) === 0);
+    check("reopened link offers no second appeal", (await again.getByRole("button", { name: "അപ്പീൽ അയക്കൂ" }).count()) === 0);
 
     const bad = await browser.newPage();
     await bad.goto(`${PORTAL}/en/appeal?token=not-a-real-token`);

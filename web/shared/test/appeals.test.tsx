@@ -63,8 +63,8 @@ describe("ProfileVisibilityCard", () => {
     const calls = stubFetch(() => ok({ status: "approved" }));
     const onChange = vi.fn();
     wrap(<ProfileVisibilityCard profile={{ status: "paused" }} onChange={onChange} />, "ml");
-    expect(screen.getByText("പ്രൊഫൈൽ ദൃശ്യത")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "പ്രൊഫൈൽ വീണ്ടും കാണിക്കുക" }));
+    expect(screen.getByText("പ്രൊഫൈൽ ആർക്കൊക്കെ കാണാം")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "പ്രൊഫൈൽ വീണ്ടും കാണിക്കൂ" }));
     await waitFor(() => expect(onChange).toHaveBeenCalledWith({ status: "approved" }));
     expect(calls[0]!.url).toBe("/api/backend/candidate/profile/resume");
   });
@@ -72,7 +72,7 @@ describe("ProfileVisibilityCard", () => {
   it("is not offered for a profile that is not approved or paused", () => {
     for (const status of ["draft", "submitted", "changes_required", "rejected"]) {
       const { unmount } = wrap(<ProfileVisibilityCard profile={{ status }} onChange={() => {}} />);
-      expect(screen.queryByText("Profile visibility")).toBeNull();
+      expect(screen.queryByText("Who can see your profile")).toBeNull();
       expect(screen.queryByRole("button")).toBeNull();
       unmount();
     }
@@ -100,7 +100,7 @@ describe("AppealForm", () => {
   });
 
   it("sends a moderation-action appeal with the action id", async () => {
-    const calls = stubFetch(() => ({ status: 201, body: { success: true, message: "Your appeal was received.", data: { id: "a1", status: "open" } } }));
+    const calls = stubFetch(() => ({ status: 201, body: { success: true, message: "We've got your appeal.", data: { id: "a1", status: "open" } } }));
     const onDone = vi.fn();
     wrap(<AppealForm kind="moderation_action" moderationActionId="act-1" onDone={onDone} />);
     fireEvent.change(screen.getByLabelText("Why should we review this decision?"), { target: { value: "  The report was about a different member entirely.  " } });
@@ -145,7 +145,7 @@ describe("RestrictionsAndAppeals", () => {
   it("lists restrictions, which can be appealed, and past appeal outcomes", async () => {
     stubFetch((url) => (url.includes("restrictions") ? ok(restrictions) : ok(appeals, { meta: { page: 1, total_pages: 1, page_size: 20, total: 1 } })));
     wrap(<RestrictionsAndAppeals />);
-    expect(await screen.findByText("Interests paused")).toBeInTheDocument();
+    expect(await screen.findByText("Can't send interests")).toBeInTheDocument();
     expect(screen.getByText(/The time to appeal this decision has passed/)).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Appeal" })).toHaveLength(1);
     expect(await screen.findByText("Decision kept")).toBeInTheDocument();
@@ -155,8 +155,8 @@ describe("RestrictionsAndAppeals", () => {
   it("shows empty states", async () => {
     stubFetch((url) => (url.includes("restrictions") ? ok([]) : ok([], { meta: { page: 1, total_pages: 1, page_size: 20, total: 0 } })));
     wrap(<RestrictionsAndAppeals />, "ml");
-    expect(await screen.findByText("നിങ്ങളുടെ അക്കൗണ്ടിൽ പരിമിതികളൊന്നുമില്ല.")).toBeInTheDocument();
-    expect(await screen.findByText("നിങ്ങൾ ഇതുവരെ അപ്പീലുകളൊന്നും അയച്ചിട്ടില്ല.")).toBeInTheDocument();
+    expect(await screen.findByText("നിങ്ങളുടെ അക്കൗണ്ടിൽ നിയന്ത്രണങ്ങളൊന്നുമില്ല.")).toBeInTheDocument();
+    expect(await screen.findByText("നിങ്ങൾ ഇതുവരെ അപ്പീൽ ഒന്നും നൽകിയിട്ടില്ല.")).toBeInTheDocument();
   });
 
   it("offers a retry when loading fails", async () => {
@@ -169,7 +169,7 @@ describe("RestrictionsAndAppeals", () => {
     const retry = await screen.findByRole("button", { name: /try again/i });
     fails = false;
     fireEvent.click(retry);
-    expect(await screen.findByText("There are no limits on your account.")).toBeInTheDocument();
+    expect(await screen.findByText("Your account has no limits.")).toBeInTheDocument();
   });
 });
 
@@ -179,7 +179,7 @@ describe("AppealLinkPage (signed link for suspended members)", () => {
 
   it("reads the token once, removes it from the address bar and sends it only in POST bodies", async () => {
     window.history.replaceState(null, "", "/en/appeal?token=signed-token-1");
-    const calls = stubFetch((url) => (url.endsWith("/check") ? ok(suspension) : { status: 201, body: { success: true, message: "Your appeal was received.", data: { id: "a9", status: "open" } } }));
+    const calls = stubFetch((url) => (url.endsWith("/check") ? ok(suspension) : { status: 201, body: { success: true, message: "We've got your appeal.", data: { id: "a9", status: "open" } } }));
     wrap(<AppealLinkPage helpHref="/help" />);
     expect(await screen.findByText("Temporary suspension")).toBeInTheDocument();
     expect(window.location.search).toBe("");
@@ -207,7 +207,7 @@ describe("AppealLinkPage (signed link for suspended members)", () => {
     window.history.replaceState(null, "", "/en/appeal");
     const calls = stubFetch(() => ok(suspension));
     wrap(<AppealLinkPage />, "ml");
-    expect(await screen.findByText("ഈ ലിങ്ക് ഉപയോഗിക്കാനാവില്ല")).toBeInTheDocument();
+    expect(await screen.findByText("ഈ ലിങ്ക് ഉപയോഗിക്കാനാകില്ല")).toBeInTheDocument();
     expect(calls).toHaveLength(0);
   });
 
