@@ -1,0 +1,59 @@
+/**
+ * Settings from environment variables. Secrets are required in production and never have
+ * defaults there; development and tests get fixed throwaway values.
+ */
+const env = process.env;
+
+export const isProduction = env.NODE_ENV === "production";
+export const isTest = env.NODE_ENV === "test" || env.VITEST === "true";
+
+function secret(name: string, devValue: string): string {
+  const value = env[name];
+  if (value) {
+    if (isProduction && value.length < 32) throw new Error(`${name} must be at least 32 characters in production.`);
+    return value;
+  }
+  if (isProduction) throw new Error(`${name} is not set. Production needs it (see documentation/HOSTING_GUIDE.md).`);
+  return devValue;
+}
+
+function int(name: string, fallback: number): number {
+  const raw = env[name];
+  if (raw === undefined || raw === "") return fallback;
+  const value = Number.parseInt(raw, 10);
+  if (!Number.isFinite(value)) throw new Error(`${name} must be a whole number.`);
+  return value;
+}
+
+export const config = {
+  environment: env.ENVIRONMENT ?? (isProduction ? "production" : isTest ? "test" : "development"),
+  port: int("PORT", 8000),
+  databaseUrl: env.DATABASE_URL ?? "postgres://thudakkam:thudakkam@localhost:5432/thudakkam",
+  dbPoolMax: int("DB_POOL_MAX", 5),
+  /** Supabase and other managed Postgres need TLS; local development does not. */
+  dbSsl: env.DB_SSL === "true" || /sslmode=require/.test(env.DATABASE_URL ?? ""),
+  /** Supabase's CA certificate (PEM), so the TLS connection is verified, not just encrypted. */
+  dbCaCert: (env.DB_CA_CERT ?? "").replace(/\\n/g, "\n"),
+  /** Signs access and refresh tokens (HS256). */
+  jwtSigningKey: secret("JWT_SIGNING_KEY", "dev-only-jwt-signing-key-not-for-production-use"),
+  /** Signs short-lived registration and sign-in challenges. */
+  signingKey: secret("SECRET_KEY", "dev-only-secret-key-not-for-production-use-000000"),
+  /** Hashes one-time codes before they are stored. */
+  otpHmacKey: secret("OTP_HMAC_KEY", "dev-only-otp-hmac-key-not-for-production-use-0000"),
+  /** Protects the cron endpoint that Hostinger's scheduler calls. */
+  cronSecret: secret("CRON_SECRET", "dev-only-cron-secret-not-for-production-use-00000"),
+  accessMinutes: int("JWT_ACCESS_MINUTES", 10),
+  refreshDays: int("JWT_REFRESH_DAYS", 14),
+  /** How many reverse proxies sit in front of the app (Hostinger: 1). Used to read the client IP. */
+  numProxies: int("NUM_PROXIES", 0),
+  smsProvider: env.SMS_PROVIDER ?? (isProduction ? "" : "console"),
+  passwordMinLength: 10,
+};
+
+export function assertProductionConfig(): void {
+  if (!isProduction) return;
+  if (!config.smsProvider || config.smsProvider === "console") {
+    throw new Error("SMS_PROVIDER must name a real SMS provider in production.");
+  }
+  if (!config.dbSsl) throw new Error("Production database connections must use TLS (sslmode=require).");
+}

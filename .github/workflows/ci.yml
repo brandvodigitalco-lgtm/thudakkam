@@ -98,6 +98,39 @@ jobs:
       - name: Dependency audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
 
+  api:
+    name: Node.js API (typecheck, tests against Postgres, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: thudakkam
+          POSTGRES_PASSWORD: thudakkam
+          POSTGRES_DB: thudakkam
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U thudakkam" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+        env:
+          TEST_DATABASE_ADMIN_URL: postgres://thudakkam:thudakkam@localhost:5432/postgres
+      - run: npm run build
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+
   mobile-expo:
     name: Android/iOS app (Expo typecheck, lint, tests, bundle)
     runs-on: ubuntu-latest

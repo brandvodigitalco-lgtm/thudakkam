@@ -1,0 +1,356 @@
+# Endpoint inventory for the Node.js API port
+
+Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to do / ported / verified.
+
+## auth (21)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `auth/config/` | to do |
+| `POST` | `auth/email/change/` | to do |
+| `POST` | `auth/login/` | to do |
+| `POST` | `auth/login/resend/` | to do |
+| `POST` | `auth/login/verify/` | to do |
+| `POST` | `auth/logout/` | to do |
+| `POST` | `auth/logout-all/` | to do |
+| `GET` | `auth/me/` | to do |
+| `PATCH` | `auth/me/` | to do |
+| `POST` | `auth/mfa/confirm/` | to do |
+| `POST` | `auth/mfa/setup/` | to do |
+| `POST` | `auth/mfa/verify/` | to do |
+| `POST` | `auth/password/` | to do |
+| `POST` | `auth/password/reset/` | to do |
+| `POST` | `auth/password/reset/request/` | to do |
+| `POST` | `auth/refresh/` | to do |
+| `POST` | `auth/register/` | to do |
+| `POST` | `auth/send-otp/` | to do |
+| `GET` | `auth/sessions/` | to do |
+| `DELETE` | `auth/sessions/{session_id}/` | to do |
+| `POST` | `auth/verify-otp/` | to do |
+
+## account (7)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `account/appeals/` | to do |
+| `POST` | `account/appeals/` | to do |
+| `GET` | `account/deletion-request/` | to do |
+| `POST` | `account/deletion-request/` | to do |
+| `DELETE` | `account/deletion-request/` | to do |
+| `POST` | `account/export/` | to do |
+| `GET` | `account/restrictions/` | to do |
+
+## devices (2)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `POST` | `devices/` | to do |
+| `DELETE` | `devices/{device_id}/` | to do |
+
+## reference (8)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `reference/communities/` | to do |
+| `GET` | `reference/countries/` | to do |
+| `GET` | `reference/languages/` | to do |
+| `GET` | `reference/locations/` | to do |
+| `GET` | `reference/nakshatras/` | to do |
+| `GET` | `reference/rashis/` | to do |
+| `GET` | `reference/religions/` | to do |
+| `GET` | `reference/sub-communities/` | to do |
+
+## i18n (1)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `i18n/{namespace}/` | to do |
+
+## cms (1)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `cms/pages/{slug}/` | to do |
+
+## candidate (64)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `POST` | `candidate/blocks/` | to do |
+| `GET` | `candidate/brokers/` | to do |
+| `PUT` | `candidate/brokers/{client_id}/permissions/` | to do |
+| `DELETE` | `candidate/brokers/{client_id}/permissions/{scope}/` | to do |
+| `POST` | `candidate/brokers/{client_id}/revoke/` | to do |
+| `GET` | `candidate/brokers/activity/` | to do |
+| `GET` | `candidate/brokers/invitations/` | to do |
+| `POST` | `candidate/brokers/invitations/{invitation_id}/{decision}/` | to do |
+| `POST` | `candidate/brokers/invitations/resolve/` | to do |
+| `POST` | `candidate/brokers/report/{broker_id}/` | to do |
+| `GET` | `candidate/brokers/suggestions/` | to do |
+| `POST` | `candidate/brokers/suggestions/{suggestion_id}/{decision}/` | to do |
+| `GET` | `candidate/compare/` | to do |
+| `GET` | `candidate/connections/` | to do |
+| `POST` | `candidate/connections/{connection_id}/end/` | to do |
+| `GET` | `candidate/conversations/` | to do |
+| `GET` | `candidate/conversations/{conversation_id}/` | to do |
+| `POST` | `candidate/conversations/{conversation_id}/block/` | to do |
+| `GET` | `candidate/conversations/{conversation_id}/messages/` | to do |
+| `POST` | `candidate/conversations/{conversation_id}/messages/` | to do |
+| `POST` | `candidate/conversations/{conversation_id}/read/` | to do |
+| `POST` | `candidate/conversations/{conversation_id}/report/` | to do |
+| `GET` | `candidate/family/activity/` | to do |
+| `GET` | `candidate/family/guardians/` | to do |
+| `GET` | `candidate/family/guardians/{rel_id}/` | to do |
+| `PUT` | `candidate/family/guardians/{rel_id}/permissions/` | to do |
+| `DELETE` | `candidate/family/guardians/{rel_id}/permissions/{scope}/` | to do |
+| `POST` | `candidate/family/guardians/{rel_id}/revoke/` | to do |
+| `GET` | `candidate/family/invitations/` | to do |
+| `POST` | `candidate/family/invitations/{invitation_id}/{decision}/` | to do |
+| `POST` | `candidate/family/invitations/resolve/` | to do |
+| `GET` | `candidate/family/match-suggestions/` | to do |
+| `POST` | `candidate/family/match-suggestions/{suggestion_id}/{decision}/` | to do |
+| `GET` | `candidate/family/notes/` | to do |
+| `POST` | `candidate/family/notes/` | to do |
+| `GET` | `candidate/family/suggestions/` | to do |
+| `POST` | `candidate/family/suggestions/{suggestion_id}/{decision}/` | to do |
+| `GET` | `candidate/interests/` | to do |
+| `POST` | `candidate/interests/` | to do |
+| `POST` | `candidate/interests/{interest_id}/{action}/` | to do |
+| `GET` | `candidate/photos/` | to do |
+| `POST` | `candidate/photos/` | to do |
+| `DELETE` | `candidate/photos/{photo_id}/` | to do |
+| `POST` | `candidate/photos/{photo_id}/primary/` | to do |
+| `GET` | `candidate/preferences/` | to do |
+| `PATCH` | `candidate/preferences/` | to do |
+| `GET` | `candidate/privacy/` | to do |
+| `PATCH` | `candidate/privacy/` | to do |
+| `GET` | `candidate/profile/` | to do |
+| `PATCH` | `candidate/profile/` | to do |
+| `POST` | `candidate/profile/{action}/` | to do |
+| `GET` | `candidate/profile/history/` | to do |
+| `POST` | `candidate/profile/submit/` | to do |
+| `GET` | `candidate/profiles/{profile_id}/` | to do |
+| `GET` | `candidate/recently-viewed/` | to do |
+| `DELETE` | `candidate/recently-viewed/` | to do |
+| `GET` | `candidate/recommendations/` | to do |
+| `GET` | `candidate/search/` | to do |
+| `GET` | `candidate/shortlist/` | to do |
+| `POST` | `candidate/shortlist/` | to do |
+| `DELETE` | `candidate/shortlist/{entry_id}/` | to do |
+| `GET` | `candidate/verification/` | to do |
+| `POST` | `candidate/verification/` | to do |
+| `POST` | `candidate/verification/{case_id}/withdraw/` | to do |
+
+## photos (1)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `photos/{photo_id}/` | to do |
+
+## notifications (6)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `notifications/` | to do |
+| `POST` | `notifications/{notification_id}/read/` | to do |
+| `GET` | `notifications/preferences/` | to do |
+| `PUT` | `notifications/preferences/` | to do |
+| `POST` | `notifications/read-all/` | to do |
+| `GET` | `notifications/unread-count/` | to do |
+
+## reports (2)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `reports/` | to do |
+| `POST` | `reports/` | to do |
+
+## support (5)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `support/cases/` | to do |
+| `POST` | `support/cases/` | to do |
+| `GET` | `support/cases/{id}/` | to do |
+| `POST` | `support/cases/{id}/close/` | to do |
+| `POST` | `support/cases/{id}/messages/` | to do |
+
+## guardians (34)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `guardians/candidates/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/family-notes/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/family-notes/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/interests/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/interests/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/leave/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/match-suggestions/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/match-suggestions/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/match-suggestions/{suggestion_id}/withdraw/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/photos/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/photos/` | to do |
+| `DELETE` | `guardians/candidates/{rel_id}/photos/{photo_id}/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/preferences/` | to do |
+| `PATCH` | `guardians/candidates/{rel_id}/preferences/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/profile/` | to do |
+| `PATCH` | `guardians/candidates/{rel_id}/profile/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/profiles/{profile_id}/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/search/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/shortlist/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/shortlist/` | to do |
+| `DELETE` | `guardians/candidates/{rel_id}/shortlist/{entry_id}/` | to do |
+| `GET` | `guardians/candidates/{rel_id}/suggestions/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/suggestions/` | to do |
+| `POST` | `guardians/candidates/{rel_id}/suggestions/{suggestion_id}/withdraw/` | to do |
+| `GET` | `guardians/invitations/` | to do |
+| `POST` | `guardians/invitations/` | to do |
+| `GET` | `guardians/invitations/{invitation_id}/` | to do |
+| `POST` | `guardians/invitations/{invitation_id}/cancel/` | to do |
+| `POST` | `guardians/invitations/{invitation_id}/resend/` | to do |
+| `GET` | `guardians/me/` | to do |
+| `PATCH` | `guardians/me/` | to do |
+| `GET` | `guardians/notifications/` | to do |
+| `GET` | `guardians/overview/` | to do |
+
+## brokers (27)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `brokers/clients/` | to do |
+| `GET` | `brokers/clients/{client_id}/` | to do |
+| `POST` | `brokers/clients/{client_id}/end/` | to do |
+| `GET` | `brokers/clients/{client_id}/interests/` | to do |
+| `POST` | `brokers/clients/{client_id}/interests/` | to do |
+| `GET` | `brokers/clients/{client_id}/profile/` | to do |
+| `PATCH` | `brokers/clients/{client_id}/profile/` | to do |
+| `GET` | `brokers/clients/{client_id}/profiles/{profile_id}/` | to do |
+| `GET` | `brokers/clients/{client_id}/search/` | to do |
+| `GET` | `brokers/clients/{client_id}/suggestions/` | to do |
+| `POST` | `brokers/clients/{client_id}/suggestions/` | to do |
+| `POST` | `brokers/clients/{client_id}/suggestions/{suggestion_id}/remove/` | to do |
+| `POST` | `brokers/clients/{client_id}/suggestions/{suggestion_id}/share/` | to do |
+| `GET` | `brokers/invitations/` | to do |
+| `POST` | `brokers/invitations/` | to do |
+| `POST` | `brokers/invitations/{invitation_id}/resend/` | to do |
+| `POST` | `brokers/invitations/{invitation_id}/revoke/` | to do |
+| `GET` | `brokers/me/` | to do |
+| `PATCH` | `brokers/me/` | to do |
+| `POST` | `brokers/me/submit/` | to do |
+| `GET` | `brokers/notifications/` | to do |
+| `GET` | `brokers/overview/` | to do |
+| `GET` | `brokers/subscription/` | to do |
+| `POST` | `brokers/subscription/cancel/` | to do |
+| `DELETE` | `brokers/subscription/cancel/` | to do |
+| `POST` | `brokers/subscription/checkout/` | to do |
+| `GET` | `brokers/subscription/orders/{order_id}/` | to do |
+
+## billing (11)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `billing/` | to do |
+| `POST` | `billing/cancel/` | to do |
+| `DELETE` | `billing/cancel/` | to do |
+| `POST` | `billing/checkout/` | to do |
+| `GET` | `billing/invoices/` | to do |
+| `GET` | `billing/invoices/{invoice_id}/` | to do |
+| `GET` | `billing/invoices/{invoice_id}/download/` | to do |
+| `GET` | `billing/orders/{order_id}/` | to do |
+| `POST` | `billing/orders/{order_id}/cancel/` | to do |
+| `GET` | `billing/payments/` | to do |
+| `GET` | `billing/subscriptions/` | to do |
+
+## payments (1)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `POST` | `payments/webhooks/{provider}/` | to do |
+
+## admin (82)
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `admin/access-review/` | to do |
+| `POST` | `admin/access-review/` | to do |
+| `GET` | `admin/announcements/` | to do |
+| `POST` | `admin/announcements/` | to do |
+| `POST` | `admin/announcements/{announcement_id}/cancel/` | to do |
+| `POST` | `admin/announcements/preview/` | to do |
+| `GET` | `admin/appeals/` | to do |
+| `GET` | `admin/appeals/{id}/` | to do |
+| `POST` | `admin/appeals/{id}/decision/` | to do |
+| `GET` | `admin/audit-logs/` | to do |
+| `GET` | `admin/billing/members/{user_id}/` | to do |
+| `POST` | `admin/billing/members/{user_id}/adjust/` | to do |
+| `GET` | `admin/brokers/` | to do |
+| `GET` | `admin/brokers/{id}/` | to do |
+| `GET` | `admin/brokers/{id}/activity/` | to do |
+| `POST` | `admin/brokers/{id}/decision/` | to do |
+| `GET` | `admin/brokers/reports/` | to do |
+| `POST` | `admin/brokers/reports/{id}/` | to do |
+| `GET` | `admin/cms/pages/` | to do |
+| `POST` | `admin/cms/pages/` | to do |
+| `POST` | `admin/cms/pages/{id}/publish/` | to do |
+| `GET` | `admin/dashboard/` | to do |
+| `GET` | `admin/deletion-requests/` | to do |
+| `POST` | `admin/deletion-requests/{id}/decision/` | to do |
+| `GET` | `admin/moderation/actions/` | to do |
+| `POST` | `admin/moderation/actions/` | to do |
+| `POST` | `admin/moderation/actions/{id}/lift/` | to do |
+| `GET` | `admin/notifications/providers/` | to do |
+| `GET` | `admin/notifications/stats/` | to do |
+| `GET` | `admin/notifications/templates/` | to do |
+| `PUT` | `admin/notifications/templates/{key}/` | to do |
+| `GET` | `admin/payments/` | to do |
+| `GET` | `admin/payments/{id}/` | to do |
+| `POST` | `admin/payments/{id}/refund/` | to do |
+| `GET` | `admin/photos/` | to do |
+| `POST` | `admin/photos/{id}/decision/` | to do |
+| `GET` | `admin/photos/{id}/file/` | to do |
+| `GET` | `admin/plans/` | to do |
+| `POST` | `admin/plans/` | to do |
+| `GET` | `admin/plans/{id}/` | to do |
+| `PATCH` | `admin/plans/{id}/` | to do |
+| `POST` | `admin/plans/{id}/archive/` | to do |
+| `POST` | `admin/plans/{id}/prices/` | to do |
+| `POST` | `admin/plans/{id}/prices/{price_id}/deactivate/` | to do |
+| `GET` | `admin/profiles/` | to do |
+| `GET` | `admin/profiles/{id}/` | to do |
+| `POST` | `admin/profiles/{id}/decision/` | to do |
+| `GET` | `admin/reference/{kind}/` | to do |
+| `POST` | `admin/reference/{kind}/` | to do |
+| `PATCH` | `admin/reference/{kind}/{id}/` | to do |
+| `GET` | `admin/reports/` | to do |
+| `GET` | `admin/reports/{id}/` | to do |
+| `POST` | `admin/reports/{id}/close/` | to do |
+| `POST` | `admin/reports/{id}/take/` | to do |
+| `GET` | `admin/roles/` | to do |
+| `PUT` | `admin/roles/{role_code}/permissions/` | to do |
+| `GET` | `admin/settings/` | to do |
+| `PATCH` | `admin/settings/` | to do |
+| `GET` | `admin/settings/history/` | to do |
+| `POST` | `admin/settings/history/{id}/rollback/` | to do |
+| `GET` | `admin/subscriptions/` | to do |
+| `GET` | `admin/support/` | to do |
+| `GET` | `admin/support/{id}/` | to do |
+| `POST` | `admin/support/{id}/messages/` | to do |
+| `PATCH` | `admin/support/{id}/update/` | to do |
+| `GET` | `admin/translations/` | to do |
+| `POST` | `admin/translations/` | to do |
+| `PATCH` | `admin/translations/{id}/` | to do |
+| `GET` | `admin/users/` | to do |
+| `GET` | `admin/users/{user_id}/` | to do |
+| `POST` | `admin/users/{user_id}/deactivate/` | to do |
+| `GET` | `admin/users/{user_id}/history/` | to do |
+| `POST` | `admin/users/{user_id}/reactivate/` | to do |
+| `POST` | `admin/users/{user_id}/recovery/` | to do |
+| `POST` | `admin/users/{user_id}/roles/` | to do |
+| `DELETE` | `admin/users/{user_id}/roles/{role_code}/` | to do |
+| `POST` | `admin/users/{user_id}/suspend/` | to do |
+| `GET` | `admin/verification/` | to do |
+| `GET` | `admin/verification/{id}/` | to do |
+| `POST` | `admin/verification/{id}/assign/` | to do |
+| `POST` | `admin/verification/{id}/decision/` | to do |
+| `GET` | `admin/verification/{id}/documents/{document_id}/` | to do |
