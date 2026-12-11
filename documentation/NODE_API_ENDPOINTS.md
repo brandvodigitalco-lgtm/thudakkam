@@ -151,12 +151,12 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `notifications/` | to do |
-| `POST` | `notifications/{notification_id}/read/` | to do |
-| `GET` | `notifications/preferences/` | to do |
-| `PUT` | `notifications/preferences/` | to do |
-| `POST` | `notifications/read-all/` | to do |
-| `GET` | `notifications/unread-count/` | to do |
+| `GET` | `notifications/` | ported, tested |
+| `POST` | `notifications/{notification_id}/read/` | ported, tested |
+| `GET` | `notifications/preferences/` | ported, tested |
+| `PUT` | `notifications/preferences/` | ported, tested |
+| `POST` | `notifications/read-all/` | ported, tested |
+| `GET` | `notifications/unread-count/` | ported, tested |
 
 ## reports (2)
 
@@ -211,7 +211,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `guardians/invitations/{invitation_id}/resend/` | to do |
 | `GET` | `guardians/me/` | to do |
 | `PATCH` | `guardians/me/` | to do |
-| `GET` | `guardians/notifications/` | to do |
+| `GET` | `guardians/notifications/` | ported, tested |
 | `GET` | `guardians/overview/` | to do |
 
 ## brokers (27)
@@ -238,7 +238,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `brokers/me/` | to do |
 | `PATCH` | `brokers/me/` | to do |
 | `POST` | `brokers/me/submit/` | to do |
-| `GET` | `brokers/notifications/` | to do |
+| `GET` | `brokers/notifications/` | ported, tested |
 | `GET` | `brokers/overview/` | to do |
 | `GET` | `brokers/subscription/` | to do |
 | `POST` | `brokers/subscription/cancel/` | to do |
@@ -354,3 +354,17 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `admin/verification/{id}/assign/` | to do |
 | `POST` | `admin/verification/{id}/decision/` | to do |
 | `GET` | `admin/verification/{id}/documents/{document_id}/` | to do |
+
+## Scheduled jobs (replaces Celery worker and beat)
+
+Hostinger cron runs `node --env-file=<app>/.env <app>/dist/jobs.js every-minute` once a minute (UTC).
+The running API also drains the delivery queue every 5 seconds.
+
+| Celery task | Node | Status |
+| --- | --- | --- |
+| `notifications.tasks.deliver_notification` | `api_delivery_queue` + `notifications/delivery.ts` (5 retries, 1-16 min backoff) | ported, tested |
+| interest expiry (on read in Django) | `every-minute` also expires stale interests | ported, tested |
+| rate-limit and nonce clean-up (Redis TTL in Django) | `every-minute` | ported, tested |
+| `notifications.tasks.publish_due_announcements` | to do (with admin announcements) | to do |
+| `moderation.tasks.lift_expired_actions` | to do (with moderation) | to do |
+| `subscriptions.tasks.billing_jobs` | to do (with billing) | to do |

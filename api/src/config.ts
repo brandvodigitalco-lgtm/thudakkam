@@ -49,6 +49,8 @@ export const config = {
   /** How many reverse proxies sit in front of the app (Hostinger: 1). Used to read the client IP. */
   numProxies: int("NUM_PROXIES", 0),
   smsProvider: env.SMS_PROVIDER ?? (isProduction ? "" : "console"),
+  /** "noop" records push as simulated (same default as Django). No real push provider is chosen yet. */
+  pushProvider: env.PUSH_PROVIDER ?? "noop",
   /** Hostinger's email (SMTP) sends codes and notices. Empty host = development outbox. */
   email: {
     host: env.EMAIL_HOST ?? "",

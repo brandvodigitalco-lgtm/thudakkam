@@ -1,8 +1,8 @@
 /**
  * The single entry point for notifications (same rules as the Django backend): stores the in-app
  * record, honours the member's channel choices, and ignores a repeated event with the same
- * dedupe key. Email and push are sent afterwards by the delivery cron job, which picks up
- * notifications whose channels are not yet sent.
+ * dedupe key. Email, SMS and push are sent afterwards from api_delivery_queue (see delivery.ts),
+ * written in the same transaction so a crash never loses a delivery.
  */
 import { randomUUID } from "node:crypto";
 
@@ -58,7 +58,11 @@ export async function notify(
       await channelEnabled(db, userId, type, "in_app"),
     ],
   );
-  if (row) return row.id;
+  if (row) {
+    // Announcements are in-app only.
+    if (type !== "announcement") await db.query("INSERT INTO api_delivery_queue (notification_id) VALUES ($1)", [row.id]);
+    return row.id;
+  }
   const existing = await one<{ id: string }>(db, "SELECT id FROM notifications WHERE user_id = $1 AND dedupe_key = $2", [userId, opts.dedupeKey]);
   return existing!.id;
 }

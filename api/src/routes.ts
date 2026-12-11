@@ -8,6 +8,7 @@ import { registerCandidate } from "./modules/candidate.js";
 import { registerDiscovery } from "./modules/discovery.js";
 import { registerInterests } from "./modules/interests.js";
 import { registerMessaging } from "./modules/messaging.js";
+import { registerNotifications } from "./modules/notifications.js";
 import { registerReference } from "./modules/reference.js";
 
 /** The full API. Each module adds its endpoints here as it is ported from the Django backend. */
@@ -21,6 +22,7 @@ export function createServer(): FastifyInstance {
   registerDiscovery(app);
   registerInterests(app);
   registerMessaging(app);
+  registerNotifications(app);
   addMethodNotAllowed(app);
   return app;
 }
