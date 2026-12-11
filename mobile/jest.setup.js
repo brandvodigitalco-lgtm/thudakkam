@@ -1,4 +1,3 @@
-/* eslint-env jest */
 /* global jest */
 // In-memory keystore for tests.
 jest.mock("expo-secure-store", () => {
