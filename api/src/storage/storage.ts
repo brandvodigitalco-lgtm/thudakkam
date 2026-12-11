@@ -24,7 +24,7 @@ export interface Storage {
   remove(bucket: Bucket, key: string): Promise<void>;
 }
 
-const SAFE_KEY = /^[a-z_]+\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z]{2,5}$/;
+const SAFE_KEY = /^[a-z_]+\/(?:[0-9a-f-]{36}|[0-9a-f]{32})\/(?:[0-9a-f-]{36}|[0-9a-f]{32})\.[a-z]{2,5}$/;
 
 function checkKey(key: string): void {
   // Keys are built by the API itself; refuse anything else so a bad value can never escape.

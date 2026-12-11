@@ -1,4 +1,4 @@
-import { forbidden, notAuthenticated } from "../core/errors.js";
+import { AppError, forbidden, notAuthenticated } from "../core/errors.js";
 import type { AuthUser } from "../core/request.js";
 import { query, type Db } from "../db/pool.js";
 
@@ -38,4 +38,29 @@ export function requireRole(user: AuthUser | null | undefined, role: "candidate"
   if (!user) throw notAuthenticated();
   if (!user.roles.has(role)) throw forbidden();
   return user;
+}
+
+/** Roles that open the admin API (Django PRIVILEGED_ROLES). */
+export const PRIVILEGED_ROLES = ["moderator", "verification_officer", "finance_admin", "support_admin", "super_admin"] as const;
+
+export interface AdminContext {
+  user: AuthUser;
+  permissions: Set<string>;
+  /** The caller's privileged roles, comma-joined (the audit `actor_role`). */
+  role: string;
+}
+
+/**
+ * Admin API gate (Django IsPrivilegedWithMFA + HasAdminPermission): a privileged role, a session
+ * that completed authenticator verification, and at least one of `perms`. Re-read per request.
+ */
+export async function requireAdmin(user: AuthUser | null | undefined, ...perms: (typeof CATALOGUE)[number][]): Promise<AdminContext> {
+  if (!user) throw notAuthenticated();
+  const privileged = PRIVILEGED_ROLES.filter((role) => user.roles.has(role));
+  if (!privileged.length) throw forbidden();
+  if (!user.amr.includes("mfa")) throw new AppError("Authenticator verification is required.", "mfa_required", 401);
+  const { pool } = await import("../db/pool.js");
+  const permissions = new Set(await adminPermissions(pool, user.roles));
+  if (perms.length && !perms.some((p) => permissions.has(p))) throw forbidden();
+  return { user, permissions, role: [...privileged].sort().join(",") };
 }

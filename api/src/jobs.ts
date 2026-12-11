@@ -11,6 +11,7 @@ import { pool } from "./db/pool.js";
 import { expireStaleInterests } from "./matchmaking/interests.js";
 import { drainDeliveryQueue } from "./notifications/delivery.js";
 import { purgeExpiredLimits } from "./core/rateLimit.js";
+import { purgeDecidedDocuments } from "./verification/services.js";
 
 /** Stop starting new work after this long, well inside the cron limit and the next run. */
 const BUDGET_MS = 50_000;
@@ -33,7 +34,12 @@ export async function everyMinute(): Promise<Record<string, unknown>> {
   return report;
 }
 
-const JOBS: Record<string, () => Promise<Record<string, unknown>>> = { "every-minute": everyMinute };
+/** Once a day (any time): retention purges. Each one is a no-op while its setting is 0 (D-12). */
+export async function daily(): Promise<Record<string, unknown>> {
+  return { purged_verification_cases: await purgeDecidedDocuments() };
+}
+
+const JOBS: Record<string, () => Promise<Record<string, unknown>>> = { "every-minute": everyMinute, daily };
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/").split("/").pop()!);
 if (isMain) {

@@ -137,9 +137,9 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `candidate/shortlist/` | ported, tested |
 | `POST` | `candidate/shortlist/` | ported, tested |
 | `DELETE` | `candidate/shortlist/{entry_id}/` | ported, tested |
-| `GET` | `candidate/verification/` | to do |
-| `POST` | `candidate/verification/` | to do |
-| `POST` | `candidate/verification/{case_id}/withdraw/` | to do |
+| `GET` | `candidate/verification/` | ported, tested |
+| `POST` | `candidate/verification/` | ported, tested |
+| `POST` | `candidate/verification/{case_id}/withdraw/` | ported, tested |
 
 ## photos (1)
 
@@ -349,15 +349,16 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `admin/users/{user_id}/roles/` | to do |
 | `DELETE` | `admin/users/{user_id}/roles/{role_code}/` | to do |
 | `POST` | `admin/users/{user_id}/suspend/` | to do |
-| `GET` | `admin/verification/` | to do |
-| `GET` | `admin/verification/{id}/` | to do |
-| `POST` | `admin/verification/{id}/assign/` | to do |
-| `POST` | `admin/verification/{id}/decision/` | to do |
-| `GET` | `admin/verification/{id}/documents/{document_id}/` | to do |
+| `GET` | `admin/verification/` | ported, tested |
+| `GET` | `admin/verification/{id}/` | ported, tested |
+| `POST` | `admin/verification/{id}/assign/` | ported, tested |
+| `POST` | `admin/verification/{id}/decision/` | ported, tested |
+| `GET` | `admin/verification/{id}/documents/{document_id}/` | ported, tested |
 
 ## Scheduled jobs (replaces Celery worker and beat)
 
-Hostinger cron runs `node --env-file=<app>/.env <app>/dist/jobs.js every-minute` once a minute (UTC).
+Hostinger cron runs `node --env-file=<app>/.env <app>/dist/jobs.js every-minute` once a minute (UTC), and
+`... dist/jobs.js daily` once a day (retention purges; each is a no-op while its setting is 0, decision D-12).
 The running API also drains the delivery queue every 5 seconds.
 
 | Celery task | Node | Status |
@@ -366,5 +367,6 @@ The running API also drains the delivery queue every 5 seconds.
 | interest expiry (on read in Django) | `every-minute` also expires stale interests | ported, tested |
 | rate-limit and nonce clean-up (Redis TTL in Django) | `every-minute` | ported, tested |
 | `notifications.tasks.publish_due_announcements` | to do (with admin announcements) | to do |
+| `verification` purge_verification_documents command | `daily` → `purgeDecidedDocuments` | ported, tested |
 | `moderation.tasks.lift_expired_actions` | to do (with moderation) | to do |
 | `subscriptions.tasks.billing_jobs` | to do (with billing) | to do |

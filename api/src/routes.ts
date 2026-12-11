@@ -13,6 +13,7 @@ import { registerInterests } from "./modules/interests.js";
 import { registerMessaging } from "./modules/messaging.js";
 import { registerNotifications } from "./modules/notifications.js";
 import { registerReference } from "./modules/reference.js";
+import { registerVerification } from "./modules/verification.js";
 
 /** The full API. Each module adds its endpoints here as it is ported from the Django backend. */
 export function createServer(): FastifyInstance {
@@ -29,6 +30,7 @@ export function createServer(): FastifyInstance {
   registerGuardians(app);
   registerFamily(app);
   registerBrokers(app);
+  registerVerification(app);
   addMethodNotAllowed(app);
   return app;
 }
