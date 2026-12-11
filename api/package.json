@@ -20,7 +20,7 @@
     "fastify": "^5.12.9",
     "jose": "^6.3.1",
     "libphonenumber-js": "^1.13.18",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.6.6",
     "otpauth": "^9.6.0",
     "pg": "^8.23.1"
   },

@@ -3,7 +3,7 @@
  * them; production refuses the outbox. The SMS provider is still to be chosen (decision B-1), so
  * production has no SMS provider wired yet and refuses to start without one.
  */
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 
 import { config, isProduction } from "../config.js";
 
@@ -26,7 +26,7 @@ export async function sendSms(to: string, text: string, templateId = ""): Promis
   throw new Error(`SMS provider "${config.smsProvider}" is not available`);
 }
 
-let transport: nodemailer.Transporter | null = null;
+let transport: Transporter | null = null;
 
 export async function sendEmail(to: string, subject: string, text: string): Promise<void> {
   if (!config.email.host) {
