@@ -100,7 +100,7 @@ async function person(userId: string) {
   const row = await one<{ id: string; full_name: string; status: string; profile_code: string | null; roles: string[] }>(
     pool,
     `SELECT u.id, u.full_name, u.status, p.profile_code,
-        COALESCE((SELECT array_agg(r.code ORDER BY r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS roles
+        COALESCE((SELECT array_agg(r.code ORDER BY r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND ur.revoked_at IS NULL), '{}') AS roles
       FROM users u LEFT JOIN candidate_profiles p ON p.owner_user_id = u.id WHERE u.id = $1`,
     [userId],
   );

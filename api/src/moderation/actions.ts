@@ -168,7 +168,7 @@ const NOTICES: Record<ActionKind, [string, string]> = {
 };
 
 export async function isPrivileged(db: Db, userId: string): Promise<boolean> {
-  return Boolean(await one(db, "SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.is_privileged LIMIT 1", [userId]));
+  return Boolean(await one(db, "SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND ur.revoked_at IS NULL AND r.is_privileged LIMIT 1", [userId]));
 }
 
 export async function takeAction(

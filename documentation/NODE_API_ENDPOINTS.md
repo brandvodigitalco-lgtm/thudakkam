@@ -169,11 +169,11 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `support/cases/` | to do |
-| `POST` | `support/cases/` | to do |
-| `GET` | `support/cases/{id}/` | to do |
-| `POST` | `support/cases/{id}/close/` | to do |
-| `POST` | `support/cases/{id}/messages/` | to do |
+| `GET` | `support/cases/` | ported, tested |
+| `POST` | `support/cases/` | ported, tested |
+| `GET` | `support/cases/{id}/` | ported, tested |
+| `POST` | `support/cases/{id}/close/` | ported, tested |
+| `POST` | `support/cases/{id}/messages/` | ported, tested |
 
 ## guardians (34)
 
@@ -333,10 +333,10 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/settings/history/` | to do |
 | `POST` | `admin/settings/history/{id}/rollback/` | to do |
 | `GET` | `admin/subscriptions/` | to do |
-| `GET` | `admin/support/` | to do |
-| `GET` | `admin/support/{id}/` | to do |
-| `POST` | `admin/support/{id}/messages/` | to do |
-| `PATCH` | `admin/support/{id}/update/` | to do |
+| `GET` | `admin/support/` | ported, tested |
+| `GET` | `admin/support/{id}/` | ported, tested |
+| `POST` | `admin/support/{id}/messages/` | ported, tested |
+| `PATCH` | `admin/support/{id}/update/` | ported, tested |
 | `GET` | `admin/translations/` | to do |
 | `POST` | `admin/translations/` | to do |
 | `PATCH` | `admin/translations/{id}/` | to do |

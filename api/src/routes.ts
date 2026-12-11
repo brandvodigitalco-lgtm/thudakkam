@@ -14,6 +14,7 @@ import { registerMessaging } from "./modules/messaging.js";
 import { registerModeration } from "./modules/moderation.js";
 import { registerNotifications } from "./modules/notifications.js";
 import { registerReference } from "./modules/reference.js";
+import { registerSupport } from "./modules/support.js";
 import { registerVerification } from "./modules/verification.js";
 
 /** The full API. Each module adds its endpoints here as it is ported from the Django backend. */
@@ -33,6 +34,7 @@ export function createServer(): FastifyInstance {
   registerBrokers(app);
   registerVerification(app);
   registerModeration(app);
+  registerSupport(app);
   addMethodNotAllowed(app);
   return app;
 }
