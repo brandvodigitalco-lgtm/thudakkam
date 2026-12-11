@@ -1,5 +1,11 @@
 # THUDAKKAM — Deployment Runbook, Checklist and Rollback Plan
 
+> **2026-12-11, decision A-3:** production runs on Hostinger (web apps on Unlimited, API on a
+> KVM 1 VPS) with Supabase Free for the database and file storage, not AWS. The step-by-step
+> setup is [HOSTING_GUIDE.md](HOSTING_GUIDE.md). Where this runbook names AWS services (RDS,
+> ElastiCache, Secrets Manager, S3 task roles, ALB), read the Hostinger/Supabase equivalent from
+> that guide; the checklists, rollback plan and launch blockers here still apply.
+
 Status: **written in Phase 8; never executed against staging or production.** No staging or
 production environment exists yet, `infrastructure/aws` and `infrastructure/deployment` are empty,
 and nothing in this document has been verified on cloud infrastructure. Items marked
