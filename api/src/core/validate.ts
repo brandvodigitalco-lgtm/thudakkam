@@ -35,7 +35,7 @@ export function email(opts: { required?: boolean } = {}): Rule<string> {
   };
 }
 
-export function choice<T extends string>(choices: readonly T[], opts: { required?: boolean; default?: T } = {}): Rule<T> {
+export function choice<const T extends string>(choices: readonly T[], opts: { required?: boolean; default?: NoInfer<T> } = {}): Rule<T> {
   return (value, present) => {
     if (!present || value === null || value === "") {
       if (opts.default !== undefined) return opts.default;

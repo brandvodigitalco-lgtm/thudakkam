@@ -1,0 +1,16 @@
+# Malayalam for Django's own password-rule messages (from Django's translation catalogue,
+# BSD licence), which the Node.js API repeats word for word.
+msgid "This password is too short. It must contain at least %(min_length)d characters."
+msgstr "ഈ രഹസ്യവാക്ക് വളരെ ചെറുതാണ്. രഹസ്യവാക്കിൽ കുറഞ്ഞത് %(min_length)d അക്ഷരമെങ്കിലും വേണം."
+
+msgid "This password is too common."
+msgstr "ഈ രഹസ്യവാക്ക് വളരെ സാധാരണമാണ്."
+
+msgid "This password is entirely numeric."
+msgstr "ഈ രഹസ്യവാക്ക് മുഴുവനും അക്കങ്ങൾ മാത്രമാണ്."
+
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "ഈ രഹസ്യവാക്കിനു %(verbose_name)s ആയി  വളരെ സാമ്യം കാണുന്നു."
+
+msgid "email address"
+msgstr "ഈമെയിൽ വിലാസം"

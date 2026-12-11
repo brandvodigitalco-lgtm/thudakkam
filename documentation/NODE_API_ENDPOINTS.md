@@ -6,27 +6,27 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `auth/config/` | to do |
+| `GET` | `auth/config/` | ported |
 | `POST` | `auth/email/change/` | to do |
-| `POST` | `auth/login/` | to do |
-| `POST` | `auth/login/resend/` | to do |
-| `POST` | `auth/login/verify/` | to do |
-| `POST` | `auth/logout/` | to do |
-| `POST` | `auth/logout-all/` | to do |
-| `GET` | `auth/me/` | to do |
-| `PATCH` | `auth/me/` | to do |
+| `POST` | `auth/login/` | ported, tested |
+| `POST` | `auth/login/resend/` | ported, tested |
+| `POST` | `auth/login/verify/` | ported, tested |
+| `POST` | `auth/logout/` | ported, tested |
+| `POST` | `auth/logout-all/` | ported, tested |
+| `GET` | `auth/me/` | ported, tested |
+| `PATCH` | `auth/me/` | ported, tested |
 | `POST` | `auth/mfa/confirm/` | to do |
 | `POST` | `auth/mfa/setup/` | to do |
 | `POST` | `auth/mfa/verify/` | to do |
 | `POST` | `auth/password/` | to do |
-| `POST` | `auth/password/reset/` | to do |
-| `POST` | `auth/password/reset/request/` | to do |
-| `POST` | `auth/refresh/` | to do |
-| `POST` | `auth/register/` | to do |
-| `POST` | `auth/send-otp/` | to do |
-| `GET` | `auth/sessions/` | to do |
-| `DELETE` | `auth/sessions/{session_id}/` | to do |
-| `POST` | `auth/verify-otp/` | to do |
+| `POST` | `auth/password/reset/` | ported, tested |
+| `POST` | `auth/password/reset/request/` | ported, tested |
+| `POST` | `auth/refresh/` | ported, tested |
+| `POST` | `auth/register/` | ported, tested |
+| `POST` | `auth/send-otp/` | ported, tested |
+| `GET` | `auth/sessions/` | ported, tested |
+| `DELETE` | `auth/sessions/{session_id}/` | ported, tested |
+| `POST` | `auth/verify-otp/` | ported, tested |
 
 ## account (7)
 

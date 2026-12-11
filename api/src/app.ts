@@ -5,6 +5,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import { authenticate } from "./auth/authenticate.js";
 import { AppError, notAuthenticated, ValidationError } from "./core/errors.js";
 import { pickLanguage, translate, type Language } from "./core/i18n.js";
+import { hit } from "./core/rateLimit.js";
 import { clientIp } from "./core/request.js";
 import { getSetting } from "./core/settings.js";
 import { pool } from "./db/pool.js";
@@ -27,6 +28,25 @@ export interface Result<T = unknown> {
 }
 
 type Auth = "required" | "optional" | "none";
+
+export interface RouteOptions {
+  /** Extra per-scope limit (DRF ScopedRateThrottle), e.g. sign-in endpoints: 20 a minute. */
+  scope?: "auth";
+}
+
+/** Requests per minute (same defaults as the Django backend's DRF throttles). */
+const RATES = {
+  anon: Number(process.env.THROTTLE_ANON_PER_MIN ?? 60),
+  user: Number(process.env.THROTTLE_USER_PER_MIN ?? 240),
+  auth: Number(process.env.THROTTLE_AUTH_PER_MIN ?? 20),
+};
+
+async function throttle(request: FastifyRequest, scope?: "auth"): Promise<void> {
+  const ident = request.user ? `user:${request.user.id}` : `ip:${request.clientIp ?? "unknown"}`;
+  const error = { message: "Request was throttled. Please try again later.", code: "rate_limited" };
+  await hit(`throttle:${request.user ? "user" : "anon"}:${ident}`, request.user ? RATES.user : RATES.anon, 60, error);
+  if (scope) await hit(`throttle:${scope}:${ident}`, RATES[scope], 60, error);
+}
 type Handler = (request: FastifyRequest, reply: FastifyReply) => Promise<Result | void>;
 
 function errorBody(lang: Language, error: AppError) {
@@ -103,7 +123,14 @@ export function buildApp(): FastifyInstance {
 }
 
 /** Register an /api/v1/ endpoint that answers in the standard envelope. */
-export function route(app: FastifyInstance, method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", path: string, auth: Auth, handler: Handler): void {
+export function route(
+  app: FastifyInstance,
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
+  path: string,
+  auth: Auth,
+  handler: Handler,
+  options: RouteOptions = {},
+): void {
   app.route({
     method,
     url: API_PREFIX + path,
@@ -112,6 +139,7 @@ export function route(app: FastifyInstance, method: "GET" | "POST" | "PATCH" | "
         request.user = await authenticate(request);
         if (auth === "required" && !request.user) throw notAuthenticated();
       }
+      await throttle(request, options.scope);
       const result = await handler(request, reply);
       if (reply.sent) return reply;
       const body: Record<string, unknown> = {

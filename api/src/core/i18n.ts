@@ -1,7 +1,7 @@
 /**
  * Server-side text in English and Malayalam. Messages are written in English in the code (the
  * same text as the Django backend), and the Malayalam comes from locale/ml.po, which was the
- * Django backend's translation file. Placeholders use the same `%(name)s` form.
+ * Django backend's translation file. Placeholders use the same `%(name)s` / `%(name)d` form.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -58,13 +58,16 @@ export function parsePo(text: string): Map<string, string> {
 const here = dirname(fileURLToPath(import.meta.url));
 const catalogues: Record<Language, Map<string, string>> = {
   en: new Map(),
-  ml: parsePo(readFileSync(join(here, "../../locale/ml.po"), "utf8")),
+  ml: new Map([
+    ...parsePo(readFileSync(join(here, "../../locale/ml.django.po"), "utf8")),
+    ...parsePo(readFileSync(join(here, "../../locale/ml.po"), "utf8")),
+  ]),
 };
 
 export function translate(language: Language, message: string, params?: Record<string, string | number>): string {
   const text = (language === "en" ? undefined : catalogues[language].get(message)) ?? message;
   if (!params) return text;
-  return text.replace(/%\((\w+)\)s/g, (match, name: string) => (name in params ? String(params[name]) : match));
+  return text.replace(/%\((\w+)\)[sd]/g, (match, name: string) => (name in params ? String(params[name]) : match));
 }
 
 /** First supported language in an Accept-Language header; English otherwise (like Django's LocaleMiddleware). */

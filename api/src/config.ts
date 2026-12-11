@@ -47,6 +47,15 @@ export const config = {
   /** How many reverse proxies sit in front of the app (Hostinger: 1). Used to read the client IP. */
   numProxies: int("NUM_PROXIES", 0),
   smsProvider: env.SMS_PROVIDER ?? (isProduction ? "" : "console"),
+  /** Hostinger's email (SMTP) sends codes and notices. Empty host = development outbox. */
+  email: {
+    host: env.EMAIL_HOST ?? "",
+    port: int("EMAIL_PORT", 465),
+    secure: (env.EMAIL_USE_SSL ?? "true") === "true",
+    user: env.EMAIL_HOST_USER ?? "",
+    password: env.EMAIL_HOST_PASSWORD ?? "",
+    from: env.DEFAULT_FROM_EMAIL ?? "Thudakkam <no-reply@thudakkam.local>",
+  },
   passwordMinLength: 10,
 };
 
@@ -55,5 +64,6 @@ export function assertProductionConfig(): void {
   if (!config.smsProvider || config.smsProvider === "console") {
     throw new Error("SMS_PROVIDER must name a real SMS provider in production.");
   }
+  if (!config.email.host) throw new Error("EMAIL_HOST must be set in production (Hostinger SMTP).");
   if (!config.dbSsl) throw new Error("Production database connections must use TLS (sslmode=require).");
 }

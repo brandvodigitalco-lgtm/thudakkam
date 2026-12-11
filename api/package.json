@@ -20,11 +20,13 @@
     "fastify": "^5.12.9",
     "jose": "^6.3.1",
     "libphonenumber-js": "^1.13.18",
+    "nodemailer": "^7.0.13",
     "otpauth": "^9.6.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "5.9.3",

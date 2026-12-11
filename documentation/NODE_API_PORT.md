@@ -44,6 +44,7 @@ are then run with the web apps pointed at the Node API.
 ## Order of work
 
 1. Foundation: envelope, errors, Malayalam text, settings, rate limits, audit log, token checks. **Done.**
+   Sign-in core (registration, codes, sign-in, refresh, sessions, password reset). **Done, 50 tests.**
 2. Sign-in and accounts (`auth/*`, `account/*`, `devices/*`): the Android app's first screens.
 3. Profiles, photos, privacy, reference data, CMS.
 4. Discovery, interests, connections, messaging, notifications.
