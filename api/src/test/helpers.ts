@@ -122,3 +122,44 @@ export async function makeCandidate(
   const { access } = await tokensFor(user.id);
   return { user, profileId: profile.id, token: access };
 }
+
+/** An active guardian link from `guardianId` to a candidate profile, with the given scopes. */
+export async function linkGuardian(guardianId: string, profileId: string, ownerId: string, scopes: string[]): Promise<string> {
+  const id = randomUUID();
+  await pool.query(
+    `INSERT INTO candidate_guardians (id, created_at, updated_at, relationship_type, status, linked_at, ended_at, candidate_profile_id, ended_by_id, guardian_id, invitation_id)
+     VALUES ($1, now(), now(), 'parent', 'active', now(), NULL, $2, NULL, $3, NULL)`,
+    [id, profileId, guardianId],
+  );
+  for (const scope of scopes) {
+    await pool.query(
+      `INSERT INTO guardian_permissions (id, created_at, updated_at, scope, fields, granted_at, revoked_at, granted_by_id, relationship_id, revoked_by_id)
+       VALUES ($1, now(), now(), $2, '[]', now(), NULL, $3, $4, NULL)`,
+      [randomUUID(), scope, ownerId, id],
+    );
+  }
+  return id;
+}
+
+/** An approved broker with an active client link to a candidate profile, with the given scopes. */
+export async function linkBroker(brokerId: string, profileId: string, ownerId: string, scopes: string[]): Promise<string> {
+  await pool.query(
+    `INSERT INTO broker_profiles (id, created_at, updated_at, business_name, service_areas, office_address, about, status, submitted_at, decided_at, decision_reason, decided_by_id, user_id)
+     VALUES ($1, now(), now(), 'Synthetic Brokers', '[]', '', '', 'approved', now(), now(), '', NULL, $2) ON CONFLICT DO NOTHING`,
+    [randomUUID(), brokerId],
+  );
+  const id = randomUUID();
+  await pool.query(
+    `INSERT INTO broker_clients (id, created_at, updated_at, client_label, status, linked_at, ended_at, broker_id, candidate_profile_id, ended_by_id, invitation_id)
+     VALUES ($1, now(), now(), 'Client', 'active', now(), NULL, $2, $3, NULL, NULL)`,
+    [id, brokerId, profileId],
+  );
+  for (const scope of scopes) {
+    await pool.query(
+      `INSERT INTO broker_permissions (id, created_at, updated_at, scope, fields, granted_at, revoked_at, client_id, granted_by_id, revoked_by_id)
+       VALUES ($1, now(), now(), $2, '[]', now(), NULL, $3, $4, NULL)`,
+      [randomUUID(), scope, id, ownerId],
+    );
+  }
+  return id;
+}

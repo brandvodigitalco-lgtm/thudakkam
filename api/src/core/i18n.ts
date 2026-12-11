@@ -67,7 +67,9 @@ const catalogues: Record<Language, Map<string, string>> = {
 export function translate(language: Language, message: string, params?: Record<string, string | number>): string {
   const text = (language === "en" ? undefined : catalogues[language].get(message)) ?? message;
   if (!params) return text;
-  return text.replace(/%\((\w+)\)[sd]/g, (match, name: string) => (name in params ? String(params[name]) : match));
+  return text
+    .replace(/%\((\w+)\)[sd]/g, (match, name: string) => (name in params ? String(params[name]) : match))
+    .replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match)); // str.format() style
 }
 
 /** First supported language in an Accept-Language header; English otherwise (like Django's LocaleMiddleware). */

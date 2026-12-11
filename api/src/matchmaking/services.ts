@@ -1,6 +1,6 @@
 /**
  * Shortlist and block services (port of the matching parts of backend/matchmaking/services.py).
- * Interests and connections are in interests.ts.
+ * Interests and connections are in interests.ts; conversation locking in messaging/conversations.ts.
  */
 import { randomUUID } from "node:crypto";
 
@@ -8,7 +8,8 @@ import type { FastifyRequest } from "fastify";
 
 import { audit } from "../core/audit.js";
 import { AppError, conflict } from "../core/errors.js";
-import { one, pool, query, transaction, type Db } from "../db/pool.js";
+import { one, pool, query, transaction } from "../db/pool.js";
+import { lockForPair } from "../messaging/conversations.js";
 import { checkShortlistCapacity } from "../subscriptions/entitlements.js";
 import { ensureCanDiscover, isEligible, type Subject } from "./eligibility.js";
 
@@ -28,17 +29,6 @@ export async function addToShortlist(owner: Subject, targetId: string, actorId: 
   );
   if (!created) throw already();
   return created.id;
-}
-
-/** Lock every active conversation between two profiles (messaging ends at once). */
-export async function lockForPair(db: Db, a: string, b: string): Promise<void> {
-  const [lo, hi] = [a, b].sort();
-  await query(
-    db,
-    `UPDATE conversations SET status = 'locked', locked_at = now(), updated_at = now()
-      WHERE status = 'active' AND connection_id IN (SELECT id FROM match_connections WHERE profile_a_id = $1 AND profile_b_id = $2)`,
-    [lo, hi],
-  );
 }
 
 /** Block: withdraws open interests, ends the connection, locks chat, clears shortlists and suggestions. */

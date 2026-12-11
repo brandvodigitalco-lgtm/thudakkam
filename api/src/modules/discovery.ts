@@ -296,7 +296,7 @@ export function registerDiscovery(app: FastifyInstance): void {
   });
 }
 
-function targetBody(body: unknown): { profile_id: string; note: string } {
+export function targetBody(body: unknown): { profile_id: string; note: string } {
   const input = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   const errors: FieldErrors = {};
   if (!("profile_id" in input) || input.profile_id === null) errors.profile_id = ["This field is required."];
