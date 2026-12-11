@@ -1,5 +1,5 @@
 # Runtime dependencies (pinned to tested minor versions)
-Django==5.2.19
+Django==6.1.4
 djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
 drf-spectacular==0.30.0
