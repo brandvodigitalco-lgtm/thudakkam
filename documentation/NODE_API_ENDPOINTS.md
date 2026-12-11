@@ -51,26 +51,26 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `reference/communities/` | to do |
-| `GET` | `reference/countries/` | to do |
-| `GET` | `reference/languages/` | to do |
-| `GET` | `reference/locations/` | to do |
-| `GET` | `reference/nakshatras/` | to do |
-| `GET` | `reference/rashis/` | to do |
-| `GET` | `reference/religions/` | to do |
-| `GET` | `reference/sub-communities/` | to do |
+| `GET` | `reference/communities/` | ported, tested |
+| `GET` | `reference/countries/` | ported, tested |
+| `GET` | `reference/languages/` | ported, tested |
+| `GET` | `reference/locations/` | ported, tested |
+| `GET` | `reference/nakshatras/` | ported, tested |
+| `GET` | `reference/rashis/` | ported, tested |
+| `GET` | `reference/religions/` | ported, tested |
+| `GET` | `reference/sub-communities/` | ported, tested |
 
 ## i18n (1)
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `i18n/{namespace}/` | to do |
+| `GET` | `i18n/{namespace}/` | ported, tested |
 
 ## cms (1)
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `cms/pages/{slug}/` | to do |
+| `GET` | `cms/pages/{slug}/` | ported, tested |
 
 ## candidate (64)
 

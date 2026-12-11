@@ -14,3 +14,6 @@ msgstr "ഈ രഹസ്യവാക്കിനു %(verbose_name)s ആയി  
 
 msgid "email address"
 msgstr "ഈമെയിൽ വിലാസം"
+
+msgid "Enter a valid UUID."
+msgstr "സാധുവായ യു യു ഐ ഡി നല്കുക."
