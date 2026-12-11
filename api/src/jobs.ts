@@ -9,6 +9,7 @@
  */
 import { pool } from "./db/pool.js";
 import { expireStaleInterests } from "./matchmaking/interests.js";
+import { publishDueAnnouncements } from "./notifications/announcements.js";
 import { drainDeliveryQueue } from "./notifications/delivery.js";
 import { purgeExpiredLimits } from "./core/rateLimit.js";
 import { liftExpired } from "./moderation/actions.js";
@@ -29,6 +30,7 @@ export async function everyMinute(): Promise<Record<string, unknown>> {
     if (batch.delivered + batch.retrying + batch.gaveUp < 50) break;
   }
   report.delivery = delivery;
+  report.published_announcements = await publishDueAnnouncements();
   report.expired_interests = await expireStaleInterests();
   report.lifted_moderation_actions = await liftExpired();
   report.purged_rate_limits = await purgeExpiredLimits();

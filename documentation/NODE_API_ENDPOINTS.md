@@ -274,22 +274,22 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | --- | --- | --- |
 | `GET` | `admin/access-review/` | ported, tested |
 | `POST` | `admin/access-review/` | ported, tested |
-| `GET` | `admin/announcements/` | to do |
-| `POST` | `admin/announcements/` | to do |
-| `POST` | `admin/announcements/{announcement_id}/cancel/` | to do |
-| `POST` | `admin/announcements/preview/` | to do |
+| `GET` | `admin/announcements/` | ported, tested |
+| `POST` | `admin/announcements/` | ported, tested |
+| `POST` | `admin/announcements/{announcement_id}/cancel/` | ported, tested |
+| `POST` | `admin/announcements/preview/` | ported, tested |
 | `GET` | `admin/appeals/` | ported, tested |
 | `GET` | `admin/appeals/{id}/` | ported, tested |
 | `POST` | `admin/appeals/{id}/decision/` | ported, tested |
 | `GET` | `admin/audit-logs/` | ported, tested |
 | `GET` | `admin/billing/members/{user_id}/` | to do |
 | `POST` | `admin/billing/members/{user_id}/adjust/` | to do |
-| `GET` | `admin/brokers/` | to do (with admin; service ported) |
-| `GET` | `admin/brokers/{id}/` | to do (with admin; service ported) |
-| `GET` | `admin/brokers/{id}/activity/` | to do (with admin; service ported) |
-| `POST` | `admin/brokers/{id}/decision/` | to do (with admin; service ported) |
-| `GET` | `admin/brokers/reports/` | to do (with admin; service ported) |
-| `POST` | `admin/brokers/reports/{id}/` | to do (with admin; service ported) |
+| `GET` | `admin/brokers/` | ported, tested |
+| `GET` | `admin/brokers/{id}/` | ported, tested |
+| `GET` | `admin/brokers/{id}/activity/` | ported, tested |
+| `POST` | `admin/brokers/{id}/decision/` | ported, tested |
+| `GET` | `admin/brokers/reports/` | ported, tested |
+| `POST` | `admin/brokers/reports/{id}/` | ported, tested |
 | `GET` | `admin/cms/pages/` | ported, tested |
 | `POST` | `admin/cms/pages/` | ported, tested |
 | `POST` | `admin/cms/pages/{id}/publish/` | ported, tested |
@@ -299,10 +299,10 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/moderation/actions/` | ported, tested |
 | `POST` | `admin/moderation/actions/` | ported, tested |
 | `POST` | `admin/moderation/actions/{id}/lift/` | ported, tested |
-| `GET` | `admin/notifications/providers/` | to do |
-| `GET` | `admin/notifications/stats/` | to do |
-| `GET` | `admin/notifications/templates/` | to do |
-| `PUT` | `admin/notifications/templates/{key}/` | to do |
+| `GET` | `admin/notifications/providers/` | ported, tested |
+| `GET` | `admin/notifications/stats/` | ported, tested |
+| `GET` | `admin/notifications/templates/` | ported, tested |
+| `PUT` | `admin/notifications/templates/{key}/` | ported, tested |
 | `GET` | `admin/payments/` | to do |
 | `GET` | `admin/payments/{id}/` | to do |
 | `POST` | `admin/payments/{id}/refund/` | to do |
@@ -366,7 +366,7 @@ The running API also drains the delivery queue every 5 seconds.
 | `notifications.tasks.deliver_notification` | `api_delivery_queue` + `notifications/delivery.ts` (5 retries, 1-16 min backoff) | ported, tested |
 | interest expiry (on read in Django) | `every-minute` also expires stale interests | ported, tested |
 | rate-limit and nonce clean-up (Redis TTL in Django) | `every-minute` | ported, tested |
-| `notifications.tasks.publish_due_announcements` | to do (with admin announcements) | to do |
+| `notifications.tasks.publish_due_announcements` | jobs.js every-minute | ported, tested |
 | `verification` purge_verification_documents command | `daily` → `purgeDecidedDocuments` | ported, tested |
 | `moderation.tasks.lift_expired_actions` | `every-minute` (and at sign-in) → `liftExpired` | ported, tested |
 | `subscriptions.tasks.billing_jobs` | to do (with billing) | to do |

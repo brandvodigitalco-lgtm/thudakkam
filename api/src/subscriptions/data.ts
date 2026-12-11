@@ -53,18 +53,13 @@ export async function planData(planId: string, allPrices = false): Promise<Recor
   return data;
 }
 
-/** The user's current (active or past-due) subscription for the audience, or null. */
-export async function currentSubscriptionData(userId: string, audience: Audience): Promise<Record<string, unknown> | null> {
-  const sub = await one<Record<string, unknown> & { price_id: string | null }>(
-    pool,
-    `SELECT s.id, pl.code AS plan_code, pl.name_en, pl.name_ml, s.status, s.source, s.started_at, s.current_period_end, s.scheduled_for, s.grace_until,
+const SUBSCRIPTION_SELECT = `SELECT s.id, pl.code AS plan_code, pl.name_en, pl.name_ml, s.status, s.source, s.started_at, s.current_period_end, s.scheduled_for, s.grace_until,
             s.cancel_at_period_end, s.price_id, s.ended_at, s.end_reason
-       FROM subscriptions s JOIN plans pl ON pl.id = s.plan_id
-      WHERE s.user_id = $1 AND pl.audience = $2 AND s.status IN ('active', 'past_due')
-      ORDER BY s.created_at DESC LIMIT 1`,
-    [userId, audience],
-  );
-  if (!sub) return null;
+       FROM subscriptions s JOIN plans pl ON pl.id = s.plan_id`;
+
+type SubscriptionRow = Record<string, unknown> & { price_id: string | null };
+
+async function subscriptionData(sub: SubscriptionRow): Promise<Record<string, unknown>> {
   const price = sub.price_id
     ? await one<PriceRow>(pool, "SELECT id, period_months, amount::text AS amount, currency, market, is_active, is_placeholder FROM plan_prices WHERE id = $1", [sub.price_id])
     : undefined;
@@ -83,4 +78,22 @@ export async function currentSubscriptionData(userId: string, audience: Audience
     ended_at: sub.ended_at,
     end_reason: sub.end_reason,
   };
+}
+
+/** The user's current (active or past-due) subscription for the audience, or null. */
+export async function currentSubscriptionData(userId: string, audience: Audience): Promise<Record<string, unknown> | null> {
+  const sub = await one<SubscriptionRow>(
+    pool,
+    `${SUBSCRIPTION_SELECT}
+      WHERE s.user_id = $1 AND pl.audience = $2 AND s.status IN ('active', 'past_due')
+      ORDER BY s.created_at DESC LIMIT 1`,
+    [userId, audience],
+  );
+  return sub ? subscriptionData(sub) : null;
+}
+
+/** The user's most recent subscriptions of any status, newest first. */
+export async function recentSubscriptionsData(userId: string, limit = 10): Promise<Record<string, unknown>[]> {
+  const rows = await query<SubscriptionRow>(pool, `${SUBSCRIPTION_SELECT} WHERE s.user_id = $1 ORDER BY s.created_at DESC, s.id LIMIT ${Number(limit)}`, [userId]);
+  return Promise.all(rows.map(subscriptionData));
 }

@@ -75,7 +75,7 @@ import { grantsBody, tokenBody } from "./family.js";
 
 // ------------------------------------------------------------------ data shapes
 
-async function brokerProfileData(bp: BrokerProfileRow) {
+export async function brokerProfileData(bp: BrokerProfileRow) {
   const user = (await one<{ full_name: string; phone: string; email: string; phone_verified_at: Date | null; email_verified_at: Date | null }>(
     pool,
     "SELECT full_name, phone, email, phone_verified_at, email_verified_at FROM users WHERE id = $1",
