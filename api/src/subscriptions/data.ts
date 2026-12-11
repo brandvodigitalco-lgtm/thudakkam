@@ -14,7 +14,7 @@ const FEATURES: { code: string; audience: Audience; kind: "limit" | "flag"; wind
   { code: "advanced_search", audience: "individual", kind: "flag" },
 ];
 
-interface PriceRow {
+export interface PriceRow {
   id: string;
   period_months: number;
   amount: string;
@@ -24,15 +24,26 @@ interface PriceRow {
   is_placeholder: boolean;
 }
 
-const priceData = (p: PriceRow) => ({ ...p, amount: String(p.amount) });
+const priceData = (p: PriceRow) => ({
+  id: p.id,
+  period_months: p.period_months,
+  amount: String(p.amount),
+  currency: p.currency,
+  market: p.market,
+  is_active: p.is_active,
+  is_placeholder: p.is_placeholder,
+});
 
-export async function planData(planId: string, allPrices = false): Promise<Record<string, unknown>> {
+/** A plan with its prices: active ones (default), all of them, or the given list. */
+export async function planData(planId: string, allPrices = false, given?: PriceRow[]): Promise<Record<string, unknown>> {
   const plan = (await one<Record<string, unknown>>(pool, "SELECT * FROM plans WHERE id = $1", [planId]))!;
-  const prices = await query<PriceRow>(
-    pool,
-    `SELECT id, period_months, amount::text AS amount, currency, market, is_active, is_placeholder FROM plan_prices WHERE plan_id = $1${allPrices ? "" : " AND is_active"} ORDER BY period_months, id`,
-    [planId],
-  );
+  const prices =
+    given ??
+    (await query<PriceRow>(
+      pool,
+      `SELECT id, period_months, amount::text AS amount, currency, market, is_active, is_placeholder FROM plan_prices WHERE plan_id = $1${allPrices ? "" : " AND is_active"} ORDER BY period_months, id`,
+      [planId],
+    ));
   const features = FEATURES.filter((f) => f.audience === plan.audience);
   const data: Record<string, unknown> = {
     id: plan.id,
@@ -96,4 +107,18 @@ export async function currentSubscriptionData(userId: string, audience: Audience
 export async function recentSubscriptionsData(userId: string, limit = 10): Promise<Record<string, unknown>[]> {
   const rows = await query<SubscriptionRow>(pool, `${SUBSCRIPTION_SELECT} WHERE s.user_id = $1 ORDER BY s.created_at DESC, s.id LIMIT ${Number(limit)}`, [userId]);
   return Promise.all(rows.map(subscriptionData));
+}
+
+export async function subscriptionDataById(id: string | null | undefined): Promise<Record<string, unknown> | null> {
+  if (!id) return null;
+  const sub = await one<SubscriptionRow>(pool, `${SUBSCRIPTION_SELECT} WHERE s.id = $1`, [id]);
+  return sub ? subscriptionData(sub) : null;
+}
+
+/** Rendered subscriptions for a page of ids, in the given order. */
+export async function subscriptionsData(ids: string[]): Promise<Record<string, unknown>[]> {
+  if (!ids.length) return [];
+  const rows = await query<SubscriptionRow>(pool, `${SUBSCRIPTION_SELECT} WHERE s.id = ANY($1::uuid[])`, [ids]);
+  const byId = new Map(rows.map((r) => [r.id as string, r]));
+  return Promise.all(ids.map((id) => subscriptionData(byId.get(id)!)));
 }

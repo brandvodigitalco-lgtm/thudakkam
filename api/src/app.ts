@@ -33,6 +33,8 @@ type Auth = "required" | "optional" | "none";
 export interface RouteOptions {
   /** Extra per-scope limit (DRF ScopedRateThrottle), e.g. sign-in endpoints: 20 a minute. */
   scope?: "auth";
+  /** No per-client throttle (signed provider webhooks, like Django's throttle_classes = []). */
+  unthrottled?: boolean;
 }
 
 /** Requests per minute (same defaults as the Django backend's DRF throttles). */
@@ -167,7 +169,7 @@ export function route(
         request.user = await authenticate(request);
         if (auth === "required" && !request.user) throw notAuthenticated();
       }
-      await throttle(request, options.scope);
+      if (!options.unthrottled) await throttle(request, options.scope);
       const result = await handler(request, reply);
       if (reply.sent) return reply;
       const body: Record<string, unknown> = {

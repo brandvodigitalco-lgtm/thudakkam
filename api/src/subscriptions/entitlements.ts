@@ -2,9 +2,8 @@
  * Plan entitlements (port of backend/subscriptions/entitlements.py). Entitlements come only from
  * the server: the effective plan is the user's current subscription for that audience, else the
  * free plan. A NULL limit means "no limit". Plans never widen privacy, only counts and filters.
- *
- * Until the billing port lands, a subscription whose paid period has ended counts as ended here
- * (Django's scheduled `sync` would have moved it to past_due or expired): never more access.
+ * Due lifecycle transitions are applied (sync) before the plan is read, and a subscription
+ * whose paid period has ended never counts, even between syncs: never more access.
  */
 import { AppError, forbidden } from "../core/errors.js";
 import { getSetting } from "../core/settings.js";
@@ -34,6 +33,8 @@ export async function freePlan(audience: Audience): Promise<Plan | null> {
 }
 
 export async function effectivePlan(userId: string, audience: Audience): Promise<Plan | null> {
+  const { sync } = await import("./services.js");
+  await sync(userId);
   const current = await one<Plan>(
     pool,
     `SELECT ${PLAN_COLUMNS} FROM subscriptions s JOIN plans pl ON pl.id = s.plan_id
@@ -86,4 +87,35 @@ export async function interestsSentLastDay(profileId: string): Promise<number> {
 export async function dailyInterestLimit(ownerUserId: string | null): Promise<number | null> {
   const plan = await planForProfile(ownerUserId);
   return plan ? plan.daily_interests : getSetting("interests.daily_limit");
+}
+
+const FEATURE_LIST: { code: keyof Plan; audience: Audience; kind: "limit" | "flag"; window: string }[] = [
+  { code: "max_clients", audience: "broker", kind: "limit", window: "total" },
+  { code: "daily_profile_views", audience: "broker", kind: "limit", window: "day" },
+  { code: "monthly_suggestions", audience: "broker", kind: "limit", window: "month" },
+  { code: "daily_interests", audience: "individual", kind: "limit", window: "day" },
+  { code: "max_shortlist", audience: "individual", kind: "limit", window: "total" },
+  { code: "advanced_search", audience: "individual", kind: "flag", window: "" },
+];
+
+async function usageFor(userId: string, audience: Audience): Promise<Record<string, number>> {
+  if (audience === "broker") {
+    const { usage } = await import("../brokers/services.js");
+    const u = await usage(userId);
+    return { max_clients: u.active_clients + u.pending_invitations, daily_profile_views: u.profile_views_today, monthly_suggestions: u.suggestions_this_month };
+  }
+  const profile = await one<{ id: string }>(pool, "SELECT id FROM candidate_profiles WHERE owner_user_id = $1", [userId]);
+  if (!profile) return { daily_interests: 0, max_shortlist: 0 };
+  const shortlist = (await one<{ n: number }>(pool, "SELECT count(*)::int AS n FROM shortlists WHERE owner_profile_id = $1", [profile.id]))!.n;
+  return { daily_interests: await interestsSentLastDay(profile.id), max_shortlist: shortlist };
+}
+
+/** What the plan gives and how much is used: the same numbers the checks use. */
+export async function summary(userId: string, audience: Audience, plan: Plan | null): Promise<Record<string, unknown>[]> {
+  const used = plan ? await usageFor(userId, audience) : {};
+  return FEATURE_LIST.filter((f) => f.audience === audience).map((f) =>
+    f.kind === "flag"
+      ? { code: f.code, kind: "flag", included: Boolean(plan && plan[f.code]) }
+      : { code: f.code, kind: "limit", window: f.window, limit: plan ? plan[f.code] : 0, used: used[f.code] ?? 0 },
+  );
 }

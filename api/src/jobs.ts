@@ -11,6 +11,8 @@ import { pool } from "./db/pool.js";
 import { expireStaleInterests } from "./matchmaking/interests.js";
 import { publishDueAnnouncements } from "./notifications/announcements.js";
 import { drainDeliveryQueue } from "./notifications/delivery.js";
+import { expireStaleOrders } from "./payments/services.js";
+import { sendRenewalReminders, sync as syncSubscriptions } from "./subscriptions/services.js";
 import { purgeExpiredLimits } from "./core/rateLimit.js";
 import { liftExpired } from "./moderation/actions.js";
 import { purgeDecidedDocuments } from "./verification/services.js";
@@ -31,6 +33,10 @@ export async function everyMinute(): Promise<Record<string, unknown>> {
   }
   report.delivery = delivery;
   report.published_announcements = await publishDueAnnouncements();
+  // Billing (Django ran these every 15 minutes; each step is idempotent and cheap when nothing is due).
+  report.orders_expired = await expireStaleOrders();
+  report.subscriptions_changed = await syncSubscriptions();
+  report.reminders_sent = await sendRenewalReminders();
   report.expired_interests = await expireStaleInterests();
   report.lifted_moderation_actions = await liftExpired();
   report.purged_rate_limits = await purgeExpiredLimits();

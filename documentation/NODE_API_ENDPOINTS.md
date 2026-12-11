@@ -240,33 +240,33 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `brokers/me/submit/` | ported, tested |
 | `GET` | `brokers/notifications/` | ported, tested |
 | `GET` | `brokers/overview/` | ported, tested |
-| `GET` | `brokers/subscription/` | to do (with billing) |
-| `POST` | `brokers/subscription/cancel/` | to do (with billing) |
-| `DELETE` | `brokers/subscription/cancel/` | to do (with billing) |
-| `POST` | `brokers/subscription/checkout/` | to do (with billing) |
-| `GET` | `brokers/subscription/orders/{order_id}/` | to do (with billing) |
+| `GET` | `brokers/subscription/` | ported, tested |
+| `POST` | `brokers/subscription/cancel/` | ported, tested |
+| `DELETE` | `brokers/subscription/cancel/` | ported, tested |
+| `POST` | `brokers/subscription/checkout/` | ported, tested |
+| `GET` | `brokers/subscription/orders/{order_id}/` | ported, tested |
 
 ## billing (11)
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `billing/` | to do |
-| `POST` | `billing/cancel/` | to do |
-| `DELETE` | `billing/cancel/` | to do |
-| `POST` | `billing/checkout/` | to do |
-| `GET` | `billing/invoices/` | to do |
-| `GET` | `billing/invoices/{invoice_id}/` | to do |
-| `GET` | `billing/invoices/{invoice_id}/download/` | to do |
-| `GET` | `billing/orders/{order_id}/` | to do |
-| `POST` | `billing/orders/{order_id}/cancel/` | to do |
-| `GET` | `billing/payments/` | to do |
-| `GET` | `billing/subscriptions/` | to do |
+| `GET` | `billing/` | ported, tested |
+| `POST` | `billing/cancel/` | ported, tested |
+| `DELETE` | `billing/cancel/` | ported, tested |
+| `POST` | `billing/checkout/` | ported, tested |
+| `GET` | `billing/invoices/` | ported, tested |
+| `GET` | `billing/invoices/{invoice_id}/` | ported, tested |
+| `GET` | `billing/invoices/{invoice_id}/download/` | ported, tested |
+| `GET` | `billing/orders/{order_id}/` | ported, tested |
+| `POST` | `billing/orders/{order_id}/cancel/` | ported, tested |
+| `GET` | `billing/payments/` | ported, tested |
+| `GET` | `billing/subscriptions/` | ported, tested |
 
 ## payments (1)
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `POST` | `payments/webhooks/{provider}/` | to do |
+| `POST` | `payments/webhooks/{provider}/` | ported, tested |
 
 ## admin (82)
 
@@ -282,8 +282,8 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/appeals/{id}/` | ported, tested |
 | `POST` | `admin/appeals/{id}/decision/` | ported, tested |
 | `GET` | `admin/audit-logs/` | ported, tested |
-| `GET` | `admin/billing/members/{user_id}/` | to do |
-| `POST` | `admin/billing/members/{user_id}/adjust/` | to do |
+| `GET` | `admin/billing/members/{user_id}/` | ported, tested |
+| `POST` | `admin/billing/members/{user_id}/adjust/` | ported, tested |
 | `GET` | `admin/brokers/` | ported, tested |
 | `GET` | `admin/brokers/{id}/` | ported, tested |
 | `GET` | `admin/brokers/{id}/activity/` | ported, tested |
@@ -303,19 +303,19 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/notifications/stats/` | ported, tested |
 | `GET` | `admin/notifications/templates/` | ported, tested |
 | `PUT` | `admin/notifications/templates/{key}/` | ported, tested |
-| `GET` | `admin/payments/` | to do |
-| `GET` | `admin/payments/{id}/` | to do |
-| `POST` | `admin/payments/{id}/refund/` | to do |
+| `GET` | `admin/payments/` | ported, tested |
+| `GET` | `admin/payments/{id}/` | ported, tested |
+| `POST` | `admin/payments/{id}/refund/` | ported, tested |
 | `GET` | `admin/photos/` | ported, tested |
 | `POST` | `admin/photos/{id}/decision/` | ported, tested |
 | `GET` | `admin/photos/{id}/file/` | ported, tested |
-| `GET` | `admin/plans/` | to do |
-| `POST` | `admin/plans/` | to do |
-| `GET` | `admin/plans/{id}/` | to do |
-| `PATCH` | `admin/plans/{id}/` | to do |
-| `POST` | `admin/plans/{id}/archive/` | to do |
-| `POST` | `admin/plans/{id}/prices/` | to do |
-| `POST` | `admin/plans/{id}/prices/{price_id}/deactivate/` | to do |
+| `GET` | `admin/plans/` | ported, tested |
+| `POST` | `admin/plans/` | ported, tested |
+| `GET` | `admin/plans/{id}/` | ported, tested |
+| `PATCH` | `admin/plans/{id}/` | ported, tested |
+| `POST` | `admin/plans/{id}/archive/` | ported, tested |
+| `POST` | `admin/plans/{id}/prices/` | ported, tested |
+| `POST` | `admin/plans/{id}/prices/{price_id}/deactivate/` | ported, tested |
 | `GET` | `admin/profiles/` | ported, tested |
 | `GET` | `admin/profiles/{id}/` | ported, tested |
 | `POST` | `admin/profiles/{id}/decision/` | ported, tested |
@@ -332,7 +332,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `PATCH` | `admin/settings/` | ported, tested |
 | `GET` | `admin/settings/history/` | ported, tested |
 | `POST` | `admin/settings/history/{id}/rollback/` | ported, tested |
-| `GET` | `admin/subscriptions/` | to do |
+| `GET` | `admin/subscriptions/` | ported, tested |
 | `GET` | `admin/support/` | ported, tested |
 | `GET` | `admin/support/{id}/` | ported, tested |
 | `POST` | `admin/support/{id}/messages/` | ported, tested |
@@ -369,4 +369,4 @@ The running API also drains the delivery queue every 5 seconds.
 | `notifications.tasks.publish_due_announcements` | jobs.js every-minute | ported, tested |
 | `verification` purge_verification_documents command | `daily` → `purgeDecidedDocuments` | ported, tested |
 | `moderation.tasks.lift_expired_actions` | `every-minute` (and at sign-in) → `liftExpired` | ported, tested |
-| `subscriptions.tasks.billing_jobs` | to do (with billing) | to do |
+| `subscriptions.tasks.billing_jobs` | `every-minute` → expireStaleOrders, sync, sendRenewalReminders | ported, tested |

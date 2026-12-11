@@ -60,6 +60,16 @@ export const config = {
     password: env.EMAIL_HOST_PASSWORD ?? "",
     from: env.DEFAULT_FROM_EMAIL ?? "Thudakkam <no-reply@thudakkam.local>",
   },
+  /**
+   * Payment provider (decision D-6 is open). "" = none: checkout and refunds answer 503
+   * payment_provider_not_configured. "sandbox" = signed local simulator for development and tests
+   * only; production refuses it.
+   */
+  payments: {
+    provider: env.PAYMENT_PROVIDER ?? "",
+    allowSandbox: env.PAYMENTS_ALLOW_SANDBOX === "true",
+    sandboxSecret: env.PAYMENT_SANDBOX_SECRET ?? "",
+  },
   passwordMinLength: 10,
   /** The member portal, for links in invitations (no trailing slash). */
   portalUrl: (env.PORTAL_URL ?? "http://localhost:3001").replace(/\/+$/, ""),
@@ -85,6 +95,9 @@ export function assertProductionConfig(): void {
   }
   if (!config.email.host) throw new Error("EMAIL_HOST must be set in production (Hostinger SMTP).");
   if (!config.portalUrl.startsWith("https://")) throw new Error("PORTAL_URL must be the https address of the member portal in production.");
+  if (config.payments.provider === "sandbox" || config.payments.allowSandbox) {
+    throw new Error("The sandbox payment provider is for development and tests only. Unset PAYMENT_PROVIDER and PAYMENTS_ALLOW_SANDBOX in production.");
+  }
   if (!config.dbSsl) throw new Error("Production database connections must use TLS (sslmode=require).");
   const { endpoint, accessKeyId, secretAccessKey } = config.storage;
   if (!endpoint.startsWith("https://") || !accessKeyId || !secretAccessKey) {

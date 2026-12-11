@@ -5,7 +5,9 @@ import { registerAuth } from "./modules/auth.js";
 import { registerAccount } from "./modules/account.js";
 import { registerAdminProfiles } from "./modules/adminProfiles.js";
 import { registerAdminCore } from "./modules/adminCore.js";
+import { registerAdminBilling } from "./modules/adminBilling.js";
 import { registerAdminPlatform } from "./modules/adminPlatform.js";
+import { registerBilling } from "./modules/billing.js";
 import { registerAdminUsers } from "./modules/adminUsers.js";
 import { registerAuthConfig } from "./modules/authConfig.js";
 import { registerCandidate } from "./modules/candidate.js";
@@ -43,6 +45,8 @@ export function createServer(): FastifyInstance {
   registerAdminUsers(app);
   registerAdminCore(app);
   registerAdminPlatform(app);
+  registerAdminBilling(app);
+  registerBilling(app);
   addMethodNotAllowed(app);
   return app;
 }
