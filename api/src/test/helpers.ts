@@ -92,3 +92,33 @@ export async function setSetting(key: string, value: unknown): Promise<void> {
   );
   clearSettingsCache();
 }
+
+/** An approved candidate with "looking for" set (like make_candidate in tests/backend/phase3_helpers.py). */
+export async function makeCandidate(
+  opts: { gender?: string; seeking?: string[]; dob?: string; approved?: boolean; name?: string; fields?: Record<string, unknown> } = {},
+): Promise<{ user: { id: string; phone: string; email: string }; profileId: string; token: string }> {
+  const { getOrCreateProfile } = await import("../candidates/profiles.js");
+  const user = await createUser();
+  const name = opts.name ?? "Asha Test";
+  await pool.query("UPDATE users SET full_name = $2 WHERE id = $1", [user.id, name]);
+  const profile = await getOrCreateProfile(user.id, "en");
+  const india = (await pool.query("SELECT id FROM countries WHERE iso2 = 'IN'")).rows[0].id;
+  const values: Record<string, unknown> = {
+    display_name: name.split(" ")[0],
+    gender: opts.gender ?? "woman",
+    date_of_birth: opts.dob ?? "1996-05-17",
+    marital_status: "never_married",
+    current_country_id: india,
+    city: "Kochi",
+    ...(opts.fields ?? {}),
+  };
+  const keys = Object.keys(values);
+  const approve = opts.approved === false ? "" : ", status = 'approved', approved_at = now()";
+  await pool.query(`UPDATE candidate_profiles SET ${keys.map((k, i) => `${k} = $${i + 2}`).join(", ")}${approve} WHERE id = $1`, [
+    profile.id,
+    ...keys.map((k) => values[k]),
+  ]);
+  await pool.query("UPDATE partner_preferences SET seeking_genders = $2 WHERE profile_id = $1", [profile.id, JSON.stringify(opts.seeking ?? ["man"])]);
+  const { access } = await tokensFor(user.id);
+  return { user, profileId: profile.id, token: access };
+}

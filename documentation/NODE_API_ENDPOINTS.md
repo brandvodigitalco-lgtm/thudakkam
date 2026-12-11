@@ -76,7 +76,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `POST` | `candidate/blocks/` | to do |
+| `POST` | `candidate/blocks/` | ported, tested |
 | `GET` | `candidate/brokers/` | to do |
 | `PUT` | `candidate/brokers/{client_id}/permissions/` | to do |
 | `DELETE` | `candidate/brokers/{client_id}/permissions/{scope}/` | to do |
@@ -88,7 +88,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `candidate/brokers/report/{broker_id}/` | to do |
 | `GET` | `candidate/brokers/suggestions/` | to do |
 | `POST` | `candidate/brokers/suggestions/{suggestion_id}/{decision}/` | to do |
-| `GET` | `candidate/compare/` | to do |
+| `GET` | `candidate/compare/` | ported, tested |
 | `GET` | `candidate/connections/` | to do |
 | `POST` | `candidate/connections/{connection_id}/end/` | to do |
 | `GET` | `candidate/conversations/` | to do |
@@ -129,14 +129,14 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `candidate/profile/{action}/` | ported, tested |
 | `GET` | `candidate/profile/history/` | ported, tested |
 | `POST` | `candidate/profile/submit/` | ported, tested |
-| `GET` | `candidate/profiles/{profile_id}/` | to do |
-| `GET` | `candidate/recently-viewed/` | to do |
-| `DELETE` | `candidate/recently-viewed/` | to do |
-| `GET` | `candidate/recommendations/` | to do |
-| `GET` | `candidate/search/` | to do |
-| `GET` | `candidate/shortlist/` | to do |
-| `POST` | `candidate/shortlist/` | to do |
-| `DELETE` | `candidate/shortlist/{entry_id}/` | to do |
+| `GET` | `candidate/profiles/{profile_id}/` | ported, tested |
+| `GET` | `candidate/recently-viewed/` | ported, tested |
+| `DELETE` | `candidate/recently-viewed/` | ported, tested |
+| `GET` | `candidate/recommendations/` | ported, tested |
+| `GET` | `candidate/search/` | ported, tested |
+| `GET` | `candidate/shortlist/` | ported, tested |
+| `POST` | `candidate/shortlist/` | ported, tested |
+| `DELETE` | `candidate/shortlist/{entry_id}/` | ported, tested |
 | `GET` | `candidate/verification/` | to do |
 | `POST` | `candidate/verification/` | to do |
 | `POST` | `candidate/verification/{case_id}/withdraw/` | to do |
@@ -145,7 +145,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `photos/{photo_id}/` | to do |
+| `GET` | `photos/{photo_id}/` | ported, tested |
 
 ## notifications (6)
 
