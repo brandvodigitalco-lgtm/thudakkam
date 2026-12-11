@@ -92,6 +92,9 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+        env:
+          # Production builds refuse to fall back to localhost URLs; CI has no real hosts.
+          ALLOW_LOCALHOST_URLS: "true"
       - name: Dependency audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
 

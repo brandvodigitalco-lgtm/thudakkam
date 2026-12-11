@@ -173,6 +173,10 @@ def _load_prod(**changes) -> str:
         ({"DB_POOL_MAX_SIZE": "0"}, "DB_POOL_MAX_SIZE must be at least 1"),
         ({"PAYMENT_PROVIDER": "sandbox"}, "sandbox payment provider"),
         ({"PAYMENTS_ALLOW_SANDBOX": "true"}, "sandbox payment provider"),
+        (
+            {"AWS_S3_ENDPOINT_URL": "http://abc.storage.supabase.co/storage/v1/s3"},
+            "AWS_S3_ENDPOINT_URL must use https",
+        ),
         # With every other value safe, production still refuses: no real SMS adapter exists yet.
         ({}, "No SMS adapter is implemented"),
     ],
