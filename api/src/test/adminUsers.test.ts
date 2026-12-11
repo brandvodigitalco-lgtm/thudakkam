@@ -49,7 +49,7 @@ describe("accounts", () => {
   it("the list masks contact details; the detail is audited and shows them only with users.view_contact", async () => {
     const support = await admin("support_admin");
     const target = await createUser({ email: `private.person.${randomUUID().slice(0, 6)}@example.test` });
-    const listed = (await call("GET", `${A}users/?search=${target.phone.slice(-6)}`, support.token)).json().data;
+    const listed = (await call("GET", `${A}users/?search=${encodeURIComponent(target.phone)}`, support.token)).json().data;
     expect(listed).toHaveLength(1);
     expect(listed[0].phone).not.toBe(target.phone);
     expect(listed[0].phone).toContain("******");

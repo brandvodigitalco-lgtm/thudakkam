@@ -4,6 +4,7 @@ import { addMethodNotAllowed, buildApp } from "./app.js";
 import { registerAuth } from "./modules/auth.js";
 import { registerAccount } from "./modules/account.js";
 import { registerAdminProfiles } from "./modules/adminProfiles.js";
+import { registerAdminCore } from "./modules/adminCore.js";
 import { registerAdminUsers } from "./modules/adminUsers.js";
 import { registerAuthConfig } from "./modules/authConfig.js";
 import { registerCandidate } from "./modules/candidate.js";
@@ -39,6 +40,7 @@ export function createServer(): FastifyInstance {
   registerSupport(app);
   registerAdminProfiles(app);
   registerAdminUsers(app);
+  registerAdminCore(app);
   addMethodNotAllowed(app);
   return app;
 }

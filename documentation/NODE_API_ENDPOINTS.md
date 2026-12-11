@@ -281,7 +281,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/appeals/` | ported, tested |
 | `GET` | `admin/appeals/{id}/` | ported, tested |
 | `POST` | `admin/appeals/{id}/decision/` | ported, tested |
-| `GET` | `admin/audit-logs/` | to do |
+| `GET` | `admin/audit-logs/` | ported, tested |
 | `GET` | `admin/billing/members/{user_id}/` | to do |
 | `POST` | `admin/billing/members/{user_id}/adjust/` | to do |
 | `GET` | `admin/brokers/` | to do (with admin; service ported) |
@@ -290,10 +290,10 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `admin/brokers/{id}/decision/` | to do (with admin; service ported) |
 | `GET` | `admin/brokers/reports/` | to do (with admin; service ported) |
 | `POST` | `admin/brokers/reports/{id}/` | to do (with admin; service ported) |
-| `GET` | `admin/cms/pages/` | to do |
-| `POST` | `admin/cms/pages/` | to do |
-| `POST` | `admin/cms/pages/{id}/publish/` | to do |
-| `GET` | `admin/dashboard/` | to do |
+| `GET` | `admin/cms/pages/` | ported, tested |
+| `POST` | `admin/cms/pages/` | ported, tested |
+| `POST` | `admin/cms/pages/{id}/publish/` | ported, tested |
+| `GET` | `admin/dashboard/` | ported, tested |
 | `GET` | `admin/deletion-requests/` | ported, tested |
 | `POST` | `admin/deletion-requests/{id}/decision/` | ported, tested |
 | `GET` | `admin/moderation/actions/` | ported, tested |
@@ -319,27 +319,27 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/profiles/` | ported, tested |
 | `GET` | `admin/profiles/{id}/` | ported, tested |
 | `POST` | `admin/profiles/{id}/decision/` | ported, tested |
-| `GET` | `admin/reference/{kind}/` | to do |
-| `POST` | `admin/reference/{kind}/` | to do |
-| `PATCH` | `admin/reference/{kind}/{id}/` | to do |
+| `GET` | `admin/reference/{kind}/` | ported, tested |
+| `POST` | `admin/reference/{kind}/` | ported, tested |
+| `PATCH` | `admin/reference/{kind}/{id}/` | ported, tested |
 | `GET` | `admin/reports/` | ported, tested |
 | `GET` | `admin/reports/{id}/` | ported, tested |
 | `POST` | `admin/reports/{id}/close/` | ported, tested |
 | `POST` | `admin/reports/{id}/take/` | ported, tested |
 | `GET` | `admin/roles/` | ported, tested |
 | `PUT` | `admin/roles/{role_code}/permissions/` | ported, tested |
-| `GET` | `admin/settings/` | to do |
-| `PATCH` | `admin/settings/` | to do |
-| `GET` | `admin/settings/history/` | to do |
-| `POST` | `admin/settings/history/{id}/rollback/` | to do |
+| `GET` | `admin/settings/` | ported, tested |
+| `PATCH` | `admin/settings/` | ported, tested |
+| `GET` | `admin/settings/history/` | ported, tested |
+| `POST` | `admin/settings/history/{id}/rollback/` | ported, tested |
 | `GET` | `admin/subscriptions/` | to do |
 | `GET` | `admin/support/` | ported, tested |
 | `GET` | `admin/support/{id}/` | ported, tested |
 | `POST` | `admin/support/{id}/messages/` | ported, tested |
 | `PATCH` | `admin/support/{id}/update/` | ported, tested |
-| `GET` | `admin/translations/` | to do |
-| `POST` | `admin/translations/` | to do |
-| `PATCH` | `admin/translations/{id}/` | to do |
+| `GET` | `admin/translations/` | ported, tested |
+| `POST` | `admin/translations/` | ported, tested |
+| `PATCH` | `admin/translations/{id}/` | ported, tested |
 | `GET` | `admin/users/` | ported, tested |
 | `GET` | `admin/users/{user_id}/` | ported, tested |
 | `POST` | `admin/users/{user_id}/deactivate/` | ported, tested |
