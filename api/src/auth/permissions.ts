@@ -1,3 +1,5 @@
+import { forbidden, notAuthenticated } from "../core/errors.js";
+import type { AuthUser } from "../core/request.js";
 import { query, type Db } from "../db/pool.js";
 
 /** Every admin permission (same catalogue as the Django backend). */
@@ -20,4 +22,13 @@ export async function adminPermissions(db: Db, roles: Set<string>): Promise<stri
   );
   const known = new Set<string>(CATALOGUE);
   return rows.map((row) => row.permission).filter((p) => known.has(p)).sort();
+}
+
+/** Member roles (Django `IsMember`): an active candidate, guardian or broker account. */
+export const MEMBER_ROLES = ["candidate", "guardian", "broker_owner"] as const;
+
+export function requireMember(user: AuthUser | null | undefined): AuthUser {
+  if (!user) throw notAuthenticated();
+  if (!MEMBER_ROLES.some((role) => user.roles.has(role))) throw forbidden();
+  return user;
 }

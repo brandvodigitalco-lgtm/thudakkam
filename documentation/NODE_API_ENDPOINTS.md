@@ -7,7 +7,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | Method | Path | Status |
 | --- | --- | --- |
 | `GET` | `auth/config/` | ported |
-| `POST` | `auth/email/change/` | to do |
+| `POST` | `auth/email/change/` | ported, tested |
 | `POST` | `auth/login/` | ported, tested |
 | `POST` | `auth/login/resend/` | ported, tested |
 | `POST` | `auth/login/verify/` | ported, tested |
@@ -18,7 +18,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `auth/mfa/confirm/` | ported, tested |
 | `POST` | `auth/mfa/setup/` | ported, tested |
 | `POST` | `auth/mfa/verify/` | ported, tested |
-| `POST` | `auth/password/` | to do |
+| `POST` | `auth/password/` | ported, tested |
 | `POST` | `auth/password/reset/` | ported, tested |
 | `POST` | `auth/password/reset/request/` | ported, tested |
 | `POST` | `auth/refresh/` | ported, tested |
@@ -34,18 +34,18 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | --- | --- | --- |
 | `GET` | `account/appeals/` | to do |
 | `POST` | `account/appeals/` | to do |
-| `GET` | `account/deletion-request/` | to do |
-| `POST` | `account/deletion-request/` | to do |
-| `DELETE` | `account/deletion-request/` | to do |
-| `POST` | `account/export/` | to do |
+| `GET` | `account/deletion-request/` | ported, tested |
+| `POST` | `account/deletion-request/` | ported, tested |
+| `DELETE` | `account/deletion-request/` | ported, tested |
+| `POST` | `account/export/` | to do (needs every module ported first) |
 | `GET` | `account/restrictions/` | to do |
 
 ## devices (2)
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `POST` | `devices/` | to do |
-| `DELETE` | `devices/{device_id}/` | to do |
+| `POST` | `devices/` | ported, tested |
+| `DELETE` | `devices/{device_id}/` | ported, tested |
 
 ## reference (8)
 

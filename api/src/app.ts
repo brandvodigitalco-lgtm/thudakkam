@@ -122,6 +122,26 @@ export function buildApp(): FastifyInstance {
   return app;
 }
 
+const registered = new WeakMap<FastifyInstance, Map<string, Set<string>>>();
+const METHODS = ["GET", "POST", "PATCH", "PUT", "DELETE"] as const;
+
+/**
+ * Answer 405 `method_not_allowed` (as Django REST framework does) for known endpoints called with
+ * a method they do not support. Call once, after every module has registered its routes.
+ */
+export function addMethodNotAllowed(app: FastifyInstance): void {
+  for (const [url, methods] of registered.get(app) ?? []) {
+    const missing = METHODS.filter((method) => !methods.has(method));
+    if (!missing.length) continue;
+    app.route({
+      method: missing,
+      url,
+      handler: async (request, reply) =>
+        reply.code(405).send(errorBody(request.lang, new AppError('Method "%(method)s" not allowed.', "method_not_allowed", 405, undefined, { method: request.method }))),
+    });
+  }
+}
+
 /** Register an /api/v1/ endpoint that answers in the standard envelope. */
 export function route(
   app: FastifyInstance,
@@ -131,6 +151,10 @@ export function route(
   handler: Handler,
   options: RouteOptions = {},
 ): void {
+  if (!registered.has(app)) registered.set(app, new Map());
+  const paths = registered.get(app)!;
+  if (!paths.has(API_PREFIX + path)) paths.set(API_PREFIX + path, new Set());
+  paths.get(API_PREFIX + path)!.add(method);
   app.route({
     method,
     url: API_PREFIX + path,

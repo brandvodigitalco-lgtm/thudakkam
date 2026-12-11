@@ -134,7 +134,7 @@ export async function register(input: RegisterInput, request: FastifyRequest): P
 
 // ------------------------------------------------------------------ sign-in
 
-async function registerFailure(user: UserRow): Promise<void> {
+export async function registerFailure(user: UserRow): Promise<void> {
   const max = await getSetting("auth.max_failed_logins");
   const lockMinutes = await getSetting("auth.lockout_minutes");
   // One statement, so parallel wrong attempts all count.
