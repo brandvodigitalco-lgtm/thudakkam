@@ -11,6 +11,7 @@ import { pool } from "./db/pool.js";
 import { expireStaleInterests } from "./matchmaking/interests.js";
 import { drainDeliveryQueue } from "./notifications/delivery.js";
 import { purgeExpiredLimits } from "./core/rateLimit.js";
+import { liftExpired } from "./moderation/actions.js";
 import { purgeDecidedDocuments } from "./verification/services.js";
 
 /** Stop starting new work after this long, well inside the cron limit and the next run. */
@@ -29,6 +30,7 @@ export async function everyMinute(): Promise<Record<string, unknown>> {
   }
   report.delivery = delivery;
   report.expired_interests = await expireStaleInterests();
+  report.lifted_moderation_actions = await liftExpired();
   report.purged_rate_limits = await purgeExpiredLimits();
   report.purged_nonces = (await pool.query("DELETE FROM api_nonces WHERE expires_at < now()")).rowCount ?? 0;
   return report;

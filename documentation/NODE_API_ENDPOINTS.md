@@ -32,13 +32,13 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `account/appeals/` | to do |
-| `POST` | `account/appeals/` | to do |
+| `GET` | `account/appeals/` | ported, tested |
+| `POST` | `account/appeals/` | ported, tested |
 | `GET` | `account/deletion-request/` | ported, tested |
 | `POST` | `account/deletion-request/` | ported, tested |
 | `DELETE` | `account/deletion-request/` | ported, tested |
 | `POST` | `account/export/` | to do (needs every module ported first) |
-| `GET` | `account/restrictions/` | to do |
+| `GET` | `account/restrictions/` | ported, tested |
 
 ## devices (2)
 
@@ -162,8 +162,8 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `reports/` | to do |
-| `POST` | `reports/` | to do |
+| `GET` | `reports/` | ported, tested |
+| `POST` | `reports/` | ported, tested |
 
 ## support (5)
 
@@ -278,9 +278,9 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `admin/announcements/` | to do |
 | `POST` | `admin/announcements/{announcement_id}/cancel/` | to do |
 | `POST` | `admin/announcements/preview/` | to do |
-| `GET` | `admin/appeals/` | to do |
-| `GET` | `admin/appeals/{id}/` | to do |
-| `POST` | `admin/appeals/{id}/decision/` | to do |
+| `GET` | `admin/appeals/` | ported, tested |
+| `GET` | `admin/appeals/{id}/` | ported, tested |
+| `POST` | `admin/appeals/{id}/decision/` | ported, tested |
 | `GET` | `admin/audit-logs/` | to do |
 | `GET` | `admin/billing/members/{user_id}/` | to do |
 | `POST` | `admin/billing/members/{user_id}/adjust/` | to do |
@@ -296,9 +296,9 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/dashboard/` | to do |
 | `GET` | `admin/deletion-requests/` | to do |
 | `POST` | `admin/deletion-requests/{id}/decision/` | to do |
-| `GET` | `admin/moderation/actions/` | to do |
-| `POST` | `admin/moderation/actions/` | to do |
-| `POST` | `admin/moderation/actions/{id}/lift/` | to do |
+| `GET` | `admin/moderation/actions/` | ported, tested |
+| `POST` | `admin/moderation/actions/` | ported, tested |
+| `POST` | `admin/moderation/actions/{id}/lift/` | ported, tested |
 | `GET` | `admin/notifications/providers/` | to do |
 | `GET` | `admin/notifications/stats/` | to do |
 | `GET` | `admin/notifications/templates/` | to do |
@@ -322,10 +322,10 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/reference/{kind}/` | to do |
 | `POST` | `admin/reference/{kind}/` | to do |
 | `PATCH` | `admin/reference/{kind}/{id}/` | to do |
-| `GET` | `admin/reports/` | to do |
-| `GET` | `admin/reports/{id}/` | to do |
-| `POST` | `admin/reports/{id}/close/` | to do |
-| `POST` | `admin/reports/{id}/take/` | to do |
+| `GET` | `admin/reports/` | ported, tested |
+| `GET` | `admin/reports/{id}/` | ported, tested |
+| `POST` | `admin/reports/{id}/close/` | ported, tested |
+| `POST` | `admin/reports/{id}/take/` | ported, tested |
 | `GET` | `admin/roles/` | to do |
 | `PUT` | `admin/roles/{role_code}/permissions/` | to do |
 | `GET` | `admin/settings/` | to do |
@@ -368,5 +368,5 @@ The running API also drains the delivery queue every 5 seconds.
 | rate-limit and nonce clean-up (Redis TTL in Django) | `every-minute` | ported, tested |
 | `notifications.tasks.publish_due_announcements` | to do (with admin announcements) | to do |
 | `verification` purge_verification_documents command | `daily` → `purgeDecidedDocuments` | ported, tested |
-| `moderation.tasks.lift_expired_actions` | to do (with moderation) | to do |
+| `moderation.tasks.lift_expired_actions` | `every-minute` (and at sign-in) → `liftExpired` | ported, tested |
 | `subscriptions.tasks.billing_jobs` | to do (with billing) | to do |

@@ -14,6 +14,7 @@ import { AppError, conflict, forbidden, ValidationError } from "../core/errors.j
 import { requireFeature } from "../core/features.js";
 import { getSetting } from "../core/settings.js";
 import { one, pool, query, transaction, type Db } from "../db/pool.js";
+import { liftExpired } from "../moderation/actions.js";
 import { notify } from "../notifications/notify.js";
 import type { IssuedTokens } from "./jwt.js";
 import { createChallenge, hasConfirmedDevice } from "./mfa.js";
@@ -180,8 +181,8 @@ export async function readLoginChallenge(challenge: string): Promise<UserRow> {
 
 /** Lift temporary suspensions whose end time has passed (moderation rule, checked at sign-in). */
 async function liftExpiredSuspension(user: UserRow): Promise<UserRow> {
-  // Ported in full with the moderation module; until then a suspended account stays suspended.
-  return user;
+  if (!(await liftExpired(user.id))) return user; // a temporary suspension may have ended
+  return (await userById(pool, user.id)) ?? user;
 }
 
 /**

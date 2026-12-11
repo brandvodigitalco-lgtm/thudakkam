@@ -11,6 +11,7 @@ import { registerFamily } from "./modules/family.js";
 import { registerGuardians } from "./modules/guardians.js";
 import { registerInterests } from "./modules/interests.js";
 import { registerMessaging } from "./modules/messaging.js";
+import { registerModeration } from "./modules/moderation.js";
 import { registerNotifications } from "./modules/notifications.js";
 import { registerReference } from "./modules/reference.js";
 import { registerVerification } from "./modules/verification.js";
@@ -31,6 +32,7 @@ export function createServer(): FastifyInstance {
   registerFamily(app);
   registerBrokers(app);
   registerVerification(app);
+  registerModeration(app);
   addMethodNotAllowed(app);
   return app;
 }
