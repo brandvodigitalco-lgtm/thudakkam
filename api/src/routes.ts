@@ -4,6 +4,7 @@ import { addMethodNotAllowed, buildApp } from "./app.js";
 import { registerAuth } from "./modules/auth.js";
 import { registerAccount } from "./modules/account.js";
 import { registerAuthConfig } from "./modules/authConfig.js";
+import { registerCandidate } from "./modules/candidate.js";
 import { registerReference } from "./modules/reference.js";
 
 /** The full API. Each module adds its endpoints here as it is ported from the Django backend. */
@@ -13,6 +14,7 @@ export function createServer(): FastifyInstance {
   registerAuth(app);
   registerAccount(app);
   registerReference(app);
+  registerCandidate(app);
   addMethodNotAllowed(app);
   return app;
 }

@@ -52,3 +52,43 @@ export function lastCode(destination: string): string {
 export async function allowResend(destination: string): Promise<void> {
   await pool.query("UPDATE otp_verifications SET resend_available_at = now() WHERE destination = $1", [destination]);
 }
+
+/** Tokens for a user without going through sign-in (like Django's tokens_for in conftest). */
+export async function tokensFor(userId: string, amr: string[] = ["pwd", "otp"]): Promise<{ access: string; session_id: string }> {
+  const { startSession, tokensFor: issue } = await import("../auth/sessions.js");
+  const client = await pool.connect();
+  try {
+    const session = await startSession(client, userId, amr, null);
+    return issue(client, userId, session);
+  } finally {
+    client.release();
+  }
+}
+
+/** A small real PNG, with an EXIF block that upload must strip. */
+export async function pngBytes(width = 40, height = 30): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
+  return sharp({ create: { width, height, channels: 3, background: { r: 200, g: 120, b: 40 } } })
+    .png()
+    .withExif({ IFD0: { Copyright: "synthetic-test", Artist: "Test Camera" } })
+    .toBuffer();
+}
+
+/** A multipart body with one file field. */
+export function multipart(field: string, filename: string, contentType: string, data: Buffer): { payload: Buffer; headers: Record<string, string> } {
+  const boundary = `----thudakkam${Date.now()}`;
+  const head = Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${field}"; filename="${filename}"\r\nContent-Type: ${contentType}\r\n\r\n`);
+  const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
+  return { payload: Buffer.concat([head, data, tail]), headers: { "content-type": `multipart/form-data; boundary=${boundary}` } };
+}
+
+/** Override a platform setting for one test (resetState clears them). */
+export async function setSetting(key: string, value: unknown): Promise<void> {
+  const { clearSettingsCache } = await import("../core/settings.js");
+  await pool.query(
+    `INSERT INTO platform_settings (id, created_at, updated_at, key, value, description, updated_by_id)
+     VALUES (gen_random_uuid(), now(), now(), $1, $2, '', NULL)`,
+    [key, JSON.stringify(value)],
+  );
+  clearSettingsCache();
+}

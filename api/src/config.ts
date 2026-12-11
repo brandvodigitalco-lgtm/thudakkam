@@ -59,6 +59,19 @@ export const config = {
     from: env.DEFAULT_FROM_EMAIL ?? "Thudakkam <no-reply@thudakkam.local>",
   },
   passwordMinLength: 10,
+  /**
+   * Private file storage. With S3_ENDPOINT_URL set (Supabase Storage's S3 endpoint), files go to
+   * private buckets; otherwise to MEDIA_ROOT on local disk (development and tests only).
+   */
+  storage: {
+    endpoint: (env.S3_ENDPOINT_URL ?? "").trim(),
+    region: env.S3_REGION ?? "ap-south-1",
+    accessKeyId: env.S3_ACCESS_KEY_ID ?? "",
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? "",
+    profileMediaBucket: env.S3_PROFILE_MEDIA_BUCKET ?? "profile-media",
+    identityDocsBucket: env.S3_IDENTITY_DOCS_BUCKET ?? "identity-documents",
+    mediaRoot: env.MEDIA_ROOT ?? "media",
+  },
 };
 
 export function assertProductionConfig(): void {
@@ -68,4 +81,8 @@ export function assertProductionConfig(): void {
   }
   if (!config.email.host) throw new Error("EMAIL_HOST must be set in production (Hostinger SMTP).");
   if (!config.dbSsl) throw new Error("Production database connections must use TLS (sslmode=require).");
+  const { endpoint, accessKeyId, secretAccessKey } = config.storage;
+  if (!endpoint.startsWith("https://") || !accessKeyId || !secretAccessKey) {
+    throw new Error("Production needs private file storage: S3_ENDPOINT_URL (https), S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY.");
+  }
 }

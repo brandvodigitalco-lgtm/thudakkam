@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 
 import { authenticate } from "./auth/authenticate.js";
@@ -63,6 +64,9 @@ export function buildApp(): FastifyInstance {
     bodyLimit: 12 * 1024 * 1024,
     trustProxy: false, // the client IP is worked out from NUM_PROXIES instead
   });
+
+  // Multipart only for photo and document uploads: one file, small form fields, size-capped.
+  void app.register(multipart, { limits: { fileSize: 12 * 1024 * 1024, files: 1, fields: 10, parts: 11, fieldSize: 10_000 } });
 
   app.decorateRequest("lang", "en");
   app.decorateRequest("clientIp", null);

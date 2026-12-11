@@ -3,6 +3,8 @@ import pg from "pg";
 import { config } from "../config.js";
 
 // Return timestamps as Date and bigints as strings (default); jsonb is parsed by pg.
+// Calendar dates stay "YYYY-MM-DD" strings, so no time zone can shift them by a day.
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 export const pool = new pg.Pool({
   connectionString: config.databaseUrl.replace(/[?&]sslmode=require/, ""),
   max: config.dbPoolMax,

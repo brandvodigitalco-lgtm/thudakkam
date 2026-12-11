@@ -32,3 +32,10 @@ export function requireMember(user: AuthUser | null | undefined): AuthUser {
   if (!MEMBER_ROLES.some((role) => user.roles.has(role))) throw forbidden();
   return user;
 }
+
+/** An active account holding `role` (Django `IsCandidate` / `IsGuardian` / `IsBroker`). */
+export function requireRole(user: AuthUser | null | undefined, role: "candidate" | "guardian" | "broker_owner"): AuthUser {
+  if (!user) throw notAuthenticated();
+  if (!user.roles.has(role)) throw forbidden();
+  return user;
+}
