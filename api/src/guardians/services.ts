@@ -45,7 +45,7 @@ export function contactHash(channel: string, value: string): string {
 }
 
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
-const newToken = () => randomBytes(32).toString("base64url");
+export const newToken = () => randomBytes(32).toString("base64url");
 
 export function maskContact(channel: string, value: string): string {
   if (channel === "email") {
@@ -74,7 +74,7 @@ export async function normalizeContact(channel: string, raw: string): Promise<st
   throw new AppError("Choose mobile number or email.", "invalid_channel");
 }
 
-interface ContactUser {
+export interface ContactUser {
   id: string;
   phone: string;
   email: string;
@@ -83,11 +83,11 @@ interface ContactUser {
   preferred_language: string;
 }
 
-async function contactUser(userId: string): Promise<ContactUser> {
+export async function contactUser(userId: string): Promise<ContactUser> {
   return (await one<ContactUser>(pool, "SELECT id, phone, email, email_verified_at, full_name, preferred_language FROM users WHERE id = $1", [userId]))!;
 }
 
-function userContactHashes(user: ContactUser, includeUnverifiedEmail = false): Partial<Record<ContactChannel, string>> {
+export function userContactHashes(user: ContactUser, includeUnverifiedEmail = false): Partial<Record<ContactChannel, string>> {
   const hashes: Partial<Record<ContactChannel, string>> = { phone: contactHash("phone", user.phone) };
   if (user.email && (user.email_verified_at || includeUnverifiedEmail)) hashes.email = contactHash("email", user.email.toLowerCase());
   return hashes;

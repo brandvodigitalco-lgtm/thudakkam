@@ -115,7 +115,7 @@ async function reloadRel(relId: string): Promise<Relationship> {
   return (await relationshipsWhere("g.id = $1", [relId]))[0]!;
 }
 
-function tokenBody(body: unknown): string {
+export function tokenBody(body: unknown): string {
   const input = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
   const token = input.token ?? "";
   if (typeof token !== "string") throw new ValidationError({ token: ["Not a valid string."] });
@@ -123,10 +123,11 @@ function tokenBody(body: unknown): string {
   return token.trim();
 }
 
-function grantsBody(body: unknown): Grants {
+export function grantsBody(body: unknown, scopes: readonly string[] = SCOPES, maxItems?: number): Grants {
   const input = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
   if (input.grants === undefined) throw new ValidationError({ grants: ["This field is required."] });
   if (!Array.isArray(input.grants)) throw new ValidationError({ grants: { non_field_errors: [`Expected a list of items but got type "${typeof input.grants}".`] } as never });
+  if (maxItems !== undefined && input.grants.length > maxItems) throw new ValidationError({ grants: [`Ensure this field has no more than ${maxItems} elements.`] });
   const grants: Grants = {};
   const errors: Record<string, string[]>[] = [];
   let bad = false;
@@ -137,7 +138,7 @@ function grantsBody(body: unknown): Grants {
       err.non_field_errors = ["Invalid data. Expected a dictionary, but got " + (Array.isArray(raw) ? "list" : typeof raw) + "."];
     } else {
       if (item.scope === undefined) err.scope = ["This field is required."];
-      else if (typeof item.scope !== "string" || !(SCOPES as readonly string[]).includes(item.scope)) err.scope = [`"${String(item.scope)}" is not a valid choice.`];
+      else if (typeof item.scope !== "string" || !scopes.includes(item.scope)) err.scope = [`"${String(item.scope)}" is not a valid choice.`];
       const fields = item.fields ?? [];
       if (!Array.isArray(fields) || fields.some((f) => typeof f !== "string" || f.length > 30)) err.fields = ["Enter a valid list of section names."];
       if (!Object.keys(err).length) grants[item.scope as string] = fields as string[];

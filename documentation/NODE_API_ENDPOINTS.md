@@ -77,17 +77,17 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | Method | Path | Status |
 | --- | --- | --- |
 | `POST` | `candidate/blocks/` | ported, tested |
-| `GET` | `candidate/brokers/` | to do |
-| `PUT` | `candidate/brokers/{client_id}/permissions/` | to do |
-| `DELETE` | `candidate/brokers/{client_id}/permissions/{scope}/` | to do |
-| `POST` | `candidate/brokers/{client_id}/revoke/` | to do |
-| `GET` | `candidate/brokers/activity/` | to do |
-| `GET` | `candidate/brokers/invitations/` | to do |
-| `POST` | `candidate/brokers/invitations/{invitation_id}/{decision}/` | to do |
-| `POST` | `candidate/brokers/invitations/resolve/` | to do |
-| `POST` | `candidate/brokers/report/{broker_id}/` | to do |
-| `GET` | `candidate/brokers/suggestions/` | to do |
-| `POST` | `candidate/brokers/suggestions/{suggestion_id}/{decision}/` | to do |
+| `GET` | `candidate/brokers/` | ported, tested |
+| `PUT` | `candidate/brokers/{client_id}/permissions/` | ported, tested |
+| `DELETE` | `candidate/brokers/{client_id}/permissions/{scope}/` | ported, tested |
+| `POST` | `candidate/brokers/{client_id}/revoke/` | ported, tested |
+| `GET` | `candidate/brokers/activity/` | ported, tested |
+| `GET` | `candidate/brokers/invitations/` | ported, tested |
+| `POST` | `candidate/brokers/invitations/{invitation_id}/{decision}/` | ported, tested |
+| `POST` | `candidate/brokers/invitations/resolve/` | ported, tested |
+| `POST` | `candidate/brokers/report/{broker_id}/` | ported, tested |
+| `GET` | `candidate/brokers/suggestions/` | ported, tested |
+| `POST` | `candidate/brokers/suggestions/{suggestion_id}/{decision}/` | ported, tested |
 | `GET` | `candidate/compare/` | ported, tested |
 | `GET` | `candidate/connections/` | ported, tested |
 | `POST` | `candidate/connections/{connection_id}/end/` | ported, tested |
@@ -218,33 +218,33 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `brokers/clients/` | to do |
-| `GET` | `brokers/clients/{client_id}/` | to do |
-| `POST` | `brokers/clients/{client_id}/end/` | to do |
-| `GET` | `brokers/clients/{client_id}/interests/` | to do |
-| `POST` | `brokers/clients/{client_id}/interests/` | to do |
-| `GET` | `brokers/clients/{client_id}/profile/` | to do |
-| `PATCH` | `brokers/clients/{client_id}/profile/` | to do |
-| `GET` | `brokers/clients/{client_id}/profiles/{profile_id}/` | to do |
-| `GET` | `brokers/clients/{client_id}/search/` | to do |
-| `GET` | `brokers/clients/{client_id}/suggestions/` | to do |
-| `POST` | `brokers/clients/{client_id}/suggestions/` | to do |
-| `POST` | `brokers/clients/{client_id}/suggestions/{suggestion_id}/remove/` | to do |
-| `POST` | `brokers/clients/{client_id}/suggestions/{suggestion_id}/share/` | to do |
-| `GET` | `brokers/invitations/` | to do |
-| `POST` | `brokers/invitations/` | to do |
-| `POST` | `brokers/invitations/{invitation_id}/resend/` | to do |
-| `POST` | `brokers/invitations/{invitation_id}/revoke/` | to do |
-| `GET` | `brokers/me/` | to do |
-| `PATCH` | `brokers/me/` | to do |
-| `POST` | `brokers/me/submit/` | to do |
+| `GET` | `brokers/clients/` | ported, tested |
+| `GET` | `brokers/clients/{client_id}/` | ported, tested |
+| `POST` | `brokers/clients/{client_id}/end/` | ported, tested |
+| `GET` | `brokers/clients/{client_id}/interests/` | ported, tested |
+| `POST` | `brokers/clients/{client_id}/interests/` | ported, tested |
+| `GET` | `brokers/clients/{client_id}/profile/` | ported, tested |
+| `PATCH` | `brokers/clients/{client_id}/profile/` | ported, tested |
+| `GET` | `brokers/clients/{client_id}/profiles/{profile_id}/` | ported, tested |
+| `GET` | `brokers/clients/{client_id}/search/` | ported, tested |
+| `GET` | `brokers/clients/{client_id}/suggestions/` | ported, tested |
+| `POST` | `brokers/clients/{client_id}/suggestions/` | ported, tested |
+| `POST` | `brokers/clients/{client_id}/suggestions/{suggestion_id}/remove/` | ported, tested |
+| `POST` | `brokers/clients/{client_id}/suggestions/{suggestion_id}/share/` | ported, tested |
+| `GET` | `brokers/invitations/` | ported, tested |
+| `POST` | `brokers/invitations/` | ported, tested |
+| `POST` | `brokers/invitations/{invitation_id}/resend/` | ported, tested |
+| `POST` | `brokers/invitations/{invitation_id}/revoke/` | ported, tested |
+| `GET` | `brokers/me/` | ported, tested |
+| `PATCH` | `brokers/me/` | ported, tested |
+| `POST` | `brokers/me/submit/` | ported, tested |
 | `GET` | `brokers/notifications/` | ported, tested |
-| `GET` | `brokers/overview/` | to do |
-| `GET` | `brokers/subscription/` | to do |
-| `POST` | `brokers/subscription/cancel/` | to do |
-| `DELETE` | `brokers/subscription/cancel/` | to do |
-| `POST` | `brokers/subscription/checkout/` | to do |
-| `GET` | `brokers/subscription/orders/{order_id}/` | to do |
+| `GET` | `brokers/overview/` | ported, tested |
+| `GET` | `brokers/subscription/` | to do (with billing) |
+| `POST` | `brokers/subscription/cancel/` | to do (with billing) |
+| `DELETE` | `brokers/subscription/cancel/` | to do (with billing) |
+| `POST` | `brokers/subscription/checkout/` | to do (with billing) |
+| `GET` | `brokers/subscription/orders/{order_id}/` | to do (with billing) |
 
 ## billing (11)
 
@@ -284,12 +284,12 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/audit-logs/` | to do |
 | `GET` | `admin/billing/members/{user_id}/` | to do |
 | `POST` | `admin/billing/members/{user_id}/adjust/` | to do |
-| `GET` | `admin/brokers/` | to do |
-| `GET` | `admin/brokers/{id}/` | to do |
-| `GET` | `admin/brokers/{id}/activity/` | to do |
-| `POST` | `admin/brokers/{id}/decision/` | to do |
-| `GET` | `admin/brokers/reports/` | to do |
-| `POST` | `admin/brokers/reports/{id}/` | to do |
+| `GET` | `admin/brokers/` | to do (with admin; service ported) |
+| `GET` | `admin/brokers/{id}/` | to do (with admin; service ported) |
+| `GET` | `admin/brokers/{id}/activity/` | to do (with admin; service ported) |
+| `POST` | `admin/brokers/{id}/decision/` | to do (with admin; service ported) |
+| `GET` | `admin/brokers/reports/` | to do (with admin; service ported) |
+| `POST` | `admin/brokers/reports/{id}/` | to do (with admin; service ported) |
 | `GET` | `admin/cms/pages/` | to do |
 | `POST` | `admin/cms/pages/` | to do |
 | `POST` | `admin/cms/pages/{id}/publish/` | to do |

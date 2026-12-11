@@ -5,6 +5,7 @@ import { registerAuth } from "./modules/auth.js";
 import { registerAccount } from "./modules/account.js";
 import { registerAuthConfig } from "./modules/authConfig.js";
 import { registerCandidate } from "./modules/candidate.js";
+import { registerBrokers } from "./modules/brokers.js";
 import { registerDiscovery } from "./modules/discovery.js";
 import { registerFamily } from "./modules/family.js";
 import { registerGuardians } from "./modules/guardians.js";
@@ -27,6 +28,7 @@ export function createServer(): FastifyInstance {
   registerNotifications(app);
   registerGuardians(app);
   registerFamily(app);
+  registerBrokers(app);
   addMethodNotAllowed(app);
   return app;
 }
