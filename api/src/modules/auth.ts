@@ -5,8 +5,10 @@ import { route } from "../app.js";
 import { adminPermissions } from "../auth/permissions.js";
 import { issueOtp } from "../auth/otp.js";
 import { normalizePhone } from "../auth/phone.js";
+import { beginSetup, confirmSetup, readChallenge, verifyMfa } from "../auth/mfa.js";
 import {
   completeLogin,
+  completeMfa,
   createVerificationToken,
   readLoginChallenge,
   register,
@@ -205,6 +207,64 @@ export function registerAuth(app: FastifyInstance): void {
       const result = await completeLogin(body.challenge, body.code, request, { name: body.device_name, platform: body.platform ?? "" });
       if ("challenge" in result) return { data: result, message: "Verify with your authenticator app to continue." };
       return { data: { tokens: result }, message: "Signed in successfully." };
+    },
+    auth,
+  );
+
+  const mfaBody = (body: unknown) =>
+    parse(
+      {
+        challenge: string({ max: 1000 }),
+        code: string({ max: 6, required: false, allowBlank: true }),
+        recovery_code: string({ max: 20, required: false, allowBlank: true }),
+      },
+      body,
+    );
+
+  route(
+    app,
+    "POST",
+    "auth/mfa/setup/",
+    "none",
+    async (request) => {
+      const body = parse({ challenge: string({ max: 1000 }) }, request.body);
+      const { user } = await readChallenge(body.challenge, "setup", false);
+      return { data: await beginSetup(user), message: "Scan the QR code with your authenticator app." };
+    },
+    auth,
+  );
+
+  route(
+    app,
+    "POST",
+    "auth/mfa/confirm/",
+    "none",
+    async (request) => {
+      const body = mfaBody(request.body);
+      const { user, amr } = await readChallenge(body.challenge, "setup", false);
+      const result = await transaction(async (db) => {
+        const recoveryCodes = await confirmSetup(db, user.id, body.code ?? "");
+        // Use up the challenge before issuing tokens; a parallel request with it rolls back here.
+        await readChallenge(body.challenge, "setup", true);
+        await audit(db, "auth.mfa_enabled", { actorId: user.id, targetType: "authentication.user", targetId: user.id }, request);
+        return { tokens: await completeMfa(db, user, amr, "totp", request), recovery_codes: recoveryCodes };
+      });
+      return { data: result, message: "Authenticator set up. Store your recovery codes safely." };
+    },
+    auth,
+  );
+
+  route(
+    app,
+    "POST",
+    "auth/mfa/verify/",
+    "none",
+    async (request) => {
+      const body = mfaBody(request.body);
+      const { user, amr } = await readChallenge(body.challenge, "verify", false);
+      const method = await verifyMfa(user.id, body.code ?? "", body.recovery_code ?? "");
+      await readChallenge(body.challenge, "verify", true);
+      return { data: { tokens: await transaction((db) => completeMfa(db, user, amr, method, request)) }, message: "Signed in successfully." };
     },
     auth,
   );

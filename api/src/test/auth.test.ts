@@ -276,10 +276,12 @@ describe("sign-in (D-16)", () => {
     expect((await post("auth/login/verify/", { challenge, code: lastCode(user.phone) })).json().error.code).toBe("account_suspended");
   });
 
-  it("does not issue member tokens to admin accounts", async () => {
+  it("gives admin accounts an authenticator challenge, not tokens", async () => {
     const admin = await createUser({ roles: ["moderator"] });
     const res = await signIn(admin.phone, admin.phone);
-    expect(res.statusCode).toBe(403);
+    expect(res.statusCode).toBe(200);
+    expect(res.json().data.mfa_setup_required).toBe(true);
+    expect(res.json().data.tokens).toBeUndefined();
     const sessions = await pool.query("SELECT count(*)::int AS n FROM user_sessions WHERE user_id = $1", [admin.id]);
     expect(sessions.rows[0].n).toBe(0);
   });

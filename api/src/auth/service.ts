@@ -16,6 +16,7 @@ import { getSetting } from "../core/settings.js";
 import { one, pool, query, transaction, type Db } from "../db/pool.js";
 import { notify } from "../notifications/notify.js";
 import type { IssuedTokens } from "./jwt.js";
+import { createChallenge, hasConfirmedDevice } from "./mfa.js";
 import { issueOtp, verifyOtp, type OtpRecord } from "./otp.js";
 import { checkPassword, checkPasswordPolicy, equaliseTiming, makePassword } from "./passwords.js";
 import { tryNormalizePhone } from "./phone.js";
@@ -230,14 +231,21 @@ export async function completeLogin(
   ]);
   const roles = await roleCodes(pool, user.id);
   if (isPrivileged(roles)) {
-    // Authenticator sign-in for admins is ported with the MFA endpoints; until then admins cannot sign in here.
-    throw forbidden("This account signs in through the THUDAKKAM admin dashboard.", "use_admin_dashboard");
+    if (await hasConfirmedDevice(user.id)) return { mfa_required: true, challenge: await createChallenge(user.id, amr, "verify") };
+    return { mfa_setup_required: true, challenge: await createChallenge(user.id, amr, "setup") };
   }
   return transaction(async (db) => {
     const session = await startSession(db, user.id, amr, request, { name: device.name, platform: device.platform });
     await audit(db, "auth.login", { actorId: user.id, targetType: "authentication.usersession", targetId: session.id }, request);
     return tokensFor(db, user.id, session);
   });
+}
+
+/** Admin sign-in after the authenticator step: the session records both factors and the method. */
+export async function completeMfa(db: Db, user: UserRow, amr: string[], method: "totp" | "recovery", request: FastifyRequest): Promise<IssuedTokens> {
+  const session = await startSession(db, user.id, [...amr, "mfa", method], request);
+  await audit(db, "auth.login", { actorId: user.id, targetType: "authentication.usersession", targetId: session.id, after: { mfa: method } }, request);
+  return tokensFor(db, user.id, session);
 }
 
 // ------------------------------------------------------------------ recovery

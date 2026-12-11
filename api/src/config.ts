@@ -40,6 +40,8 @@ export const config = {
   signingKey: secret("SECRET_KEY", "dev-only-secret-key-not-for-production-use-000000"),
   /** Hashes one-time codes before they are stored. */
   otpHmacKey: secret("OTP_HMAC_KEY", "dev-only-otp-hmac-key-not-for-production-use-0000"),
+  /** Encrypts sensitive fields such as authenticator secrets (a Fernet key, same as Django's). */
+  fieldEncryptionKey: secret("FIELD_ENCRYPTION_KEY", "ZGV2LW9ubHktZmllbGQta2V5LW5vdC1mb3ItcHJvZCE="),
   /** Protects the cron endpoint that Hostinger's scheduler calls. */
   cronSecret: secret("CRON_SECRET", "dev-only-cron-secret-not-for-production-use-00000"),
   accessMinutes: int("JWT_ACCESS_MINUTES", 10),

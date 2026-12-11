@@ -15,9 +15,9 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `auth/logout-all/` | ported, tested |
 | `GET` | `auth/me/` | ported, tested |
 | `PATCH` | `auth/me/` | ported, tested |
-| `POST` | `auth/mfa/confirm/` | to do |
-| `POST` | `auth/mfa/setup/` | to do |
-| `POST` | `auth/mfa/verify/` | to do |
+| `POST` | `auth/mfa/confirm/` | ported, tested |
+| `POST` | `auth/mfa/setup/` | ported, tested |
+| `POST` | `auth/mfa/verify/` | ported, tested |
 | `POST` | `auth/password/` | to do |
 | `POST` | `auth/password/reset/` | ported, tested |
 | `POST` | `auth/password/reset/request/` | ported, tested |
