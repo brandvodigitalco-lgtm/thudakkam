@@ -37,7 +37,7 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `account/deletion-request/` | ported, tested |
 | `POST` | `account/deletion-request/` | ported, tested |
 | `DELETE` | `account/deletion-request/` | ported, tested |
-| `POST` | `account/export/` | to do (needs every module ported first) |
+| `POST` | `account/export/` | ported, tested |
 | `GET` | `account/restrictions/` | ported, tested |
 
 ## devices (2)

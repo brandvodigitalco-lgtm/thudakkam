@@ -19,7 +19,24 @@ import { loadOverrides, render } from "../notifications/templates.js";
 /** Account-wide categories shown in every role's centre. */
 const SHARED_CATEGORIES = ["security", "account", "moderation", "billing", "support", "announcements"];
 
-interface NotificationRow {
+export const NOTIFICATION_COLUMNS = "id, type, category, title_key, body_key, params, data, read_at, created_at";
+
+/** Notifications rendered in the member's language, with any admin text overrides. */
+export async function notificationsData(rows: NotificationRow[], lang: Language) {
+  const overrides = await loadOverrides(rows.flatMap((n) => [n.title_key, n.body_key]));
+  return rows.map((n) => ({
+    id: n.id,
+    type: n.type,
+    category: n.category,
+    title: render(n.title_key, lang, n.params, overrides),
+    body: render(n.body_key, lang, n.params, overrides),
+    data: n.data,
+    read_at: n.read_at,
+    created_at: n.created_at,
+  }));
+}
+
+export interface NotificationRow {
   id: string;
   type: string;
   category: string;
@@ -65,17 +82,7 @@ function listHandler(typePrefix?: string, role?: "guardian" | "broker_owner") {
             WHERE ${where} ORDER BY created_at DESC, id LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
           [...params, limit, offset],
         );
-        const overrides = await loadOverrides(rows.flatMap((n) => [n.title_key, n.body_key]));
-        return rows.map((n) => ({
-          id: n.id,
-          type: n.type,
-          category: n.category,
-          title: render(n.title_key, lang, n.params, overrides),
-          body: render(n.body_key, lang, n.params, overrides),
-          data: n.data,
-          read_at: n.read_at,
-          created_at: n.created_at,
-        }));
+        return notificationsData(rows, lang);
       },
     );
     const unread = (await one<{ n: number }>(pool, `SELECT count(*)::int AS n FROM notifications WHERE ${inbox(typePrefix)} AND read_at IS NULL`, [user.id]))!.n;

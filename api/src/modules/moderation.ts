@@ -22,7 +22,7 @@ import { createReport, REPORT_CATEGORIES } from "../moderation/reports.js";
 
 // ------------------------------------------------------------------ member data shapes
 
-interface OwnReportRow {
+export interface OwnReportRow {
   id: string;
   category: string;
   target_kind: string;
@@ -32,10 +32,10 @@ interface OwnReportRow {
   resolved_at: Date | null;
 }
 
-const OWN_REPORT_SELECT = `SELECT r.id, r.category, r.target_kind, p.profile_code, r.status, r.created_at, r.resolved_at
+export const OWN_REPORT_SELECT = `SELECT r.id, r.category, r.target_kind, p.profile_code, r.status, r.created_at, r.resolved_at
   FROM reports r LEFT JOIN candidate_profiles p ON p.id = r.target_profile_id`;
 
-const ownReport = (r: OwnReportRow) => ({
+export const ownReport = (r: OwnReportRow) => ({
   id: r.id,
   category: r.category,
   target_kind: r.target_kind,

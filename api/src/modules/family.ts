@@ -72,7 +72,7 @@ function invitationForCandidate(inv: CandidateInvitation) {
   };
 }
 
-async function relationshipForCandidate(rel: Relationship, history = false) {
+export async function relationshipForCandidate(rel: Relationship, history = false) {
   const guardian = (await one<{ full_name: string }>(pool, "SELECT full_name FROM users WHERE id = $1", [rel.guardian_id]))!;
   const perms = await query<{ scope: Scope; fields: string[]; granted_at: Date; revoked_at: Date | null }>(
     pool,

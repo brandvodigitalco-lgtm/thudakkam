@@ -33,7 +33,7 @@ const memberCase = (c: CaseRow) => ({
   updated_at: c.updated_at,
 });
 
-async function memberCaseDetail(userId: string, caseId: string) {
+export async function memberCaseDetail(userId: string, caseId: string) {
   const c = await one<CaseRow>(pool, `SELECT ${CASE_COLUMNS} FROM support_cases WHERE id = $1 AND requester_id = $2`, [caseId, userId]);
   if (!c) throw notFound();
   const messages = await query<{ id: string; from_staff: boolean; body: string; created_at: Date }>(

@@ -154,7 +154,7 @@ async function clientForBroker(client: Client, contact = false) {
   return data;
 }
 
-async function clientForCandidate(client: Client) {
+export async function clientForCandidate(client: Client) {
   return {
     id: client.id,
     broker: await brokerPublic(client.broker_id),

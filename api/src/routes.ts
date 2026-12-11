@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { addMethodNotAllowed, buildApp } from "./app.js";
 import { registerAuth } from "./modules/auth.js";
 import { registerAccount } from "./modules/account.js";
+import { registerAccountExport } from "./modules/accountExport.js";
 import { registerAdminProfiles } from "./modules/adminProfiles.js";
 import { registerAdminCore } from "./modules/adminCore.js";
 import { registerAdminBilling } from "./modules/adminBilling.js";
@@ -29,6 +30,7 @@ export function createServer(): FastifyInstance {
   registerAuthConfig(app);
   registerAuth(app);
   registerAccount(app);
+  registerAccountExport(app);
   registerReference(app);
   registerCandidate(app);
   registerDiscovery(app);
