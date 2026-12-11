@@ -61,6 +61,8 @@ export const config = {
     from: env.DEFAULT_FROM_EMAIL ?? "Thudakkam <no-reply@thudakkam.local>",
   },
   passwordMinLength: 10,
+  /** The member portal, for links in invitations (no trailing slash). */
+  portalUrl: (env.PORTAL_URL ?? "http://localhost:3001").replace(/\/+$/, ""),
   /**
    * Private file storage. With S3_ENDPOINT_URL set (Supabase Storage's S3 endpoint), files go to
    * private buckets; otherwise to MEDIA_ROOT on local disk (development and tests only).
@@ -82,6 +84,7 @@ export function assertProductionConfig(): void {
     throw new Error("SMS_PROVIDER must name a real SMS provider in production.");
   }
   if (!config.email.host) throw new Error("EMAIL_HOST must be set in production (Hostinger SMTP).");
+  if (!config.portalUrl.startsWith("https://")) throw new Error("PORTAL_URL must be the https address of the member portal in production.");
   if (!config.dbSsl) throw new Error("Production database connections must use TLS (sslmode=require).");
   const { endpoint, accessKeyId, secretAccessKey } = config.storage;
   if (!endpoint.startsWith("https://") || !accessKeyId || !secretAccessKey) {

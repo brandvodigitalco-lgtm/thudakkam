@@ -55,7 +55,7 @@ export async function pageList<T>(request: FastifyRequest, items: T[], render: (
 
 // ------------------------------------------------------------------ search parameters
 
-function searchParams(raw: Record<string, string | undefined>): { extra: Extra; params: Record<string, unknown> } {
+export function searchParams(raw: Record<string, string | undefined>): { extra: Extra; params: Record<string, unknown> } {
   const errors: FieldErrors = {};
   const params: Record<string, unknown> = {};
   for (const key of ["age_min", "age_max"]) {
