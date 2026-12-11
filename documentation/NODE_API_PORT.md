@@ -43,13 +43,20 @@ are then run with the web apps pointed at the Node API.
 
 ## Order of work
 
-1. Foundation: envelope, errors, Malayalam text, settings, rate limits, audit log, token checks. **Done.**
-   Sign-in core (registration, codes, sign-in, refresh, sessions, password reset). **Done, 50 tests.**
-2. Sign-in and accounts (`auth/*`, `account/*`, `devices/*`): the Android app's first screens.
-3. Profiles, photos, privacy, reference data, CMS.
-4. Discovery, interests, connections, messaging, notifications.
-5. Guardians, brokers, verification, reports, moderation, support.
-6. Billing (only once a payment provider is chosen, D-2) and the admin API.
-7. Scheduled jobs on Hostinger cron. Then switch the apps over and retire the Django backend.
+All steps are **done** (2026-12-11): every endpoint in [NODE_API_ENDPOINTS.md](NODE_API_ENDPOINTS.md)
+is ported, 397 API tests pass, and the scheduled jobs run from `dist/jobs.js` on Hostinger cron.
+
+**Check against the real apps (2026-12-11):** a database created and seeded by the Django backend
+(`migrate`, `seed_reference_data`, `seed_dev_data`), then the Node API on port 8000 in place of
+Django, with the four web apps built for production. All eight Playwright flows passed:
+web_smoke 24/24, family 28/28, broker 29/29, admin 36/36, candidate 45/45, billing 48/48
+(sandbox provider), messaging 32/32, privacy 32/32, with no server errors logged. The Android
+app's sign-in calls (register, password + SMS code sign-in, refresh, refresh-reuse sign-out) were
+checked against the same API. The same database also showed that the Node API can take over a
+database the Django backend created.
+
+Still to do before launch: the SMS provider (blocker B-1), a payment provider if plans are to be
+sold (D-6, D-2), and the Hostinger setup in [HOSTING_GUIDE.md](HOSTING_GUIDE.md). The Django
+backend stays in the repository until the Node API has run in production.
 
 Progress per endpoint: [NODE_API_ENDPOINTS.md](NODE_API_ENDPOINTS.md).

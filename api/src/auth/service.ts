@@ -62,7 +62,7 @@ async function redeemVerificationToken(db: Db, token: string, purpose: string): 
 
 // ------------------------------------------------------------------ registration
 
-async function grantRole(db: Db, userId: string, code: string, grantedBy: string | null = null): Promise<void> {
+export async function grantRole(db: Db, userId: string, code: string, grantedBy: string | null = null): Promise<void> {
   await query(
     db,
     `INSERT INTO user_roles (id, created_at, updated_at, granted_at, revoked_at, granted_by_id, revoked_by_id, role_id, user_id)

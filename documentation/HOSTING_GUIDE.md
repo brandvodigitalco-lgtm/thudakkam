@@ -1,21 +1,24 @@
 # THUDAKKAM hosting guide: Hostinger + Supabase
 
-Decision A-3 (PRODUCT_DECISIONS.md). This guide takes THUDAKKAM from nothing to live. **Nothing here has been executed yet**; every step that spends money or touches production needs the owner's go.
+Decision A-4 (PRODUCT_DECISIONS.md). This guide takes THUDAKKAM from nothing to live. **Nothing here has been executed yet**; every step that spends money or touches production needs the owner's go.
 
 ## 1. What runs where
 
+Decision A-4 (2026-12-11): only Hostinger Unlimited and Supabase Free, no VPS. The Django backend was ported to a Node.js API (`api/`) with the same `/api/v1/` addresses, so the web apps and the Android app did not change.
+
 | Part | Where | Address (example domain `thudakkam.in`) |
 |---|---|---|
-| Public website (`web/public_website`) | Hostinger Unlimited, Node.js app | `https://thudakkam.in` |
-| Member portal, candidates and guardians (`web/individual_portal`) | Hostinger Unlimited, Node.js app | `https://app.thudakkam.in` |
-| Broker dashboard (`web/broker_dashboard`) | Hostinger Unlimited, Node.js app | `https://broker.thudakkam.in` |
-| Admin dashboard (`web/admin_dashboard`) | Hostinger Unlimited, Node.js app | `https://admin.thudakkam.in` |
-| Django API, Celery worker and beat, Redis, Caddy (HTTPS) | Hostinger KVM 1 VPS, Docker (`deploy/api-server/`) | `https://api.thudakkam.in` |
+| Public website (`web/public_website`) | Hostinger Unlimited, Node.js web app | `https://thudakkam.in` |
+| Member portal, candidates and guardians (`web/individual_portal`) | Hostinger Unlimited, Node.js web app | `https://app.thudakkam.in` |
+| Broker dashboard (`web/broker_dashboard`) | Hostinger Unlimited, Node.js web app | `https://broker.thudakkam.in` |
+| Admin dashboard (`web/admin_dashboard`) | Hostinger Unlimited, Node.js web app | `https://admin.thudakkam.in` |
+| API (`api/`, Node.js, Fastify) | Hostinger Unlimited, Node.js web app | `https://api.thudakkam.in` |
+| Scheduled jobs (`api/dist/jobs.js`) | Hostinger cron (hPanel > Advanced > Cron Jobs) | every minute and daily |
 | PostgreSQL database | Supabase Free, project `thudakkam`, Mumbai (`ap-south-1`) | Session pooler, TLS |
 | Photos and ID documents | Supabase Storage, private buckets `profile-media` and `identity-documents`, S3 protocol | reached only by the API |
 | Database backups | GitHub Actions, `.github/workflows/backup.yml` | encrypted, 14 days |
 
-Browsers talk only to the web apps; the web apps' servers talk to the API. The mobile app talks to the API. Only the API talks to Supabase. Hostinger web hosting accepts no inbound WebSockets and runs no Python, which is why the API has its own small server.
+Browsers talk only to the web apps; the web apps' servers talk to the API. The Android app talks to the API. Only the API talks to Supabase, as the database owner, and checks every permission itself (Supabase's Data API is closed). Messages update by polling because Hostinger web hosting accepts no inbound WebSockets. Each Node.js app counts as one website of the plan.
 
 ## 2. Already done (2026-12-11)
 
@@ -31,52 +34,82 @@ Browsers talk only to the web apps; the web apps' servers talk to the API. The m
 
 ## 4. Buy
 
-- Hostinger **Unlimited** web hosting (website and the three web apps).
-- Hostinger **KVM 1** VPS, Ubuntu 24.04, data centre in India if offered (API).
-- A domain, if the Unlimited plan does not include one.
+- Hostinger **Unlimited** web hosting. Nothing else is needed.
+- A domain, if the plan does not include one.
 
-## 5. DNS (in Hostinger's DNS zone editor)
+## 5. DNS
 
-| Name | Type | Points to |
-|---|---|---|
-| `@` (`thudakkam.in`) | as hPanel sets for the website | Hostinger web hosting |
-| `www`, `app`, `broker`, `admin` | as hPanel sets when you add each subdomain site | Hostinger web hosting |
-| `api` | A | the VPS's IPv4 address |
+Each address is added in hPanel as its own website (Websites > Add website > Web App), and hPanel creates its DNS records. Nothing points anywhere else.
 
-## 6. API server (VPS)
+## 6. API (Hostinger Node.js web app)
 
-1. In hPanel, open the VPS, set a strong root password and add your SSH key. Enable the firewall with only ports 22, 80 and 443 open.
-2. Install Docker: `curl -fsSL https://get.docker.com | sh`.
-3. `git clone https://github.com/brandvodigitalco-lgtm/thudakkam.git /opt/thudakkam` (use a read-only deploy key for the private repository), then `cd /opt/thudakkam/deploy/api-server`.
-4. `cp env.example .env && chmod 600 .env`, then fill it in:
-   - Supabase dashboard > **Connect** > **Session pooler**: copy the connection string into `DATABASE_URL`, add `?sslmode=require`. If you do not know the database password, reset it there first (Database > Settings).
-   - Supabase dashboard > **Storage** > **S3 Configuration**: enable the S3 connection, create an access key, put it in `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The endpoint is `https://<project-ref>.storage.supabase.co/storage/v1/s3`.
-   - Generate the Django secrets with the commands at the top of the file. Store `FIELD_ENCRYPTION_KEY` in your password manager: without it, ID documents and messages cannot be decrypted.
-   - `TRUSTED_PROXY_IPS`: the outbound IP of your Hostinger web hosting (hPanel > Hosting > Details shows the server IP). See step 8 for how to confirm it.
-5. `docker compose build`, then `docker compose run --rm migrate` (creates the tables in Supabase and loads reference data), then `docker compose up -d`.
-6. Check: `curl https://api.<domain>/healthz` returns 200, and `docker compose ps` shows every service healthy. Caddy obtains the HTTPS certificate on the first request.
-7. Create the first administrator: `docker compose exec backend python manage.py create_super_admin --phone +91… --email … --name …` (it asks for the password), then sign in at `https://admin.<domain>` and enrol the authenticator app.
-8. Confirm visitor IPs: sign in on the portal once, then open the admin dashboard's audit log: your sign-in should show your own public IP, not Hostinger's. If it shows a Hostinger address, add that address (or range) to `TRUSTED_PROXY_IPS` and `docker compose restart caddy`. Rate limits depend on this.
+1. **Supabase details** (the owner does this; Claude never sees passwords):
+   - Supabase dashboard > **Connect** > **Session pooler**: copy the connection string, add `?sslmode=require`. Reset the database password first if you do not know it.
+   - Supabase dashboard > **Storage** > **S3 Configuration**: enable the S3 connection and create an access key. The endpoint is `https://<project-ref>.storage.supabase.co/storage/v1/s3`.
+2. **Secrets.** Generate each with `openssl rand -base64 48` (any computer). `FIELD_ENCRYPTION_KEY` must be a Fernet key: `python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())"`. Keep `FIELD_ENCRYPTION_KEY` in your password manager: without it, messages and authenticator secrets cannot be decrypted.
+3. In hPanel: Websites > Add website > **Web App**, domain `api.<domain>`, import the GitHub repository `brandvodigitalco-lgtm/thudakkam`, default branch.
 
-**Updating:** `git pull && docker compose build && docker compose run --rm migrate && docker compose up -d`.
-**Rolling back:** `git checkout <previous tag>` and repeat. Migrations are backwards-compatible within a release (DEPLOYMENT_RUNBOOK §6).
+   | Setting | Value |
+   |---|---|
+   | Framework | Other |
+   | Node.js version | 22.x |
+   | Root directory | `api` |
+   | Package manager | npm |
+   | Build command | `npm ci --include=dev && npm run build` |
+   | Entry file | `dist/server.js` |
+
+4. Environment variables for the API app:
+
+   | Variable | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `MIGRATE_ON_START` | `true` (applies new database migrations at start, before taking requests) |
+   | `DATABASE_URL` | Session pooler string with `?sslmode=require` |
+   | `DB_POOL_MAX` | `5` |
+   | `SECRET_KEY`, `JWT_SIGNING_KEY`, `OTP_HMAC_KEY` | three different random values (step 2) |
+   | `FIELD_ENCRYPTION_KEY` | the Fernet key (step 2) |
+   | `NUM_PROXIES` | `1` (Hostinger's proxy; rate limits use the visitor's IP) |
+   | `PORTAL_URL` | `https://app.<domain>` |
+   | `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | from step 1 |
+   | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | a Hostinger mailbox (included in the plan), e.g. `smtp.hostinger.com`, `465`, `no-reply@<domain>` |
+   | `SMS_PROVIDER` | the chosen SMS provider (blocker 1) |
+   | `PUSH_PROVIDER` | `noop` until a push provider is chosen |
+
+   Leave `PAYMENT_PROVIDER` and `PAYMENTS_ALLOW_SANDBOX` unset: no real payment provider is chosen yet (D-6), so plans can be shown but not bought. The API refuses to start in production if a required value is missing or unsafe (sandbox payments, no TLS to the database, no private storage, console SMS); the log names the value.
+5. Deploy, then open `https://api.<domain>/api/v1/auth/config/`: it should answer with JSON. The first start creates the tables in Supabase and loads the reference data.
+6. **Env file for cron.** Cron jobs do not get the app's environment variables. In File Manager, create `/home/<user>/thudakkam-secrets/api.env` (outside `public_html` and the app folder, which deploys overwrite) with the same lines as step 4 (`NAME=value`, one per line), and set its permissions to 600.
+7. **Cron jobs** (hPanel > Advanced > Cron Jobs > Custom). Hostinger shows the app's folder on the Web App's page; use that path for `<app>`:
+
+   | Schedule | Command |
+   |---|---|
+   | every minute | `node --env-file=/home/<user>/thudakkam-secrets/api.env <app>/dist/jobs.js every-minute` |
+   | daily, 21:00 UTC (02:30 India) | `node --env-file=/home/<user>/thudakkam-secrets/api.env <app>/dist/jobs.js daily` |
+
+   If the cron output says `node: command not found`, use the full path of the Node.js 22 binary that Hostinger shows for the Web App (to be confirmed during setup).
+
+   The every-minute job sends queued SMS/email, publishes announcements, expires stale orders and interests, ends finished plans, sends renewal reminders and lifts expired restrictions. Each run stops after 50 seconds and is safe to run late or twice.
+8. **First administrator.** Create `/home/<user>/thudakkam-secrets/admin.env` with `ADMIN_PHONE=+91…`, `ADMIN_EMAIL=…`, `ADMIN_NAME=…`, `ADMIN_PASSWORD=…` (at least 10 characters). Add a one-off cron job with the command `node --env-file=/home/<user>/thudakkam-secrets/api.env --env-file=/home/<user>/thudakkam-secrets/admin.env <app>/dist/tools/createSuperAdmin.js`, wait one minute, check the cron output says "Super admin created", then **delete the cron job and `admin.env`**. Sign in at `https://admin.<domain>` with the password and mobile OTP and enrol the authenticator app.
+9. **Confirm visitor IPs.** Sign in on the portal once, then open the admin dashboard's audit log: your sign-in should show your own public IP. If it shows a Hostinger address, `NUM_PROXIES` is wrong; rate limits depend on it.
+
+**Updating:** push to the default branch; Hostinger rebuilds and restarts each app, and the API applies new migrations at start.
+**Rolling back:** Hostinger keeps the two previous successful builds; redeploy one from the Web App's deployments page. Migrations only add things within a release (DEPLOYMENT_RUNBOOK §6), so the previous build still works with the newer database.
 
 ## 7. Web apps (Hostinger Unlimited)
 
-Create **four** Node.js web apps in hPanel (Websites > Add website > Node.js app), one per address, each importing the GitHub repository `brandvodigitalco-lgtm/thudakkam`, branch `claude/gracious-cannon-097swg` (the default branch).
+Create **four** more Web Apps the same way, one per address, each importing the same repository and branch.
 
 | Setting | Value |
 |---|---|
-| Framework | Other (custom) |
+| Framework | Other |
 | Node.js version | 22.x |
 | Root directory | `web` |
 | Package manager | npm |
-| Build command | `npm ci && npm run build --workspace=<app>` |
+| Build command | `npm ci --include=dev && npm run build --workspace=<app>` |
 | Entry file | `<app>/server.mjs` |
 
 `<app>` is `public_website`, `individual_portal`, `broker_dashboard` or `admin_dashboard`. The entry file runs the same server as `next start` and listens on the port Hostinger gives in `PORT`.
 
-Environment variables (same for all four; hPanel > the app > Environment variables):
+Environment variables (same for all four):
 
 | Variable | Value |
 |---|---|
@@ -86,11 +119,11 @@ Environment variables (same for all four; hPanel > the app > Environment variabl
 | `PORTAL_URL` | `https://app.<domain>` |
 | `BROKER_URL` | `https://broker.<domain>` |
 
-Never set `COOKIE_SECURE` or `ALLOW_LOCALHOST_URLS` here. A missing URL makes the app refuse to serve pages, rather than linking to localhost; the app's log names the missing variable. Then enable the free SSL certificate for each site in hPanel (Security > SSL) and turn on "Force HTTPS".
+Never set `COOKIE_SECURE` or `ALLOW_LOCALHOST_URLS` here. A missing URL makes the app refuse to serve pages, rather than linking to localhost; the app's log names the missing variable. Then enable the free SSL certificate for each site (Security > SSL) and turn on "Force HTTPS".
 
-**Memory:** the plan has 3 GB RAM for all sites; each Next.js app uses roughly 150 to 300 MB. Check hPanel's resource usage after launch.
+**Memory and processes:** the plan has 3 GB RAM and 120 processes for all sites; each Next.js app uses roughly 150 to 300 MB and the API about 100 MB. Check hPanel's resource usage after launch.
 
-**Retire Vercel:** once `https://<domain>` works, delete the `thudakkam-website` Vercel project or remove its domain; Vercel's free plan is not meant for a business site.
+**Retire Vercel:** once `https://<domain>` works, delete the `thudakkam-website` Vercel project or remove its domain.
 
 ## 8. Backups and restore
 
@@ -107,7 +140,7 @@ Never set `COOKIE_SECURE` or `ALLOW_LOCALHOST_URLS` here. A missing URL makes th
 |---|---|
 | 500 MB database | Supabase > Reports > Database |
 | 1 GB file storage, 5 GB egress | Supabase > Usage |
-| 60 database connections | the API uses at most 3 processes × 5 (`DB_POOL_MAX_SIZE`) |
+| 60 database connections | the API app uses `DB_POOL_MAX` (5), each cron run one more |
 
 Upgrading to Supabase Pro ($25/month) needs the owner's approval.
 
@@ -116,9 +149,10 @@ Upgrading to Supabase Pro ($25/month) needs the owner's approval.
 | Symptom | Likely cause |
 |---|---|
 | Web page shows an error, log says `… is not set` | a URL variable is missing in hPanel for that app |
-| Sign-in fails with "service unavailable" | API down: `docker compose ps` / `logs backend` on the VPS |
-| API container exits with `ImproperlyConfigured` | the message names the setting; most often the SMS provider (blocker B-1) or a weak secret |
-| `api.<domain>` has no certificate | DNS `api` record not pointing at the VPS yet, or ports 80/443 closed |
-| Everyone gets "too many attempts" together | visitor IPs not passed through: step 6.8 |
-| Database connection errors under load | lower `DB_POOL_MAX_SIZE`, or check Supabase's connection count |
+| Sign-in fails with "service unavailable" | API app not running: open its build and runtime logs in hPanel |
+| API stops at start with a message about a setting | the message names it; most often the SMS provider (blocker 1) |
+| `Migration … failed` in the API log | the database change was rolled back; the previous build still works, redeploy it and report the message |
+| SMS or email arrive late | the every-minute cron job is not running or its env file path is wrong (check the cron output) |
+| Everyone gets "too many attempts" together | visitor IPs not passed through: step 6.9 |
+| Database connection errors under load | lower `DB_POOL_MAX`, or check Supabase's connection count |
 | Supabase project paused | no activity for 7 days: restore it in the dashboard; enable the backup job |

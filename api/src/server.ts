@@ -1,9 +1,23 @@
 /** Entry point for Hostinger's Node.js hosting (and `npm start`). */
 import { assertProductionConfig, config } from "./config.js";
+import { migrate } from "./db/migrate.js";
+import { pool } from "./db/pool.js";
 import { drainDeliveryQueue } from "./notifications/delivery.js";
 import { createServer } from "./routes.js";
 
 assertProductionConfig();
+
+// Hostinger web hosting cannot run commands after a deploy, so the app applies pending database
+// migrations itself before it accepts requests (an advisory lock keeps two starts from racing).
+if (process.env.MIGRATE_ON_START === "true") {
+  const client = await pool.connect();
+  try {
+    await migrate(client, (line) => console.log(`migrate: ${line}`));
+  } finally {
+    client.release();
+  }
+}
+
 const app = createServer();
 await app.listen({ port: config.port, host: process.env.HOST ?? "0.0.0.0" });
 
