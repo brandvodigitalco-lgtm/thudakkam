@@ -2549,3 +2549,6 @@ msgstr "ബന്ധം അവസാനിച്ചു"
 #, python-brace-format
 msgid "{name} ended your connection. The conversation is closed."
 msgstr "{name} നിങ്ങളുമായുള്ള ബന്ധം അവസാനിപ്പിച്ചു. സംഭാഷണം അടച്ചു."
+
+msgid "The upload could not be read. Please try again."
+msgstr "അപ്‌ലോഡ് ചെയ്ത ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ."

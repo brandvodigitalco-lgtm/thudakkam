@@ -266,8 +266,13 @@ describe("photos", () => {
     expect(fake.json().error.code).toBe("photo_type");
     const gif = await upload(token, await sharp({ create: { width: 4, height: 4, channels: 3, background: "#fff" } }).gif().toBuffer(), "x.gif", "image/gif");
     expect(gif.json().error.code).toBe("photo_type");
-    const none = await call("POST", "photos/", token, multipart("other", "x.png", "image/png", Buffer.from("x")).payload, multipart("other", "x.png", "image/png", Buffer.from("x")).headers);
+    const other = multipart("other", "x.png", "image/png", Buffer.from("x"));
+    const none = await call("POST", "photos/", token, other.payload, other.headers);
     expect(none.statusCode).toBe(400);
+    expect(none.json().error.code).toBe("photo_missing");
+    // A body whose boundary does not match its header is refused as a client error, never a 500.
+    const broken = await call("POST", "photos/", token, other.payload, { "content-type": "multipart/form-data; boundary=----not-the-boundary" });
+    expect(broken.statusCode).toBe(400);
     const json = await call("POST", "photos/", token, { image: "x" });
     expect(json.statusCode).toBe(415);
     await setSetting("photos.max_size_mb", 0);

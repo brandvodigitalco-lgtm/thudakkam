@@ -155,21 +155,27 @@ export async function readUpload(request: FastifyRequest, field = "image"): Prom
   }
   const { maxBytes } = await photoLimits();
   const tooLarge = () => new AppError("The photo is too large.", "photo_too_large");
-  for await (const part of request.parts({ limits: { fileSize: maxBytes } })) {
-    if (part.type !== "file") continue;
-    if (part.fieldname !== field) {
-      part.file.resume();
-      continue;
+  try {
+    for await (const part of request.parts({ limits: { fileSize: maxBytes } })) {
+      if (part.type !== "file") continue;
+      if (part.fieldname !== field) {
+        part.file.resume();
+        continue;
+      }
+      let data: Buffer;
+      try {
+        data = await part.toBuffer();
+      } catch (error) {
+        if ((error as { code?: string }).code === "FST_REQ_FILE_TOO_LARGE") throw tooLarge();
+        throw error;
+      }
+      if (part.file.truncated) throw tooLarge();
+      return data;
     }
-    let data: Buffer;
-    try {
-      data = await part.toBuffer();
-    } catch (error) {
-      if ((error as { code?: string }).code === "FST_REQ_FILE_TOO_LARGE") throw tooLarge();
-      throw error;
-    }
-    if (part.file.truncated) throw tooLarge();
-    return data;
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    // A broken multipart body (wrong boundary, cut off) is the client's error, as in DRF (parse_error).
+    throw new AppError("The upload could not be read. Please try again.", "parse_error");
   }
   throw new AppError("Choose a photo to upload.", "photo_missing");
 }
