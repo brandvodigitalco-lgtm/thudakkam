@@ -4,6 +4,11 @@ import { notFound } from "next/navigation";
 
 import { SiteChrome } from "@/components/site-chrome";
 
+// The sign-in and broker links come from runtime settings (PORTAL_URL, BROKER_URL). Rendering per
+// request means a built image never carries the build machine's values, and a missing setting
+// stops the page instead of linking to localhost.
+export const dynamic = "force-dynamic";
+
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
