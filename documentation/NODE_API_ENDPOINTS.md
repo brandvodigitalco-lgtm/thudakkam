@@ -306,9 +306,9 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `GET` | `admin/payments/` | to do |
 | `GET` | `admin/payments/{id}/` | to do |
 | `POST` | `admin/payments/{id}/refund/` | to do |
-| `GET` | `admin/photos/` | to do |
-| `POST` | `admin/photos/{id}/decision/` | to do |
-| `GET` | `admin/photos/{id}/file/` | to do |
+| `GET` | `admin/photos/` | ported, tested |
+| `POST` | `admin/photos/{id}/decision/` | ported, tested |
+| `GET` | `admin/photos/{id}/file/` | ported, tested |
 | `GET` | `admin/plans/` | to do |
 | `POST` | `admin/plans/` | to do |
 | `GET` | `admin/plans/{id}/` | to do |
@@ -316,9 +316,9 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `admin/plans/{id}/archive/` | to do |
 | `POST` | `admin/plans/{id}/prices/` | to do |
 | `POST` | `admin/plans/{id}/prices/{price_id}/deactivate/` | to do |
-| `GET` | `admin/profiles/` | to do |
-| `GET` | `admin/profiles/{id}/` | to do |
-| `POST` | `admin/profiles/{id}/decision/` | to do |
+| `GET` | `admin/profiles/` | ported, tested |
+| `GET` | `admin/profiles/{id}/` | ported, tested |
+| `POST` | `admin/profiles/{id}/decision/` | ported, tested |
 | `GET` | `admin/reference/{kind}/` | to do |
 | `POST` | `admin/reference/{kind}/` | to do |
 | `PATCH` | `admin/reference/{kind}/{id}/` | to do |
