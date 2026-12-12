@@ -387,3 +387,26 @@ describe("password reset", () => {
     expect(res.json().error.details).toHaveProperty("password");
   });
 });
+
+describe("SMS_PROVIDER=disabled (before WhatsApp is set up)", () => {
+  it("refuses to send codes, so nobody can sign up or sign in, and reports the channel as off", async () => {
+    const { config } = await import("../config.js");
+    const { channelAvailable } = await import("../notifications/delivery.js");
+    const saved = config.smsProvider;
+    config.smsProvider = "disabled";
+    try {
+      const phone = newPhone();
+      const sent = outbox.length;
+      const res = await post("auth/send-otp/", { phone, purpose: "register" });
+      expect(res.statusCode, res.body).toBe(503);
+      expect(res.json().error.code).toBe("otp_delivery_failed");
+      expect(outbox.length).toBe(sent);
+      const user = await createUser();
+      const login = await startSignIn(user.phone);
+      expect(login.statusCode, login.body).toBe(503);
+      expect(await channelAvailable("sms")).toBe(false);
+    } finally {
+      config.smsProvider = saved;
+    }
+  });
+});

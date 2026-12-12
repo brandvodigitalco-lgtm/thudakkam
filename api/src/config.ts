@@ -103,10 +103,21 @@ export const config = {
   },
 };
 
+/**
+ * SMS_PROVIDER=disabled lets the API run in production before the WhatsApp sender is set up.
+ * Nothing is sent: every sign-up, sign-in and reset code request fails with 503 otp_delivery_failed,
+ * so no account can be created or signed in to until a real provider is configured.
+ */
+export const smsDisabled = () => config.smsProvider === "disabled";
+export const smsConfigured = () => Boolean(config.smsProvider) && !smsDisabled();
+
 export function assertProductionConfig(): void {
   if (!isProduction) return;
   if (!config.smsProvider || config.smsProvider === "console") {
-    throw new Error("SMS_PROVIDER must name a real provider in production (whatsapp).");
+    throw new Error("SMS_PROVIDER must name a real provider in production (whatsapp), or be \"disabled\" until one is ready.");
+  }
+  if (smsDisabled()) {
+    console.warn("SMS_PROVIDER=disabled: verification codes cannot be sent, so nobody can sign up or sign in until WhatsApp is configured.");
   }
   if (config.smsProvider === "whatsapp" && (!config.whatsapp.token || !config.whatsapp.phoneNumberId || !config.whatsapp.otpTemplate)) {
     throw new Error("SMS_PROVIDER=whatsapp needs WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_OTP_TEMPLATE.");

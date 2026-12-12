@@ -72,7 +72,7 @@ Each address is added in hPanel as its own website (Websites > Add website > Web
    | `PORTAL_URL` | `https://app.<domain>` |
    | `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | from step 1 |
    | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | a Hostinger mailbox (included in the plan), e.g. `smtp.hostinger.com`, `465`, `no-reply@<domain>` |
-   | `SMS_PROVIDER` | `whatsapp` (Meta WhatsApp Cloud API) |
+   | `SMS_PROVIDER` | `whatsapp` (Meta WhatsApp Cloud API). Until WhatsApp is set up, `disabled` lets the API start, but every code request fails (503), so nobody can sign up or sign in. |
    | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | from Meta's WhatsApp Manager (a permanent system-user token) |
    | `WHATSAPP_OTP_TEMPLATE` | the approved authentication template's name |
    | `WHATSAPP_TEMPLATE_LANGUAGES` | the template's approved languages, e.g. `en,ml` |

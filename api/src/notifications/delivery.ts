@@ -13,7 +13,7 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { config, isProduction } from "../config.js";
+import { config, isProduction, smsConfigured } from "../config.js";
 import type { Language } from "../core/i18n.js";
 import { getSetting } from "../core/settings.js";
 import { one, pool, query } from "../db/pool.js";
@@ -30,7 +30,7 @@ export const MAX_RETRIES = 5;
 export async function channelAvailable(channel: Channel): Promise<boolean> {
   if (channel === "in_app") return true;
   if (channel === "email") return (await getSetting("notifications.email_enabled")) && (Boolean(config.email.host) || !isProduction);
-  if (channel === "sms") return (await getSetting("notifications.sms_enabled")) && Boolean(config.smsProvider);
+  if (channel === "sms") return (await getSetting("notifications.sms_enabled")) && smsConfigured();
   return (await getSetting("notifications.push_enabled")) && Boolean(config.pushProvider);
 }
 

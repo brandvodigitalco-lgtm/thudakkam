@@ -38,6 +38,7 @@ export async function sendSms(to: string, text: string, templateId = "", opts: P
     await sendWhatsApp(to, text, templateId, opts);
     return;
   }
+  if (config.smsProvider === "disabled") throw new PhoneDeliveryError("Phone messages are switched off (SMS_PROVIDER=disabled)");
   throw new PhoneDeliveryError(`SMS provider "${config.smsProvider}" is not available`);
 }
 

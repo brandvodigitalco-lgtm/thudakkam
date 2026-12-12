@@ -13,7 +13,7 @@ import { requireAdmin } from "../auth/permissions.js";
 import type { BrokerProfileRow } from "../brokers/access.js";
 import { BROKER_PROFILE_COLUMNS } from "../brokers/access.js";
 import { adminDecide, usage } from "../brokers/services.js";
-import { config, isProduction } from "../config.js";
+import { config, isProduction, smsConfigured } from "../config.js";
 import { audit } from "../core/audit.js";
 import { AppError, notFound, ValidationError } from "../core/errors.js";
 import { translate } from "../core/i18n.js";
@@ -122,7 +122,7 @@ async function providerStatus() {
     {
       channel: "sms",
       provider: config.smsProvider,
-      configured: Boolean(config.smsProvider),
+      configured: smsConfigured(),
       simulated: config.smsProvider === "console",
       enabled: await getSetting("notifications.sms_enabled"),
       setting: "notifications.sms_enabled",
