@@ -10,19 +10,28 @@ import { createServer } from "./routes.js";
 async function main(): Promise<void> {
   assertProductionConfig();
 
-  // Hostinger web hosting cannot run commands after a deploy, so the app applies pending database
-  // migrations itself before it accepts requests (an advisory lock keeps two starts from racing).
-  if (process.env.MIGRATE_ON_START === "true") {
+  // Hostinger expects listen() within about 3 seconds of start, so the app listens first and
+  // answers 503 until pending migrations are applied (Hostinger web hosting cannot run commands
+  // after a deploy; an advisory lock keeps two starts from racing).
+  let ready = process.env.MIGRATE_ON_START !== "true";
+  const app = createServer();
+  app.addHook("onRequest", async (_request, reply) => {
+    if (!ready) {
+      reply.header("Retry-After", "5");
+      return reply.code(503).send({ success: false, message: "The service is starting. Please try again in a moment.", error: { code: "starting", details: {} } });
+    }
+  });
+  await app.listen({ port: config.port, host: process.env.HOST ?? "0.0.0.0" });
+
+  if (!ready) {
     const client = await pool.connect();
     try {
       await migrate(client, (line) => console.log(`migrate: ${line}`));
     } finally {
       client.release();
     }
+    ready = true;
   }
-
-  const app = createServer();
-  await app.listen({ port: config.port, host: process.env.HOST ?? "0.0.0.0" });
 
   // Send queued email/SMS/push within seconds while the app is running; the cron job
   // (dist/jobs.js every-minute) covers the time the app is asleep or restarting.

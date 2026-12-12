@@ -2,7 +2,23 @@
  * Settings from environment variables. Secrets are required in production and never have
  * defaults there; development and tests get fixed throwaway values.
  */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 const env = process.env;
+
+/**
+ * Supabase's database certificates are signed by its own root CA, which Node does not trust by
+ * default ("self-signed certificate in certificate chain"). The public root certificate ships in
+ * api/certs (from Supabase's dashboard, SHA-256 80:70:25:AD:…:CA:FA, valid to 2031-04-26), so TLS
+ * still verifies the server. DB_CA_CERT overrides it.
+ */
+function databaseCa(url: string): string {
+  if (env.DB_CA_CERT) return env.DB_CA_CERT.replace(/\\n/g, "\n");
+  if (!/\.supabase\.(com|co)\b/.test(url)) return "";
+  return readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../certs/supabase-prod-ca-2021.crt"), "utf8");
+}
 
 export const isProduction = env.NODE_ENV === "production";
 export const isTest = env.NODE_ENV === "test" || env.VITEST === "true";
@@ -33,7 +49,7 @@ export const config = {
   /** Supabase and other managed Postgres need TLS; local development does not. */
   dbSsl: env.DB_SSL === "true" || /sslmode=require/.test(env.DATABASE_URL ?? ""),
   /** Supabase's CA certificate (PEM), so the TLS connection is verified, not just encrypted. */
-  dbCaCert: (env.DB_CA_CERT ?? "").replace(/\\n/g, "\n"),
+  dbCaCert: databaseCa(env.DATABASE_URL ?? ""),
   /** Signs access and refresh tokens (HS256). */
   jwtSigningKey: secret("JWT_SIGNING_KEY", "dev-only-jwt-signing-key-not-for-production-use"),
   /** Signs short-lived registration and sign-in challenges. */
