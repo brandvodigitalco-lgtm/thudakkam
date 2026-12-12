@@ -28,6 +28,8 @@ import { one, pool, query, transaction, type Db } from "../db/pool.js";
 import {
   COMPLETENESS_FIELDS,
   DIETS,
+  HABITS,
+  RELOCATE_CHOICES,
   EDUCATION_LEVELS,
   EMPLOYER_TYPES,
   FAMILY_TYPES,
@@ -77,6 +79,10 @@ export interface ProfileRow {
   field_of_study: string;
   occupation: string;
   employer_type: string;
+  work_city: string;
+  willing_to_relocate: string;
+  smoking: string;
+  drinking: string;
   about: string;
   family_type: string;
   father_occupation: string;
@@ -211,7 +217,14 @@ const PROFILE_RULES = {
   sub_community: pk({ nullable: true }),
   current_country: pk({ nullable: true }),
   current_state: pk({ nullable: true }),
+  current_district: pk({ nullable: true }),
   city: text(100),
+  native_place: pk({ nullable: true }),
+  willing_to_relocate: blankChoice(RELOCATE_CHOICES),
+  work_country: pk({ nullable: true }),
+  work_city: text(100),
+  smoking: blankChoice(HABITS),
+  drinking: blankChoice(HABITS),
   education_level: blankChoice(EDUCATION_LEVELS),
   field_of_study: text(120),
   occupation: text(120),
@@ -234,16 +247,17 @@ interface RefInfo {
   community_id?: string;
   country_id?: string;
   type?: string;
+  parent_id?: string | null;
 }
 
 async function activeRef(db: Db, table: string, id: string): Promise<RefInfo | undefined> {
-  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type" : "";
+  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type, parent_id" : "";
   return one<RefInfo>(db, `SELECT id${extra} FROM ${table} WHERE id = $1 AND is_active`, [id]);
 }
 
 async function anyRef(db: Db, table: string, id: string | null): Promise<RefInfo | null> {
   if (!id) return null;
-  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type" : "";
+  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type, parent_id" : "";
   return (await one<RefInfo>(db, `SELECT id${extra} FROM ${table} WHERE id = $1`, [id])) ?? null;
 }
 
@@ -273,7 +287,11 @@ export async function validateProfileChanges(body: unknown, current: ProfileRow 
     const id = attrs[field];
     if (id == null) continue;
     const ref = await activeRef(pool, FK_FIELDS[field], id as string);
-    if (!ref || (field === "current_state" && ref.type !== "state")) errors[field] = [DOES_NOT_EXIST(id)];
+    const wrongType =
+      (field === "current_state" && ref?.type !== "state") ||
+      (field === "current_district" && ref?.type !== "district") ||
+      (field === "native_place" && ref?.type !== "state" && ref?.type !== "district");
+    if (!ref || wrongType) errors[field] = [DOES_NOT_EXIST(id)];
     else found[field] = ref;
   }
   if (Object.keys(errors).length) throw new ValidationError(errors);
@@ -295,6 +313,10 @@ export async function validateProfileChanges(body: unknown, current: ProfileRow 
   const state = await pick("current_state");
   if (state && (!country || state.country_id !== country.id)) {
     throw new ValidationError({ current_state: ["This state does not belong to the country."] });
+  }
+  const district = await pick("current_district");
+  if (district && (!state || district.parent_id !== state.id)) {
+    throw new ValidationError({ current_district: ["This district does not belong to the state."] });
   }
   return attrs;
 }
@@ -614,16 +636,26 @@ export const PRIVACY_CHOICES = {
   interest_permission: ["all_eligible", "nobody"],
 } as const;
 
-export type PrivacySettings = { [K in keyof typeof PRIVACY_CHOICES]: (typeof PRIVACY_CHOICES)[K][number] };
+/** On/off privacy switches (migration 0008). */
+export const PRIVACY_SWITCHES = ["show_profile_visits"] as const;
+
+export type PrivacySettings = { [K in keyof typeof PRIVACY_CHOICES]: (typeof PRIVACY_CHOICES)[K][number] } & { show_profile_visits: boolean };
 
 export async function privacyOf(db: Db, profileId: string): Promise<PrivacySettings> {
   await ensureCompanions(db, profileId);
-  return (await one<PrivacySettings>(db, `SELECT ${Object.keys(PRIVACY_CHOICES).join(", ")} FROM profile_privacy_settings WHERE profile_id = $1`, [profileId]))!;
+  return (await one<PrivacySettings>(db, `SELECT ${[...Object.keys(PRIVACY_CHOICES), ...PRIVACY_SWITCHES].join(", ")} FROM profile_privacy_settings WHERE profile_id = $1`, [profileId]))!;
 }
 
 export async function updatePrivacy(profileId: string, body: unknown, actorId: string, request: FastifyRequest): Promise<PrivacySettings> {
-  const rules = Object.fromEntries(
-    Object.entries(PRIVACY_CHOICES).map(([field, choices]) => [
+  const rules: Record<string, (value: unknown) => string | boolean> = Object.fromEntries([
+    ...PRIVACY_SWITCHES.map((field) => [
+      field,
+      (value: unknown) => {
+        if (typeof value !== "boolean") throw new ValidationError({ [field]: ["Must be a valid boolean."] });
+        return value;
+      },
+    ]),
+    ...Object.entries(PRIVACY_CHOICES).map(([field, choices]) => [
       field,
       (value: unknown) => {
         if (value === null) throw new ValidationError({ [field]: ["This field may not be null."] });
@@ -633,10 +665,10 @@ export async function updatePrivacy(profileId: string, body: unknown, actorId: s
         return value;
       },
     ]),
-  );
+  ]);
   // Collect every field error at once, as DRF does.
   const errors: FieldErrors = {};
-  const attrs: Record<string, string> = {};
+  const attrs: Record<string, string | boolean> = {};
   const input = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   for (const [field, rule] of Object.entries(rules)) {
     if (!(field in input)) continue;

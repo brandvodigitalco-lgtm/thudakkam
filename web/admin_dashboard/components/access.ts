@@ -94,6 +94,7 @@ export const NAV: { areas: Area[]; path: string; label: string }[] = [
   { areas: ["reference"], path: "/reference", label: "admin.nav_reference" },
   { areas: ["translations"], path: "/translations", label: "admin.nav_translations" },
   { areas: ["cms"], path: "/cms", label: "admin.nav_cms" },
+  { areas: ["cms"], path: "/success-stories", label: "admin.nav_stories" },
   { areas: ["settings"], path: "/settings", label: "admin.nav_settings" },
 ];
 

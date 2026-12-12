@@ -8,16 +8,12 @@
  * contact details: there is no contact or chat before — or, until D-11/D-12 are decided,
  * after — mutual acceptance. */
 
-import { Alert, Badge, Button, Card, FormField, Modal, SegmentedTabs, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { Alert, Badge, Button, Card, FormField, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
 import {
-  BackLink,
-  EMPTY_SEARCH,
   type MemberCard,
   MemberCardView,
   type Photo,
-  PhotoCardGrid,
   PhotoThumb,
-  ProfilePhotoCard,
   type Preferences,
   PreferencesForm,
   ProfileRejectionAppeal,
@@ -26,19 +22,16 @@ import {
   ProfileSections,
   QueryView,
   ReportButton,
-  SearchFilters,
-  type SearchForm,
   SectionForm,
   type ShortlistEntry,
   StatusBadge,
   fmtDate,
-  searchFromParams,
-  searchQuery,
   useMutation,
   usePaged,
 } from "@thudakkam/shared/profile";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+
+import { MemberActions, PhotoRequestsPanel, VisitsSetting } from "./matchmaking";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
@@ -288,9 +281,12 @@ interface Privacy {
   family_visibility: string;
   contact_visibility: string;
   interest_permission: string;
+  show_profile_visits: boolean;
 }
 
-const PRIVACY_OPTIONS: Record<keyof Privacy, string[]> = {
+type PrivacyChoice = Exclude<keyof Privacy, "show_profile_visits">;
+
+const PRIVACY_OPTIONS: Record<PrivacyChoice, string[]> = {
   profile_visibility: ["members", "hidden"],
   photo_visibility: ["members", "after_interest", "after_mutual"],
   cultural_visibility: ["members", "after_interest", "after_mutual", "only_me"],
@@ -324,7 +320,7 @@ export function PrivacyPage() {
           form && (
             <Card title={t("me.privacy.title")}>
               <form className="space-y-5" onSubmit={save}>
-                {(Object.keys(PRIVACY_OPTIONS) as (keyof Privacy)[]).map((key) => (
+                {(Object.keys(PRIVACY_OPTIONS) as PrivacyChoice[]).map((key) => (
                   <FormField key={key} label={t(`me.privacy.field.${key}`)} hint={t(`me.privacy.hint.${key}`)}>
                     <Select value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
                       {PRIVACY_OPTIONS[key].map((o) => (
@@ -344,249 +340,16 @@ export function PrivacyPage() {
           )
         }
       </QueryView>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ discovery */
-
-function MemberActions({ card, onDone, showView = true }: { card: MemberCard; onDone: () => void; showView?: boolean }) {
-  const { t, locale } = useI18n();
-  const { run, busy } = useMutation();
-  return (
-    <>
-      {showView && (
-        <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/profiles/${card.id}`}>
-          {t("me.discover.view")}
-        </Link>
+      {form && (
+        <VisitsSetting
+          value={form.show_profile_visits}
+          onSaved={(v) => {
+            setForm({ ...form, show_profile_visits: v });
+            if (query.data) query.setData({ ...query.data, show_profile_visits: v });
+          }}
+        />
       )}
-      {!card.shortlisted && (
-        <Button variant="secondary" loading={busy === "sl"} onClick={async () => (await run("sl", "/api/backend/candidate/shortlist", "POST", { profile_id: card.id }, t("me.shortlist.added"))) && onDone()}>
-          {t("guardian.shortlist.add")}
-        </Button>
-      )}
-      {!card.latest_interest_status && (
-        <Button loading={busy === "int"} onClick={async () => (await run("int", "/api/backend/candidate/interests", "POST", { profile_id: card.id }, t("me.discover.interestSent"))) && onDone()}>
-          {t("me.discover.sendInterest")}
-        </Button>
-      )}
-    </>
-  );
-}
-
-type DiscoverTab = "recommended" | "search" | "recent";
-const DISCOVER_TABS: DiscoverTab[] = ["recommended", "search", "recent"];
-
-function DiscoverTabs({ tab, onChange }: { tab: DiscoverTab; onChange: (tab: DiscoverTab) => void }) {
-  const { t } = useI18n();
-  return <SegmentedTabs idPrefix="th-discover" label={t("me.nav.discover")} value={tab} onChange={onChange} tabs={DISCOVER_TABS.map((key) => ({ key, label: t(`me.discover.tab.${key}`) }))} />;
-}
-
-/** Ranked suggestions with the backend's reasons; no score is returned or shown (D-10). */
-function RecommendedPanel({ onSearch }: { onSearch: () => void }) {
-  const { t, locale } = useI18n();
-  const query = useApiQuery<MemberCard[]>("/api/backend/candidate/recommendations");
-  return (
-    <>
-      <p className="text-muted">{t("me.discover.recommendedIntro")}</p>
-      <QueryView query={query}>
-        {(cards) =>
-          cards.length === 0 ? (
-            <Card>
-              <p className="font-medium">{t("me.discover.noRecommendations")}</p>
-              <Button className="mt-3" variant="secondary" onClick={onSearch}>
-                {t("me.discover.tab.search")}
-              </Button>
-            </Card>
-          ) : (
-            <PhotoCardGrid>
-              {cards.map((card) => (
-                <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
-              ))}
-            </PhotoCardGrid>
-          )
-        }
-      </QueryView>
-    </>
-  );
-}
-
-/** The viewer's own recently viewed profiles; ones no longer visible drop out on the backend. */
-function RecentPanel() {
-  const { t, locale } = useI18n();
-  const { query, pager } = usePaged<MemberCard>("/api/backend/candidate/recently-viewed");
-  return (
-    <>
-      <p className="text-muted">{t("me.discover.recentIntro")}</p>
-      <QueryView query={query}>
-        {(cards) =>
-          cards.length === 0 ? (
-            <p className="text-muted">{t("me.discover.noRecent")}</p>
-          ) : (
-            <PhotoCardGrid>
-              {cards.map((card) => (
-                <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
-              ))}
-            </PhotoCardGrid>
-          )
-        }
-      </QueryView>
-      {pager}
-    </>
-  );
-}
-
-export function DiscoverPage() {
-  const { t, locale } = useI18n();
-  const me = useApiQuery<ProfileData>("/api/backend/candidate/profile");
-  const [applied, setApplied] = useState<SearchForm>(EMPTY_SEARCH);
-  const [linked, setLinked] = useState<SearchForm | null>(null);
-  // Filters from a link (the homepage quick search) are applied once, then removed from the
-  // address bar so they are not kept in history or shared by accident.
-  useEffect(() => {
-    const fromLink = searchFromParams(new URLSearchParams(window.location.search));
-    if (fromLink) {
-      setLinked(fromLink);
-      setApplied(fromLink);
-      window.history.replaceState(null, "", window.location.pathname);
-    }
-  }, []);
-  const [tab, setTab] = useState<DiscoverTab>("recommended");
-  useEffect(() => {
-    if (linked) setTab("search");
-  }, [linked]);
-  const qs = searchQuery(applied);
-  const ready = me.data?.status === "approved" && me.data?.looking_for_set;
-  const { query, pager } = usePaged<MemberCard>(ready && tab === "search" ? `/api/backend/candidate/search${qs ? `?${qs}` : ""}` : null);
-
-  return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.discover")}</h1>
-      <QueryView query={me}>
-        {(p) =>
-          p.status === "paused" ? (
-            <Alert tone="info" title={t("me.discover.pausedTitle")}>
-              {t("me.discover.pausedBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/profile`}>
-                {t("me.nav.profile")}
-              </Link>
-            </Alert>
-          ) : p.status !== "approved" ? (
-            <Alert tone="info" title={t("me.discover.notApprovedTitle")}>
-              {t("me.discover.notApprovedBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/profile`}>
-                {t("me.nav.profile")}
-              </Link>
-            </Alert>
-          ) : !p.looking_for_set ? (
-            <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
-              {t("me.profile.lookingForBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/preferences`}>
-                {t("me.nav.preferences")}
-              </Link>
-            </Alert>
-          ) : (
-            <>
-              <Alert tone="info">{t("me.discover.explain")}</Alert>
-              <DiscoverTabs tab={tab} onChange={setTab} />
-              <div id={`th-discover-panel-${tab}`} role="tabpanel" aria-labelledby={`th-discover-tab-${tab}`} className="space-y-6">
-                {tab === "recommended" ? (
-                  <RecommendedPanel onSearch={() => setTab("search")} />
-                ) : tab === "recent" ? (
-                  <RecentPanel />
-                ) : (
-                  <>
-                    <SearchFilters key={linked ? "linked" : "blank"} initial={linked ?? EMPTY_SEARCH} onApply={setApplied} />
-                    <QueryView query={query} empty={(d) => d.length === 0}>
-                      {(cards) => (
-                        <PhotoCardGrid>
-                          {cards.map((card) => (
-                            <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
-                          ))}
-                        </PhotoCardGrid>
-                      )}
-                    </QueryView>
-                    {pager}
-                  </>
-                )}
-              </div>
-            </>
-          )
-        }
-      </QueryView>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ member profile */
-
-export function MemberProfilePage({ profileId }: { profileId: string }) {
-  const { t, locale } = useI18n();
-  const router = useRouter();
-  const query = useApiQuery<MemberCard & Record<string, unknown>>(`/api/backend/candidate/profiles/${profileId}`);
-  const { run, busy } = useMutation();
-  const [blocking, setBlocking] = useState(false);
-  const FAMILY = ["family_type", "father_occupation", "mother_occupation", "siblings", "about_family"];
-
-  return (
-    <div className="space-y-6">
-      <BackLink href={`/${locale}/candidate/discover`}>{t("me.nav.discover")}</BackLink>
-      <QueryView query={query}>
-        {(card) => {
-          const family = FAMILY.filter((f) => card[f]);
-          return (
-            <>
-              <MemberCardView
-                card={card}
-                actions={
-                  <>
-                    <MemberActions card={card} onDone={query.reload} showView={false} />
-                    {card.latest_interest_status && (
-                      <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/interests`}>
-                        {t("candidate.nav.interests")}
-                      </Link>
-                    )}
-                    <ReportButton profileId={card.id} name={card.display_name} />
-                    <Button variant="ghost" onClick={() => setBlocking(true)}>
-                      {t("me.block.button")}
-                    </Button>
-                  </>
-                }
-              />
-              {family.length > 0 && (
-                <Card title={t("profile.section.family")}>
-                  <dl className="grid gap-3 sm:grid-cols-2">
-                    {family.map((f) => (
-                      <div key={f}>
-                        <dt className="text-sm text-muted">{t(`profile.field.${f}`)}</dt>
-                        <dd className="whitespace-pre-line">{f === "family_type" ? t(`profile.opt.${String(card[f])}`) : String(card[f])}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Card>
-              )}
-              <p className="text-sm text-muted">{t("me.member.privacyNote")}</p>
-              <Modal
-                open={blocking}
-                title={t("me.block.title")}
-                onClose={() => setBlocking(false)}
-                footer={
-                  <Button
-                    loading={busy === "block"}
-                    onClick={async () => {
-                      if (await run("block", "/api/backend/candidate/blocks", "POST", { profile_id: card.id }, t("me.block.done"))) router.push(`/${locale}/candidate/discover`);
-                    }}
-                  >
-                    {t("me.block.confirm")}
-                  </Button>
-                }
-              >
-                <p>{t("me.block.body", { name: card.display_name })}</p>
-              </Modal>
-            </>
-          );
-        }}
-      </QueryView>
+      <PhotoRequestsPanel />
     </div>
   );
 }

@@ -58,7 +58,16 @@
     "file_too_large": "That file is too big.",
     "conversation_unavailable": "This chat isn't available any more.",
     "message_limit": "You've reached today's message limit. You can send more tomorrow.",
-    "profile_paused": "Your profile is paused. To search and send interests, show your profile again from the Profile page."
+    "profile_paused": "Your profile is paused. To search and send interests, show your profile again from the Profile page.",
+    "photos_visible": "You can already see this member's photos.",
+    "photo_request_exists": "You've already asked to see these photos.",
+    "photo_request_declined": "This member chose not to share their photos.",
+    "photo_request_limit": "You've sent many photo requests today. Try again tomorrow.",
+    "photo_request_state": "This request can't be changed any more.",
+    "saved_search_limit": "You can keep up to 10 saved searches. Delete one to save another.",
+    "profile_visits_hidden": "Turn on \"Show my visits\" in Privacy to see who viewed your profile.",
+    "story_limit": "You already have stories waiting for review. Please wait for our team to read them.",
+    "story_state": "This story can't be changed now."
   },
   "auth": {
     "phoneLabel": "Mobile number",
@@ -1023,7 +1032,25 @@
       "explanation": "Explanation"
     },
     "nav_subscriptions": "Subscriptions",
-    "nav_payments": "Payments"
+    "nav_payments": "Payments",
+    "nav_stories": "Success stories",
+    "stories": {
+      "title": "Success stories",
+      "intro": "Stories members sent. Both partners agreed before sending. Publish only if the story has no phone numbers, addresses or anything that could harm someone.",
+      "couple": "Names",
+      "submitter": "Sent by",
+      "partnerCode": "Partner's profile ID",
+      "photo": "Photo",
+      "photoPublic": "May be shown",
+      "photoPrivate": "Not for the website",
+      "noPhoto": "No photo",
+      "locationHidden": "{location} (not shown)",
+      "approve": "Publish",
+      "reject": "Don't publish",
+      "unpublish": "Take down",
+      "reason": "Reason (the member sees this)",
+      "empty": "No stories here."
+    }
   },
   "status": {
     "active": "Active",
@@ -1327,7 +1354,14 @@
       "nakshatras": "Stars (nakshatras)",
       "must_have": "Must match",
       "include_unspecified": "Also show profiles that haven't filled this in",
-      "about_partner": "About the partner you're looking for"
+      "about_partner": "About the partner you're looking for",
+      "current_district": "District",
+      "native_place": "Family's home district",
+      "willing_to_relocate": "Willing to move after marriage",
+      "work_country": "Country of work",
+      "work_city": "Town or city of work",
+      "smoking": "Smoking",
+      "drinking": "Drinking"
     },
     "opt": {
       "woman": "Woman",
@@ -1353,7 +1387,11 @@
       "self_employed": "Self-employed",
       "not_working": "Not working",
       "nuclear": "Nuclear family",
-      "joint": "Joint family"
+      "joint": "Joint family",
+      "yes": "Yes",
+      "no": "No",
+      "maybe": "Maybe",
+      "occasionally": "Occasionally"
     }
   },
   "prefs": {
@@ -1811,7 +1849,8 @@
       "replied": "Reply sent.",
       "close": "Close request",
       "closedToast": "Request closed.",
-      "closedInfo": "This request is closed. If you still need help, send a new one."
+      "closedInfo": "This request is closed. If you still need help, send a new one.",
+      "callbackNote": "We'll call the mobile number on your account. Tell us a good time to call. You don't need to write your number here."
     },
     "deletion": {
       "title": "Delete my account",
@@ -1869,7 +1908,9 @@
     "payments": "Plans and payments",
     "safety": "Safety",
     "technical": "Something isn't working",
-    "other": "Something else"
+    "other": "Something else",
+    "matchmaking": "Help finding matches",
+    "callback": "Ask us to call you"
   },
   "priority": {
     "low": "Low",
@@ -2357,5 +2398,235 @@
     "reviewInterests": "See interests",
     "plansTitle": "Plans",
     "plansBody": "See what each plan includes and manage yours."
+  },
+  "match": {
+    "nav": {
+      "search": "Search",
+      "views": "Profile views",
+      "assist": "Help from our team",
+      "story": "Share your story"
+    },
+    "search": {
+      "title": "Search profiles",
+      "intro": "Only approved members who suit you, and whom you suit, show up here. Every filter is optional.",
+      "quick": "Quick search",
+      "advanced": "More filters",
+      "hideAdvanced": "Fewer filters",
+      "group": {
+        "personal": "Personal",
+        "career": "Education and work",
+        "location": "Location",
+        "lifestyle": "Lifestyle",
+        "horoscope": "Horoscope (optional)"
+      },
+      "keyword": "Keyword",
+      "keywordHint": "Name, job, studies, town or words from their \"About me\".",
+      "heightMin": "Height from (cm)",
+      "heightMax": "Height to (cm)",
+      "state": "State",
+      "district": "District",
+      "chooseCountry": "Choose a country first",
+      "chooseState": "Choose a state first",
+      "results": "{count} profiles found",
+      "resultsOne": "1 profile found",
+      "sort": "Sort by",
+      "sortOpt": {
+        "newest": "Newest first",
+        "recently_updated": "Recently updated",
+        "age_asc": "Age: youngest first",
+        "age_desc": "Age: oldest first"
+      },
+      "view": {
+        "grid": "Grid",
+        "list": "List",
+        "label": "Layout"
+      },
+      "empty": "No one matches these filters yet.",
+      "emptyHint": "Try removing a filter or two, or widen your partner preferences. New members join every day.",
+      "horoscopeNote": "Only use these if they matter to you. Many members leave them blank.",
+      "byId": "Find by profile ID",
+      "byIdHint": "The ID is shown on every profile card, for example TH1234ABCD.",
+      "byIdButton": "Find",
+      "byIdNotFound": "No profile you can see has that ID.",
+      "save": "Save this search",
+      "saveTitle": "Save search",
+      "saveName": "Name",
+      "saveNotify": "Tell me when new profiles match",
+      "saved": "Search saved.",
+      "updated": "Saved search updated.",
+      "deleted": "Saved search deleted.",
+      "savedTitle": "Saved searches",
+      "savedEmpty": "Save a search to run it again with one tap.",
+      "run": "Run",
+      "edit": "Edit",
+      "delete": "Delete",
+      "alertsOn": "Alerts on",
+      "alertsOff": "Alerts off",
+      "editing": "Editing \"{name}\". Change the filters, then save.",
+      "saveChanges": "Save changes",
+      "cancelEdit": "Stop editing",
+      "byIdLabel": "Profile ID",
+      "nativeFilter": "Family's home district",
+      "nativeNote": "Only matches members who show family details to everyone."
+    },
+    "discover": {
+      "tab": {
+        "recommended": "For you",
+        "mutual": "Mutual matches",
+        "new": "New matches",
+        "recently_joined": "Recently joined",
+        "recently_updated": "Recently updated",
+        "recent": "Viewed by you"
+      },
+      "intro": {
+        "mutual": "You suit what they're looking for, and they suit what you're looking for.",
+        "new": "Members approved in the last week whom you haven't shortlisted or contacted yet.",
+        "recently_joined": "Members who joined in the last 30 days.",
+        "recently_updated": "Members who updated their profile in the last 30 days."
+      },
+      "empty": {
+        "mutual": "No mutual matches right now. Widening your partner preferences a little can help.",
+        "new": "No new matches this week. We'll show them here as members join.",
+        "recently_joined": "No one new has joined lately.",
+        "recently_updated": "No recent profile updates."
+      },
+      "searchCta": "Search with filters"
+    },
+    "card": {
+      "id": "ID {code}",
+      "mobileVerified": "Mobile verified",
+      "photoOnRequest": "Photo on request",
+      "complete": "Profile {pct}% complete",
+      "removeShortlist": "Remove from shortlist",
+      "interestStatus": "Interest: {status}"
+    },
+    "profile": {
+      "about": "About",
+      "basic": "Basic information",
+      "career": "Education and career",
+      "family": "Family background",
+      "location": "Location",
+      "lifestyle": "Lifestyle",
+      "culture": "Religion and community",
+      "fit": "How they fit your preferences",
+      "fitIntro": "Checked against your own partner preferences only. Details they keep private are not counted.",
+      "fitStatus": {
+        "match": "Matches",
+        "no_match": "Doesn't match",
+        "not_specified": "Not given",
+        "not_shared": "Not shared"
+      },
+      "fitKey": {
+        "age": "Age",
+        "marital_status": "Marital status",
+        "country": "Country",
+        "height": "Height",
+        "religions": "Religion",
+        "communities": "Community",
+        "sub_communities": "Sub-caste",
+        "mother_tongues": "Mother tongue",
+        "nakshatras": "Star",
+        "rashis": "Rashi"
+      },
+      "verification": "Verification",
+      "verifiedMobile": "Mobile number verified",
+      "verifiedIdentity": "Identity document checked by our team",
+      "notVerifiedMobile": "Mobile number not verified yet",
+      "notVerifiedIdentity": "Identity not verified yet",
+      "verificationNote": "Each line shows only what was checked. It doesn't mean every detail on the profile was verified.",
+      "hiddenSection": "{name} shares this only after an interest or once you're connected.",
+      "photos": "Photos",
+      "photoCount": "Photo {n} of {total}",
+      "requestPhotos": "Ask to see photos",
+      "requestSent": "Photo request sent. We'll tell you if they share.",
+      "requestPending": "Photo request sent",
+      "requestDeclined": "They chose not to share photos",
+      "photosHiddenNote": "{name} shares photos only at a later stage. You can ask to see them.",
+      "notGiven": "Not given",
+      "heightValue": "{cm} cm"
+    },
+    "views": {
+      "title": "Who viewed your profile",
+      "intro": "Members who opened your profile in the last 90 days. You see this only while your own visits are shown too.",
+      "empty": "No visits to show yet.",
+      "hiddenTitle": "Your visits are hidden",
+      "hiddenBody": "Turn on \"Show my visits\" in Privacy to see who viewed your profile.",
+      "viewedAt": "Viewed {date}"
+    },
+    "privacy": {
+      "visits": "Show my visits",
+      "visitsHint": "When on, members whose profiles you open can see that you visited. Turn it off and you also won't see who visited you.",
+      "requestsTitle": "Photo requests",
+      "requestsIntro": "Members who asked to see your photos. Sharing is your choice, and you can stop sharing at any time.",
+      "received": "Asked you",
+      "sent": "You asked",
+      "none": "No photo requests.",
+      "share": "Share photos",
+      "decline": "No thanks",
+      "stop": "Stop sharing",
+      "cancel": "Cancel request",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Shared",
+        "declined": "Not shared"
+      },
+      "shared": "Your photos are now shared with {name}.",
+      "declined": "Request declined. We don't tell them why.",
+      "stopped": "You've stopped sharing photos with {name}.",
+      "cancelled": "Request cancelled."
+    },
+    "assist": {
+      "title": "Help from our team",
+      "intro": "Our team can help you search, set your partner preferences, or make your profile clearer. Ask below and we'll reply here. You can also ask us to call you.",
+      "online": "We help online and by phone. We don't have branch offices.",
+      "formIntro": "Tell us what kind of help you need. Never share your password or one-time codes.",
+      "faqTitle": "Common questions",
+      "q1": "Does this cost anything?",
+      "a1": "No. Asking our team for help is free.",
+      "q2": "Will other members see my phone number?",
+      "a2": "No. Other members never see your phone number or email, and asking for help doesn't change your privacy settings.",
+      "q3": "Where will I see the reply?",
+      "a3": "In the list below and in your notifications. You can reply or close a request at any time.",
+      "q4": "Can my family ask for me?",
+      "a4": "Yes. A parent or guardian you have linked can ask from their own account, under Help and support."
+    },
+    "story": {
+      "title": "Share your story",
+      "intro": "Found your partner on Thudakkam? We'd love to hear about it. Our team reads every story before it appears on the website, and nothing is shown unless both of you agree.",
+      "couple": "Your names, as they should appear",
+      "coupleHint": "For example, Asha & Biju. First names are enough.",
+      "partnerCode": "Your partner's profile ID",
+      "partnerCodeHint": "Helps our team confirm the story. Never shown on the website.",
+      "story": "Your story",
+      "storyHint": "A few lines are enough (at least 40 characters). Please don't include phone numbers or addresses.",
+      "howMet": "How you met",
+      "location": "Place",
+      "showLocation": "Show the place on the website",
+      "marriedOn": "Wedding date",
+      "marriedOnHint": "Only the year is shown.",
+      "consentPublish": "I agree to Thudakkam publishing this story on its website.",
+      "partnerConsent": "My partner has agreed to this too.",
+      "consentPhoto": "You may show our photo with the story.",
+      "photo": "Photo",
+      "photoHint": "A photo of the two of you. It is shown only if you allowed it.",
+      "addPhoto": "Add a photo",
+      "changePhoto": "Change photo",
+      "photoAdded": "Photo added.",
+      "photoLater": "You can add a photo while the story is waiting for review.",
+      "submit": "Send for review",
+      "sent": "Thank you. Our team will read your story soon.",
+      "mine": "Your stories",
+      "none": "You haven't shared a story yet.",
+      "new": "Share a story",
+      "reason": "Note from our team: {reason}",
+      "withdraw": "Take it down",
+      "withdrawn": "Your story is no longer shown.",
+      "status": {
+        "pending": "Waiting for review",
+        "approved": "On the website",
+        "rejected": "Not published",
+        "withdrawn": "Taken down"
+      }
+    }
   }
 }

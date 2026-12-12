@@ -38,10 +38,12 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
   const nav = [
     { href: `${base}/home`, label: t("home.nav"), icon: "home", group: g.match },
     { href: `${base}/discover`, label: t("me.nav.discover"), icon: "discover", group: g.match },
+    { href: `${base}/search`, label: t("match.nav.search"), icon: "search", group: g.match },
     { href: `${base}/shortlist`, label: t("me.nav.shortlist"), icon: "star", group: g.match },
     { href: `${base}/interests`, label: t("candidate.nav.interests"), icon: "heart", group: g.match },
     { href: `${base}/connections`, label: t("me.nav.connections"), icon: "link", group: g.match },
     { href: `${base}/messages`, label: t("chat.title"), icon: "chat", group: g.match },
+    { href: `${base}/profile-views`, label: t("match.nav.views"), icon: "user", group: g.match },
     { href: `${base}/profile`, label: t("me.nav.profile"), icon: "user", group: g.me },
     { href: `${base}/photos`, label: t("me.nav.photos"), icon: "image", group: g.me },
     { href: `${base}/preferences`, label: t("me.nav.preferences"), icon: "sliders", group: g.me },
@@ -54,6 +56,8 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `${base}/brokers`, label: t("candidate.nav.brokers"), icon: "briefcase", group: g.family },
     { href: `${base}/subscription`, label: t("billing.nav"), icon: "card", group: g.account },
     { href: `${base}/notifications`, label: t("candidate.nav.notifications"), icon: "bell", group: g.account },
+    { href: `${base}/assist`, label: t("match.nav.assist"), icon: "sparkle", group: g.account },
+    { href: `${base}/success-story`, label: t("match.nav.story"), icon: "heart", group: g.account },
     { href: `/${locale}/support`, label: t("safety.nav.support"), icon: "help", group: g.account },
     { href: `/${locale}/account`, label: t("candidate.nav.account"), icon: "settings", group: g.account },
   ];
