@@ -17,10 +17,12 @@ import { registerDiscovery } from "./modules/discovery.js";
 import { registerFamily } from "./modules/family.js";
 import { registerGuardians } from "./modules/guardians.js";
 import { registerInterests } from "./modules/interests.js";
+import { registerMatchmaking } from "./modules/matchmaking.js";
 import { registerMessaging } from "./modules/messaging.js";
 import { registerModeration } from "./modules/moderation.js";
 import { registerNotifications } from "./modules/notifications.js";
 import { registerReference } from "./modules/reference.js";
+import { registerSuccessStories } from "./modules/successStories.js";
 import { registerSupport } from "./modules/support.js";
 import { registerVerification } from "./modules/verification.js";
 
@@ -35,6 +37,7 @@ export function createServer(): FastifyInstance {
   registerCandidate(app);
   registerDiscovery(app);
   registerInterests(app);
+  registerMatchmaking(app);
   registerMessaging(app);
   registerNotifications(app);
   registerGuardians(app);
@@ -43,6 +46,7 @@ export function createServer(): FastifyInstance {
   registerVerification(app);
   registerModeration(app);
   registerSupport(app);
+  registerSuccessStories(app);
   registerAdminProfiles(app);
   registerAdminUsers(app);
   registerAdminCore(app);

@@ -53,6 +53,7 @@ export async function block(blockerId: string, blockedId: string, actorId: strin
     await query(db, "UPDATE match_connections SET status = 'blocked', ended_at = now(), updated_at = now() WHERE profile_a_id = $1 AND profile_b_id = $2 AND status = 'active'", [lo, hi]);
     await lockForPair(db, blockerId, blockedId);
     await query(db, "DELETE FROM shortlists WHERE (owner_profile_id = $1 AND profile_id = $2) OR (owner_profile_id = $2 AND profile_id = $1)", [blockerId, blockedId]);
+    await query(db, "DELETE FROM photo_access_requests WHERE (owner_profile_id = $1 AND requester_profile_id = $2) OR (owner_profile_id = $2 AND requester_profile_id = $1)", [blockerId, blockedId]);
     await query(
       db,
       `UPDATE guardian_match_suggestions SET status = 'unavailable', updated_at = now()

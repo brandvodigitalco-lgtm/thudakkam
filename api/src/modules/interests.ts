@@ -32,7 +32,7 @@ import { me, targetBody, visibleTarget } from "./discovery.js";
 export async function interestRows(viewer: Subject, interests: InterestRow[], lang: Language): Promise<Record<string, unknown>[]> {
   const others = interests.map((i) => (i.from_profile_id === viewer.id ? i.to_profile_id : i.from_profile_id));
   const rel = await Relations.load(viewer.id, others);
-  const cards = await cardsAt(others.map((id) => ({ id, level: rel.level(id) })), lang);
+  const cards = await cardsAt(others.map((id) => ({ id, level: rel.level(id), photo: rel.photo(id) })), lang);
   return interests.map((i, n) => {
     const outgoing = i.from_profile_id === viewer.id;
     return {

@@ -373,3 +373,23 @@ The running API also drains the delivery queue every 5 seconds.
 | `core.tasks.retention_purge` (messages, OTP records, sessions, recently viewed) | `daily` → `core/retention.ts` runRetention | ported, tested |
 | `moderation.tasks.lift_expired_actions` | `every-minute` (and at sign-in) → `liftExpired` | ported, tested |
 | `subscriptions.tasks.billing_jobs` | `every-minute` → expireStaleOrders, sync, sendRenewalReminders | ported, tested |
+
+## matchmaking additions (Node only, migration 0008)
+
+Not in the Django schema: added after the port. Tests in `api/src/test/matchmaking.test.ts`.
+
+| Method | Path | Status |
+| --- | --- | --- |
+| `GET` | `candidate/search/` (new filters: `height_min`, `height_max`, `diet`, `smoking`, `drinking`, `employer_type`, `work_country`, `state`, `district`, `native`, `willing_to_relocate`, `q`; `sort`) | new, tested |
+| `GET` | `candidate/profiles/by-code/?code=` | new, tested |
+| `GET` | `candidate/discover/{mutual,new,recently_joined,recently_updated}/` | new, tested |
+| `DELETE` | `candidate/shortlist/by-profile/{profile_id}/` | new, tested |
+| `GET` `POST` | `candidate/saved-searches/` | new, tested |
+| `PATCH` `DELETE` | `candidate/saved-searches/{id}/` | new, tested |
+| `GET` | `candidate/profile-views/` | new, tested |
+| `GET` `POST` | `candidate/photo-requests/` | new, tested |
+| `POST` | `candidate/photo-requests/{id}/{approve,decline,revoke,cancel}/` | new, tested |
+
+Migration 0009 adds optional profile fields `current_district`, `native_place` (family's home district), `work_country`, `work_city`, `willing_to_relocate`, `smoking`, `drinking`.
+
+Cron `dist/jobs.js daily` also sends saved-search alerts (`saved_search_alerts` in its output).

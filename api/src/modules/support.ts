@@ -84,11 +84,21 @@ export function registerSupport(app: FastifyInstance): void {
   // ---------------------------------------------------------------- member
   route(app, "GET", "support/cases/", "required", async (request) => {
     const user = requireMember(request.user);
+    // Optional ?category=a,b narrows the list (the assisted matchmaking page shows only its own requests).
+    const raw = (request.query as Record<string, string | undefined>).category ?? "";
+    const wanted = raw ? raw.split(",").map((c) => c.trim()) : [...CATEGORIES];
+    const bad = wanted.filter((c) => !(CATEGORIES as readonly string[]).includes(c));
+    if (bad.length) throw new ValidationError({ category: [`"${bad[0]}" is not a valid choice.`] });
     return paginate(
       request,
-      async () => (await one<{ n: number }>(pool, "SELECT count(*)::int AS n FROM support_cases WHERE requester_id = $1", [user.id]))!.n,
+      async () => (await one<{ n: number }>(pool, "SELECT count(*)::int AS n FROM support_cases WHERE requester_id = $1 AND category = ANY($2)", [user.id, wanted]))!.n,
       async (limit, offset) =>
-        (await query<CaseRow>(pool, `SELECT ${CASE_COLUMNS} FROM support_cases WHERE requester_id = $1 ORDER BY updated_at DESC, id LIMIT ${limit} OFFSET ${offset}`, [user.id])).map(memberCase),
+        (
+          await query<CaseRow>(pool, `SELECT ${CASE_COLUMNS} FROM support_cases WHERE requester_id = $1 AND category = ANY($2) ORDER BY updated_at DESC, id LIMIT ${limit} OFFSET ${offset}`, [
+            user.id,
+            wanted,
+          ])
+        ).map(memberCase),
     );
   });
 

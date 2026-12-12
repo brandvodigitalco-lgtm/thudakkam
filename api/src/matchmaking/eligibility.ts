@@ -70,6 +70,8 @@ export interface Subject extends Record<CulturalAttr, string | null> {
   completeness_pct: number;
   approved_at: Date | null;
   created_at: Date;
+  updated_at: Date;
+  current_state_id: string | null;
   last_login: Date | null;
   prefs: Preferences | null;
 }
@@ -87,7 +89,7 @@ const M2M = [
 const SUBJECT_SELECT = `
   SELECT p.id, p.owner_user_id, p.status, p.gender, p.date_of_birth, p.marital_status, p.current_country_id, p.height_cm,
          p.religion_id, p.community_id, p.sub_community_id, p.mother_tongue_id, p.nakshatra_id, p.rashi_id,
-         p.completeness_pct, p.approved_at, p.created_at, u.last_login,
+         p.completeness_pct, p.approved_at, p.created_at, p.updated_at, p.current_state_id, u.last_login,
          CASE WHEN pp.id IS NULL THEN NULL ELSE json_build_object(
            'id', pp.id, 'seeking_genders', pp.seeking_genders, 'age_min', pp.age_min, 'age_max', pp.age_max,
            'height_min_cm', pp.height_min_cm, 'height_max_cm', pp.height_max_cm, 'marital_statuses', pp.marital_statuses,

@@ -26,6 +26,15 @@ describe("app BFF allowlists", () => {
     expect(portal.protectedPrefixes).toContain("/brokers");
   });
 
+  it("portal streams only the member's own success-story photo, and never the public or admin story routes", () => {
+    const id = "0b9f1c3e-8f4a-4c2d-9e7b-1a2b3c4d5e6f";
+    expect(allows(portal.proxyAllow, "success-stories/mine/")).toBe(true);
+    expect((portal.binaryPaths ?? []).some((re) => re.test(`success-stories/${id}/photo/`))).toBe(true);
+    expect((portal.uploadPaths ?? []).some((re) => re.test(`success-stories/${id}/photo/`))).toBe(true);
+    expect(allows(portal.proxyAllow, "admin/success-stories/")).toBe(false);
+    expect((admin.binaryPaths ?? []).some((re) => re.test(`admin/success-stories/${id}/photo/`))).toBe(true);
+  });
+
   it("admin reaches broker management only through admin routes, with MFA", () => {
     expect(allows(admin.proxyAllow, "admin/brokers/")).toBe(true);
     expect(allows(admin.proxyAllow, "admin/plans/")).toBe(true);
