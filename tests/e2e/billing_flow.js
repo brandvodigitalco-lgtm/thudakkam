@@ -12,6 +12,7 @@
 // read the order → admin payments, events, refund with a fresh authenticator code → refund
 // webhook → admin adjustment with reason → Malayalam → 390px.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -59,7 +60,7 @@ async function freshCode() {
 
 async function signIn(page, base, identifier, landing) {
   await page.goto(`${base}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),
@@ -69,7 +70,7 @@ async function signIn(page, base, identifier, landing) {
   if (!code) throw new Error("no dev_code");
   await page.getByLabel("Verification code").fill(code);
   await page.getByRole("button", { name: "Sign in" }).click();
-  if (landing) await page.waitForURL(landing, { timeout: 15000 });
+  if (landing) await page.waitForURL(landing, { timeout: 15000 }).catch((e) => { throw new Error(`${identifier} did not land on ${landing}: now ${page.url()}`); });
 }
 
 /** A call through the app's own BFF from inside the signed-in page (same cookies and CSRF token). */
@@ -115,7 +116,7 @@ async function webhook(payload, { secret = SANDBOX_SECRET, stamp = Math.floor(Da
     await signIn(adm, ADMIN, "superadmin@example.test");
     await adm.getByLabel("Authenticator code").fill(await freshCode());
     await adm.getByRole("button", { name: "Verify" }).click();
-    await adm.waitForURL((u) => u.pathname === "/en/dashboard", { timeout: 15000 });
+    await adm.waitForURL((u) => u.pathname === "/en/dashboard", { timeout: 15000 }).catch(() => { throw new Error(`admin did not reach dashboard: ${adm.url()}`); });
     await signIn(asha, PORTAL, "candidate.three@example.test", /\/en\/account/);
     await signIn(anu, PORTAL, "candidate.one@example.test", /\/en\/account/);
     check("admin (with authenticator) and two candidates signed in", true);
@@ -127,7 +128,7 @@ async function webhook(payload, { secret = SANDBOX_SECRET, stamp = Math.floor(Da
 
     // ---- 1. plans page: current plan, usage, the paid plan at a marked test price
     await asha.goto(BASE);
-    check("subscription page loads", await visible(asha.getByRole("heading", { name: "Subscription", level: 1 })));
+    check("subscription page loads", await visible(asha.getByRole("heading", { name: "Your plan", level: 1 })));
     check("usage of the current plan is shown", await visible(asha.getByText(/^Usage on /)));
     check("interest limit is listed as a plan feature", await visible(asha.getByText("Interests you can send")));
     check("development price is marked as a test price", await visible(asha.getByText("Test price")));
@@ -247,7 +248,7 @@ async function webhook(payload, { secret = SANDBOX_SECRET, stamp = Math.floor(Da
     // ---- 8. Malayalam and small screens
     await asha.goto(`${PORTAL}/ml/candidate/subscription`);
     await settle(asha);
-    check("Malayalam subscription page", await visible(asha.getByRole("heading", { name: "സബ്സ്ക്രിപ്ഷൻ", level: 1 })));
+    check("Malayalam subscription page", await visible(asha.getByRole("heading", { name: "നിങ്ങളുടെ പ്ലാൻ", level: 1 })));
     await shot(asha, "09-ml");
     await asha.setViewportSize({ width: 390, height: 844 });
     for (const p of ["", "/payments", `/orders/${orderId}`, `/invoices/${invoiceId}`]) {

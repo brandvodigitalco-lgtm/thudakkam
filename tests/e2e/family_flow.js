@@ -3,6 +3,7 @@
 // run seed_dev_data with DEV_SEED_PASSWORD first. The script cleans up its own previous runs
 // (ends old family links, cancels invitations, withdraws interests) so it can be re-run.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -20,7 +21,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `family-${na
 
 async function signIn(page, identifier) {
   await page.goto(`${PORTAL}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),
@@ -66,12 +67,12 @@ async function settle(page) {
     // ---- clean up earlier runs
     await cand.goto(`${PORTAL}/en/candidate/family`);
     await settle(cand);
-    await drain(cand, cand.getByRole("button", { name: "Manage permissions" }), async () => {
-      await cand.getByRole("button", { name: "Manage permissions" }).first().click();
-      await cand.getByRole("button", { name: "End link" }).click();
-      await act(cand, "/revoke", () => cand.getByRole("button", { name: "Yes, end link" }).click());
+    await drain(cand, cand.getByRole("button", { name: "Choose what they can do" }), async () => {
+      await cand.getByRole("button", { name: "Choose what they can do" }).first().click();
+      await cand.getByRole("button", { name: "Remove", exact: true }).click();
+      await act(cand, "/revoke", () => cand.getByRole("button", { name: "Yes, remove" }).click());
     });
-    for (const box of ["Awaiting your approval", "Sent"]) {
+    for (const box of ["Waiting for your OK", "Sent"]) {
       await cand.goto(`${PORTAL}/en/candidate/interests`);
       await cand.getByRole("tab", { name: box }).click();
       await settle(cand);
@@ -88,9 +89,9 @@ async function settle(page) {
 
     // ---- P3-04 dashboard entry from the account page
     await guard.goto(`${PORTAL}/en/account`);
-    await guard.getByRole("link", { name: /Family workspace/ }).click();
+    await guard.getByRole("link", { name: /Family space/ }).click();
     await guard.waitForURL(/\/en\/guardian$/);
-    check("guardian dashboard opens", await guard.getByRole("heading", { name: /Welcome, Sreedevi/ }).isVisible());
+    check("guardian dashboard opens", await guard.getByRole("heading", { name: /Hello, Sreedevi/ }).isVisible());
     await shot(guard, "01-guardian-overview");
 
     // ---- P3-02 invitation by mobile number
@@ -106,12 +107,12 @@ async function settle(page) {
     // ---- candidate accepts: zero scopes
     await cand.goto(`${PORTAL}/en/candidate/family`);
     await settle(cand);
-    check("candidate sees invitation", await cand.getByText(/Sreedevi Guardian \(Mother\) wants to help/).isVisible());
+    check("candidate sees invitation", await cand.getByText(/Sreedevi Guardian \(Mother\) would like to help/).isVisible());
     await shot(cand, "03-candidate-invitation");
     const accepted = await act(cand, "/accept", () => cand.getByRole("button", { name: "Accept", exact: true }).click());
     check("candidate accepts invitation", accepted === 201, `status=${accepted}`);
     await settle(cand);
-    check("acceptance grants no permissions", await visible(cand.getByText(/No permissions given yet/)));
+    check("acceptance grants no permissions", await visible(cand.getByText(/You haven't given any permissions yet/)));
 
     // ---- guardian: linked but locked
     await guard.goto(`${PORTAL}/en/guardian/candidates`);
@@ -123,14 +124,14 @@ async function settle(page) {
     await shot(guard, "04-locked");
 
     // ---- P3-03 candidate grants scopes (dependencies auto-ticked)
-    await cand.getByRole("button", { name: "Manage permissions" }).click();
+    await cand.getByRole("button", { name: "Choose what they can do" }).click();
     await cand.getByLabel("Edit profile").check();
-    check("granting edit_profile also ticks view_profile", await cand.getByLabel("View profile").isChecked());
-    for (const scope of ["Search matches", "Suggest matches", "Manage shortlist", "Prepare interests", "View interest status", "Family coordination"]) {
+    check("granting edit_profile also ticks view_profile", await cand.getByLabel("See the profile").isChecked());
+    for (const scope of ["Search for matches", "Suggest people", "Manage shortlist", "Get interests ready", "See how interests are going", "Family notes"]) {
       await cand.getByLabel(scope, { exact: true }).check();
     }
     await cand.getByLabel("Horoscope").uncheck();
-    const saved = await act(cand, "/permissions", () => cand.getByRole("button", { name: "Save permissions" }).click());
+    const saved = await act(cand, "/permissions", () => cand.getByRole("button", { name: "Save", exact: true }).click());
     check("permissions saved", saved === 200, `status=${saved}`);
     await shot(cand, "05-permissions");
 
@@ -149,7 +150,7 @@ async function settle(page) {
     check("guardian edits granted section", edited === 200, `status=${edited}`);
     await settle(guard);
     await identity.getByRole("button", { name: "Suggest a change" }).click();
-    const displayName = guard.getByLabel("Display name");
+    const displayName = guard.getByLabel("Name shown on your profile");
     await displayName.fill((await displayName.inputValue()) === "Anu K." ? "Anu C." : "Anu K.");
     const suggested = await act(guard, "/suggestions", () => guard.getByRole("button", { name: "Send suggestion" }).click());
     check("guardian suggests identity change", suggested === 201, `status=${suggested}`);
@@ -207,7 +208,7 @@ async function settle(page) {
     await guard.goto(`${PORTAL}/ml/guardian/notifications`);
     await settle(guard);
     const ml = await guard.locator("body").innerText();
-    check("Malayalam guardian UI", ml.includes("കുടുംബ വർക്ക്‌സ്‌പേസ്") && ml.includes("അറിയിപ്പുകൾ"));
+    check("Malayalam guardian UI", ml.includes("കുടുംബത്തിന്റെ പേജ്") && ml.includes("അറിയിപ്പുകൾ"));
     await shot(guard, "10-ml-notifications");
 
     // ---- mobile layout
@@ -215,16 +216,17 @@ async function settle(page) {
     await guard.goto(`${workspaceUrl}?tab=overview`);
     await settle(guard);
     const overflow = await guard.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    check("no horizontal scroll at 390px", overflow <= 1, `overflow=${overflow}`);
+    const wide = overflow > 1 ? await guard.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => { if (e.getBoundingClientRect().right <= window.innerWidth + 1) return false; for (let a = e.parentElement; a; a = a.parentElement) { if (/(auto|scroll|hidden)/.test(getComputedStyle(a).overflowX)) return false; } return true; }).slice(0, 4).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)} "${(e.textContent || "").trim().slice(0, 30)}"`).join(" | ")) : "";
+    check("no horizontal scroll at 390px", overflow <= 1, `overflow=${overflow} ${wide}`);
     await shot(guard, "11-mobile");
     await guard.setViewportSize({ width: 1280, height: 900 });
 
     // ---- revocation is immediate
     await cand.goto(`${PORTAL}/en/candidate/family`);
     await settle(cand);
-    await cand.getByRole("button", { name: "Manage permissions" }).click();
-    await cand.getByRole("button", { name: "End link" }).click();
-    const rv = await act(cand, "/revoke", () => cand.getByRole("button", { name: "Yes, end link" }).click());
+    await cand.getByRole("button", { name: "Choose what they can do" }).click();
+    await cand.getByRole("button", { name: "Remove", exact: true }).click();
+    const rv = await act(cand, "/revoke", () => cand.getByRole("button", { name: "Yes, remove" }).click());
     check("candidate ends link", rv === 200, `status=${rv}`);
     await guard.goto(`${workspaceUrl}?tab=profile`);
     await settle(guard);

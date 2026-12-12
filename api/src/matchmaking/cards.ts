@@ -1,0 +1,155 @@
+/**
+ * What one member may see about another (port of candidates.serializers.member_card and
+ * matchmaking.services.Relations). Never includes full name, phone, email, exact date of birth
+ * or internal state; cultural, family and photo details follow the owner's privacy settings at
+ * the viewer's relationship level.
+ */
+import type { Language } from "../core/i18n.js";
+import { pool, query, type Db } from "../db/pool.js";
+import { ageOn, type Ref } from "../candidates/profiles.js";
+import { FK_FIELDS, VISIBILITY_LEVELS, type VisibilityLevel } from "../candidates/fields.js";
+
+export type Level = "members" | "after_interest" | "after_mutual";
+
+interface CardRow {
+  id: string;
+  profile_code: string;
+  display_name: string;
+  date_of_birth: string | null;
+  gender: string;
+  height_cm: number | null;
+  marital_status: string;
+  city: string;
+  education_level: string;
+  occupation: string;
+  about: string;
+  family_type: string;
+  father_occupation: string;
+  mother_occupation: string;
+  siblings: string;
+  about_family: string;
+  photo_visibility: VisibilityLevel | null;
+  cultural_visibility: VisibilityLevel | null;
+  family_visibility: VisibilityLevel | null;
+  primary_photo_id: string | null;
+  refs: Record<string, Ref | null>;
+}
+
+const nameSql = (lang: Language) => (lang === "ml" ? "COALESCE(NULLIF(r.name_ml, ''), r.name_en)" : "r.name_en");
+
+/** Load what member cards need for many profiles in one query. */
+export async function loadCardRows(db: Db, ids: string[], lang: Language): Promise<Map<string, CardRow>> {
+  if (!ids.length) return new Map();
+  const refs = Object.entries(FK_FIELDS)
+    .map(([field, table]) => `'${field}', (SELECT json_build_object('id', r.id, 'name', ${nameSql(lang)}) FROM ${table} r WHERE r.id = p.${field}_id)`)
+    .join(", ");
+  const rows = await query<CardRow>(
+    db,
+    `SELECT p.id, p.profile_code, p.display_name, p.date_of_birth, p.gender, p.height_cm, p.marital_status, p.city,
+            p.education_level, p.occupation, p.about, p.family_type, p.father_occupation, p.mother_occupation, p.siblings,
+            p.about_family, priv.photo_visibility, priv.cultural_visibility, priv.family_visibility,
+            (SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved' AND ph.is_primary LIMIT 1) AS primary_photo_id,
+            json_build_object(${refs}) AS refs
+       FROM candidate_profiles p LEFT JOIN profile_privacy_settings priv ON priv.profile_id = p.id
+      WHERE p.id = ANY($1::uuid[])`,
+    [ids],
+  );
+  return new Map(rows.map((r) => [r.id, r]));
+}
+
+export function memberCard(row: CardRow, level: Level, extras: Record<string, unknown> = {}): Record<string, unknown> {
+  const rank = VISIBILITY_LEVELS[level];
+  const allowed = (setting: VisibilityLevel | null) => setting === null || rank >= VISIBILITY_LEVELS[setting];
+  const card: Record<string, unknown> = {
+    id: row.id,
+    profile_code: row.profile_code,
+    display_name: row.display_name,
+    age: ageOn(row.date_of_birth),
+    gender: row.gender,
+    height_cm: row.height_cm,
+    marital_status: row.marital_status,
+    city: row.city,
+    current_country: row.refs.current_country ?? null,
+    education_level: row.education_level,
+    occupation: row.occupation,
+    mother_tongue: row.refs.mother_tongue ?? null,
+    about: row.about,
+    primary_photo_id: null,
+  };
+  if (allowed(row.cultural_visibility)) {
+    for (const key of ["religion", "community", "sub_community", "nakshatra", "rashi"]) card[key] = row.refs[key] ?? null;
+  }
+  if (allowed(row.family_visibility)) {
+    Object.assign(card, {
+      family_type: row.family_type,
+      father_occupation: row.father_occupation,
+      mother_occupation: row.mother_occupation,
+      siblings: row.siblings,
+      about_family: row.about_family,
+    });
+  }
+  if (allowed(row.photo_visibility)) card.primary_photo_id = row.primary_photo_id;
+  return { ...card, ...extras };
+}
+
+/** Relationship facts between one viewer and many profiles, in three queries. */
+export class Relations {
+  readonly connected = new Set<string>();
+  readonly openInterest = new Set<string>();
+  readonly latestStatus = new Map<string, string>();
+  readonly shortlisted = new Set<string>();
+
+  static async load(viewerId: string, others: string[]): Promise<Relations> {
+    const rel = new Relations();
+    if (!others.length) return rel;
+    const connections = await query<{ a: string; b: string }>(
+      pool,
+      `SELECT profile_a_id AS a, profile_b_id AS b FROM match_connections
+        WHERE status = 'active' AND ((profile_a_id = $1 AND profile_b_id = ANY($2::uuid[])) OR (profile_b_id = $1 AND profile_a_id = ANY($2::uuid[])))`,
+      [viewerId, others],
+    );
+    for (const c of connections) rel.connected.add(c.a === viewerId ? c.b : c.a);
+    const interests = await query<{ from_profile_id: string; to_profile_id: string; status: string }>(
+      pool,
+      `SELECT from_profile_id, to_profile_id, status FROM interest_requests
+        WHERE (from_profile_id = $1 AND to_profile_id = ANY($2::uuid[])) OR (to_profile_id = $1 AND from_profile_id = ANY($2::uuid[]))
+        ORDER BY created_at, id`,
+      [viewerId, others],
+    );
+    for (const i of interests) {
+      const other = i.from_profile_id === viewerId ? i.to_profile_id : i.from_profile_id;
+      rel.latestStatus.set(other, i.status); // ascending: the newest wins
+      if (i.status === "sent" || i.status === "accepted") rel.openInterest.add(other);
+    }
+    const shortlist = await query<{ profile_id: string }>(pool, "SELECT profile_id FROM shortlists WHERE owner_profile_id = $1 AND profile_id = ANY($2::uuid[])", [
+      viewerId,
+      others,
+    ]);
+    for (const s of shortlist) rel.shortlisted.add(s.profile_id);
+    return rel;
+  }
+
+  level(other: string): Level {
+    if (this.connected.has(other)) return "after_mutual";
+    return this.openInterest.has(other) ? "after_interest" : "members";
+  }
+}
+
+export async function relationshipLevel(viewerId: string, targetId: string): Promise<Level> {
+  return (await Relations.load(viewerId, [targetId])).level(targetId);
+}
+
+/** Member cards plus the viewer's shortlist and latest-interest flags, for a whole page. */
+export async function cardsWithFlags(viewerId: string, targetIds: string[], lang: Language): Promise<Record<string, unknown>[]> {
+  const rows = await loadCardRows(pool, targetIds, lang);
+  const rel = await Relations.load(viewerId, targetIds);
+  return targetIds.map((id) =>
+    memberCard(rows.get(id)!, rel.level(id), { shortlisted: rel.shortlisted.has(id), latest_interest_status: rel.latestStatus.get(id) ?? null }),
+  );
+}
+
+/** Plain cards at given levels (no flags), keeping order. */
+export async function cardsAt(targets: { id: string; level: Level }[], lang: Language): Promise<Record<string, unknown>[]> {
+  const rows = await loadCardRows(pool, targets.map((t) => t.id), lang);
+  return targets.map((t) => memberCard(rows.get(t.id)!, t.level));
+}

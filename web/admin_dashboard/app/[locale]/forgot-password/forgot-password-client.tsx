@@ -5,7 +5,7 @@ import { AuthLayout, ResetPasswordFlow, useI18n } from "@thudakkam/shared/compon
 export function ForgotPasswordClient() {
   const { locale } = useI18n();
   return (
-    <AuthLayout homeHref={`/${locale}`}>
+    <AuthLayout homeHref={`/${locale}`} highlights={[]}>
       <ResetPasswordFlow signInHref={`/${locale}/login`} />
     </AuthLayout>
   );

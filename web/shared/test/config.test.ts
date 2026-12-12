@@ -27,3 +27,46 @@ describe("phone formatting", () => {
     expect(toE164India("919876543210")).toBe("+919876543210");
   });
 });
+
+describe("URL settings", () => {
+  const saved = { ...process.env };
+  afterEach(() => {
+    process.env = { ...saved };
+    vi.resetModules();
+  });
+
+  async function load(env: Record<string, string | undefined>) {
+    process.env = { ...saved, ...env } as NodeJS.ProcessEnv;
+    vi.resetModules();
+    return import("../server/config");
+  }
+
+  it("uses the local default in development", async () => {
+    const { requiredUrl } = await load({ NODE_ENV: "development", PORTAL_URL: undefined });
+    expect(requiredUrl("PORTAL_URL", "http://localhost:3001")).toBe("http://localhost:3001");
+  });
+
+  it("refuses to fall back to localhost in production", async () => {
+    const { requiredUrl } = await load({
+      NODE_ENV: "production",
+      COOKIE_SECURE: undefined,
+      ALLOW_LOCALHOST_URLS: undefined,
+      PORTAL_URL: undefined,
+    });
+    expect(() => requiredUrl("PORTAL_URL", "http://localhost:3001")).toThrow(/PORTAL_URL is not set/);
+  });
+
+  it("allows the fallback for CI builds and local production runs", async () => {
+    const ci = await load({ NODE_ENV: "production", ALLOW_LOCALHOST_URLS: "true", PORTAL_URL: undefined });
+    expect(ci.requiredUrl("PORTAL_URL", "http://localhost:3001")).toBe("http://localhost:3001");
+    const local = await load({ NODE_ENV: "production", COOKIE_SECURE: "false", PORTAL_URL: undefined });
+    expect(local.requiredUrl("PORTAL_URL", "http://localhost:3001")).toBe("http://localhost:3001");
+  });
+
+  it("uses the configured URL without a trailing slash and rejects bad values", async () => {
+    const { requiredUrl } = await load({ NODE_ENV: "production", BACKEND_URL: "https://api.example.test/" });
+    expect(requiredUrl("BACKEND_URL", "http://localhost:8000")).toBe("https://api.example.test");
+    process.env.BACKEND_URL = "api.example.test";
+    expect(() => requiredUrl("BACKEND_URL", "http://localhost:8000")).toThrow(/absolute http/);
+  });
+});

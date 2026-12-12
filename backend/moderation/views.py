@@ -4,12 +4,14 @@ only — never moderator notes or actions taken against the other member."""
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
+from rest_framework.permissions import AllowAny
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from authentication.permissions import IsMember
 from core.pagination import paginate
 from core.responses import ok
-from moderation import appeals, services
+from moderation import appeal_links, appeals, services
 from moderation.models import Appeal, Report
 
 
@@ -129,6 +131,51 @@ class OwnAppealsView(APIView):
         ser = AppealCreateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         appeal = appeals.submit(request.user, request=request, **ser.validated_data)
+        return ok(
+            own_appeal(appeal), _("Your appeal was received. We will tell you the outcome."), status=201
+        )
+
+
+# ------------------------------------------------------------------ appeal links (suspended members)
+
+
+class AppealLinkCheckSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=1000)
+
+
+class AppealLinkSubmitSerializer(AppealLinkCheckSerializer):
+    statement = serializers.CharField(max_length=2000)
+
+
+class _AppealLinkBase(APIView):
+    """Public: a suspended member cannot sign in. The signed token from the suspension notice is
+    the only credential, and it reaches only its own suspension (moderation/appeal_links.py).
+    POST only, so the token never sits in a URL query string or an access log."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+
+@extend_schema(tags=["reports"])
+class AppealLinkCheckView(_AppealLinkBase):
+    @extend_schema(request=AppealLinkCheckSerializer)
+    def post(self, request):
+        ser = AppealLinkCheckSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        return ok(appeal_links.describe(appeal_links.action_for(ser.validated_data["token"])))
+
+
+@extend_schema(tags=["reports"])
+class AppealLinkSubmitView(_AppealLinkBase):
+    @extend_schema(request=AppealLinkSubmitSerializer)
+    def post(self, request):
+        ser = AppealLinkSubmitSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        appeal = appeal_links.submit(
+            ser.validated_data["token"], ser.validated_data["statement"], request=request
+        )
         return ok(
             own_appeal(appeal), _("Your appeal was received. We will tell you the outcome."), status=201
         )

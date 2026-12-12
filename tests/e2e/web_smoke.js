@@ -4,6 +4,7 @@
 // the backend with NUM_PROXIES=1, the apps on ports 3000-3003, and the seed users created with
 // DEV_SEED_PASSWORD set to the same value as in this process. See documentation/TESTING.md.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -45,7 +46,7 @@ async function otpFrom(page, urlPart, trigger) {
 
 /** D-16: mobile number or email + password, then the mobile OTP. Returns once the OTP is submitted. */
 async function signIn(page, identifier, password) {
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(password);
   const code = await otpFrom(page, "/api/auth/login", () => page.getByRole("button", { name: "Continue" }).click());
   await page.getByLabel("Verification code").fill(code);
@@ -70,17 +71,17 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   await page.getByLabel("Verification code").fill(regCode);
   await page.getByRole("button", { name: "Verify" }).click();
   await page.getByLabel("Full name").fill("Synthetic Tester");
-  await page.getByLabel("Email address").fill(`tester${phone}@example.test`);
+  await page.getByLabel("Email", { exact: true }).fill(`tester${phone}@example.test`);
   await page.getByLabel("A parent or guardian").check();
-  await page.getByLabel("Create a password").fill(TESTER_PASSWORD);
-  await page.getByLabel("Confirm password").fill(TESTER_PASSWORD);
-  await page.getByLabel("I confirm that I am 18").check();
-  await page.getByLabel(/I have read and accept/).check();
+  await page.getByLabel("Choose a password").fill(TESTER_PASSWORD);
+  await page.getByLabel("Type it again").fill(TESTER_PASSWORD);
+  await page.getByLabel("I'm 18 or older").check();
+  await page.getByLabel(/I've read and agree/).check();
   await page.screenshot({ path: `${OUT}/01-register-details.png`, fullPage: true });
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL((u) => u.pathname === "/en/account", { timeout: 15000 });
   check("register → account", await page.getByRole("heading", { name: /Welcome, Synthetic Tester/ }).isVisible());
-  check("family workspace link shown", await page.getByRole("link", { name: /Family workspace/ }).isVisible());
+  check("family workspace link shown", await page.getByRole("link", { name: /Family space/ }).isVisible());
   await page.getByText("Chrome on Linux").first().waitFor({ timeout: 10000 });
   await page.screenshot({ path: `${OUT}/02-account.png`, fullPage: true });
   const cookies = await ctx.cookies();
@@ -92,14 +93,14 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   // 2. Update details, then sign out and sign back in
   await page.getByLabel("Full name").fill("Synthetic Tester Two");
   await page.getByRole("button", { name: "Save" }).first().click();
-  await page.getByText("Your details have been updated.").first().waitFor({ timeout: 10000 });
+  await page.getByText("Your details are updated.").first().waitFor({ timeout: 10000 });
   check("details saved", true);
   await page.getByRole("button", { name: "Sign out" }).first().click();
   await page.waitForURL("**/en/login");
   await page.goto(`${URLS.portal}/en/account`);
   check("account protected after logout", page.url().includes("/en/login"));
   // Password alone never signs in: a wrong password gets a generic error and no code is sent.
-  await page.getByLabel("Mobile number or email").fill(phone);
+  await fillSignInId(page, phone);
   await page.getByLabel("Password", { exact: true }).fill("not-the-password-1");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByText(/password, is incorrect/i).first().waitFor({ timeout: 10000 });
@@ -113,8 +114,8 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   await passwordCard.getByRole("button", { name: "Change password" }).click();
   await passwordCard.getByLabel("Current password").fill(TESTER_PASSWORD);
   await passwordCard.getByLabel("New password").fill(TESTER_PASSWORD_2);
-  await passwordCard.getByLabel("Confirm password").fill(TESTER_PASSWORD_2);
-  const stepUp = await otpFrom(page, "/api/backend/auth/send-otp", () => passwordCard.getByRole("button", { name: "Send code to my mobile" }).click());
+  await passwordCard.getByLabel("Type it again").fill(TESTER_PASSWORD_2);
+  const stepUp = await otpFrom(page, "/api/backend/auth/send-otp", () => passwordCard.getByRole("button", { name: "Text me a code" }).click());
   await passwordCard.getByLabel("Verification code").fill(stepUp);
   await passwordCard.getByRole("button", { name: "Save" }).click();
   await page.getByText(/password has been changed/i).first().waitFor({ timeout: 10000 });
@@ -137,10 +138,10 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   await pr.getByLabel("Code sent to your mobile").fill(devCodes.sms);
   await pr.getByLabel("Code sent to your email").fill(devCodes.email);
   await pr.getByLabel("New password").fill(TESTER_PASSWORD_3);
-  await pr.getByLabel("Confirm password").fill(TESTER_PASSWORD_3);
+  await pr.getByLabel("Type it again").fill(TESTER_PASSWORD_3);
   await pr.screenshot({ path: `${OUT}/02c-reset-password.png`, fullPage: true });
   await pr.getByRole("button", { name: "Reset password" }).click();
-  await pr.getByText(/password has been reset/i).first().waitFor({ timeout: 10000 });
+  await pr.getByText(/password has been changed/i).first().waitFor({ timeout: 10000 });
   check("password reset", true);
   await ctxReset.close();
 
@@ -153,7 +154,7 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   check("sign in with reset password", await page.getByRole("heading", { name: /Synthetic Tester Two/ }).isVisible());
 
   // 3. Malayalam
-  await page.getByRole("link", { name: /Switch language/ }).click();
+  await page.getByRole("link", { name: /Switch to/ }).click();
   await page.waitForURL((u) => u.pathname === "/ml/account");
   check("malayalam UI", await page.getByRole("heading", { name: /സ്വാഗതം/ }).isVisible());
   await page.screenshot({ path: `${OUT}/03-account-ml.png`, fullPage: true });
@@ -163,7 +164,7 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   const p2 = await ctx2.newPage();
   await p2.goto(`${URLS.portal}/en/login`);
   await signIn(p2, "9000000004", SEED_PASSWORD);
-  await p2.getByText(/cannot use this application/).waitFor({ timeout: 10000 });
+  await p2.getByText(/can't be used here/).waitFor({ timeout: 10000 });
   check("broker blocked from portal", !(await ctx2.cookies()).some((c) => c.name === "th-portal-access" && c.value));
 
   // 5. Broker dashboard sign-in works for the broker
@@ -182,7 +183,7 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   await p3.goto(`${URLS.admin}/en/login`);
   await signIn(p3, "9000000009", SEED_PASSWORD);
   const setupHeading = p3.getByRole("heading", { name: "Set up your authenticator" });
-  const verifyHeading = p3.getByRole("heading", { name: "Authenticator check" });
+  const verifyHeading = p3.getByRole("heading", { name: "Authenticator code" });
   await Promise.race([setupHeading.waitFor(), verifyHeading.waitFor()]);
   if (await setupHeading.isVisible()) {
     await p3.locator("code").first().waitFor();
@@ -193,7 +194,7 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
     await p3.getByRole("button", { name: "Verify" }).click();
     await p3.getByRole("heading", { name: "Save your recovery codes" }).waitFor();
     check("recovery codes shown", (await p3.locator("ul li").count()) === 8);
-    await p3.getByRole("button", { name: "I have saved my codes" }).click();
+    await p3.getByRole("button", { name: "I've saved my codes" }).click();
   } else {
     const secret = fs.readFileSync(`${OUT}/admin-secret.txt`, "utf8").trim();
     await p3.getByLabel("Authenticator code").fill(totp(secret, 1));

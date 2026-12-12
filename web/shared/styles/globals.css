@@ -1,5 +1,18 @@
 @import "./tokens.css";
 
+/* Malayalam font, self-hosted (Noto Sans Malayalam, variable weight, SIL Open Font License, see fonts/).
+   Without it each device falls back to its own Malayalam font (Nirmala UI, Kartika, Malayalam
+   Sangam MN, FreeSans...), which look very different and are often too thin or too heavy.
+   unicode-range limits it to Malayalam characters, so English text is unchanged. */
+@font-face {
+  font-family: "Thudakkam Malayalam";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/NotoSansMalayalam-Variable-malayalam.woff2") format("woff2");
+  unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -15,7 +28,15 @@
     min-height: 100vh;
   }
   :lang(ml) body {
-    line-height: 1.75; /* Malayalam glyphs need extra leading */
+    line-height: 1.7; /* Malayalam glyphs need extra leading */
+  }
+  /* Malayalam headings: tighter than body text but with room for stacked conjuncts, no negative
+     letter-spacing (it breaks conjuncts), and balanced line breaks. These selectors are more
+     specific than single utility classes, so they also win over tracking-tight and leading-tight. */
+  :lang(ml) :is(h1, h2, h3, h4) {
+    letter-spacing: normal;
+    line-height: 1.4;
+    text-wrap: balance;
   }
   a {
     @apply text-link underline-offset-2 hover:underline;
@@ -36,7 +57,71 @@
 }
 
 @layer components {
+  /* Small spaced capitals above headings. Letter-spacing breaks Malayalam conjuncts, so it is
+     turned off for Malayalam text. */
+  .th-eyebrow {
+    @apply text-sm font-semibold uppercase tracking-[0.25em];
+  }
+  :lang(ml) .th-eyebrow {
+    letter-spacing: normal;
+  }
   .th-skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-fg focus:shadow-lg;
+  }
+}
+
+/* Decorative butterflies (public site). Wings flap and the butterfly drifts on a slow loop;
+   both stop for people who ask for reduced motion (see the base layer above). */
+@layer utilities {
+  .th-wing-l,
+  .th-wing-r {
+    transform-box: view-box;
+    transform-origin: 32px 32px;
+    animation: th-flap 0.45s ease-in-out infinite alternate;
+  }
+  .th-wing-r {
+    animation-name: th-flap-r;
+  }
+  .th-drift {
+    animation: th-drift var(--th-drift-duration, 14s) ease-in-out infinite;
+    animation-delay: var(--th-drift-delay, 0s);
+  }
+  .th-float {
+    animation: th-float 6s ease-in-out infinite;
+  }
+  @keyframes th-flap {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0.35); }
+  }
+  @keyframes th-flap-r {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0.35); }
+  }
+  @keyframes th-drift {
+    0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+    25% { transform: translate(18px, -22px) rotate(6deg); }
+    50% { transform: translate(-6px, -40px) rotate(-4deg); }
+    75% { transform: translate(-20px, -14px) rotate(8deg); }
+  }
+  /* Slow ticker of promises above the public header. The track holds the list twice and moves
+     by half its width, so the loop is seamless. It stops for reduced motion. */
+  .th-marquee {
+    animation: th-marquee 45s linear infinite;
+  }
+  .th-marquee:hover {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .th-marquee {
+      animation: none;
+    }
+  }
+  @keyframes th-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes th-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
   }
 }

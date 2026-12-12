@@ -57,7 +57,7 @@ export function ClientWorkspace({ clientId, initialTab }: { clientId: string; in
           return (
             <>
               <PageTitle intro={`${client.candidate.display_name} · ${client.candidate.profile_code}`}>{client.client_label}</PageTitle>
-              <div role="tablist" aria-label={t("broker.client.workspace")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
+              <div role="tablist" aria-label={t("broker.client.workspace")} className="relative -mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
                 {TABS.map((x) => {
                   const locked = x.scope && !granted.has(x.scope);
                   return (

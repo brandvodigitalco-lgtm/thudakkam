@@ -92,6 +92,68 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+        env:
+          # Production builds refuse to fall back to localhost URLs; CI has no real hosts.
+          ALLOW_LOCALHOST_URLS: "true"
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+
+  api:
+    name: Node.js API (typecheck, tests against Postgres, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: thudakkam
+          POSTGRES_PASSWORD: thudakkam
+          POSTGRES_DB: thudakkam
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U thudakkam" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+        env:
+          TEST_DATABASE_ADMIN_URL: postgres://thudakkam:thudakkam@localhost:5432/postgres
+      - run: npm run build
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+
+  mobile-expo:
+    name: Android/iOS app (Expo typecheck, lint, tests, bundle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --ci
+      - name: Bundle the Android JavaScript (catches Metro and import errors)
+        run: npx expo export --platform android --output-dir /tmp/expo-export
+        env:
+          EXPO_OFFLINE: "1"
+          EXPO_PUBLIC_API_BASE_URL: https://api.example.invalid/api/v1/
       - name: Dependency audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
 

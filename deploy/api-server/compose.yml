@@ -1,0 +1,83 @@
+# THUDAKKAM API server (Hostinger KVM 1 VPS): Django API, Celery worker and beat, Redis, and
+# Caddy for HTTPS. The database and file storage are on Supabase; the four web apps run on
+# Hostinger web hosting. Guide: documentation/HOSTING_GUIDE.md
+#
+#   cp env.example .env      # fill in on the server only; never commit
+#   docker compose build
+#   docker compose run --rm migrate
+#   docker compose up -d
+name: thudakkam-api
+
+x-backend: &backend
+  build:
+    context: ../..
+    dockerfile: infrastructure/docker/backend.Dockerfile
+    args:
+      REQUIREMENTS: prod
+  image: thudakkam-backend:latest
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    REDIS_URL: redis://redis:6379/0
+    # Caddy passes exactly one X-Forwarded-For entry: the real client address.
+    NUM_PROXIES: "1"
+  restart: unless-stopped
+  depends_on:
+    redis:
+      condition: service_healthy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend]
+    mem_limit: 128m
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Not published on the host. Celery's broker must not lose tasks, so no eviction.
+    command: ["redis-server", "--save", "60", "1", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 10
+    mem_limit: 320m
+
+  backend:
+    <<: *backend
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8000", "config.asgi:application"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 15s
+      retries: 10
+    mem_limit: 900m
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
+    mem_limit: 600m
+
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    mem_limit: 256m
+
+  # One-off release step: docker compose run --rm migrate
+  migrate:
+    <<: *backend
+    profiles: ["release"]
+    restart: "no"
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_reference_data"]
+
+volumes:
+  caddy_data:
+  caddy_config:
+  redis_data:

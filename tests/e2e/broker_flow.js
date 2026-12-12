@@ -4,6 +4,7 @@
 // Synthetic data only: run seed_dev_data with DEV_SEED_PASSWORD first (it seeds an approved
 // synthetic broker). The script cleans up its previous runs so it can be re-run.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -36,7 +37,7 @@ function totp(secret, offset = 0) {
 
 async function signIn(page, base, identifier, landing) {
   await page.goto(`${base}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),
@@ -83,8 +84,8 @@ async function settle(page) {
     // ---- clean up earlier runs
     await cand.goto(`${PORTAL}/en/candidate/brokers`);
     await settle(cand);
-    await drain(cand, cand.getByRole("button", { name: "Manage permissions" }), async () => {
-      await cand.getByRole("button", { name: "Manage permissions" }).first().click();
+    await drain(cand, cand.getByRole("button", { name: "Choose what they can do" }), async () => {
+      await cand.getByRole("button", { name: "Choose what they can do" }).first().click();
       await cand.getByRole("button", { name: "Remove broker" }).first().click();
       await act(cand, "/revoke", () => cand.getByRole("dialog").getByRole("button", { name: "Remove broker" }).click());
     });
@@ -113,11 +114,11 @@ async function settle(page) {
 
     await cand.goto(`${PORTAL}/en/candidate/brokers`);
     await settle(cand);
-    check("candidate sees invitation", await visible(cand.getByText(/Joseph Broker.*invited you/)));
+    check("candidate sees invitation", await visible(cand.getByText(/Joseph Broker.*would like to help/)));
     const acc = await act(cand, "/accept", () => cand.getByRole("button", { name: "Accept" }).first().click());
     check("candidate accepts", acc === 200, `status=${acc}`);
     await settle(cand);
-    check("no permissions after accepting", await visible(cand.getByText("This broker has no permissions yet")));
+    check("no permissions after accepting", await visible(cand.getByText("This broker can't do anything yet")));
 
     await brok.goto(`${BROKER}/en/dashboard/clients`);
     await settle(brok);
@@ -127,19 +128,19 @@ async function settle(page) {
     await settle(brok);
     check("workspace shows no permissions", await visible(brok.getByText("No permissions granted yet.")));
     await brok.getByRole("tab", { name: /Profile/ }).click();
-    check("profile tab locked without consent", await visible(brok.getByText(/has not granted “View profile”/)));
+    check("profile tab locked without consent", await visible(brok.getByText(/hasn't given you “View profile”/)));
     await shot(brok, "03-locked");
 
     // ---- candidate grants least-privilege permissions
-    await cand.getByRole("button", { name: "Manage permissions" }).first().click();
+    await cand.getByRole("button", { name: "Choose what they can do" }).first().click();
     for (const label of ["View profile", "Suggest matches", "See interest status"]) await cand.getByLabel(label).check();
-    const grant = await act(cand, "/permissions", () => cand.getByRole("button", { name: "Save permissions" }).click());
+    const grant = await act(cand, "/permissions", () => cand.getByRole("button", { name: "Save", exact: true }).click());
     check("candidate grants permissions", grant === 200, `status=${grant}`);
     await shot(cand, "04-permissions");
 
     await brok.goto(`${workspaceUrl}?tab=profile`);
     await settle(brok);
-    check("broker views profile after consent", await visible(brok.getByText("You can view this profile.")));
+    check("broker views profile after consent", await visible(brok.getByText("You can view this profile")));
     check("no edit without edit permission", (await brok.getByRole("button", { name: "Edit" }).count()) === 0);
 
     // ---- assisted matching: save, share; the candidate decides
@@ -198,13 +199,13 @@ async function settle(page) {
     await brok.setViewportSize({ width: 1280, height: 900 });
 
     // ---- revocation is immediate
-    await cand.getByRole("button", { name: "Manage permissions" }).first().click();
+    await cand.getByRole("button", { name: "Choose what they can do" }).first().click();
     await cand.getByRole("button", { name: "Remove broker" }).first().click();
     const rv = await act(cand, "/revoke", () => cand.getByRole("dialog").getByRole("button", { name: "Remove broker" }).click());
     check("candidate removes broker", rv === 200, `status=${rv}`);
     await brok.goto(`${workspaceUrl}?tab=profile`);
     await settle(brok);
-    check("broker loses access immediately", !(await visible(brok.getByText("You can view this profile."), 3000)));
+    check("broker loses access immediately", !(await visible(brok.getByText("You can view this profile"), 3000)));
     await shot(brok, "09-revoked");
 
     // ---- admin broker pages (needs the authenticator enrolled by web_smoke.js)

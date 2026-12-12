@@ -9,3 +9,5 @@ export * from "./toast";
 export * from "./account";
 export { ApiError, api, upload, uploadForm } from "../lib/api";
 export type { ApiResult } from "../lib/api";
+export * from "./icons";
+export * from "./segmented";

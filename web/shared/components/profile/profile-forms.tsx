@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Card, Checkbox, FormField, Input, Select, Textarea, useApiQuery, useI18n } from "@thudakkam/shared/components";
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, useMemo, useState } from "react";
 
 import { useDisplayValue } from "./common";
 import { type FieldDef, REQUIRED_FOR_SUBMISSION, SECTIONS } from "./fields";
@@ -174,6 +174,58 @@ export function SectionForm({
 }
 
 /** Read-only section listing with per-section actions. */
+/** Several profile sections in one form, for the guided setup. Submitting with nothing changed
+ * moves on (onSubmit receives {}); the backend still validates every value it is sent. */
+export function WizardSectionsForm({
+  sections,
+  profile,
+  busy,
+  onSubmit,
+  submitLabel,
+  extraActions,
+}: {
+  sections: string[];
+  profile: ProfileData;
+  busy: boolean;
+  onSubmit: (changes: Record<string, unknown>) => void;
+  submitLabel: string;
+  extraActions?: ReactNode;
+}) {
+  const { t } = useI18n();
+  const defs = useMemo(() => sections.flatMap((s) => SECTIONS[s] ?? []), [sections]);
+  const initial = useMemo(() => Object.fromEntries(defs.map((d) => [d.name, toFormValue(profile[d.name])])), [defs, profile]);
+  const [values, setValues] = useState<FormValues>(initial);
+  const setValue = (name: string, v: string) => setValues((s) => ({ ...s, [name]: v }));
+  return (
+    <form
+      className="space-y-8"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit(diff(defs, initial, values));
+      }}
+    >
+      {sections.map((section) => (
+        <fieldset key={section} className="space-y-4">
+          <legend className="text-lg font-semibold text-navy-900 dark:text-gold-200">{t(`profile.section.${section}`)}</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(SECTIONS[section] ?? []).map((def) => (
+              <div key={def.name} className={def.type === "textarea" ? "sm:col-span-2" : undefined}>
+                <FieldInput def={def} values={values} setValue={setValue} />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+        <Button type="submit" loading={busy}>
+          {submitLabel}
+        </Button>
+        {extraActions}
+      </div>
+    </form>
+  );
+}
+
 export function ProfileSections({
   profile,
   sections,
@@ -243,7 +295,23 @@ function MultiRef({ legend, kind, selected, onChange }: { legend: string; kind: 
 }
 
 /** Partner preferences editor; submits only changed keys plus the version. */
-export function PreferencesForm({ prefs, busy, onSubmit }: { prefs: Preferences; busy: boolean; onSubmit: (changes: Record<string, unknown>) => void }) {
+export function PreferencesForm({
+  prefs,
+  busy,
+  onSubmit,
+  submitLabel,
+  allowUnchanged = false,
+  extraActions,
+}: {
+  prefs: Preferences;
+  busy: boolean;
+  onSubmit: (changes: Record<string, unknown>) => void;
+  /** Guided setup: "Save and continue" instead of "Save". */
+  submitLabel?: string;
+  /** Guided setup: submitting with nothing changed just moves on (onSubmit receives {}). */
+  allowUnchanged?: boolean;
+  extraActions?: ReactNode;
+}) {
   const { t } = useI18n();
   const initial = useMemo(
     () => ({
@@ -278,7 +346,7 @@ export function PreferencesForm({ prefs, busy, onSubmit }: { prefs: Preferences;
       const value = v[key];
       changes[key] = ["age_min", "age_max", "height_min_cm", "height_max_cm"].includes(key) ? (value === "" ? null : Number(value)) : value;
     }
-    if (Object.keys(changes).length === 0) {
+    if (Object.keys(changes).length === 0 && !allowUnchanged) {
       setError(t("profile.noChanges"));
       return;
     }
@@ -360,9 +428,12 @@ export function PreferencesForm({ prefs, busy, onSubmit }: { prefs: Preferences;
           {error}
         </p>
       )}
-      <Button type="submit" loading={busy}>
-        {t("common.save")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" loading={busy}>
+          {submitLabel ?? t("common.save")}
+        </Button>
+        {extraActions}
+      </div>
     </form>
   );
 }

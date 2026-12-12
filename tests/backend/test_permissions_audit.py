@@ -28,6 +28,10 @@ PUBLIC_ALLOWED = {
     "/api/v1/auth/refresh/",
     # Payment provider webhooks: authenticated by the provider signature, not a user session.
     "/api/v1/payments/webhooks/<slug:provider>/",
+    # Suspended members cannot sign in: the signed link from the suspension notice is the
+    # credential, and it reaches only that one suspension (moderation/appeal_links.py).
+    "/api/v1/appeal-link/",
+    "/api/v1/appeal-link/check/",
     "/api/v1/schema/",
     "/api/v1/docs/",
 }

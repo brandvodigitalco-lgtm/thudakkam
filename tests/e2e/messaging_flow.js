@@ -8,6 +8,7 @@
 // ids are refused → notification settings (essential locked) → Malayalam → 390px → admin preview,
 // schedule and cancel an announcement → delivery and provider pages.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -41,7 +42,7 @@ function totp(secret, offset = 0) {
 
 async function signIn(page, base, identifier, landing) {
   await page.goto(`${base}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),
@@ -107,9 +108,9 @@ async function act(page, urlPart, click) {
     const conversationId = arjun.url().split("/").pop();
     // Display name is the first name and an initial; the initial depends on earlier flows' edits.
     check("conversation page opens", await visible(arjun.getByRole("heading", { level: 1, name: /^Anu [A-Z]\.$/ })));
-    check("privacy reminder shown", await visible(arjun.getByText(/Keep personal details/)));
+    check("privacy reminder shown", await visible(arjun.getByText(/Don't share things like your phone number/)));
 
-    await arjun.getByLabel("Your message").fill(hello);
+    await arjun.getByLabel("Type a message").fill(hello);
     const sent = await act(arjun, "/messages", () => arjun.getByRole("button", { name: "Send", exact: true }).click());
     check("Arjun sends a message", sent === 201, `status=${sent}`);
     check("own message shown as sent", await visible(arjun.locator("li").filter({ hasText: hello }).getByText("Sent")));
@@ -131,7 +132,7 @@ async function act(page, urlPart, click) {
     check("conversation listed with unread badge", await visible(row.getByText(/new$/)));
     await row.first().click();
     check("Anu reads the message", await visible(anu.getByText(hello)));
-    await anu.getByLabel("Your message").fill(reply);
+    await anu.getByLabel("Type a message").fill(reply);
     const r2 = await act(anu, "/messages", () => anu.getByRole("button", { name: "Send", exact: true }).click());
     check("Anu replies", r2 === 201, `status=${r2}`);
     check("markup shown as text, not run", await visible(anu.getByText(reply)) && !alerted);
@@ -141,11 +142,11 @@ async function act(page, urlPart, click) {
     await arjun.reload();
     await settle(arjun);
     check("Arjun sees the reply", await visible(arjun.getByText(reply)));
-    check("Arjun's message shows read", await visible(arjun.locator("li").filter({ hasText: hello }).getByText("Read")));
+    check("Arjun's message shows read", await visible(arjun.locator("li").filter({ hasText: hello }).getByText("Seen")));
 
     // ---- refused access: unknown id, guardian, API tampering
     await anu.goto(`${PORTAL}/en/candidate/messages/${crypto.randomUUID()}`);
-    check("unknown conversation id refused", await visible(anu.getByText("This conversation does not exist or is not yours.")));
+    check("unknown conversation id refused", await visible(anu.getByText("We couldn't find this chat.")));
     await signIn(fam, PORTAL, "guardian@example.test");
     await fam.waitForURL(/\/en\/(account|guardian)/, { timeout: 15000 });
     const g = await fam.request.get(`${PORTAL}/api/backend/candidate/conversations/${conversationId}/messages`);
@@ -157,7 +158,7 @@ async function act(page, urlPart, click) {
     // ---- Malayalam and 390px
     await anu.goto(`${PORTAL}/ml/candidate/messages`);
     await settle(anu);
-    check("Malayalam messages page", (await anu.locator("main").innerText()).includes("സന്ദേശങ്ങൾ"));
+    check("Malayalam messages page", (await anu.locator("main").innerText()).includes("മെസേജുകൾ"));
     await anu.setViewportSize({ width: 390, height: 844 });
     await anu.goto(`${PORTAL}/en/candidate/messages/${conversationId}`);
     await settle(anu);

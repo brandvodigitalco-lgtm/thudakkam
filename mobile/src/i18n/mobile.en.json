@@ -1,0 +1,21 @@
+{
+  "welcomeTitle": "Find your partner, with your family close by",
+  "welcomeBody": "Verified profiles, private messages and help from family. The same account works on the website and in this app.",
+  "chooseLanguage": "Choose your language",
+  "homeGreeting": "Hello, {name}",
+  "homeIntro": "You are signed in. More of your Thudakkam features are coming to the app soon. Until then you can use them on the website.",
+  "openWebsite": "Open the website",
+  "account": "Account",
+  "home": "Home",
+  "devices": "Signed-in devices",
+  "signOutConfirm": "Sign out of this phone?",
+  "phonePlaceholder": "10-digit mobile number",
+  "codeSent": "We sent a code to {phone}.",
+  "devCode": "Test code: {code}",
+  "registerFor": "Who is this account for?",
+  "brokerOnWeb": "Marriage brokers and agencies sign up on the website.",
+  "workspaceNotInApp": "This account type uses the website. Please sign in there.",
+  "registrationClosed": "New sign-ups are closed for now. Please try again later.",
+  "maintenance": "Thudakkam is under maintenance. Please try again soon.",
+  "required": "Please fill this in."
+}
