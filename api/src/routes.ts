@@ -22,6 +22,7 @@ import { registerMessaging } from "./modules/messaging.js";
 import { registerModeration } from "./modules/moderation.js";
 import { registerNotifications } from "./modules/notifications.js";
 import { registerReference } from "./modules/reference.js";
+import { registerSuccessStories } from "./modules/successStories.js";
 import { registerSupport } from "./modules/support.js";
 import { registerVerification } from "./modules/verification.js";
 
@@ -45,6 +46,7 @@ export function createServer(): FastifyInstance {
   registerVerification(app);
   registerModeration(app);
   registerSupport(app);
+  registerSuccessStories(app);
   registerAdminProfiles(app);
   registerAdminUsers(app);
   registerAdminCore(app);

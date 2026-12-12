@@ -65,7 +65,9 @@
     "photo_request_limit": "You've sent many photo requests today. Try again tomorrow.",
     "photo_request_state": "This request can't be changed any more.",
     "saved_search_limit": "You can keep up to 10 saved searches. Delete one to save another.",
-    "profile_visits_hidden": "Turn on \"Show my visits\" in Privacy to see who viewed your profile."
+    "profile_visits_hidden": "Turn on \"Show my visits\" in Privacy to see who viewed your profile.",
+    "story_limit": "You already have stories waiting for review. Please wait for our team to read them.",
+    "story_state": "This story can't be changed now."
   },
   "auth": {
     "phoneLabel": "Mobile number",
@@ -1030,7 +1032,25 @@
       "explanation": "Explanation"
     },
     "nav_subscriptions": "Subscriptions",
-    "nav_payments": "Payments"
+    "nav_payments": "Payments",
+    "nav_stories": "Success stories",
+    "stories": {
+      "title": "Success stories",
+      "intro": "Stories members sent. Both partners agreed before sending. Publish only if the story has no phone numbers, addresses or anything that could harm someone.",
+      "couple": "Names",
+      "submitter": "Sent by",
+      "partnerCode": "Partner's profile ID",
+      "photo": "Photo",
+      "photoPublic": "May be shown",
+      "photoPrivate": "Not for the website",
+      "noPhoto": "No photo",
+      "locationHidden": "{location} (not shown)",
+      "approve": "Publish",
+      "reject": "Don't publish",
+      "unpublish": "Take down",
+      "reason": "Reason (the member sees this)",
+      "empty": "No stories here."
+    }
   },
   "status": {
     "active": "Active",
@@ -1829,7 +1849,8 @@
       "replied": "Reply sent.",
       "close": "Close request",
       "closedToast": "Request closed.",
-      "closedInfo": "This request is closed. If you still need help, send a new one."
+      "closedInfo": "This request is closed. If you still need help, send a new one.",
+      "callbackNote": "We'll call the mobile number on your account. Tell us a good time to call. You don't need to write your number here."
     },
     "deletion": {
       "title": "Delete my account",
@@ -1887,7 +1908,9 @@
     "payments": "Plans and payments",
     "safety": "Safety",
     "technical": "Something isn't working",
-    "other": "Something else"
+    "other": "Something else",
+    "matchmaking": "Help finding matches",
+    "callback": "Ask us to call you"
   },
   "priority": {
     "low": "Low",
@@ -2379,7 +2402,9 @@
   "match": {
     "nav": {
       "search": "Search",
-      "views": "Profile views"
+      "views": "Profile views",
+      "assist": "Help from our team",
+      "story": "Share your story"
     },
     "search": {
       "title": "Search profiles",
@@ -2549,6 +2574,59 @@
       "declined": "Request declined. We don't tell them why.",
       "stopped": "You've stopped sharing photos with {name}.",
       "cancelled": "Request cancelled."
+    },
+    "assist": {
+      "title": "Help from our team",
+      "intro": "Our team can help you search, set your partner preferences, or make your profile clearer. Ask below and we'll reply here. You can also ask us to call you.",
+      "online": "We help online and by phone. We don't have branch offices.",
+      "formIntro": "Tell us what kind of help you need. Never share your password or one-time codes.",
+      "faqTitle": "Common questions",
+      "q1": "Does this cost anything?",
+      "a1": "No. Asking our team for help is free.",
+      "q2": "Will other members see my phone number?",
+      "a2": "No. Other members never see your phone number or email, and asking for help doesn't change your privacy settings.",
+      "q3": "Where will I see the reply?",
+      "a3": "In the list below and in your notifications. You can reply or close a request at any time.",
+      "q4": "Can my family ask for me?",
+      "a4": "Yes. A parent or guardian you have linked can ask from their own account, under Help and support."
+    },
+    "story": {
+      "title": "Share your story",
+      "intro": "Found your partner on Thudakkam? We'd love to hear about it. Our team reads every story before it appears on the website, and nothing is shown unless both of you agree.",
+      "couple": "Your names, as they should appear",
+      "coupleHint": "For example, Asha & Biju. First names are enough.",
+      "partnerCode": "Your partner's profile ID",
+      "partnerCodeHint": "Helps our team confirm the story. Never shown on the website.",
+      "story": "Your story",
+      "storyHint": "A few lines are enough (at least 40 characters). Please don't include phone numbers or addresses.",
+      "howMet": "How you met",
+      "location": "Place",
+      "showLocation": "Show the place on the website",
+      "marriedOn": "Wedding date",
+      "marriedOnHint": "Only the year is shown.",
+      "consentPublish": "I agree to Thudakkam publishing this story on its website.",
+      "partnerConsent": "My partner has agreed to this too.",
+      "consentPhoto": "You may show our photo with the story.",
+      "photo": "Photo",
+      "photoHint": "A photo of the two of you. It is shown only if you allowed it.",
+      "addPhoto": "Add a photo",
+      "changePhoto": "Change photo",
+      "photoAdded": "Photo added.",
+      "photoLater": "You can add a photo while the story is waiting for review.",
+      "submit": "Send for review",
+      "sent": "Thank you. Our team will read your story soon.",
+      "mine": "Your stories",
+      "none": "You haven't shared a story yet.",
+      "new": "Share a story",
+      "reason": "Note from our team: {reason}",
+      "withdraw": "Take it down",
+      "withdrawn": "Your story is no longer shown.",
+      "status": {
+        "pending": "Waiting for review",
+        "approved": "On the website",
+        "rejected": "Not published",
+        "withdrawn": "Taken down"
+      }
     }
   }
 }

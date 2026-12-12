@@ -2602,3 +2602,15 @@ msgstr "സൂക്ഷിച്ച തിരച്ചിലിൽ പുതി�
 
 msgid "There are new profiles for your saved search \"{name}\" ({count})."
 msgstr "നിങ്ങൾ സൂക്ഷിച്ച \"{name}\" എന്ന തിരച്ചിലിന് ചേരുന്ന പുതിയ പ്രൊഫൈലുകൾ ഉണ്ട് ({count})."
+
+msgid "Your story is published"
+msgstr "നിങ്ങളുടെ കഥ പ്രസിദ്ധീകരിച്ചു"
+
+msgid "Thank you for sharing your story. It is now on the Thudakkam website."
+msgstr "നിങ്ങളുടെ കഥ പങ്കുവെച്ചതിന് നന്ദി. അത് ഇപ്പോൾ തുടക്കം വെബ്സൈറ്റിലുണ്ട്."
+
+msgid "About your story"
+msgstr "നിങ്ങളുടെ കഥയെക്കുറിച്ച്"
+
+msgid "We could not publish your story. Open Thudakkam to see why."
+msgstr "നിങ്ങളുടെ കഥ പ്രസിദ്ധീകരിക്കാനായില്ല. കാരണം അറിയാൻ തുടക്കം തുറക്കൂ."

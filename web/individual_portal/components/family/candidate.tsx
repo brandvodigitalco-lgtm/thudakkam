@@ -56,6 +56,8 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `${base}/brokers`, label: t("candidate.nav.brokers"), icon: "briefcase", group: g.family },
     { href: `${base}/subscription`, label: t("billing.nav"), icon: "card", group: g.account },
     { href: `${base}/notifications`, label: t("candidate.nav.notifications"), icon: "bell", group: g.account },
+    { href: `${base}/assist`, label: t("match.nav.assist"), icon: "sparkle", group: g.account },
+    { href: `${base}/success-story`, label: t("match.nav.story"), icon: "heart", group: g.account },
     { href: `/${locale}/support`, label: t("safety.nav.support"), icon: "help", group: g.account },
     { href: `/${locale}/account`, label: t("candidate.nav.account"), icon: "settings", group: g.account },
   ];
