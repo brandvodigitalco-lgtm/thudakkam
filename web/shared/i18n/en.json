@@ -1176,7 +1176,10 @@
     "footerPrivacy": "Privacy policy",
     "footerRights": "© {year} Thudakkam. All rights reserved.",
     "pageUnavailable": "This page isn't ready yet. Please check back soon.",
-    "backHome": "Back to the homepage"
+    "backHome": "Back to the homepage",
+    "galleryEyebrow": "For every community",
+    "galleryTitle": "Every faith. Every tradition.",
+    "galleryIntro": "Whatever your faith or tradition, you decide what matters to your family when you set your partner preferences."
   },
   "family": {
     "done": "Done.",
