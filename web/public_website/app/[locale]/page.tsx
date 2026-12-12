@@ -17,7 +17,6 @@ import {
   Family,
   Flag,
   HandHeart,
-  Lock,
   Pause,
   Search,
   ShieldCheck,
@@ -70,8 +69,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <SiteChrome locale={locale}>
-      <Hero locale={locale} t={t} portal={portal} />
-      <GetStarted locale={locale} t={t} portal={portal} religions={religions} />
+      <Hero locale={locale} t={t} portal={portal} religions={religions} />
+      <GetStarted locale={locale} t={t} portal={portal} />
       <TrustStrip t={t} />
       <HowItWorks t={t} />
       <Safety t={t} />
@@ -112,74 +111,101 @@ const delay = (i: number) => ({ "--th-reveal-delay": `${i * 70}ms` }) as CSSProp
 
 /* ------------------------------------------------------------------ hero */
 
-function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
+function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: string; religions: Ref[] }) {
+  const field =
+    "block w-full min-h-[3rem] appearance-none rounded-lg border border-white/20 bg-white bg-[length:1rem] bg-[right_0.8rem_center] bg-no-repeat px-3.5 text-base text-fg focus:outline-none focus:ring-2 focus:ring-gold-200";
+  const chevron = "pr-9";
+  const chevronStyle = {
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23072A63' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+  };
+  const label = "mb-1.5 block text-sm font-semibold text-white/90 [&:lang(ml)]:text-[0.9375rem]";
   return (
-    <section aria-labelledby="th-hero" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] bg-ivory-deep lg:block" />
-      <div className="relative mx-auto grid max-w-site items-center gap-10 px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-16">
-        <div>
-          <h1
-            id="th-hero"
-            className="th-display text-[2.5rem] font-extrabold leading-[1.05] text-navy-900 sm:text-[3.5rem] lg:text-[4rem] [&:lang(ml)]:text-[2.05rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.75rem] lg:[&:lang(ml)]:text-[3.1rem]"
-          >
-            {t("public.heroTitleA")} <span className="text-gold-ink">{t("public.heroTitleB")}</span>
-          </h1>
-          <p className={`mt-6 max-w-xl ${LEAD} sm:text-[1.1875rem] sm:[&:lang(ml)]:text-lg`}>{t("public.heroBody2")}</p>
-          <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
-            <a
-              href={`${portal}/${locale}/register`}
-              className="group inline-flex min-h-[3.25rem] items-center justify-center gap-3 rounded-full bg-navy-900 pl-7 pr-2 font-bold text-white no-underline shadow-[0_10px_24px_-12px_rgb(7_42_99/0.7)] transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-blue-700 hover:no-underline"
-            >
-              {/* The full label is long in Malayalam, so small phones get the short one. */}
-              <span className="sm:hidden">{t("public.ctaRegisterShort")}</span>
-              <span className="hidden sm:inline">{t("public.ctaRegister")}</span>
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold-200 text-navy-900 transition-transform duration-200 group-hover:translate-x-0.5">
-                <ArrowRight className="h-4 w-4" />
-              </span>
-            </a>
-            <a
-              href="#how"
-              className="inline-flex min-h-[3.25rem] items-center justify-center rounded-full border border-navy-900/20 px-7 font-semibold text-navy-900 no-underline transition-colors hover:border-navy-900/50 hover:bg-white hover:no-underline"
-            >
-              {t("public.heroSecondary")}
-            </a>
-          </div>
-          <ul aria-label={t("public.heroTrustLabel")} className="mt-9 grid gap-3 border-t border-navy-900/10 pt-6 sm:grid-cols-3 sm:gap-4">
-            {[1, 2, 3].map((n) => (
-              <li key={n} className="flex items-start gap-2.5 text-[0.9375rem] font-semibold leading-snug text-navy-900 [&:lang(ml)]:text-[0.9375rem] [&:lang(ml)]:leading-normal">
-                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-200">
-                  <Check className="h-3 w-3" />
-                </span>
-                {t(`public.heroTrust${n}`)}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section aria-labelledby="th-hero" className="relative isolate flex min-h-[40rem] flex-col justify-end overflow-hidden bg-navy-900 lg:min-h-[max(46rem,calc(100svh-4.75rem))]">
+      {/* The owner's couple photo, full width behind the headline. Decorative: it is not a member profile. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/kerala-couple-1400.webp"
+        srcSet="/images/kerala-couple-640.webp 640w, /images/kerala-couple-1000.webp 1000w, /images/kerala-couple-1400.webp 1400w"
+        sizes="100vw"
+        alt=""
+        width={1400}
+        height={1782}
+        fetchPriority="high"
+        className="absolute inset-x-0 top-0 -z-10 h-[30rem] w-full object-cover object-[50%_40%] md:h-[34rem] lg:inset-0 lg:h-full lg:object-[50%_66%]"
+      />
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-gradient-to-t from-navy-900 via-navy-900/30 to-transparent md:h-[34rem] lg:inset-0 lg:h-full lg:from-navy-900/90 lg:via-navy-900/0 lg:via-45% lg:to-transparent" />
 
-        <figure className="relative mx-auto w-full max-w-[26rem] lg:max-w-none">
-          <div aria-hidden className="th-arch absolute -inset-3 border border-gold-400/60 sm:-inset-4" />
-          <div className="th-arch relative aspect-[4/5] overflow-hidden bg-navy-900 shadow-[0_30px_60px_-30px_rgb(7_42_99/0.6)] max-lg:aspect-[5/5.4]">
-            {/* The owner's couple portrait. Decorative: it is not a member profile. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/kerala-couple-1000.webp"
-              srcSet="/images/kerala-couple-640.webp 640w, /images/kerala-couple-1000.webp 1000w, /images/kerala-couple-1400.webp 1400w"
-              sizes="(min-width: 1024px) 34rem, (min-width: 480px) 26rem, 92vw"
-              alt=""
-              width={1000}
-              height={1273}
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
-            />
-          </div>
-          <Butterfly className="absolute -right-2 top-10 hidden sm:inline-block" size={38} drift={false} rotate={14} />
-          <figcaption className="absolute -bottom-6 left-1/2 flex w-[88%] max-w-[22rem] -translate-x-1/2 items-start gap-3 rounded-2xl border border-navy-900/10 bg-white/95 p-4 text-sm font-semibold leading-snug text-navy-900 shadow-[0_16px_40px_-20px_rgb(7_42_99/0.55)] backdrop-blur lg:left-[-1.5rem] lg:translate-x-0 [&:lang(ml)]:leading-normal">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-50 text-gold-ink ring-1 ring-gold-200">
-              <Lock className="h-[1.125rem] w-[1.125rem]" />
-            </span>
-            {t("public.heroBadge")}
-          </figcaption>
-        </figure>
+      <div className="mx-auto w-full max-w-site px-4 pb-5 pt-[23rem] text-center sm:px-6 md:pt-[27rem] lg:px-8 lg:pt-0">
+        <h1
+          id="th-hero"
+          className="th-display mx-auto max-w-4xl text-[2.5rem] font-extrabold leading-[1.05] text-white [text-shadow:0_2px_24px_rgb(7_42_99/0.45)] sm:text-[3.25rem] lg:text-[3rem] lg:leading-tight [&:lang(ml)]:text-[2.05rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.75rem] lg:[&:lang(ml)]:text-[3.1rem]"
+        >
+          {t("public.heroTitleA")} <span className="text-gold-200">{t("public.heroTitleB")}</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgb(7_42_99/0.7)] lg:text-base [&:lang(ml)]:text-[1.0625rem]">{t("public.heroBody2")}</p>
+      </div>
+
+      <div className="mx-auto w-full max-w-site px-4 pb-8 sm:px-6 lg:px-8 lg:pb-12">
+        <div className="rounded-2xl border border-white/10 bg-navy-900/75 p-5 shadow-2xl backdrop-blur-md sm:p-5">
+          <h2 id="th-quick-search" className="sr-only">{t("public.quickTitle")}</h2>
+          <QuickSearchForm
+            action={`${portal}/${locale}/candidate/discover`}
+            labelledBy="th-quick-search"
+            ageError={t("public.quickAgeError")}
+            className="grid grid-cols-2 items-end gap-3 text-left md:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4"
+          >
+            <div>
+              <label htmlFor="qs-age-min" className={label}>{t("public.quickAgeFrom")}</label>
+              <select id="qs-age-min" name="age_min" defaultValue="" className={`${field} ${chevron}`} style={chevronStyle}>
+                <option value="">{t("public.quickAny")}</option>
+                {AGES.map((a) => (
+                  <option key={a} value={a}>{a}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="qs-age-max" className={label}>{t("public.quickAgeTo")}</label>
+              <select id="qs-age-max" name="age_max" defaultValue="" className={`${field} ${chevron}`} style={chevronStyle}>
+                <option value="">{t("public.quickAny")}</option>
+                {AGES.map((a) => (
+                  <option key={a} value={a}>{a}</option>
+                ))}
+              </select>
+            </div>
+            {religions.length > 0 && (
+              <div>
+                <label htmlFor="qs-religion" className={label}>{t("profile.field.religion")}</label>
+                <select id="qs-religion" name="religion" defaultValue="" className={`${field} ${chevron}`} style={chevronStyle}>
+                  <option value="">{t("public.quickAny")}</option>
+                  {religions.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className={religions.length > 0 ? "" : "md:col-span-2"}>
+              <label htmlFor="qs-city" className={label}>{t("profile.field.city")}</label>
+              <input id="qs-city" name="city" maxLength={100} autoComplete="address-level2" placeholder={t("public.quickCityPlaceholder")} className={`${field} placeholder:text-muted/80`} />
+            </div>
+            <button
+              type="submit"
+              className="col-span-2 inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-lg bg-gold-200 px-6 py-2 text-center font-bold leading-snug text-navy-900 transition-colors duration-200 hover:bg-white md:col-span-1"
+            >
+              <Search className="h-5 w-5" /> {t("public.quickSubmit")}
+            </button>
+          </QuickSearchForm>
+          <p className="mt-3 text-center text-sm text-white/75 md:text-left">{t("public.quickNote")}</p>
+        </div>
+        <ul aria-label={t("public.heroTrustLabel")} className="mx-auto mt-4 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          {[1, 2, 3].map((n) => (
+            <li key={n} className="flex items-center gap-2 text-sm font-semibold text-white [text-shadow:0_1px_8px_rgb(7_42_99/0.6)]">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-200 text-navy-900">
+                <Check className="h-3 w-3" />
+              </span>
+              {t(`public.heroTrust${n}`)}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -187,14 +213,13 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
 
 /* ------------------------------------------------------------------ register + search */
 
-function GetStarted({ locale, t, portal, religions }: { locale: Locale; t: T; portal: string; religions: Ref[] }) {
+function GetStarted({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
   return (
     <section id="start" aria-labelledby="th-start" className="scroll-mt-24 border-t border-navy-900/10 bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
         <SectionHeading id="th-start" eyebrow={t("public.startEyebrow")} title={t("public.startTitle")} />
-        <div className="mt-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="mt-10 max-w-3xl">
           <RegisterCard locale={locale} t={t} portal={portal} />
-          <SearchCard locale={locale} t={t} portal={portal} religions={religions} />
         </div>
       </div>
     </section>
@@ -258,81 +283,6 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
 }
 
 /** Quick search. It opens the portal's Discover page (after sign-in) with the chosen filters. */
-function SearchCard({ locale, t, portal, religions }: { locale: Locale; t: T; portal: string; religions: Ref[] }) {
-  const field =
-    "block w-full min-h-[3rem] appearance-none rounded-xl border border-navy-900/15 bg-ivory bg-[length:1rem] bg-[right_0.9rem_center] bg-no-repeat px-4 text-base text-fg transition-[border-color,box-shadow] duration-200 hover:border-navy-900/35 focus:border-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/40";
-  const chevron = "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23072A63' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")] pr-10";
-  return (
-    <div data-reveal style={delay(1)} className={`${card} flex flex-col`}>
-      <div className="flex items-start gap-4">
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-ink ring-1 ring-gold-200">
-          <Search className="h-5 w-5" />
-        </span>
-        <div>
-          <h3 id="th-quick-search" className="text-xl font-bold text-navy-900 sm:text-2xl [&:lang(ml)]:text-xl">{t("public.quickTitle")}</h3>
-          <p className="mt-1.5 text-muted">{t("public.quickSub")}</p>
-        </div>
-      </div>
-      <QuickSearchForm
-        action={`${portal}/${locale}/candidate/discover`}
-        labelledBy="th-quick-search"
-        ageError={t("public.quickAgeError")}
-        className="mt-6 flex flex-1 flex-col gap-5"
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <QuickField label={t("public.quickAgeFrom")} id="qs-age-min">
-            <select id="qs-age-min" name="age_min" defaultValue="" className={`${field} ${chevron}`}>
-              <option value="">{t("public.quickAny")}</option>
-              {AGES.map((a) => (
-                <option key={a} value={a}>{a}</option>
-              ))}
-            </select>
-          </QuickField>
-          <QuickField label={t("public.quickAgeTo")} id="qs-age-max">
-            <select id="qs-age-max" name="age_max" defaultValue="" className={`${field} ${chevron}`}>
-              <option value="">{t("public.quickAny")}</option>
-              {AGES.map((a) => (
-                <option key={a} value={a}>{a}</option>
-              ))}
-            </select>
-          </QuickField>
-          {religions.length > 0 && (
-            <QuickField label={t("profile.field.religion")} id="qs-religion">
-              <select id="qs-religion" name="religion" defaultValue="" className={`${field} ${chevron}`}>
-                <option value="">{t("public.quickAny")}</option>
-                {religions.map((r) => (
-                  <option key={r.id} value={r.id}>{r.name}</option>
-                ))}
-              </select>
-            </QuickField>
-          )}
-          <QuickField label={t("profile.field.city")} id="qs-city" wide={religions.length === 0}>
-            <input id="qs-city" name="city" maxLength={100} autoComplete="address-level2" placeholder={t("public.quickCityPlaceholder")} className={`${field} placeholder:text-muted/80`} />
-          </QuickField>
-        </div>
-        <div className="mt-auto space-y-4">
-          <button
-            type="submit"
-            className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full py-2 text-center leading-snug border border-navy-900 bg-white px-5 font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem] transition-colors duration-200 hover:bg-navy-900 hover:text-white"
-          >
-            <Search className="h-5 w-5" /> {t("public.quickSubmit")}
-          </button>
-          <p className="text-sm leading-relaxed text-muted">{t("public.quickNote")}</p>
-        </div>
-      </QuickSearchForm>
-    </div>
-  );
-}
-
-function QuickField({ label, id, wide = false, children }: { label: string; id: string; wide?: boolean; children: ReactNode }) {
-  return (
-    <div className={`space-y-1.5 ${wide ? "sm:col-span-2" : ""}`}>
-      <label htmlFor={id} className="block text-sm font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem]">{label}</label>
-      {children}
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ trust */
 
 function TrustStrip({ t }: { t: T }) {
