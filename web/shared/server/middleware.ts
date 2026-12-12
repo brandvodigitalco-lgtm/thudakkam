@@ -4,15 +4,15 @@
  */
 import { type NextRequest, NextResponse } from "next/server";
 
-import { defaultLocale, isLocale, type Locale } from "../i18n";
+import { defaultLocale, isEnabledLocale, isLocale, type Locale } from "../i18n";
 import { refreshTokens, setAuthCookies, setCsrfCookie } from "./backend";
 import { type BffConfig, cookieNames, needsRefresh } from "./config";
 
 function preferredLocale(request: NextRequest): Locale {
   const saved = request.cookies.get("th-locale")?.value;
-  if (isLocale(saved)) return saved;
+  if (isLocale(saved) && isEnabledLocale(saved)) return saved;
   const header = request.headers.get("accept-language") ?? "";
-  return /(^|,)\s*ml\b/i.test(header) ? "ml" : defaultLocale;
+  return /(^|,)\s*ml\b/i.test(header) && isEnabledLocale("ml") ? "ml" : defaultLocale;
 }
 
 function randomToken(): string {
@@ -40,6 +40,13 @@ export function createMiddleware(config: BffConfig) {
     if (!isLocale(first)) {
       const url = request.nextUrl.clone();
       url.pathname = `/${preferredLocale(request)}${pathname === "/" ? "" : pathname}`;
+      url.search = search;
+      return NextResponse.redirect(url);
+    }
+    if (!isEnabledLocale(first)) {
+      // A language that is switched off: show the same page in the default language.
+      const url = request.nextUrl.clone();
+      url.pathname = `/${defaultLocale}${pathname.slice(first.length + 1)}`;
       url.search = search;
       return NextResponse.redirect(url);
     }

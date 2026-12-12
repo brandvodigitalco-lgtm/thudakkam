@@ -13,6 +13,45 @@
   unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;
 }
 
+/* English typeface: Metropolis (public domain, see fonts/LICENSE-Metropolis.txt), self-hosted
+   because the CSP only allows fonts from our own origin. Latin letters inside Malayalam text
+   also use it, while Malayalam characters use "Thudakkam Malayalam" above. */
+@font-face {
+  font-family: "Metropolis";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/metropolis-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Metropolis";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/metropolis-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Metropolis";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/metropolis-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Metropolis";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/metropolis-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Metropolis";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./fonts/metropolis-latin-800-normal.woff2") format("woff2");
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

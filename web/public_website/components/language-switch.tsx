@@ -1,6 +1,6 @@
 "use client";
 
-import { type Locale, otherLocale, switchLocalePath } from "@thudakkam/shared/i18n";
+import { isMultilingual, type Locale, otherLocale, switchLocalePath } from "@thudakkam/shared/i18n";
 import { useEffect, useState } from "react";
 
 import { Globe } from "./icons";
@@ -52,6 +52,7 @@ export function LanguageSwitch({
     plain: "inline-flex min-h-touch items-center gap-2 text-sm font-semibold",
   }[variant];
 
+  if (!isMultilingual) return null;
   return (
     <a
       href={href}

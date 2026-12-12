@@ -1087,7 +1087,6 @@
     "switchToOther": "Read this site in Malayalam",
     "metaTitle": "Thudakkam Matrimony: Kerala matrimony for every Malayali",
     "metaDescription": "Thudakkam is a matrimony site for Malayalis of every religion and community. Our team checks every profile, and no one can contact you until you both say yes. Free to register.",
-    "heroEyebrow": "Matrimony for Malayalis, in Kerala and everywhere",
     "heroTitleA": "Find someone to share",
     "heroTitleB": "your life with.",
     "heroBody2": "Thudakkam is for Malayalis of every religion and community. Our team checks every profile, and no one can contact you until you both say yes.",
@@ -1123,8 +1122,8 @@
     "trust2Body": "You can message each other only after you both accept.",
     "trust3Title": "Family can help",
     "trust3Body": "Invite your parents, and decide what they can see and do.",
-    "trust4Title": "English and Malayalam",
-    "trust4Body": "Use whichever language you're comfortable with.",
+    "trust4Title": "Take a break any time",
+    "trust4Body": "Hide your profile whenever you need to, and come back when you're ready.",
     "howEyebrow": "How it works",
     "howTitle": "Four steps, that's all",
     "howIntro": "From signing up to your first conversation.",
@@ -1204,7 +1203,10 @@
     "footerPrivacy": "Privacy policy",
     "footerRights": "© {year} Thudakkam. All rights reserved.",
     "pageUnavailable": "This page isn't ready yet. Please check back soon.",
-    "backHome": "Back to the homepage"
+    "backHome": "Back to the homepage",
+    "galleryEyebrow": "For every community",
+    "galleryTitle": "Every faith. Every tradition.",
+    "galleryIntro": "Whatever your faith or tradition, you decide what matters to your family when you set your partner preferences."
   },
   "family": {
     "done": "Done.",
@@ -2372,6 +2374,13 @@
       "profile": "My profile",
       "family": "Family and brokers",
       "account": "Account"
+    },
+    "tab": {
+      "home": "Home",
+      "discover": "Discover",
+      "connections": "Connections",
+      "messages": "Messages",
+      "profile": "My profile"
     }
   },
   "home": {

@@ -8,6 +8,7 @@ import type { AccountType, AuthConfig, Me } from "../lib/types";
 import { Alert } from "./display";
 import { StepIndicator } from "./layout";
 import { useApiQuery, useErrorMessage } from "./hooks";
+import { isMultilingual } from "../i18n";
 import { useI18n } from "./i18n-context";
 import { OTPInput, PhoneInput, maskPhone, toE164India } from "./inputs";
 import { Button, Checkbox, FormField, Input, RadioCard, Select } from "./primitives";
@@ -694,12 +695,15 @@ export function RegisterFlow({
           ))}
         </fieldset>
       )}
+      {/* Hidden while English is the only language offered (see enabledLocales). */}
+      {isMultilingual && (
       <FormField label={t("auth.preferredLanguage")}>
         <Select value={form.preferred_language} onChange={(e) => set("preferred_language", e.target.value as typeof locale)}>
           <option value="en">English</option>
           <option value="ml">മലയാളം</option>
         </Select>
       </FormField>
+      )}
       <PasswordPair
         label={t("auth.createPassword")}
         password={form.password}

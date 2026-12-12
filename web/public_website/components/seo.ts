@@ -1,4 +1,4 @@
-import { type Locale, locales } from "@thudakkam/shared/i18n";
+import { enabledLocales, type Locale } from "@thudakkam/shared/i18n";
 import { siteUrls } from "@thudakkam/shared/server/urls";
 import type { Metadata } from "next";
 
@@ -10,7 +10,7 @@ export function languageAlternates(locale: Locale, path: string): Metadata["alte
   return {
     canonical: url(locale),
     languages: {
-      ...Object.fromEntries(locales.map((l) => [l, url(l)])),
+      ...Object.fromEntries(enabledLocales.map((l) => [l, url(l)])),
       "x-default": url("en"),
     },
   };
