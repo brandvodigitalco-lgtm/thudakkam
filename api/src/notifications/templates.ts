@@ -7,7 +7,7 @@ import { translate, type Language } from "../core/i18n.js";
 import { query, pool, type Db } from "../db/pool.js";
 
 export const TEMPLATES: Record<string, string> = {
-  "otp.sms": "{code} is your THUDAKKAM verification code. It expires in {minutes} minutes. Do not share it with anyone.",
+  "otp.sms": "{code} is your Thudakkam verification code. It expires in {minutes} minutes. Do not share it with anyone.",
   "welcome.title": "Welcome to THUDAKKAM",
   "welcome.body": "Your account is ready. A New Beginning. A Perfect Companion.",
   "security.new_login.title": "New sign-in to your account",

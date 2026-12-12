@@ -13,6 +13,7 @@ export interface OutboxMessage {
   to: string;
   subject?: string;
   text: string;
+  html?: string;
   templateId?: string;
 }
 
@@ -108,10 +109,16 @@ async function sendWhatsApp(to: string, text: string, templateId: string, opts: 
 
 let transport: Transporter | null = null;
 
-export async function sendEmail(to: string, subject: string, text: string): Promise<void> {
+export interface EmailExtras {
+  html?: string;
+  /** Images referenced from the HTML as cid:<cid>, sent as inline attachments. */
+  images?: { cid: string; filename: string; content: Buffer; contentType: string }[];
+}
+
+export async function sendEmail(to: string, subject: string, text: string, extras: EmailExtras = {}): Promise<void> {
   if (!config.email.host) {
     if (isProduction) throw new Error("Email is not configured");
-    outbox.push({ channel: "email", to, subject, text });
+    outbox.push({ channel: "email", to, subject, text, html: extras.html });
     return;
   }
   transport ??= nodemailer.createTransport({
@@ -121,5 +128,13 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
     auth: config.email.user ? { user: config.email.user, pass: config.email.password } : undefined,
     requireTLS: !config.email.secure,
   });
-  await transport.sendMail({ from: config.email.from, to, subject, text });
+  await transport.sendMail({
+    from: config.email.from,
+    to,
+    subject,
+    text,
+    ...(extras.html
+      ? { html: extras.html, attachments: (extras.images ?? []).map((i) => ({ ...i, contentDisposition: "inline" as const })) }
+      : {}),
+  });
 }

@@ -12,6 +12,7 @@ import { hit } from "../core/rateLimit.js";
 import { getSetting } from "../core/settings.js";
 import { one, pool, query, transaction, type Db } from "../db/pool.js";
 import { sendEmail, sendSms } from "../notifications/providers.js";
+import { otpEmail } from "../notifications/emailTemplates.js";
 import { render } from "../notifications/templates.js";
 
 export type Purpose = "register" | "login" | "phone_change" | "email_verify" | "guardian_invite" | "broker_invite" | "step_up" | "password_reset";
@@ -123,7 +124,10 @@ async function deliver(record: OtpRecord, code: string, language: Language): Pro
   const minutes = Math.max(1, Math.floor((record.expires_at.getTime() - record.created_at.getTime()) / 60000));
   const text = render("otp.sms", language, { code, minutes });
   try {
-    if (record.channel === "email") await sendEmail(record.destination, "Your Thudakkam verification code", text);
+    if (record.channel === "email") {
+      const email = otpEmail({ code, minutes, purpose: record.purpose, language, text });
+      await sendEmail(record.destination, email.subject, email.text, { html: email.html, images: email.images });
+    }
     else await sendSms(record.destination, text, "otp", { code, language });
   } catch (error) {
     console.error(`otp delivery failed channel=${record.channel} error=${(error as Error).name} ${error instanceof Error && error.name === "PhoneDeliveryError" ? error.message : ""}`);

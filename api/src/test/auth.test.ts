@@ -436,6 +436,11 @@ describe("OTP_CHANNEL=email (stop-gap until WhatsApp)", () => {
       expect(sent.statusCode, sent.body).toBe(200);
       expect(sent.json().data.code_channel).toBe("email");
       expect(outbox.some((m) => m.to === phone)).toBe(false);
+      const mail = outbox.filter((m) => m.to === email).at(-1)!;
+      expect(mail.subject).toBe("Your Thudakkam sign-up code");
+      expect(mail.html).toContain(lastCode(email));
+      expect(mail.html).toContain("cid:th-mark@thudakkam.in");
+      expect(mail.text).toContain(lastCode(email));
       const verified = await post("auth/verify-otp/", { phone, email, purpose: "register", code: lastCode(email) });
       expect(verified.statusCode, verified.body).toBe(200);
       const token = verified.json().data.verification_token as string;
