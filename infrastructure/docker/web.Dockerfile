@@ -15,7 +15,9 @@ ARG APP
 COPY web/ ./
 # Phase 8: the runtime needs only production dependencies (next, react, shared); type checkers,
 # linters and build tools are removed before the files are copied to the runtime stage.
+# web/.npmrc keeps devDependencies for Hostinger (include=dev); drop it here so the prune works.
 RUN npm run build --workspace=${APP} \
+    && rm -f .npmrc \
     && npm prune --omit=dev \
     && rm -rf ${APP}/.next/cache
 
