@@ -203,8 +203,8 @@ jobs:
         run: docker compose --profile web up -d
       - name: Wait for the backend and all four web apps
         run: |
-          for url in http://localhost:8000/readyz http://localhost:3000/en http://localhost:3001/en/login \
-                     http://localhost:3002/en/login http://localhost:3003/en/login; do
+          for url in http://localhost:8000/readyz http://localhost:3000/ http://localhost:3001/login \
+                     http://localhost:3002/login http://localhost:3003/login; do
             for attempt in $(seq 1 60); do
               code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
               [ "$code" = "200" ] && break
