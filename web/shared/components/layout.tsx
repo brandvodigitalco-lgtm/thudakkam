@@ -24,13 +24,22 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
 export function Logo({ href, subtitle, onDark = false }: { href: string; subtitle?: string; onDark?: boolean }) {
   return (
     <Link href={href} className="flex items-center gap-2.5 no-underline hover:no-underline" aria-label="Thudakkam">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/mark.png" alt="" width={40} height={40} className={cx("h-10 w-10", onDark && "rounded-md bg-white p-0.5")} />
+      {onDark ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/brand/mark-on-dark.png" alt="" width={40} height={40} className="h-10 w-10" />
+      ) : (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/mark.png" alt="" width={40} height={40} className="h-10 w-10 dark:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/mark-on-dark.png" alt="" width={40} height={40} className="hidden h-10 w-10 dark:block" />
+        </>
+      )}
       <span className="leading-tight">
         <span className={cx("block font-display text-xl italic", onDark ? "text-gold-200" : "text-navy-900 dark:text-gold-200")}>
           Thudakkam
         </span>
-        <span className={cx("hidden text-[0.65rem] font-semibold uppercase min-[400px]:block tracking-[0.3em] [&:lang(ml)]:tracking-normal", onDark ? "text-gold-200/80" : "text-gold-600")}>
+        <span className={cx("hidden text-[0.65rem] font-semibold uppercase min-[400px]:block tracking-[0.3em] [&:lang(ml)]:tracking-normal", onDark ? "text-gold-200/80" : "text-gold-600 dark:text-gold-200/80")}>
           {subtitle ?? "Matrimony"}
         </span>
       </span>
@@ -260,7 +269,7 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
         <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-600 via-gold-200 to-gold-600" />
         <Link href={homeHref} className="relative self-start" aria-label="Thudakkam">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-stacked.png" alt="" width={140} height={197} className="h-auto w-[120px] rounded-xl bg-white p-2.5 shadow-lg" />
+          <img src="/brand/logo-stacked-on-dark.png" alt="" width={140} height={197} className="h-auto w-[120px]" />
         </Link>
         <div className="relative max-w-md">
           <p className="font-display text-3xl italic leading-snug text-gold-200">{t("common.tagline")}</p>

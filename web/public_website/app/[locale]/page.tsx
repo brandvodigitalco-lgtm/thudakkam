@@ -119,10 +119,9 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
       <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] bg-ivory-deep lg:block" />
       <div className="relative mx-auto grid max-w-site items-center gap-10 px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-16">
         <div>
-          <Eyebrow>{t("public.heroEyebrow")}</Eyebrow>
           <h1
             id="th-hero"
-            className="th-display mt-5 text-[2.5rem] font-extrabold leading-[1.05] text-navy-900 sm:text-[3.5rem] lg:text-[4rem] [&:lang(ml)]:text-[2.05rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.75rem] lg:[&:lang(ml)]:text-[3.1rem]"
+            className="th-display text-[2.5rem] font-extrabold leading-[1.05] text-navy-900 sm:text-[3.5rem] lg:text-[4rem] [&:lang(ml)]:text-[2.05rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.75rem] lg:[&:lang(ml)]:text-[3.1rem]"
           >
             {t("public.heroTitleA")} <span className="text-gold-ink">{t("public.heroTitleB")}</span>
           </h1>
