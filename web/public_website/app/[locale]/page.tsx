@@ -115,9 +115,8 @@ const delay = (i: number) => ({ "--th-reveal-delay": `${i * 70}ms` }) as CSSProp
 function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
   return (
     <section aria-labelledby="th-hero" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] bg-ivory-deep lg:block" />
-      <div className="relative mx-auto grid max-w-site items-center gap-10 px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-16">
-        <div>
+      <div className="relative mx-auto grid max-w-site items-center gap-10 px-4 pb-12 pt-8 sm:px-6 sm:pt-12 lg:min-h-[44rem] lg:grid-cols-[1fr_46%] lg:gap-0 lg:px-8 lg:pb-24 lg:pt-16">
+        <div className="lg:pr-12">
           <h1
             id="th-hero"
             className="th-display text-[2.5rem] font-extrabold leading-[1.05] text-navy-900 sm:text-[3.5rem] lg:text-[4rem] [&:lang(ml)]:text-[2.05rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.75rem] lg:[&:lang(ml)]:text-[3.1rem]"
@@ -156,31 +155,30 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
           </ul>
         </div>
 
-        <figure className="relative mx-auto w-full max-w-[26rem] lg:max-w-none">
-          <div aria-hidden className="th-arch absolute -inset-3 border border-gold-400/60 sm:-inset-4" />
-          <div className="th-arch relative aspect-[4/5] overflow-hidden bg-navy-900 shadow-[0_30px_60px_-30px_rgb(7_42_99/0.6)] max-lg:aspect-[5/5.4]">
-            {/* The owner's couple portrait. Decorative: it is not a member profile. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/kerala-couple-1000.webp"
-              srcSet="/images/kerala-couple-640.webp 640w, /images/kerala-couple-1000.webp 1000w, /images/kerala-couple-1400.webp 1400w"
-              sizes="(min-width: 1024px) 34rem, (min-width: 480px) 26rem, 92vw"
-              alt=""
-              width={1000}
-              height={1273}
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
-            />
-          </div>
-          <Butterfly className="absolute -right-2 top-10 hidden sm:inline-block" size={38} drift={false} rotate={14} />
-          <figcaption className="absolute -bottom-6 left-1/2 flex w-[88%] max-w-[22rem] -translate-x-1/2 items-start gap-3 rounded-2xl border border-navy-900/10 bg-white/95 p-4 text-sm font-semibold leading-snug text-navy-900 shadow-[0_16px_40px_-20px_rgb(7_42_99/0.55)] backdrop-blur lg:left-[-1.5rem] lg:translate-x-0 [&:lang(ml)]:leading-normal">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-50 text-gold-ink ring-1 ring-gold-200">
-              <Lock className="h-[1.125rem] w-[1.125rem]" />
-            </span>
-            {t("public.heroBadge")}
-          </figcaption>
-        </figure>
       </div>
+      {/* The owner's couple photo: square edges, filling the right side of the hero on large screens
+          and the full width below the text on small ones. Decorative: it is not a member profile. */}
+      <figure className="relative w-full lg:absolute lg:inset-y-0 lg:right-0 lg:w-[46%]">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-navy-900 sm:aspect-[4/3] lg:absolute lg:inset-0 lg:aspect-auto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/kerala-couple-1000.webp"
+            srcSet="/images/kerala-couple-640.webp 640w, /images/kerala-couple-1000.webp 1000w, /images/kerala-couple-1400.webp 1400w"
+            sizes="(min-width: 1024px) 46vw, 100vw"
+            alt=""
+            width={1000}
+            height={1273}
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_62%]"
+          />
+        </div>
+        <figcaption className="absolute bottom-5 left-4 right-4 mx-auto flex max-w-[22rem] items-start gap-3 rounded-2xl border border-navy-900/10 bg-white/95 p-4 text-sm font-semibold leading-snug text-navy-900 shadow-[0_16px_40px_-20px_rgb(7_42_99/0.55)] backdrop-blur sm:left-6 sm:right-auto lg:bottom-8 lg:left-8 [&:lang(ml)]:leading-normal">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-50 text-gold-ink ring-1 ring-gold-200">
+            <Lock className="h-[1.125rem] w-[1.125rem]" />
+          </span>
+          {t("public.heroBadge")}
+        </figcaption>
+      </figure>
     </section>
   );
 }
