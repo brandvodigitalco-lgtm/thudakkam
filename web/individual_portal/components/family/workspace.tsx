@@ -66,7 +66,7 @@ export function CandidateWorkspace({ relId, initialTab }: { relId: string; initi
                   {link.candidate.profile_code} · {t(`family.relationship.${link.relationship_type}`)}
                 </p>
               </header>
-              <div role="tablist" aria-label={t("guardian.workspace")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
+              <div role="tablist" aria-label={t("guardian.workspace")} className="relative -mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
                 {TABS.map((x) => {
                   const locked = x.scope && !granted.has(x.scope);
                   return (

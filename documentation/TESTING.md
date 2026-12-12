@@ -9,7 +9,7 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 | Suite | Command (from) | Tests at end of Phase 8 |
 |---|---|---|
 | Backend (pytest, PostgreSQL) | `python -m pytest` (repository root) | 1171 |
-| Web shared package (Vitest) | `npm run test` (`web/`) | 35 |
+| Web shared package (Vitest) | `npm run test` (`web/`) | 35 (47 after the frontend increment of 2026-12-07) |
 | Mobile (flutter_test) | `flutter test` (`mobile_app/`) | 39 |
 | Web end-to-end (Playwright) | `node tests/e2e/web_smoke.js` (repository root) | 24 checks |
 | Guardian ⇄ candidate end-to-end (Playwright) | `node tests/e2e/family_flow.js` (repository root) | 28 checks |
@@ -19,6 +19,11 @@ Every suite below runs in CI ([.github/workflows/ci.yml](../.github/workflows/ci
 | Billing end-to-end, sandbox provider (Playwright) | `node tests/e2e/billing_flow.js` (repository root) | 48 checks |
 | Messaging and notifications end-to-end (Playwright) | `node tests/e2e/messaging_flow.js` (repository root) | 32 checks |
 | Data export, accessibility basics, 390 px layouts (Playwright) | `node tests/e2e/privacy_flow.js` (repository root) | 32 checks |
+| Profile pause/resume and appeals end-to-end (Playwright) | `node tests/e2e/appeals_flow.js` (repository root; run with the backend's environment so it can add a synthetic warning) | 19 checks |
+| Public homepage and quick search end-to-end (Playwright) | `node tests/e2e/home_flow.js` (repository root) | 19 checks |
+| Signed appeal link for suspended members end-to-end (Playwright) | `node tests/e2e/appeal_link_flow.js` (repository root; needs the backend appeal-link routes from PR 14 and the backend's environment) | 10 checks |
+| Guided onboarding for a new candidate end-to-end (Playwright) | `node tests/e2e/onboarding_flow.js` (repository root) | 24 checks |
+| Photo-first Discover (recommendations, search, recently viewed) end-to-end (Playwright) | `node tests/e2e/discover_flow.js` (repository root; seeded candidate, DEV_SEED_PASSWORD) | 19 checks |
 | Local load test (standard library; local hosts only) | `python3 tests/load/local_load_test.py` (repository root) | pass/fail on error rate and p95 |
 
 Static checks, also in CI:
@@ -82,6 +87,8 @@ Tests are in `web/shared/test/`:
 | `config.test.ts` | JWT expiry handling and refresh timing, Indian phone normalisation, locale path switching |
 | `components.test.tsx` | Design-system components: label/hint/error wiring, busy buttons, OTP input |
 | `i18n.test.ts` | English/Malayalam key parity, placeholder interpolation and fallback |
+| `quick-search.test.ts` | Sign-in redirect keeps the query in `next=`; Discover reads only known filter keys from a link, trimmed and length-capped |
+| `appeals.test.tsx` | Profile pause/resume (confirmation, CSRF header, invalid state, Malayalam), appeal form validation and backend/network errors, restrictions and appeal history with empty and retry states |
 
 ## 4. Mobile
 

@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import type { AccountType, AuthConfig, Me } from "../lib/types";
 import { Alert } from "./display";
+import { StepIndicator } from "./layout";
 import { useApiQuery, useErrorMessage } from "./hooks";
 import { useI18n } from "./i18n-context";
 import { OTPInput, PhoneInput, maskPhone, toE164India } from "./inputs";
@@ -542,9 +543,12 @@ export function RegisterFlow({
     }
   }
 
+  const progress = <StepIndicator steps={[t("auth.stepPhone"), t("auth.stepCode"), t("auth.stepDetails")]} current={step === "phone" ? 0 : step === "code" ? 1 : 2} />;
+
   if (step === "phone") {
     return (
       <div className="space-y-5">
+        {progress}
         <div>
           <h1 className="text-2xl font-semibold">{t("auth.registerTitle")}</h1>
           <p className="mt-1 text-muted">{t("auth.registerSubtitle")}</p>
@@ -558,6 +562,7 @@ export function RegisterFlow({
   if (step === "code") {
     return (
       <form onSubmit={verify} noValidate className="space-y-5">
+        {progress}
         <h1 className="text-2xl font-semibold">{t("auth.codeLabel")}</h1>
         {error && <Alert tone="danger">{error}</Alert>}
         <FormField label={t("auth.codeLabel")} hint={t("auth.codeHint", { phone: maskPhone(phone) })}>
@@ -581,6 +586,7 @@ export function RegisterFlow({
 
   return (
     <form onSubmit={register} noValidate className="space-y-5">
+      {progress}
       <div>
         <h1 className="text-2xl font-semibold">{t("auth.detailsTitle")}</h1>
         <p className="mt-1 text-sm text-success">{t("auth.verified")} {maskPhone(phone)}</p>

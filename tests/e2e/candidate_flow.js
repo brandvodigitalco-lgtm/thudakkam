@@ -136,14 +136,14 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await me.getByLabel("Verification code").fill(regCode);
     await me.getByRole("button", { name: "Verify" }).click();
     await me.getByLabel("Full name").fill("Synthetic Candidate");
-    await me.getByLabel("Email address").fill(`cand${stamp}@example.test`);
+    await me.getByLabel("Email", { exact: true }).fill(`cand${stamp}@example.test`);
     await me.getByLabel("Myself").check();
-    await me.getByLabel("Create a password").fill(PASSWORD);
-    await me.getByLabel("Confirm password").fill(PASSWORD);
-    await me.getByLabel("I confirm that I am 18").check();
-    await me.getByLabel(/I have read and accept/).check();
+    await me.getByLabel("Choose a password").fill(PASSWORD);
+    await me.getByLabel("Type it again").fill(PASSWORD);
+    await me.getByLabel("I'm 18 or older").check();
+    await me.getByLabel(/I've read and agree/).check();
     await me.getByRole("button", { name: "Create account" }).click();
-    await me.waitForURL(/\/en\/account/, { timeout: 15000 });
+    await me.waitForURL(/\/en\/(account|candidate\/onboarding)/, { timeout: 15000 });
     check("register candidate → account", true);
 
     // ---- 2. profile editor: draft, missing fields, looking-for warning
@@ -151,20 +151,20 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     if (!me.url().includes("/candidate/profile")) await me.goto(`${PORTAL}/en/candidate/profile`);
     await settle(me);
     check("profile page shows draft status", await visible(me.getByText("Draft", { exact: false })));
-    check("missing fields listed", await visible(me.getByText("Needed before you can submit")));
-    check("looking-for warning shown", await visible(me.getByText("Tell us who you are looking for")));
+    check("missing fields listed", await visible(me.getByText("Still needed before you can send it")));
+    check("looking-for warning shown", await visible(me.getByText("Tell us who you're looking for")));
     check("submit disabled while required fields are missing", await me.getByRole("button", { name: "Submit for review" }).isDisabled());
     await shot(me, "01-profile-draft");
 
     const basics = section(me, "Basic details");
     await basics.getByRole("button", { name: "Edit" }).click();
-    await basics.getByLabel(/^Display name/).fill(displayName);
+    await basics.getByLabel(/^Name shown on your profile/).fill(displayName);
     await basics.getByLabel(/^Gender/).selectOption("woman");
     await basics.getByLabel(/^Date of birth/).fill("1996-03-11");
     await basics.getByLabel(/^Marital status/).selectOption("never_married");
     check("basic details saved", (await act(me, "/candidate/profile", () => basics.getByRole("button", { name: "Save" }).click())) === 200);
 
-    const location = section(me, "Location");
+    const location = section(me, "Where you live");
     await location.getByRole("button", { name: "Edit" }).click();
     const country = location.getByLabel(/^Country/);
     await country.locator("option", { hasText: "India" }).first().waitFor({ state: "attached", timeout: 10000 });
@@ -173,14 +173,14 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     check("location saved", (await act(me, "/candidate/profile", () => location.getByRole("button", { name: "Save" }).click())) === 200);
     await settle(me);
     check("submit enabled once required fields are filled", await me.getByRole("button", { name: "Submit for review" }).isEnabled());
-    check("optional cultural fields not required", !(await me.getByText(/Needed before you can submit/).isVisible()));
+    check("optional cultural fields not required", !(await me.getByText(/Still needed before you can send it/).isVisible()));
 
     // ---- 3. preferences: looking for (required for discovery, not for approval)
     await me.goto(`${PORTAL}/en/candidate/preferences`);
     await settle(me);
     check("preferences warn about looking-for", await visible(me.getByText(/Choose at least one option under/)));
     await me.getByLabel("Man", { exact: true }).check();
-    check("sub-community and rashi preferences offered", (await me.getByText("Sub-communities").count()) > 0 && (await me.getByText("Rashis").count()) > 0);
+    check("sub-community and rashi preferences offered", (await me.getByText("Sub-castes").count()) > 0 && (await me.getByText("Rashis").count()) > 0);
     check("preferences saved", (await act(me, "/candidate/preferences", () => me.getByRole("button", { name: "Save" }).click())) === 200);
     await shot(me, "02-preferences");
 
@@ -206,7 +206,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await settle(me);
     check("profile submitted", (await act(me, "/candidate/profile/submit", () => me.getByRole("button", { name: "Submit for review" }).click())) === 200);
     await me.goto(`${PORTAL}/en/candidate/discover`);
-    check("discovery closed before approval", await visible(me.getByText("Discovery opens after approval")));
+    check("discovery closed before approval", await visible(me.getByText("You'll see matches once you're approved")));
     const search = await bff(me, "GET", "candidate/search/");
     check("search API refuses unapproved profile", search.status >= 400, `(${search.status})`);
     const own = (await bff(me, "GET", "candidate/profile/")).json.data;
@@ -224,15 +224,17 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     // ---- 8. discovery: eligible members, member profile without contact details
     await me.goto(`${PORTAL}/en/candidate/discover`);
     await settle(me);
-    check("discovery open after approval", await visible(me.getByText(/You see approved members who match/)));
+    check("discovery open after approval", await visible(me.getByText(/You'll see approved members who suit/)));
+    check("recommendations tab shown first", (await me.getByRole("tab", { name: "For you" }).getAttribute("aria-selected")) === "true");
+    await me.getByRole("tab", { name: "Search" }).click();
     await me.locator("form").filter({ has: me.getByRole("button", { name: "Search" }) }).getByLabel("City").fill(OTHER.city);
     await Promise.all([me.waitForResponse((r) => r.url().includes("/candidate/search") && r.url().includes("city=")), me.getByRole("button", { name: "Search" }).click()]);
     await settle(me);
     const arjun = me.locator("article").filter({ hasText: OTHER.name });
     check("eligible member listed", await visible(arjun));
-    check("sub-community and rashi filters present", (await me.getByLabel("Sub-community").count()) > 0 && (await me.getByLabel("Rashi").count()) > 0);
+    check("sub-community and rashi filters present", (await me.getByLabel("Sub-caste").count()) > 0 && (await me.getByLabel("Rashi").count()) > 0);
     await shot(me, "04-discover");
-    await arjun.getByRole("link", { name: "View profile" }).click();
+    await arjun.getByRole("link", { name: new RegExp(OTHER.name) }).click();
     await me.waitForURL(/\/candidate\/profiles\//);
     await settle(me);
     const body = await me.locator("main").innerText();
@@ -281,9 +283,9 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
 
     // ---- 13. Malayalam and small screens
     await me.goto(`${PORTAL}/ml/candidate/discover`);
-    check("malayalam discovery", await visible(me.getByRole("heading", { name: "കണ്ടെത്തുക" })));
+    check("malayalam discovery", await visible(me.getByRole("heading", { name: "മാച്ചുകൾ" })));
     await me.goto(`${PORTAL}/ml/candidate/privacy`);
-    check("malayalam privacy", await visible(me.getByText("ആർക്ക് എന്ത് കാണാം")));
+    check("malayalam privacy", await visible(me.getByText("ആർക്ക് എന്തൊക്കെ കാണാം")));
     await me.setViewportSize({ width: 390, height: 844 });
     for (const p of ["profile", "discover", "privacy", "connections"]) {
       await me.goto(`${PORTAL}/en/candidate/${p}`);

@@ -56,6 +56,10 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
             <span className="block font-semibold text-fg">{t("safety.nav.reports")}</span>
             <span className="text-sm text-muted">{t("safety.report.hint")}</span>
           </Link>
+          <Link href={`/${locale}/account/appeals`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
+            <span className="block font-semibold text-fg">{t("appeals.nav")}</span>
+            <span className="text-sm text-muted">{t("appeals.hint")}</span>
+          </Link>
           {me.workspaces.includes("guardian") && (
             <Link href={`/${locale}/guardian`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
               <span className="block font-semibold text-fg">{t("guardian.workspace")}</span>

@@ -10,7 +10,8 @@ const portal: BffConfig = {
   workspaces: ["candidate", "guardian"],
   accountTypes: ["candidate", "guardian"],
   supportsMfa: false,
-  proxyAllow: ["auth/me/", "auth/sessions/"],
+  proxyAllow: ["auth/me/", "auth/sessions/", "appeal-link/"],
+  publicPaths: ["appeal-link/"],
   protectedPrefixes: ["/account"],
   loginPath: "/login",
   homePath: "/account",
@@ -215,6 +216,35 @@ describe("proxy handler", () => {
     expect(res.status).toBe(200);
     expect(seen).toEqual(["auth/me/ Bearer old", "auth/refresh/ ", "auth/me/ Bearer new-acc"]);
     expect(res.headers.getSetCookie().join("\n")).toMatch(/th-portal-refresh=new-ref/);
+  });
+});
+
+describe("proxy handler: public paths", () => {
+  const handlers = createProxyHandlers(portal);
+  afterEach(() => vi.unstubAllGlobals());
+  const ctx = (...path: string[]) => ({ params: Promise.resolve({ path }) });
+
+  it("never attaches or refreshes a session on public paths, and leaves session cookies alone", async () => {
+    const seen: { url: string; auth: string; body: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+      seen.push({ url: url.replace(/^.*\/api\/v1\//, ""), auth: (init.headers as Record<string, string>).Authorization ?? "", body: String(init.body) });
+      return envelope(null, 400);
+    }));
+    const res = await handlers.POST(
+      request("/api/backend/appeal-link/check", { body: { token: "signed.token" }, cookies: { "th-portal-access": "revoked", "th-portal-refresh": "ref" } }),
+      ctx("appeal-link", "check"),
+    );
+    expect(res.status).toBe(400);
+    expect(seen).toEqual([{ url: "appeal-link/check/", auth: "", body: JSON.stringify({ token: "signed.token" }) }]);
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
+
+  it("still requires the CSRF token", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handlers.POST(request("/api/backend/appeal-link", { body: { token: "t" }, csrf: null }), ctx("appeal-link"));
+    expect(res.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
