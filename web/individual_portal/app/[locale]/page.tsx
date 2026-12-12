@@ -16,7 +16,9 @@ export default async function PortalHome({ params }: { params: Promise<{ locale:
   return (
     <main id="main" className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 px-4 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo-stacked.png" alt="Thudakkam" width={160} height={225} className="h-auto w-40" />
+      <img src="/brand/logo-stacked.png" alt="Thudakkam" width={160} height={225} className="h-auto w-40 dark:hidden" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/logo-stacked-on-dark.png" alt="Thudakkam" width={160} height={225} className="hidden h-auto w-40 dark:block" />
       <p className="font-display text-lg italic text-muted">{d.common.tagline}</p>
       <nav aria-label={d.common.language} className="flex gap-3">
         <Link href="/en" hrefLang="en" lang="en" className="min-h-touch rounded-md border border-line px-4 py-2">English</Link>
