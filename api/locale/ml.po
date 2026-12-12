@@ -2589,7 +2589,7 @@ msgid "Someone asked to see your photos"
 msgstr "ഫോട്ടോ കാണാൻ ഒരാൾ അനുവാദം ചോദിച്ചു"
 
 msgid "{name} asked to see your photos. You decide: open Privacy to share them or say no."
-msgstr "{name} നിങ്ങളുടെ ഫോട്ടോകൾ കാണാൻ അനുവാദം ചോദിച്ചു. കാണിക്കണോ വേണ്ടയോ എന്ന് പ്രൈവസിയിൽ തീരുമാനിക്കാം."
+msgstr "{name} നിങ്ങളുടെ ഫോട്ടോകൾ കാണാൻ അനുവാദം ചോദിച്ചു. കാണിക്കണോ വേണ്ടയോ എന്ന് സ്വകാര്യതാ ക്രമീകരണങ്ങളിൽ തീരുമാനിക്കാം."
 
 msgid "Photos shared with you"
 msgstr "ഫോട്ടോകൾ കാണാൻ അനുവാദം കിട്ടി"
@@ -2598,7 +2598,7 @@ msgid "{name} shared their photos with you."
 msgstr "{name} അവരുടെ ഫോട്ടോകൾ നിങ്ങൾക്ക് കാണാൻ അനുവദിച്ചു."
 
 msgid "New profiles for your saved search"
-msgstr "സേവ് ചെയ്ത തിരച്ചിലിൽ പുതിയ പ്രൊഫൈലുകൾ"
+msgstr "സൂക്ഷിച്ച തിരച്ചിലിൽ പുതിയ പ്രൊഫൈലുകൾ"
 
 msgid "There are new profiles for your saved search \"{name}\" ({count})."
-msgstr "നിങ്ങൾ സേവ് ചെയ്ത \"{name}\" എന്ന തിരച്ചിലിന് ചേരുന്ന പുതിയ പ്രൊഫൈലുകൾ ഉണ്ട് ({count})."
+msgstr "നിങ്ങൾ സൂക്ഷിച്ച \"{name}\" എന്ന തിരച്ചിലിന് ചേരുന്ന പുതിയ പ്രൊഫൈലുകൾ ഉണ്ട് ({count})."

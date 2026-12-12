@@ -32,14 +32,22 @@ function check(name, ok) {
     const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
     check("hero heading", await desk.getByRole("heading", { level: 1 }).isVisible());
-    for (const name of ["How Thudakkam works", "Made for how Kerala looks for a partner", "A few things we take seriously", "Common questions"]) {
+    for (const name of ["Register, or take a first look", "Four steps, that's all", "Built around your privacy", "Made for how Kerala looks for a partner", "Let your family help", "Common questions"]) {
       check(`section: ${name}`, await desk.getByRole("heading", { name }).isVisible());
     }
     check("religions loaded from the backend", (await desk.locator("#qs-religion option").count()) > 1);
     check("no profiles, counts or stories on the public page", (await desk.locator("img[src*='/photos/']").count()) === 0);
     await desk.getByText("Who can see my profile?").click();
     check("FAQ answer opens", await desk.getByText(/only signed-in members who suit what you're looking for/).isVisible());
-    check("promise ticker", await desk.getByRole("region", { name: "Our promises" }).isVisible());
+    check("hero promises", await desk.getByRole("list", { name: "What we promise" }).isVisible());
+    // Language switch: visible in the desktop header, keeps the #section and query.
+    await desk.goto(`${PUBLIC}/en?ref=e2e#faq`, { waitUntil: "networkidle" });
+    const toMl = desk.locator("header").getByRole("link", { name: /^മലയാളം/ });
+    check("desktop header shows the Malayalam switch", await toMl.isVisible());
+    await toMl.hover();
+    await Promise.all([desk.waitForURL(/\/ml\?ref=e2e#faq$/), toMl.click()]);
+    check("switch keeps the query and #faq, html lang is ml", (await desk.getAttribute("html", "lang")) === "ml");
+    await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
     await desk.getByText("A parent or guardian", { exact: true }).click();
     check("sign-up card: family note shown for a parent", await desk.getByText(/creates their own profile and then invites you/).isVisible());
     await Promise.all([desk.waitForURL(/\/en\/register\?for=family$/, { waitUntil: "commit" }), desk.getByRole("button", { name: "Register free" }).click({ noWaitAfter: true })]);
@@ -62,8 +70,10 @@ function check(name, ok) {
     await phone.goto(`${PUBLIC}/ml`, { waitUntil: "networkidle" });
     check("Malayalam hero", await phone.getByRole("heading", { level: 1 }).isVisible());
     check("phone 360 px: no horizontal scroll", (await phone.evaluate(() => document.documentElement.scrollWidth)) <= 360);
-    await phone.locator("summary").first().click();
-    check("mobile menu opens", await phone.getByRole("link", { name: "സംശയങ്ങൾ" }).first().isVisible());
+    check("phone header shows the English switch", await phone.locator("header").getByRole("link", { name: /^English/ }).first().isVisible());
+    await phone.getByRole("button", { name: "മെനു തുറക്കൂ" }).click();
+    check("mobile menu opens", await phone.locator("#th-menu").getByRole("link", { name: "സംശയങ്ങൾ" }).isVisible());
+    check("mobile menu has the language option", await phone.locator("#th-menu").getByRole("link", { name: /^English/ }).isVisible());
     await phone.screenshot({ path: `${OUT}/home-ml-menu.png` });
 
     // Quick search → sign in → Discover with filters
