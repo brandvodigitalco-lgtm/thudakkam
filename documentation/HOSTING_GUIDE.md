@@ -100,7 +100,7 @@ Each address is added in hPanel as its own website (Websites > Add website > Web
 
 ## 7. Web apps (Hostinger Unlimited)
 
-Create **four** more Web Apps the same way, one per address, each importing the same repository and branch.
+Create **four** more Web Apps the same way (temporary domain, India server, then connect the address), one per address, each importing the same repository and branch.
 
 | Setting | Value |
 |---|---|
@@ -108,15 +108,16 @@ Create **four** more Web Apps the same way, one per address, each importing the 
 | Node.js version | 22.x |
 | Root directory | `web` |
 | Package manager | npm |
-| Build command | `npm ci --include=dev && npm run build --workspace=<app>` |
+| Build command | None (`npm install` runs the workspace's `prepare` script, which builds the app named in `THUDAKKAM_APP`) |
 | Entry file | `<app>/server.mjs` |
 
 `<app>` is `public_website`, `individual_portal`, `broker_dashboard` or `admin_dashboard`. The entry file runs the same server as `next start` and listens on the port Hostinger gives in `PORT`.
 
-Environment variables (same for all four):
+Environment variables (same for all four, except `THUDAKKAM_APP`):
 
 | Variable | Value |
 |---|---|
+| `THUDAKKAM_APP` | `<app>` (which app this site builds and serves) |
 | `NODE_ENV` | `production` |
 | `BACKEND_URL` | `https://api.<domain>` |
 | `PUBLIC_SITE_URL` | `https://<domain>` |
