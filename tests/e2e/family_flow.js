@@ -3,6 +3,7 @@
 // run seed_dev_data with DEV_SEED_PASSWORD first. The script cleans up its own previous runs
 // (ends old family links, cancels invitations, withdraws interests) so it can be re-run.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -20,7 +21,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `family-${na
 
 async function signIn(page, identifier) {
   await page.goto(`${PORTAL}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),

@@ -9,6 +9,7 @@
 // the sign-in form works with the keyboard alone; one <h1> per page; <html lang> matches.
 // responsive: no horizontal scrolling at 390px on the main pages of every app.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -29,7 +30,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
 
 async function signIn(page, base, identifier, landing) {
   await page.goto(`${base}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),
@@ -87,7 +88,9 @@ async function noHorizontalScroll(page) {
     await settle(anu);
     const loginProblems = await a11yProblems(anu);
     check("portal login: labels, alt text, one h1, lang", loginProblems.length === 0, loginProblems.join("; "));
-    await anu.getByLabel("Mobile number or email").focus();
+    await fillSignInId(anu, "x@example.test");
+    await anu.getByRole("textbox", { name: "Email", exact: true }).fill("");
+    await anu.getByRole("textbox", { name: "Email", exact: true }).focus();
     await anu.keyboard.type("candidate.one@example.test");
     await anu.keyboard.press("Tab");
     const passwordFocused = await anu.evaluate(() => document.activeElement?.getAttribute("type") === "password");

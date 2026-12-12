@@ -11,6 +11,7 @@ import { useApiQuery, useErrorMessage } from "./hooks";
 import { useI18n } from "./i18n-context";
 import { OTPInput, PhoneInput, maskPhone, toE164India } from "./inputs";
 import { Button, Checkbox, FormField, Input, RadioCard, Select } from "./primitives";
+import { SegmentedTabs } from "./segmented";
 
 function useCountdown(): [number, (seconds: number) => void] {
   const [remaining, setRemaining] = useState(0);
@@ -168,6 +169,8 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
   const [step, setStep] = useState<SignInStep>("credentials");
+  const authConfig = useApiQuery<AuthConfig>("/api/auth/config");
+  const [method, setMethod] = useState<"phone" | "email">("phone");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [phoneHint, setPhoneHint] = useState("");
@@ -200,7 +203,8 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
     setError(undefined);
     setBusy(true);
     try {
-      const result = await api<OtpStep>("/api/auth/login", { method: "POST", body: { identifier: identifier.trim(), password }, locale });
+      const id = method === "phone" ? toE164India(identifier) : identifier.trim().toLowerCase();
+      const result = await api<OtpStep>("/api/auth/login", { method: "POST", body: { identifier: id, password }, locale });
       setPhoneHint(result.data.phone_hint);
       setHintByEmail(result.data.code_channel === "email");
       restart(result.data.resend_available_in ?? 30);
@@ -258,16 +262,39 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
       <form onSubmit={submitCredentials} noValidate className="space-y-5">
         <div>
           <h1 className="text-2xl font-semibold">{t("auth.signInTitle")}</h1>
-          <p className="mt-1 text-muted">{t("auth.signInSubtitle")}</p>
+          <p className="mt-1 text-muted">{t(codesByEmail(authConfig.data) ? "auth.signInSubtitleEmail" : "auth.signInSubtitle")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
-        <FormField label={t("auth.identifierLabel")} hint={t("auth.identifierHint")}>
-          <Input autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required autoFocus />
-        </FormField>
+        <SegmentedTabs
+          idPrefix="signin"
+          label={t("auth.signInWith")}
+          tabs={[
+            { key: "phone", label: t("auth.phoneLabel") },
+            { key: "email", label: t("auth.email") },
+          ]}
+          value={method}
+          onChange={(key) => { setMethod(key); setIdentifier(""); }}
+        />
+        <div role="tabpanel" id={`signin-panel-${method}`} aria-labelledby={`signin-tab-${method}`}>
+          {method === "phone" ? (
+            <FormField label={t("auth.phoneLabel")} hint={t("auth.signInPhoneHint")}>
+              <PhoneInput autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
+            </FormField>
+          ) : (
+            <FormField label={t("auth.email")} hint={t("auth.signInEmailHint")}>
+              <Input type="email" autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
+            </FormField>
+          )}
+        </div>
         <FormField label={t("auth.passwordLabel")}>
           <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </FormField>
-        <Button type="submit" block loading={busy} disabled={!identifier.trim() || !password}>
+        <Button
+          type="submit"
+          block
+          loading={busy}
+          disabled={(method === "phone" ? identifier.replace(/\D/g, "").length < 10 : !looksLikeEmail(identifier)) || !password}
+        >
           {t("auth.continue")}
         </Button>
         <p className="text-center">

@@ -9,6 +9,7 @@
 // member accepts → connection offers messaging (Phase 7) without contact details → IDOR check →
 // Malayalam → 390px.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -84,7 +85,7 @@ async function devCode(page, urlPart, trigger) {
 
 async function signIn(page, base, identifier, password, landing) {
   await page.goto(`${base}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(password);
   const code = await devCode(page, "/api/auth/login", () => page.getByRole("button", { name: "Continue" }).click());
   await page.getByLabel("Verification code").fill(code);

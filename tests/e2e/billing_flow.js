@@ -12,6 +12,7 @@
 // read the order → admin payments, events, refund with a fresh authenticator code → refund
 // webhook → admin adjustment with reason → Malayalam → 390px.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -59,7 +60,7 @@ async function freshCode() {
 
 async function signIn(page, base, identifier, landing) {
   await page.goto(`${base}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),

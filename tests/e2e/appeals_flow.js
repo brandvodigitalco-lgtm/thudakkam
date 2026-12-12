@@ -12,6 +12,7 @@
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 
 const PORTAL = process.env.PORTAL_URL || "http://localhost:3001";
 const PASSWORD = process.env.DEV_SEED_PASSWORD;
@@ -53,7 +54,7 @@ async function devCode(page, urlPart, trigger) {
 
 async function signIn(page) {
   await page.goto(`${PORTAL}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(CANDIDATE.slice(3));
+  await fillSignInId(page, CANDIDATE.slice(3));
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   const code = await devCode(page, "/api/auth/login", () => page.getByRole("button", { name: "Continue" }).click());
   await page.getByLabel("Verification code").fill(code);

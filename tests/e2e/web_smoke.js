@@ -4,6 +4,7 @@
 // the backend with NUM_PROXIES=1, the apps on ports 3000-3003, and the seed users created with
 // DEV_SEED_PASSWORD set to the same value as in this process. See documentation/TESTING.md.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -45,7 +46,7 @@ async function otpFrom(page, urlPart, trigger) {
 
 /** D-16: mobile number or email + password, then the mobile OTP. Returns once the OTP is submitted. */
 async function signIn(page, identifier, password) {
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(password);
   const code = await otpFrom(page, "/api/auth/login", () => page.getByRole("button", { name: "Continue" }).click());
   await page.getByLabel("Verification code").fill(code);
@@ -99,7 +100,7 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   await page.goto(`${URLS.portal}/en/account`);
   check("account protected after logout", page.url().includes("/en/login"));
   // Password alone never signs in: a wrong password gets a generic error and no code is sent.
-  await page.getByLabel("Mobile number or email").fill(phone);
+  await fillSignInId(page, phone);
   await page.getByLabel("Password", { exact: true }).fill("not-the-password-1");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByText(/password, is incorrect/i).first().waitFor({ timeout: 10000 });

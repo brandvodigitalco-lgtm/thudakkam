@@ -142,7 +142,11 @@
     "changeDetails": "Change number or email",
     "emailVerified": "Email confirmed.",
     "resetIntroEmail": "Enter your mobile number or email. We'll send a code to your email.",
-    "resetCodeIntroEmail": "Enter the code from your email and choose a new password. You'll be signed out on all your devices."
+    "resetCodeIntroEmail": "Enter the code from your email and choose a new password. You'll be signed out on all your devices.",
+    "signInWith": "Sign in with",
+    "signInPhoneHint": "The mobile number you registered with.",
+    "signInEmailHint": "The email you registered with.",
+    "signInSubtitleEmail": "Enter your mobile number or email and your password. We'll then email you a code."
   },
   "account": {
     "title": "My account",

@@ -8,6 +8,7 @@
  *   DEV_SEED_PASSWORD='…' node tests/e2e/home_flow.js
  */
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 
 const PUBLIC = process.env.PUBLIC_URL || "http://localhost:3000";
 const PORTAL = process.env.PORTAL_URL || "http://localhost:3001";
@@ -69,10 +70,10 @@ function check(name, ok) {
     await desk.selectOption("#qs-age-min", "21");
     await desk.selectOption("#qs-age-max", "40");
     await Promise.all([desk.waitForURL(/\/en\/login\?next=/, { waitUntil: "commit" }), desk.getByRole("button", { name: "Find matches" }).click({ noWaitAfter: true })]);
-    await desk.getByLabel("Mobile number or email").waitFor();
+    await desk.getByRole("textbox", { name: "Mobile number", exact: true }).waitFor();
     const next = new URL(desk.url()).searchParams.get("next");
     check("signed-out search goes to sign-in and keeps the filters", next === "/en/candidate/discover?age_min=21&age_max=40");
-    await desk.getByLabel("Mobile number or email").fill("9000000001");
+    await fillSignInId(desk, "9000000001");
     await desk.getByLabel("Password", { exact: true }).fill(PASSWORD);
     const [resp] = await Promise.all([
       desk.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),
