@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { type Locale, otherLocale, switchLocalePath } from "../i18n";
+import { isMultilingual, type Locale, otherLocale, switchLocalePath } from "../i18n";
 import { api } from "../lib/api";
 import { Icon } from "./icons";
 import { useI18n } from "./i18n-context";
@@ -49,6 +49,7 @@ export function Logo({ href, subtitle, onDark = false }: { href: string; subtitl
 
 export function LanguageSwitcher({ className }: { className?: string }) {
   const { locale, t } = useI18n();
+  const enabled = isMultilingual;
   const pathname = usePathname() ?? "/";
   const target = otherLocale(locale);
   const label = target === "ml" ? t("common.malayalam") : t("common.english");
@@ -60,6 +61,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, [pathname]);
+  if (!enabled) return null;
   return (
     <Link
       href={`${switchLocalePath(pathname, target)}${suffix}`}

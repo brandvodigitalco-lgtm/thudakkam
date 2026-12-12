@@ -17,7 +17,6 @@ import {
   Family,
   Flag,
   HandHeart,
-  Language,
   Lock,
   Pause,
   Search,
@@ -341,7 +340,7 @@ function TrustStrip({ t }: { t: T }) {
     { icon: <BadgeCheck />, title: t("public.trust1Title"), body: t("public.trust1Body") },
     { icon: <HandHeart />, title: t("public.trust2Title"), body: t("public.trust2Body") },
     { icon: <Family />, title: t("public.trust3Title"), body: t("public.trust3Body") },
-    { icon: <Language />, title: t("public.trust4Title"), body: t("public.trust4Body") },
+    { icon: <Pause />, title: t("public.trust4Title"), body: t("public.trust4Body") },
   ];
   return (
     <section aria-label={t("public.trustLabel")} className="border-y border-navy-900/10 bg-ivory">
