@@ -72,7 +72,11 @@ Each address is added in hPanel as its own website (Websites > Add website > Web
    | `PORTAL_URL` | `https://app.<domain>` |
    | `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | from step 1 |
    | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | a Hostinger mailbox (included in the plan), e.g. `smtp.hostinger.com`, `465`, `no-reply@<domain>` |
-   | `SMS_PROVIDER` | the chosen SMS provider (blocker 1) |
+   | `SMS_PROVIDER` | `whatsapp` (Meta WhatsApp Cloud API) |
+   | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | from Meta's WhatsApp Manager (a permanent system-user token) |
+   | `WHATSAPP_OTP_TEMPLATE` | the approved authentication template's name |
+   | `WHATSAPP_TEMPLATE_LANGUAGES` | the template's approved languages, e.g. `en,ml` |
+   | `WHATSAPP_MESSAGE_TEMPLATE` | optional: an approved utility template with one variable, for invitations and notices by phone |
    | `PUSH_PROVIDER` | `noop` until a push provider is chosen |
 
    Leave `PAYMENT_PROVIDER` and `PAYMENTS_ALLOW_SANDBOX` unset: no real payment provider is chosen yet (D-6), so plans can be shown but not bought. The API refuses to start in production if a required value is missing or unsafe (sandbox payments, no TLS to the database, no private storage, console SMS); the log names the value.

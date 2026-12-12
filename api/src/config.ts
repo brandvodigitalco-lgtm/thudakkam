@@ -48,7 +48,22 @@ export const config = {
   refreshDays: int("JWT_REFRESH_DAYS", 14),
   /** How many reverse proxies sit in front of the app (Hostinger: 1). Used to read the client IP. */
   numProxies: int("NUM_PROXIES", 0),
+  /** "whatsapp" (Meta WhatsApp Cloud API), or "console" in development. */
   smsProvider: env.SMS_PROVIDER ?? (isProduction ? "" : "console"),
+  /**
+   * Meta WhatsApp Cloud API. Sign-in codes go out as an approved "authentication" template
+   * (copy-code button). Other texts (invitations, notices) need an approved "utility" template
+   * with one body variable; without it they are not sent by phone.
+   */
+  whatsapp: {
+    token: env.WHATSAPP_ACCESS_TOKEN ?? "",
+    phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID ?? "",
+    otpTemplate: env.WHATSAPP_OTP_TEMPLATE ?? "",
+    messageTemplate: env.WHATSAPP_MESSAGE_TEMPLATE ?? "",
+    apiVersion: env.WHATSAPP_API_VERSION ?? "v23.0",
+    /** Template languages approved in Meta, e.g. "en,ml"; others fall back to the first. */
+    languages: (env.WHATSAPP_TEMPLATE_LANGUAGES ?? "en").split(",").map((l) => l.trim()).filter(Boolean),
+  },
   /** "noop" records push as simulated (same default as Django). No real push provider is chosen yet. */
   pushProvider: env.PUSH_PROVIDER ?? "noop",
   /** Hostinger's email (SMTP) sends codes and notices. Empty host = development outbox. */
@@ -91,7 +106,10 @@ export const config = {
 export function assertProductionConfig(): void {
   if (!isProduction) return;
   if (!config.smsProvider || config.smsProvider === "console") {
-    throw new Error("SMS_PROVIDER must name a real SMS provider in production.");
+    throw new Error("SMS_PROVIDER must name a real provider in production (whatsapp).");
+  }
+  if (config.smsProvider === "whatsapp" && (!config.whatsapp.token || !config.whatsapp.phoneNumberId || !config.whatsapp.otpTemplate)) {
+    throw new Error("SMS_PROVIDER=whatsapp needs WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_OTP_TEMPLATE.");
   }
   if (!config.email.host) throw new Error("EMAIL_HOST must be set in production (Hostinger SMTP).");
   if (!config.portalUrl.startsWith("https://")) throw new Error("PORTAL_URL must be the https address of the member portal in production.");

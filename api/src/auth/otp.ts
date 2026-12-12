@@ -108,9 +108,9 @@ async function deliver(record: OtpRecord, code: string, language: Language): Pro
   const text = render("otp.sms", language, { code, minutes });
   try {
     if (record.channel === "email") await sendEmail(record.destination, "THUDAKKAM verification code", text);
-    else await sendSms(record.destination, text, "otp");
+    else await sendSms(record.destination, text, "otp", { code, language });
   } catch (error) {
-    console.error(`otp delivery failed channel=${record.channel} error=${(error as Error).name}`);
+    console.error(`otp delivery failed channel=${record.channel} error=${(error as Error).name} ${error instanceof Error && error.name === "PhoneDeliveryError" ? error.message : ""}`);
     await pool.query("UPDATE otp_verifications SET consumed_at = now(), updated_at = now() WHERE id = $1", [record.id]);
     throw new AppError("We could not send the verification code right now. Please try again in a few minutes.", "otp_delivery_failed", 503);
   }
