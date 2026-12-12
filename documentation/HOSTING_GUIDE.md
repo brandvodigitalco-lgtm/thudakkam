@@ -47,7 +47,7 @@ Each address is added in hPanel as its own website (Websites > Add website > Web
    - Supabase dashboard > **Connect** > **Session pooler**: copy the connection string, add `?sslmode=require`. Reset the database password first if you do not know it.
    - Supabase dashboard > **Storage** > **S3 Configuration**: enable the S3 connection and create an access key. The endpoint is `https://<project-ref>.storage.supabase.co/storage/v1/s3`.
 2. **Secrets.** Generate each with `openssl rand -base64 48` (any computer). `FIELD_ENCRYPTION_KEY` must be a Fernet key: `python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())"`. Keep `FIELD_ENCRYPTION_KEY` in your password manager: without it, messages and authenticator secrets cannot be decrypted.
-3. In hPanel: Websites > Add website > **Web App**, domain `api.<domain>`, import the GitHub repository `brandvodigitalco-lgtm/thudakkam`, default branch.
+3. In hPanel: Websites > Add website > **Web App**. The setup screen does not take a subdomain: choose **Use temporary domain**, pick the India server (next to Supabase in Mumbai), then connect `api.<domain>` from the app's Domains page. Import the GitHub repository `brandvodigitalco-lgtm/thudakkam` (branch `claude/project-thread-1h1ryz` until PR 15 merges).
 
    | Setting | Value |
    |---|---|
@@ -55,7 +55,7 @@ Each address is added in hPanel as its own website (Websites > Add website > Web
    | Node.js version | 22.x |
    | Root directory | `api` |
    | Package manager | npm |
-   | Build command | `npm ci --include=dev && npm run build` |
+   | Build command | None (hPanel only offers a list here; `npm install` runs the `prepare` script, which compiles to `dist/`) |
    | Entry file | `dist/server.js` |
 
 4. Environment variables for the API app:
