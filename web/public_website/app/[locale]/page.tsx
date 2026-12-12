@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 
-import { Butterfly } from "@/components/butterfly";
+import { Butterflies, Butterfly } from "@/components/butterfly";
 import { FaqAccordion } from "@/components/faq-accordion";
 import {
   ArrowRight,
@@ -134,6 +134,7 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
         className="absolute inset-x-0 top-0 -z-10 h-[30rem] w-full object-cover object-[50%_40%] md:h-[34rem] lg:inset-0 lg:h-full lg:object-[50%_66%]"
       />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-gradient-to-t from-navy-900 via-navy-900/30 to-transparent md:h-[34rem] lg:inset-0 lg:h-full lg:from-navy-900/90 lg:via-navy-900/0 lg:via-45% lg:to-transparent" />
+      <Butterflies set="hero" />
 
       <div className="mx-auto w-full max-w-site px-4 pb-5 pt-[23rem] text-center sm:px-6 md:pt-[27rem] lg:px-8 lg:pt-0">
         <h1
@@ -215,7 +216,8 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
 
 function GetStarted({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
   return (
-    <section id="start" aria-labelledby="th-start" className="scroll-mt-24 border-t border-navy-900/10 bg-white py-16 sm:py-20">
+    <section id="start" aria-labelledby="th-start" className="isolate relative scroll-mt-24 border-t border-navy-900/10 bg-white py-16 sm:py-20">
+      <Butterflies set="lightAlt" />
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
         <SectionHeading id="th-start" eyebrow={t("public.startEyebrow")} title={t("public.startTitle")} />
         <div className="mt-10 max-w-3xl">
@@ -324,7 +326,8 @@ function HowItWorks({ t }: { t: T }) {
     { icon: <Chat />, title: t("public.step4Title"), body: t("public.step4Body") },
   ];
   return (
-    <section id="how" aria-labelledby="th-how" className="scroll-mt-24 bg-white py-20 sm:py-28">
+    <section id="how" aria-labelledby="th-how" className="isolate relative scroll-mt-24 bg-white py-20 sm:py-28">
+      <Butterflies set="light" />
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
         <SectionHeading id="th-how" eyebrow={t("public.howEyebrow")} title={t("public.howTitle")} intro={t("public.howIntro")} />
         <ol className="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
@@ -359,7 +362,8 @@ function Safety({ t }: { t: T }) {
   const never = [1, 2, 3, 4].map((n) => t(`public.never${n}`));
   const always = [1, 2, 3, 4].map((n) => t(`public.always${n}`));
   return (
-    <section id="safety" aria-labelledby="th-safety" className="relative scroll-mt-24 overflow-hidden bg-navy-950 py-20 text-white sm:py-28">
+    <section id="safety" aria-labelledby="th-safety" className="isolate relative scroll-mt-24 overflow-hidden bg-navy-950 py-20 text-white sm:py-28">
+      <Butterflies set="dark" />
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60rem_30rem_at_85%_0%,rgb(18_78_139/0.45),transparent_70%)]" />
       <div className="relative mx-auto grid max-w-site gap-12 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:px-8">
         <div>
@@ -412,7 +416,8 @@ function WhyThudakkam({ t }: { t: T }) {
   const icons = [<Users key="1" />, <EyeOff key="2" />, <HandHeart key="3" />, <BadgeCheck key="4" />, <Pause key="5" />, <Flag key="6" />];
   const points = [1, 2, 3, 4, 5, 6].map((n) => t(`public.why${n}`));
   return (
-    <section id="why" aria-labelledby="th-why" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="why" aria-labelledby="th-why" className="isolate relative scroll-mt-24 py-20 sm:py-28">
+      <Butterflies set="lightAlt" />
       <div className="mx-auto grid max-w-site gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-8">
         <div>
           <SectionHeading id="th-why" eyebrow={t("public.whyEyebrow")} title={t("public.whyTitle")} intro={t("public.whyIntro")} />
@@ -444,7 +449,8 @@ const TRADITION_PHOTOS = [
 
 function Traditions({ t }: { t: T }) {
   return (
-    <section id="traditions" aria-labelledby="th-traditions" className="scroll-mt-24 border-t border-navy-900/10 bg-ivory-deep py-20 sm:py-28">
+    <section id="traditions" aria-labelledby="th-traditions" className="isolate relative scroll-mt-24 border-t border-navy-900/10 bg-ivory-deep py-20 sm:py-28">
+      <Butterflies set="light" />
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
         <SectionHeading id="th-traditions" eyebrow={t("public.galleryEyebrow")} title={t("public.galleryTitle")} intro={t("public.galleryIntro")} />
         <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
@@ -476,7 +482,8 @@ function Traditions({ t }: { t: T }) {
 function Families({ t, locale, portal, broker }: { t: T; locale: Locale; portal: string; broker: string }) {
   const points = (prefix: string) => [1, 2, 3].map((n) => t(`public.${prefix}Point${n}`));
   return (
-    <section id="family" aria-labelledby="th-families" className="scroll-mt-24 border-t border-navy-900/10 bg-white py-20 sm:py-28">
+    <section id="family" aria-labelledby="th-families" className="isolate relative scroll-mt-24 border-t border-navy-900/10 bg-white py-20 sm:py-28">
+      <Butterflies set="lightAlt" />
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
         <SectionHeading id="th-families" eyebrow={t("public.familiesEyebrow")} title={t("public.familiesTitle")} intro={t("public.familiesIntro")} />
         <div className="mt-12 grid gap-6 md:grid-cols-[1.15fr_0.85fr]">
@@ -530,7 +537,8 @@ function Families({ t, locale, portal, broker }: { t: T; locale: Locale; portal:
 function Faq({ t, locale }: { t: T; locale: Locale }) {
   const items = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ q: t(`public.faq${n}Q`), a: t(`public.faq${n}A`) }));
   return (
-    <section id="faq" aria-labelledby="th-faq" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="faq" aria-labelledby="th-faq" className="isolate relative scroll-mt-24 py-20 sm:py-28">
+      <Butterflies set="light" />
       <div className="mx-auto grid max-w-site gap-10 px-4 sm:px-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16 lg:px-8">
         <div>
           <SectionHeading id="th-faq" eyebrow={t("public.faqEyebrow")} title={t("public.faqTitle")} />
