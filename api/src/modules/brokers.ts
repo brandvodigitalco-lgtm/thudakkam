@@ -70,7 +70,7 @@ import {
   usage,
   type BrokerInvitationRow,
 } from "../brokers/services.js";
-import { pageList, searchParams, targetBody } from "./discovery.js";
+import { pageList, searchParams, sortParam, sortProfiles, targetBody } from "./discovery.js";
 import { grantsBody, tokenBody } from "./family.js";
 
 // ------------------------------------------------------------------ data shapes
@@ -485,7 +485,8 @@ export function registerBrokers(app: FastifyInstance): void {
     const plan = await requirePlan(request.user!.id);
     await throttle(request.user!.id);
     const { extra } = searchParams(request.query as Record<string, string | undefined>);
-    const results = await eligibleProfilesFor((await subjectById(d.profileId))!, extra);
+    const sort = sortParam((request.query as Record<string, string | undefined>).sort);
+    const results = sortProfiles(await eligibleProfilesFor((await subjectById(d.profileId))!, extra), sort);
     return pageList(request, results, async (page) => {
       const ids = page.map((p) => p.id);
       await recordProfileViews(request.user!.id, plan, ids);

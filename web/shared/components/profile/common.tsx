@@ -147,6 +147,8 @@ export function MemberCardView({ card, actions, footer }: { card: MemberCard; ac
           {more.length > 0 && <p className="text-sm">{more.join(" · ")}</p>}
           {card.about && <p className="line-clamp-3 text-sm text-muted">{card.about}</p>}
           <div className="flex flex-wrap gap-2 pt-1">
+            {card.verified?.identity && <Badge tone="success">{t("me.card.verified")}</Badge>}
+            {card.verified?.mobile && <Badge tone="info">{t("match.card.mobileVerified")}</Badge>}
             {card.shortlisted && <Badge tone="gold">{t("family.card.shortlisted")}</Badge>}
             {card.latest_interest_status && <StatusBadge status={card.latest_interest_status} />}
           </div>

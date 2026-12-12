@@ -70,7 +70,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     const cards = page.locator("article");
     const n = recJson.data.length;
     check("one photo card per recommendation", (await cards.count()) === n, `(${n})`);
-    const verifiedFromApi = recJson.data.filter((c) => (c.reasons || []).includes("identity_verified")).length;
+    const verifiedFromApi = recJson.data.filter((c) => c.verified?.identity || (c.reasons || []).includes("identity_verified")).length;
     check("verified badge only where the backend said so", (await page.locator("article").getByText("ID verified", { exact: true }).count()) === verifiedFromApi, `(${verifiedFromApi})`);
     check("no numeric score shown", !(await page.locator("main").innerText()).match(/score/i));
     await shot(page, "01-recommended");
@@ -78,10 +78,15 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     // keyboard: arrow keys move between tabs
     await page.getByRole("tab", { name: "For you" }).focus();
     await page.keyboard.press("ArrowRight");
-    check("arrow key opens the search tab", (await page.getByRole("tab", { name: "Search" }).getAttribute("aria-selected")) === "true");
-    await page.waitForResponse((r) => r.url().includes("/api/backend/candidate/search")).catch(() => undefined);
+    check("arrow key opens the next section", (await page.getByRole("tab", { name: "Mutual matches" }).getAttribute("aria-selected")) === "true");
+
+    // the search page: quick and advanced filters, results as photo cards
+    await Promise.all([page.waitForResponse((r) => r.url().includes("/api/backend/candidate/search")), page.goto(`${PORTAL}/en/candidate/search`)]);
     await settle(page);
-    check("search shows the filters", await visible(page.getByRole("button", { name: "Search" })));
+    check("search shows the filters", await visible(page.getByRole("button", { name: "Search", exact: true })));
+    await page.getByRole("button", { name: "More filters" }).click();
+    check("advanced filters grouped", await visible(page.getByText("Education and work", { exact: true })));
+    check("result count shown", await visible(page.getByText(/profiles? found/)));
     check("search results as photo cards", (await cards.count()) > 0);
     await shot(page, "02-search");
 
@@ -93,7 +98,7 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await settle(page);
     check("profile opens from the card", true);
     await page.goto(`${PORTAL}/en/candidate/discover`);
-    await page.getByRole("tab", { name: "Recently viewed" }).click();
+    await page.getByRole("tab", { name: "Viewed by you" }).click();
     await settle(page);
     check("opened profile listed under recently viewed", await visible(page.locator("article").filter({ hasText: name })));
 

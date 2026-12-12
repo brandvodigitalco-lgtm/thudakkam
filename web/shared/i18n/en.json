@@ -56,7 +56,14 @@
     "file_too_large": "That file is too big.",
     "conversation_unavailable": "This chat isn't available any more.",
     "message_limit": "You've reached today's message limit. You can send more tomorrow.",
-    "profile_paused": "Your profile is paused. To search and send interests, show your profile again from the Profile page."
+    "profile_paused": "Your profile is paused. To search and send interests, show your profile again from the Profile page.",
+    "photos_visible": "You can already see this member's photos.",
+    "photo_request_exists": "You've already asked to see these photos.",
+    "photo_request_declined": "This member chose not to share their photos.",
+    "photo_request_limit": "You've sent many photo requests today. Try again tomorrow.",
+    "photo_request_state": "This request can't be changed any more.",
+    "saved_search_limit": "You can keep up to 10 saved searches. Delete one to save another.",
+    "profile_visits_hidden": "Turn on \"Show my visits\" in Privacy to see who viewed your profile."
   },
   "auth": {
     "phoneLabel": "Mobile number",
@@ -2354,5 +2361,178 @@
     "reviewInterests": "See interests",
     "plansTitle": "Plans",
     "plansBody": "See what each plan includes and manage yours."
+  },
+  "match": {
+    "nav": {
+      "search": "Search",
+      "views": "Profile views"
+    },
+    "search": {
+      "title": "Search profiles",
+      "intro": "Only approved members who suit you, and whom you suit, show up here. Every filter is optional.",
+      "quick": "Quick search",
+      "advanced": "More filters",
+      "hideAdvanced": "Fewer filters",
+      "group": {
+        "personal": "Personal",
+        "career": "Education and work",
+        "location": "Location",
+        "lifestyle": "Lifestyle",
+        "horoscope": "Horoscope (optional)"
+      },
+      "keyword": "Keyword",
+      "keywordHint": "Name, job, studies, town or words from their \"About me\".",
+      "heightMin": "Height from (cm)",
+      "heightMax": "Height to (cm)",
+      "state": "State",
+      "district": "District",
+      "chooseCountry": "Choose a country first",
+      "chooseState": "Choose a state first",
+      "results": "{count} profiles found",
+      "resultsOne": "1 profile found",
+      "sort": "Sort by",
+      "sortOpt": {
+        "newest": "Newest first",
+        "recently_updated": "Recently updated",
+        "age_asc": "Age: youngest first",
+        "age_desc": "Age: oldest first"
+      },
+      "view": {
+        "grid": "Grid",
+        "list": "List",
+        "label": "Layout"
+      },
+      "empty": "No one matches these filters yet.",
+      "emptyHint": "Try removing a filter or two, or widen your partner preferences. New members join every day.",
+      "horoscopeNote": "Only use these if they matter to you. Many members leave them blank.",
+      "byId": "Find by profile ID",
+      "byIdHint": "The ID is shown on every profile card, for example TH1234ABCD.",
+      "byIdButton": "Find",
+      "byIdNotFound": "No profile you can see has that ID.",
+      "save": "Save this search",
+      "saveTitle": "Save search",
+      "saveName": "Name",
+      "saveNotify": "Tell me when new profiles match",
+      "saved": "Search saved.",
+      "updated": "Saved search updated.",
+      "deleted": "Saved search deleted.",
+      "savedTitle": "Saved searches",
+      "savedEmpty": "Save a search to run it again with one tap.",
+      "run": "Run",
+      "edit": "Edit",
+      "delete": "Delete",
+      "alertsOn": "Alerts on",
+      "alertsOff": "Alerts off",
+      "editing": "Editing \"{name}\". Change the filters, then save.",
+      "saveChanges": "Save changes",
+      "cancelEdit": "Stop editing",
+      "byIdLabel": "Profile ID"
+    },
+    "discover": {
+      "tab": {
+        "recommended": "For you",
+        "mutual": "Mutual matches",
+        "new": "New matches",
+        "recently_joined": "Recently joined",
+        "recently_updated": "Recently updated",
+        "recent": "Viewed by you"
+      },
+      "intro": {
+        "mutual": "You suit what they're looking for, and they suit what you're looking for.",
+        "new": "Members approved in the last week whom you haven't shortlisted or contacted yet.",
+        "recently_joined": "Members who joined in the last 30 days.",
+        "recently_updated": "Members who updated their profile in the last 30 days."
+      },
+      "empty": {
+        "mutual": "No mutual matches right now. Widening your partner preferences a little can help.",
+        "new": "No new matches this week. We'll show them here as members join.",
+        "recently_joined": "No one new has joined lately.",
+        "recently_updated": "No recent profile updates."
+      },
+      "searchCta": "Search with filters"
+    },
+    "card": {
+      "id": "ID {code}",
+      "mobileVerified": "Mobile verified",
+      "photoOnRequest": "Photo on request",
+      "complete": "Profile {pct}% complete",
+      "removeShortlist": "Remove from shortlist",
+      "interestStatus": "Interest: {status}"
+    },
+    "profile": {
+      "about": "About",
+      "basic": "Basic information",
+      "career": "Education and career",
+      "family": "Family background",
+      "location": "Location",
+      "lifestyle": "Lifestyle",
+      "culture": "Religion and community",
+      "fit": "How they fit your preferences",
+      "fitIntro": "Checked against your own partner preferences only. Details they keep private are not counted.",
+      "fitStatus": {
+        "match": "Matches",
+        "no_match": "Doesn't match",
+        "not_specified": "Not given",
+        "not_shared": "Not shared"
+      },
+      "fitKey": {
+        "age": "Age",
+        "marital_status": "Marital status",
+        "country": "Country",
+        "height": "Height",
+        "religions": "Religion",
+        "communities": "Community",
+        "sub_communities": "Sub-caste",
+        "mother_tongues": "Mother tongue",
+        "nakshatras": "Star",
+        "rashis": "Rashi"
+      },
+      "verification": "Verification",
+      "verifiedMobile": "Mobile number verified",
+      "verifiedIdentity": "Identity document checked by our team",
+      "notVerifiedMobile": "Mobile number not verified yet",
+      "notVerifiedIdentity": "Identity not verified yet",
+      "verificationNote": "Each line shows only what was checked. It doesn't mean every detail on the profile was verified.",
+      "hiddenSection": "{name} shares this only after an interest or once you're connected.",
+      "photos": "Photos",
+      "photoCount": "Photo {n} of {total}",
+      "requestPhotos": "Ask to see photos",
+      "requestSent": "Photo request sent. We'll tell you if they share.",
+      "requestPending": "Photo request sent",
+      "requestDeclined": "They chose not to share photos",
+      "photosHiddenNote": "{name} shares photos only at a later stage. You can ask to see them.",
+      "notGiven": "Not given",
+      "heightValue": "{cm} cm"
+    },
+    "views": {
+      "title": "Who viewed your profile",
+      "intro": "Members who opened your profile in the last 90 days. You see this only while your own visits are shown too.",
+      "empty": "No visits to show yet.",
+      "hiddenTitle": "Your visits are hidden",
+      "hiddenBody": "Turn on \"Show my visits\" in Privacy to see who viewed your profile.",
+      "viewedAt": "Viewed {date}"
+    },
+    "privacy": {
+      "visits": "Show my visits",
+      "visitsHint": "When on, members whose profiles you open can see that you visited. Turn it off and you also won't see who visited you.",
+      "requestsTitle": "Photo requests",
+      "requestsIntro": "Members who asked to see your photos. Sharing is your choice, and you can stop sharing at any time.",
+      "received": "Asked you",
+      "sent": "You asked",
+      "none": "No photo requests.",
+      "share": "Share photos",
+      "decline": "No thanks",
+      "stop": "Stop sharing",
+      "cancel": "Cancel request",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Shared",
+        "declined": "Not shared"
+      },
+      "shared": "Your photos are now shared with {name}.",
+      "declined": "Request declined. We don't tell them why.",
+      "stopped": "You've stopped sharing photos with {name}.",
+      "cancelled": "Request cancelled."
+    }
   }
 }

@@ -227,9 +227,11 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await settle(me);
     check("discovery open after approval", await visible(me.getByText(/You'll see approved members who suit/)));
     check("recommendations tab shown first", (await me.getByRole("tab", { name: "For you" }).getAttribute("aria-selected")) === "true");
-    await me.getByRole("tab", { name: "Search" }).click();
-    await me.locator("form").filter({ has: me.getByRole("button", { name: "Search" }) }).getByLabel("City").fill(OTHER.city);
-    await Promise.all([me.waitForResponse((r) => r.url().includes("/candidate/search") && r.url().includes("city=")), me.getByRole("button", { name: "Search" }).click()]);
+    await me.goto(`${PORTAL}/en/candidate/search`);
+    await settle(me);
+    await me.getByRole("button", { name: "More filters" }).click();
+    await me.locator("form").filter({ has: me.getByRole("button", { name: "Search", exact: true }) }).getByLabel("City or town").fill(OTHER.city);
+    await Promise.all([me.waitForResponse((r) => r.url().includes("/candidate/search") && r.url().includes("city=")), me.getByRole("button", { name: "Search", exact: true }).click()]);
     await settle(me);
     const arjun = me.locator("article").filter({ hasText: OTHER.name });
     check("eligible member listed", await visible(arjun));

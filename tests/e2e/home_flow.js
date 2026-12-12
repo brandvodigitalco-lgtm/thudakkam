@@ -86,9 +86,9 @@ function check(name, ok) {
       desk.getByRole("button", { name: "Sign in" }).click(),
     ]);
     const params = new URL(search.url()).searchParams;
-    check("Discover searched with the homepage filters", params.get("age_min") === "21" && params.get("age_max") === "40");
+    check("Search page searched with the homepage filters", params.get("age_min") === "21" && params.get("age_max") === "40");
     check("filters removed from the address bar after use", !desk.url().includes("age_min"));
-    check("filters shown in the Discover form", (await desk.getByLabel("Minimum age").inputValue()) === "21");
+    check("filters shown in the search form", (await desk.getByLabel("Minimum age").inputValue()) === "21");
   } catch (err) {
     console.error(err);
     failures += 1;

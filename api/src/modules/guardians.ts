@@ -54,7 +54,7 @@ import { expireStaleInterests, type InterestRow } from "../matchmaking/interests
 import { addToShortlist } from "../matchmaking/services.js";
 import { notify } from "../notifications/notify.js";
 import { checkSearchFilters } from "../subscriptions/entitlements.js";
-import { pageList, searchParams, targetBody } from "./discovery.js";
+import { pageList, searchParams, sortParam, sortProfiles, targetBody } from "./discovery.js";
 import { readUpload } from "./candidate.js";
 import { interestRows } from "./interests.js";
 
@@ -572,7 +572,8 @@ export function registerGuardians(app: FastifyInstance): void {
     const { extra, params } = searchParams(request.query as Record<string, string | undefined>);
     const subject = (await subjectById(d.profileId))!;
     await checkSearchFilters(subject.owner_user_id, params);
-    const results = await eligibleProfilesFor(subject, extra);
+    const sort = sortParam((request.query as Record<string, string | undefined>).sort);
+    const results = sortProfiles(await eligibleProfilesFor(subject, extra), sort);
     return pageList(request, results, (page) => delegateCards(d, page.map((p) => p.id), request.lang));
   });
 

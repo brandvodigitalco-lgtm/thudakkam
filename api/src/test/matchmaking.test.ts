@@ -88,6 +88,8 @@ describe("discovery sections", () => {
     expect(ids(await call("GET", "candidate/discover/new/", viewer.token))).toEqual([fresh.profileId]);
     await call("POST", "candidate/shortlist/", viewer.token, { profile_id: fresh.profileId });
     expect(ids(await call("GET", "candidate/discover/new/", viewer.token))).toEqual([]);
+    expect((await call("DELETE", `candidate/shortlist/by-profile/${fresh.profileId}/`, viewer.token)).statusCode).toBe(200);
+    expect((await call("DELETE", `candidate/shortlist/by-profile/${fresh.profileId}/`, viewer.token)).statusCode).toBe(404);
 
     // Mutual: each side fits the other's age preference.
     await pool.query("UPDATE partner_preferences SET age_min = 25, age_max = 40 WHERE profile_id = $1", [viewer.profileId]);

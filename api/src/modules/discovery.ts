@@ -350,6 +350,16 @@ export function registerDiscovery(app: FastifyInstance): void {
     return { data: null };
   });
 
+  // Remove by the profile, for pages that show a card but not its shortlist entry.
+  route(app, "DELETE", "candidate/shortlist/by-profile/:profileId/", "required", async (request) => {
+    const viewer = await me(request);
+    const { profileId } = request.params as { profileId: string };
+    if (!isUuid(profileId)) throw notFound();
+    const deleted = await pool.query("DELETE FROM shortlists WHERE profile_id = $1 AND owner_profile_id = $2", [profileId, viewer.id]);
+    if (!deleted.rowCount) throw notFound();
+    return { data: null };
+  });
+
   route(app, "POST", "candidate/blocks/", "required", async (request) => {
     const viewer = await me(request);
     const body = targetBody(request.body);
