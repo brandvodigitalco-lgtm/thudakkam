@@ -43,15 +43,24 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   const pathname = usePathname() ?? "/";
   const target = otherLocale(locale);
   const label = target === "ml" ? t("common.malayalam") : t("common.english");
+  // Keep the query string and #fragment (e.g. ?next=… on the sign-in page) when switching.
+  const [suffix, setSuffix] = useState("");
+  useEffect(() => {
+    const update = () => setSuffix(`${window.location.search}${window.location.hash}`);
+    update();
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, [pathname]);
   return (
     <Link
-      href={switchLocalePath(pathname, target)}
+      href={`${switchLocalePath(pathname, target)}${suffix}`}
       hrefLang={target}
       lang={target}
-      aria-label={t("common.switchLanguage", { language: label })}
+      title={t(target === "ml" ? "common.switchToMalayalam" : "common.switchToEnglish")}
       className={cx("inline-flex min-h-touch items-center rounded-md px-3 font-medium", className)}
     >
       {label}
+      <span className="sr-only" lang={locale}>{`, ${t(target === "ml" ? "common.switchToMalayalam" : "common.switchToEnglish")}`}</span>
     </Link>
   );
 }
