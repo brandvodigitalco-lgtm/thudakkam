@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { isMultilingual, type Locale, otherLocale, switchLocalePath } from "../i18n";
+import { isMultilingual, type Locale, localePath, otherLocale, switchLocalePath } from "../i18n";
 import { api } from "../lib/api";
 import { Icon } from "./icons";
 import { useI18n } from "./i18n-context";
@@ -89,7 +89,7 @@ export function SignOutButton({ variant = "secondary" }: { variant?: "secondary"
         try {
           await api("/api/auth/logout", { method: "POST", locale });
         } finally {
-          router.replace(`/${locale}/login`);
+          router.replace(localePath(locale, `/login`));
           router.refresh();
         }
       }}

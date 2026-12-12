@@ -5,6 +5,7 @@ import type { Me } from "@thudakkam/shared/lib/types";
 import { createContext, type ReactNode, useContext } from "react";
 
 import { type Area, NAV, can } from "./access";
+import { localePath } from "@thudakkam/shared/i18n";
 
 const AdminContext = createContext<Me | null>(null);
 
@@ -16,10 +17,10 @@ export function useAdmin(): Me {
 
 export function AdminShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, locale } = useI18n();
-  const nav = NAV.filter((item) => can(me, ...item.areas)).map((item) => ({ href: `/${locale}${item.path}`, label: t(item.label) }));
+  const nav = NAV.filter((item) => can(me, ...item.areas)).map((item) => ({ href: localePath(locale, `${item.path}`), label: t(item.label) }));
   return (
     <AdminContext.Provider value={me}>
-      <AppShell logoHref={`/${locale}/dashboard`} logoSubtitle="Admin" nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+      <AppShell logoHref={localePath(locale, `/dashboard`)} logoSubtitle="Admin" nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
         {children}
       </AppShell>
     </AdminContext.Provider>

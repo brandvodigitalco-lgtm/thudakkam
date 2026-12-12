@@ -11,6 +11,7 @@ import { Card, Icon, useApiQuery, useI18n } from "@thudakkam/shared/components";
 import { type Interest, type MemberCard, MemberAvatar, PhotoCardRail, ProfilePhotoCard, type ProfileData, QueryView, StatusBadge } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
+import { localePath } from "@thudakkam/shared/i18n";
 
 function useGreeting() {
   const { t } = useI18n();
@@ -41,7 +42,7 @@ export function HomePage() {
   const { t, locale } = useI18n();
   const greeting = useGreeting();
   const profile = useApiQuery<ProfileData>("/api/backend/candidate/profile");
-  const base = `/${locale}/candidate`;
+  const base = localePath(locale, `/candidate`);
   return (
     <div className="space-y-8">
       <QueryView query={profile}>

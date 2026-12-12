@@ -2,7 +2,7 @@ import "@thudakkam/shared/styles/globals.css";
 import "../site.css";
 
 import { Providers } from "@thudakkam/shared/components";
-import { isLocale, locales, translate } from "@thudakkam/shared/i18n";
+import { isLocale, isMultilingual, locales, translate } from "@thudakkam/shared/i18n";
 import { cookieNames } from "@thudakkam/shared/server/config";
 import { siteUrls } from "@thudakkam/shared/server/urls";
 import type { Metadata, Viewport } from "next";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: translate(lang, "public.metaTitle"),
       description: translate(lang, "public.metaDescription"),
       locale: lang === "ml" ? "ml_IN" : "en_IN",
-      alternateLocale: lang === "ml" ? "en_IN" : "ml_IN",
+      ...(isMultilingual ? { alternateLocale: lang === "ml" ? "en_IN" : "ml_IN" } : {}),
       images: [{ url: "/images/hero-couple-1200.webp", width: 1200, height: 800 }],
     },
     icons: { icon: "/brand/icon-64.png", apple: "/brand/apple-icon.png" },

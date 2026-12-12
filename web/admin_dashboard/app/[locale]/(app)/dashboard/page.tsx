@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import type { Area } from "@/components/access";
 import { PageTitle, RequireArea, useCan } from "@/components/admin-shell";
+import { localePath } from "@thudakkam/shared/i18n";
 
 interface Stats {
   users_total: number;
@@ -81,7 +82,7 @@ export default function DashboardPage() {
                 return (
                   <li key={q.key}>
                     {can(q.area) ? (
-                      <Link href={`/${locale}${q.path}`} className="flex min-h-touch flex-col rounded-md border border-line p-3 text-fg no-underline hover:border-primary hover:no-underline">
+                      <Link href={localePath(locale, `${q.path}`)} className="flex min-h-touch flex-col rounded-md border border-line p-3 text-fg no-underline hover:border-primary hover:no-underline">
                         {body}
                       </Link>
                     ) : (
@@ -131,7 +132,7 @@ export default function DashboardPage() {
           </div>
 
           {d.recent_admin_actions && (
-            <Card title={t("admin.dash.recent")} actions={<Link href={`/${locale}/audit`}>{t("admin.dash.allAudit")}</Link>}>
+            <Card title={t("admin.dash.recent")} actions={<Link href={localePath(locale, `/audit`)}>{t("admin.dash.allAudit")}</Link>}>
               {d.recent_admin_actions.length === 0 ? (
                 <p className="text-muted">{t("admin.dash.noRecent")}</p>
               ) : (

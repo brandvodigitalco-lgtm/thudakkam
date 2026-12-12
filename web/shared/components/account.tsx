@@ -7,7 +7,7 @@ import { ApiError, api } from "../lib/api";
 import type { AuthConfig, Me, SessionInfo } from "../lib/types";
 import { Alert, Badge, Card, ErrorState, LoadingBlock } from "./display";
 import { useApiQuery, useErrorMessage } from "./hooks";
-import { isMultilingual } from "../i18n";
+import { isMultilingual, localePath } from "../i18n";
 import { useI18n } from "./i18n-context";
 import { OTPInput } from "./inputs";
 import { Button, FormField, Input, Select } from "./primitives";
@@ -295,7 +295,7 @@ export function SessionsCard() {
     try {
       await api("/api/backend/auth/logout-all", { method: "POST", body: {}, locale });
     } finally {
-      window.location.assign(`/${locale}/login`);
+      window.location.assign(localePath(locale, `/login`));
     }
   }
 

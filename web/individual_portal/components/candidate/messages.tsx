@@ -24,6 +24,7 @@ import { BackLink, PhotoThumb, QueryView, REPORT_CATEGORIES, usePaged } from "@t
 import type { MemberCard } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { localePath } from "@thudakkam/shared/i18n";
 
 interface ConversationSummary {
   id: string;
@@ -57,7 +58,7 @@ export function MessagesPage() {
           <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
             {rows.map((c) => (
               <li key={c.id}>
-                <Link href={`/${locale}/candidate/messages/${c.id}`} className="flex min-h-touch items-center gap-4 p-4 hover:bg-blue-50/40">
+                <Link href={localePath(locale, `/candidate/messages/${c.id}`)} className="flex min-h-touch items-center gap-4 p-4 hover:bg-blue-50/40">
                   <PhotoThumb photoId={c.profile.primary_photo_id} name={c.profile.display_name} />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2 font-medium">
@@ -78,7 +79,7 @@ export function MessagesPage() {
       {query.data?.length === 0 && (
         <p className="text-sm text-muted">
           {t("chat.emptyHint")}{" "}
-          <Link className="text-link" href={`/${locale}/candidate/interests`}>
+          <Link className="text-link" href={localePath(locale, `/candidate/interests`)}>
             {t("candidate.nav.interests")}
           </Link>
         </p>
@@ -211,7 +212,7 @@ export function ConversationPage({ id }: { id: string }) {
     }
   }
 
-  const back = <BackLink href={`/${locale}/candidate/messages`}>{t("chat.back")}</BackLink>;
+  const back = <BackLink href={localePath(locale, `/candidate/messages`)}>{t("chat.back")}</BackLink>;
   if (state === "loading") {
     return (
       <div className="space-y-4">
@@ -249,7 +250,7 @@ export function ConversationPage({ id }: { id: string }) {
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold">{name}</h1>
           {summary && (
-            <Link className="text-sm text-link" href={`/${locale}/candidate/profiles/${summary.profile.id}`}>
+            <Link className="text-sm text-link" href={localePath(locale, `/candidate/profiles/${summary.profile.id}`)}>
               {t("me.discover.view")}
             </Link>
           )}

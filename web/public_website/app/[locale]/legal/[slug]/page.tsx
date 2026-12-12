@@ -1,4 +1,4 @@
-import { isLocale, translate } from "@thudakkam/shared/i18n";
+import { isLocale, localePath, translate } from "@thudakkam/shared/i18n";
 import { publicGet } from "@thudakkam/shared/server/session";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -36,7 +36,7 @@ export default async function LegalPage({ params }: { params: Params }) {
   return (
     <SiteChrome locale={locale}>
       <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
-        <a href={`/${locale}`} className="inline-flex min-h-touch items-center text-sm font-semibold text-navy-900">
+        <a href={localePath(locale)} className="inline-flex min-h-touch items-center text-sm font-semibold text-navy-900">
           ← {translate(locale, "public.backHome")}
         </a>
         {page ? (

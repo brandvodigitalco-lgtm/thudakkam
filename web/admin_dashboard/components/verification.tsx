@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { PageTitle, RequireArea, useAdmin, useCan } from "./admin-shell";
 import { CaseStatus, Facts, Filter, FilterBar, ReasonDialog, qs } from "./ops";
+import { localePath } from "@thudakkam/shared/i18n";
 
 /* Identity verification review. No external provider is connected (decision D-4 is open), so
  * cases are reviewed by hand. Documents are visible only to the reviewer the case is assigned to,
@@ -80,7 +81,7 @@ export function VerificationQueuePage() {
             rows={rows}
             rowKey={(r) => r.id}
             columns={[
-              { key: "case", header: t("admin.ver.case"), cell: (r) => <Link href={`/${locale}/verification/${r.id}`}>{r.profile_code ?? r.id.slice(0, 8)}</Link> },
+              { key: "case", header: t("admin.ver.case"), cell: (r) => <Link href={localePath(locale, `/verification/${r.id}`)}>{r.profile_code ?? r.id.slice(0, 8)}</Link> },
               { key: "type", header: t("admin.ver.documentType"), cell: (r) => t(`docType.${r.document_type}`) },
               { key: "status", header: t("admin.ops.status"), cell: (r) => <CaseStatus status={r.status} /> },
               { key: "assigned", header: t("admin.ops.assignedTo"), cell: (r) => r.assigned_to?.name ?? t("admin.ops.unassigned") },
@@ -106,7 +107,7 @@ export function VerificationDetailPage({ id }: { id: string }) {
   const [shown, setShown] = useState<string | null>(null);
   return (
     <RequireArea area="verification">
-      <BackLink href={`/${locale}/verification`}>{t("admin.nav_verification")}</BackLink>
+      <BackLink href={localePath(locale, `/verification`)}>{t("admin.nav_verification")}</BackLink>
       <QueryView query={query}>
         {(c) => {
           const mine = c.assigned_to?.id === me.id;
