@@ -46,6 +46,7 @@ PUBLIC = {
     r"^/api/v1/i18n/[^/]+/$": "public translation strings",
     r"^/api/v1/(schema|docs)/$": "API docs (public in development and tests only; off in production)",
     r"^/api/v1/cms/[^/]+/$": "public CMS pages",
+    r"^/api/v1/appeal-link/(check/)?$": "suspended-member appeal (needs the signed link token)",
 }
 
 

@@ -21,6 +21,20 @@ _phone_seq = count(1)
 # Synthetic password for test accounts (D-16: every account has one). Not used anywhere else.
 TEST_PASSWORD = "Synthetic-test-pass-2026"  # noqa: S105
 LOCALE_DIR = Path(__file__).resolve().parents[2] / "backend" / "locale"
+TEST_SETTINGS = "config.settings.test"
+
+
+def pytest_configure(config):
+    """Refuse to run under any other settings. A sourced `.env` sets DJANGO_SETTINGS_MODULE to the
+    development settings, which overrides pytest.ini and makes dozens of tests fail for no real
+    reason. Fail once, clearly, instead."""
+    from django.conf import settings
+
+    if settings.SETTINGS_MODULE != TEST_SETTINGS:
+        raise pytest.UsageError(
+            f"Backend tests must run with {TEST_SETTINGS}, not {settings.SETTINGS_MODULE}. "
+            f"Pass --ds {TEST_SETTINGS} or unset DJANGO_SETTINGS_MODULE."
+        )
 
 
 @pytest.fixture(scope="session", autouse=True)
