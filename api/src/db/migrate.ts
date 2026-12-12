@@ -57,15 +57,21 @@ export async function migrate(client: pg.ClientBase, log: (line: string) => void
   }
 }
 
-// `npm run migrate`
+// `npm run migrate`. Kept free of top-level await so server.js (which imports this file) can be
+// loaded with require() by Hostinger's LiteSpeed runner.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { pool } = await import("./pool.js");
-  const client = await pool.connect();
-  try {
-    const applied = await migrate(client, (line) => console.log(line));
-    console.log(applied.length ? `Done: ${applied.length} migration(s).` : "Database is up to date.");
-  } finally {
-    client.release();
-    await pool.end();
-  }
+  void (async () => {
+    const { pool } = await import("./pool.js");
+    const client = await pool.connect();
+    try {
+      const applied = await migrate(client, (line) => console.log(line));
+      console.log(applied.length ? `Done: ${applied.length} migration(s).` : "Database is up to date.");
+    } finally {
+      client.release();
+      await pool.end();
+    }
+  })().catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
 }
