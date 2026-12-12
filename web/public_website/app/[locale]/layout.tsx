@@ -49,9 +49,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   return (
     <html lang={locale} data-theme="light">
-      <head>
-        <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-      </head>
       <body>
         <Providers locale={locale}>{children}</Providers>
       </body>
