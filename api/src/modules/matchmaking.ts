@@ -74,7 +74,8 @@ async function sectionProfiles(viewer: Subject, section: Section): Promise<Subje
 const SAVED_SEARCH_MAX = 10;
 const SAVED_KEYS = [
   "age_min", "age_max", "height_min", "height_max", "religion", "community", "sub_community", "mother_tongue", "nakshatra", "rashi",
-  "country", "state", "district", "city", "marital_status", "education_level", "employer_type", "diet", "q", "sort",
+  "country", "state", "district", "city", "native", "work_country", "marital_status", "education_level", "employer_type", "diet", "smoking",
+  "drinking", "willing_to_relocate", "q", "sort",
 ];
 
 interface SavedSearchRow {

@@ -127,6 +127,13 @@ export interface MemberCard {
   /** Recently viewed and profile views only. */
   viewed_at?: string;
   current_state?: Ref | null;
+  current_district?: Ref | null;
+  native_place?: Ref | null;
+  work_country?: Ref | null;
+  work_city?: string;
+  willing_to_relocate?: string;
+  smoking?: string;
+  drinking?: string;
   field_of_study?: string;
   employer_type?: string;
   diet?: string;

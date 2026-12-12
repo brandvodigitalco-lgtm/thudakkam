@@ -76,6 +76,49 @@ describe("advanced search", () => {
   });
 });
 
+describe("location, work and lifestyle details (migration 0009)", () => {
+  it("are edited with checks on the place types and searched like other filters", async () => {
+    const viewer = await woman();
+    const target = await man();
+    const india = (await pool.query("SELECT id FROM countries WHERE iso2 = 'IN'")).rows[0].id as string;
+    const uae = (await pool.query("SELECT id FROM countries WHERE iso2 = 'AE'")).rows[0]?.id as string | undefined;
+    const kerala = (await pool.query("SELECT id FROM locations WHERE code = 'KL'")).rows[0].id as string;
+    const [d1, d2] = (await pool.query("SELECT id FROM locations WHERE parent_id = $1 ORDER BY sort_order LIMIT 2", [kerala])).rows.map((r) => r.id as string);
+
+    const wrong = await call("PATCH", "candidate/profile/", target.token, { current_state: kerala, current_district: kerala });
+    expect(wrong.statusCode).toBe(400);
+    const ok = await call("PATCH", "candidate/profile/", target.token, {
+      current_country: india,
+      current_state: kerala,
+      current_district: d1,
+      native_place: d2,
+      work_country: uae ?? india,
+      work_city: "Dubai",
+      willing_to_relocate: "yes",
+      smoking: "no",
+      drinking: "occasionally",
+    });
+    expect(ok.statusCode, ok.body).toBe(200);
+    await pool.query("UPDATE candidate_profiles SET status = 'approved' WHERE id = $1", [target.profileId]);
+    expect((await call("PATCH", "candidate/profile/", target.token, { smoking: "sometimes" })).statusCode).toBe(400);
+
+    const card = (await call("GET", `candidate/profiles/${target.profileId}/`, viewer.token)).json().data;
+    expect(card.current_district.id).toBe(d1);
+    expect(card.work_city).toBe("Dubai");
+    expect(card.willing_to_relocate).toBe("yes");
+    expect(card.native_place).toBeUndefined(); // family details are shown after an interest by default
+
+    expect(ids(await call("GET", `candidate/search/?district=${d1}`, viewer.token))).toEqual([target.profileId]);
+    expect(ids(await call("GET", `candidate/search/?district=${d2}`, viewer.token))).toEqual([]);
+    expect(ids(await call("GET", "candidate/search/?willing_to_relocate=yes&smoking=no", viewer.token))).toEqual([target.profileId]);
+    expect(ids(await call("GET", `candidate/search/?work_country=${uae ?? india}`, viewer.token))).toEqual([target.profileId]);
+    // Family location never matches while family details are private.
+    expect(ids(await call("GET", `candidate/search/?native=${kerala}`, viewer.token))).toEqual([]);
+    await pool.query("UPDATE profile_privacy_settings SET family_visibility = 'members' WHERE profile_id = $1", [target.profileId]);
+    expect(ids(await call("GET", `candidate/search/?native=${kerala}`, viewer.token))).toEqual([target.profileId]);
+  });
+});
+
 describe("discovery sections", () => {
   it("lists recently joined, new matches (without ones already acted on) and mutual matches", async () => {
     const viewer = await woman({ dob: "1996-01-01" });

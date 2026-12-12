@@ -9,7 +9,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 
 import { route } from "../app.js";
 import { requireRole } from "../auth/permissions.js";
-import { DIETS, EDUCATION_LEVELS, EMPLOYER_TYPES, MARITAL_STATUSES, VISIBILITY_LEVELS } from "../candidates/fields.js";
+import { DIETS, EDUCATION_LEVELS, EMPLOYER_TYPES, HABITS, MARITAL_STATUSES, RELOCATE_CHOICES, VISIBILITY_LEVELS } from "../candidates/fields.js";
 import { photoById, type PhotoRow } from "../candidates/photos.js";
 import { getOrCreateProfile, privacyOf } from "../candidates/profiles.js";
 import { notFound, ValidationError, type FieldErrors } from "../core/errors.js";
@@ -113,13 +113,16 @@ export function searchParams(raw: Record<string, string | undefined>): { extra: 
   for (const [key, choices] of [
     ["diet", DIETS],
     ["employer_type", EMPLOYER_TYPES],
+    ["smoking", HABITS],
+    ["drinking", HABITS],
+    ["willing_to_relocate", RELOCATE_CHOICES],
   ] as const) {
     const value = raw[key];
     if (value === undefined || value === "") continue;
     if (!(choices as readonly string[]).includes(value)) errors[key] = [`"${value}" is not a valid choice.`];
     else params[key] = value;
   }
-  for (const key of ["state", "district"]) {
+  for (const key of ["state", "district", "native", "work_country"]) {
     const value = raw[key];
     if (value === undefined || value === "") continue;
     if (!isUuid(value)) errors[key] = ["Must be a valid UUID."];
@@ -162,14 +165,22 @@ export function searchParams(raw: Record<string, string | undefined>): { extra: 
     }
     if (params.height_min !== undefined) sql.and(`p.height_cm >= ${sql.param(params.height_min)}`);
     if (params.height_max !== undefined) sql.and(`p.height_cm <= ${sql.param(params.height_max)}`);
-    if (params.diet !== undefined) sql.and(`p.diet = ${sql.param(params.diet)}`);
-    if (params.employer_type !== undefined) sql.and(`p.employer_type = ${sql.param(params.employer_type)}`);
+    for (const key of ["diet", "employer_type", "smoking", "drinking", "willing_to_relocate"]) {
+      if (params[key] !== undefined) sql.and(`p.${key} = ${sql.param(params[key])}`);
+    }
+    if (params.work_country !== undefined) sql.and(`p.work_country_id = ${sql.param(params.work_country)}::uuid`);
+    // Family location is a family detail: it only matches profiles that show family details to all.
+    if (params.native !== undefined) {
+      const place = sql.param(params.native);
+      sql.and(`(p.native_place_id = ${place}::uuid OR p.native_place_id IN (SELECT id FROM locations WHERE parent_id = ${place}::uuid))`);
+      sql.and("priv.family_visibility = 'members'");
+    }
     // A state matches profiles in that state or in any district under it.
     if (params.state !== undefined) {
       const state = sql.param(params.state);
       sql.and(`(p.current_state_id = ${state}::uuid OR p.current_state_id IN (SELECT id FROM locations WHERE parent_id = ${state}::uuid))`);
     }
-    if (params.district !== undefined) sql.and(`p.current_state_id = ${sql.param(params.district)}::uuid`);
+    if (params.district !== undefined) sql.and(`p.current_district_id = ${sql.param(params.district)}::uuid`);
     if (params.city) sql.and(`position(lower(${sql.param(params.city)}) in lower(p.city)) > 0`);
     if (params.q) {
       const q = sql.param(`%${(params.q as string).toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);

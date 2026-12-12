@@ -1334,7 +1334,14 @@
       "nakshatras": "Stars (nakshatras)",
       "must_have": "Must match",
       "include_unspecified": "Also show profiles that haven't filled this in",
-      "about_partner": "About the partner you're looking for"
+      "about_partner": "About the partner you're looking for",
+      "current_district": "District",
+      "native_place": "Family's home district",
+      "willing_to_relocate": "Willing to move after marriage",
+      "work_country": "Country of work",
+      "work_city": "Town or city of work",
+      "smoking": "Smoking",
+      "drinking": "Drinking"
     },
     "opt": {
       "woman": "Woman",
@@ -1360,7 +1367,11 @@
       "self_employed": "Self-employed",
       "not_working": "Not working",
       "nuclear": "Nuclear family",
-      "joint": "Joint family"
+      "joint": "Joint family",
+      "yes": "Yes",
+      "no": "No",
+      "maybe": "Maybe",
+      "occasionally": "Occasionally"
     }
   },
   "prefs": {
@@ -2429,7 +2440,9 @@
       "editing": "Editing \"{name}\". Change the filters, then save.",
       "saveChanges": "Save changes",
       "cancelEdit": "Stop editing",
-      "byIdLabel": "Profile ID"
+      "byIdLabel": "Profile ID",
+      "nativeFilter": "Family's home district",
+      "nativeNote": "Only matches members who show family details to everyone."
     },
     "discover": {
       "tab": {

@@ -27,6 +27,11 @@ export interface SearchForm {
   education_level: string;
   employer_type: string;
   diet: string;
+  smoking: string;
+  drinking: string;
+  willing_to_relocate: string;
+  native: string;
+  work_country: string;
   sort: string;
 }
 
@@ -50,6 +55,11 @@ export const EMPTY_SEARCH: SearchForm = {
   education_level: "",
   employer_type: "",
   diet: "",
+  smoking: "",
+  drinking: "",
+  willing_to_relocate: "",
+  native: "",
+  work_country: "",
   sort: "",
 };
 
@@ -110,6 +120,11 @@ const ADVANCED_KEYS: (keyof SearchForm)[] = [
   "education_level",
   "employer_type",
   "diet",
+  "smoking",
+  "drinking",
+  "willing_to_relocate",
+  "native",
+  "work_country",
 ];
 
 function Group({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
@@ -179,6 +194,7 @@ export function SearchFilters({
   const iso2 = countries.find((c) => c.id === form.country)?.iso2;
   const states = useRefList(advanced && iso2 ? `locations?country=${iso2}&parent=none` : undefined);
   const districts = useRefList(advanced && iso2 && form.state ? `locations?country=${iso2}&parent=${form.state}` : undefined);
+  const homeDistricts = useRefList(advanced ? "locations?country=IN&type=district" : undefined);
   const set = (k: keyof SearchForm) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   function submit(e: FormEvent) {
@@ -260,6 +276,11 @@ export function SearchFilters({
                   <ChoiceOptions values={["private", "government", "business", "self_employed", "not_working"]} />
                 </Select>
               </FormField>
+              <FormField label={t("profile.field.work_country")}>
+                <Select value={form.work_country} onChange={set("work_country")}>
+                  <RefOptions items={countries} />
+                </Select>
+              </FormField>
             </Group>
             <Group title={t("match.search.group.location")}>
               <FormField label={t("match.search.state")} hint={!form.country ? t("match.search.chooseCountry") : undefined}>
@@ -275,11 +296,31 @@ export function SearchFilters({
               <FormField label={t("profile.field.city")}>
                 <Input value={form.city} maxLength={100} onChange={set("city")} />
               </FormField>
+              <FormField label={t("match.search.nativeFilter")} hint={t("match.search.nativeNote")}>
+                <Select value={form.native} onChange={set("native")}>
+                  <RefOptions items={homeDistricts} />
+                </Select>
+              </FormField>
+              <FormField label={t("profile.field.willing_to_relocate")}>
+                <Select value={form.willing_to_relocate} onChange={set("willing_to_relocate")}>
+                  <ChoiceOptions values={["yes", "no", "maybe"]} />
+                </Select>
+              </FormField>
             </Group>
             <Group title={t("match.search.group.lifestyle")}>
               <FormField label={t("profile.field.diet")}>
                 <Select value={form.diet} onChange={set("diet")}>
                   <ChoiceOptions values={["veg", "non_veg", "eggetarian", "vegan"]} />
+                </Select>
+              </FormField>
+              <FormField label={t("profile.field.smoking")}>
+                <Select value={form.smoking} onChange={set("smoking")}>
+                  <ChoiceOptions values={["no", "occasionally", "yes"]} />
+                </Select>
+              </FormField>
+              <FormField label={t("profile.field.drinking")}>
+                <Select value={form.drinking} onChange={set("drinking")}>
+                  <ChoiceOptions values={["no", "occasionally", "yes"]} />
                 </Select>
               </FormField>
             </Group>

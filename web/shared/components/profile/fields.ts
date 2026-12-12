@@ -9,7 +9,7 @@ export interface FieldDef {
   /** Reference list kind for /api/backend/reference/<kind>/. */
   ref?: string;
   /** Dependent list: filter by the value of another field (e.g. sub-community by community). */
-  parent?: { field: string; param: string; useIso2?: boolean; extra?: string };
+  parent?: { field: string; param: string; useIso2?: boolean; extra?: string; countryField?: string };
 }
 
 export const SECTIONS: Record<string, FieldDef[]> = {
@@ -23,6 +23,8 @@ export const SECTIONS: Record<string, FieldDef[]> = {
     { name: "height_cm", type: "number" },
     { name: "diet", type: "choice", options: ["veg", "non_veg", "eggetarian", "vegan"] },
     { name: "mother_tongue", type: "ref", ref: "languages" },
+    { name: "smoking", type: "choice", options: ["no", "occasionally", "yes"] },
+    { name: "drinking", type: "choice", options: ["no", "occasionally", "yes"] },
   ],
   religion: [
     { name: "religion", type: "ref", ref: "religions" },
@@ -32,13 +34,19 @@ export const SECTIONS: Record<string, FieldDef[]> = {
   location: [
     { name: "current_country", type: "ref", ref: "countries" },
     { name: "current_state", type: "ref", ref: "locations", parent: { field: "current_country", param: "country", useIso2: true, extra: "type=state" } },
+    { name: "current_district", type: "ref", ref: "locations", parent: { field: "current_state", param: "parent", countryField: "current_country", extra: "type=district" } },
     { name: "city", type: "text" },
+    // The family's home district in Kerala (the reference list holds Kerala's districts).
+    { name: "native_place", type: "ref", ref: "locations?country=IN&type=district" },
+    { name: "willing_to_relocate", type: "choice", options: ["yes", "no", "maybe"] },
   ],
   education_career: [
     { name: "education_level", type: "choice", options: ["high_school", "diploma", "bachelors", "masters", "doctorate", "other"] },
     { name: "field_of_study", type: "text" },
     { name: "occupation", type: "text" },
     { name: "employer_type", type: "choice", options: ["private", "government", "business", "self_employed", "not_working"] },
+    { name: "work_country", type: "ref", ref: "countries" },
+    { name: "work_city", type: "text" },
   ],
   about: [{ name: "about", type: "textarea" }],
   family: [

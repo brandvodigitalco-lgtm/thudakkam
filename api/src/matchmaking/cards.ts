@@ -24,6 +24,10 @@ interface CardRow {
   field_of_study: string;
   occupation: string;
   employer_type: string;
+  work_city: string;
+  willing_to_relocate: string;
+  smoking: string;
+  drinking: string;
   diet: string;
   completeness_pct: number;
   phone_verified: boolean;
@@ -53,7 +57,7 @@ export async function loadCardRows(db: Db, ids: string[], lang: Language): Promi
   const rows = await query<CardRow>(
     db,
     `SELECT p.id, p.profile_code, p.display_name, p.date_of_birth, p.gender, p.height_cm, p.marital_status, p.city,
-            p.education_level, p.field_of_study, p.occupation, p.employer_type, p.diet, p.completeness_pct, p.about,
+            p.education_level, p.field_of_study, p.occupation, p.employer_type, p.work_city, p.willing_to_relocate, p.smoking, p.drinking, p.diet, p.completeness_pct, p.about,
             (u.phone_verified_at IS NOT NULL) AS phone_verified,
             EXISTS (SELECT 1 FROM verification_cases vc WHERE vc.user_id = p.owner_user_id AND vc.status = 'approved') AS identity_verified,
             ARRAY(SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved'
@@ -93,11 +97,17 @@ export function memberCard(
     city: row.city,
     current_country: row.refs.current_country ?? null,
     current_state: row.refs.current_state ?? null,
+    current_district: row.refs.current_district ?? null,
+    willing_to_relocate: row.willing_to_relocate,
     education_level: row.education_level,
     field_of_study: row.field_of_study,
     occupation: row.occupation,
     employer_type: row.employer_type,
+    work_country: row.refs.work_country ?? null,
+    work_city: row.work_city,
     diet: row.diet,
+    smoking: row.smoking,
+    drinking: row.drinking,
     completeness_pct: row.completeness_pct,
     verified: { mobile: Boolean(row.phone_verified), identity: Boolean(row.identity_verified) },
     mother_tongue: row.refs.mother_tongue ?? null,
@@ -114,6 +124,7 @@ export function memberCard(
       mother_occupation: row.mother_occupation,
       siblings: row.siblings,
       about_family: row.about_family,
+      native_place: row.refs.native_place ?? null,
     });
   }
   const photoCount = row.approved_photo_ids?.length ?? 0;

@@ -380,7 +380,7 @@ Not in the Django schema: added after the port. Tests in `api/src/test/matchmaki
 
 | Method | Path | Status |
 | --- | --- | --- |
-| `GET` | `candidate/search/` (new filters: `height_min`, `height_max`, `diet`, `employer_type`, `state`, `district`, `q`; `sort`) | new, tested |
+| `GET` | `candidate/search/` (new filters: `height_min`, `height_max`, `diet`, `smoking`, `drinking`, `employer_type`, `work_country`, `state`, `district`, `native`, `willing_to_relocate`, `q`; `sort`) | new, tested |
 | `GET` | `candidate/profiles/by-code/?code=` | new, tested |
 | `GET` | `candidate/discover/{mutual,new,recently_joined,recently_updated}/` | new, tested |
 | `DELETE` | `candidate/shortlist/by-profile/{profile_id}/` | new, tested |
@@ -389,5 +389,7 @@ Not in the Django schema: added after the port. Tests in `api/src/test/matchmaki
 | `GET` | `candidate/profile-views/` | new, tested |
 | `GET` `POST` | `candidate/photo-requests/` | new, tested |
 | `POST` | `candidate/photo-requests/{id}/{approve,decline,revoke,cancel}/` | new, tested |
+
+Migration 0009 adds optional profile fields `current_district`, `native_place` (family's home district), `work_country`, `work_city`, `willing_to_relocate`, `smoking`, `drinking`.
 
 Cron `dist/jobs.js daily` also sends saved-search alerts (`saved_search_alerts` in its output).

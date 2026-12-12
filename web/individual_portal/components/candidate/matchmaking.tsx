@@ -776,6 +776,8 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                       [t("profile.field.field_of_study"), card.field_of_study ?? ""],
                       [t("profile.field.occupation"), card.occupation],
                       [t("profile.field.employer_type"), card.employer_type ? t(`profile.opt.${card.employer_type}`) : ""],
+                      [t("profile.field.work_country"), card.work_country?.name ?? ""],
+                      [t("profile.field.work_city"), card.work_city ?? ""],
                     ]}
                   />
                 </Card>
@@ -783,13 +785,21 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                   <Facts
                     rows={[
                       [t("profile.field.city"), card.city],
+                      [t("profile.field.current_district"), card.current_district?.name ?? ""],
                       [t("profile.field.current_state"), card.current_state?.name ?? ""],
                       [t("profile.field.current_country"), card.current_country?.name ?? ""],
+                      [t("profile.field.willing_to_relocate"), card.willing_to_relocate ? t(`profile.opt.${card.willing_to_relocate}`) : ""],
                     ]}
                   />
                 </Card>
                 <Card title={t("match.profile.lifestyle")}>
-                  <Facts rows={[[t("profile.field.diet"), card.diet ? t(`profile.opt.${card.diet}`) : ""]]} />
+                  <Facts
+                    rows={[
+                      [t("profile.field.diet"), card.diet ? t(`profile.opt.${card.diet}`) : ""],
+                      [t("profile.field.smoking"), card.smoking ? t(`profile.opt.${card.smoking}`) : ""],
+                      [t("profile.field.drinking"), card.drinking ? t(`profile.opt.${card.drinking}`) : ""],
+                    ]}
+                  />
                 </Card>
                 <Card title={t("match.profile.culture")}>
                   {culturalShared ? (
@@ -814,6 +824,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                         [t("profile.field.father_occupation"), card.father_occupation ?? ""],
                         [t("profile.field.mother_occupation"), card.mother_occupation ?? ""],
                         [t("profile.field.siblings"), card.siblings ?? ""],
+                        [t("profile.field.native_place"), card.native_place?.name ?? ""],
                         [t("profile.field.about_family"), card.about_family ?? ""],
                       ]}
                     />
