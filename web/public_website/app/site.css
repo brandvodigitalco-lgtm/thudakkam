@@ -1,0 +1,99 @@
+/* Public website only: English typeface, reveal-on-scroll and accordion motion.
+   Malayalam keeps the shared self-hosted Noto Sans Malayalam ("Thudakkam Malayalam"), which is
+   limited to Malayalam characters by unicode-range, so Latin letters and digits inside Malayalam
+   text use Manrope and both scripts sit on the same baseline. */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin-variable.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin-ext-variable.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Metric-matched fallback so text does not jump when Manrope arrives. */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 104%;
+  ascent-override: 102%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
+:root,
+:root[data-theme="light"] {
+  --th-font-sans: "Thudakkam Malayalam", "Manrope", "Manrope Fallback", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --th-bg: 250 247 241;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Body copy measure and Malayalam rhythm. Malayalam needs more leading and no tracking. */
+:lang(ml) p {
+  line-height: 1.75;
+}
+:lang(ml) .th-display {
+  letter-spacing: 0;
+  line-height: 1.38;
+}
+:lang(en) .th-display {
+  letter-spacing: -0.022em;
+}
+
+/* Reveal on scroll. Content is only hidden once the script has marked the page (html.th-js), so it
+   is never lost without JavaScript, and nothing moves for people who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .th-js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(.22,.61,.36,1), transform 0.7s cubic-bezier(.22,.61,.36,1);
+    transition-delay: var(--th-reveal-delay, 0ms);
+  }
+  .th-js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* FAQ accordion: animate the answer's height with a grid row, no layout measuring. */
+.th-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(.22,.61,.36,1);
+}
+.th-acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.th-acc-panel > div {
+  overflow: hidden;
+}
+
+/* Mobile menu sheet. */
+.th-sheet {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.22,.61,.36,1), visibility 0s linear 0.25s;
+}
+.th-sheet[data-open="true"] {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.22,.61,.36,1), visibility 0s;
+}
+
+/* Arch frame for the hero portrait: a nod to Kerala doorways, kept plain. */
+.th-arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
+}

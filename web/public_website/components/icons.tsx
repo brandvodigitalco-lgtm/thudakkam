@@ -100,3 +100,45 @@ export const Phone = (p: P) => (
     <path d="M11 18.5h2" />
   </Icon>
 );
+export const Globe = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+  </Icon>
+);
+export const Lock = (p: P) => (
+  <Icon {...p}>
+    <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5" />
+  </Icon>
+);
+export const EyeOff = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.5 9.5 6-.5.8-1.6 2.3-3.2 3.6M6.3 7.6C4.5 8.9 3.2 10.7 2.5 12c1 1.5 4.5 6 9.5 6 1.5 0 2.9-.4 4.1-1" />
+    <path d="M9.9 10a3 3 0 0 0 4.1 4.1" />
+  </Icon>
+);
+export const Pause = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M10 9v6M14 9v6" />
+  </Icon>
+);
+export const Flag = (p: P) => (
+  <Icon {...p}>
+    <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+  </Icon>
+);
+export const Users = (p: P) => (
+  <Icon {...p}>
+    <circle cx="9" cy="8" r="3" />
+    <path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5" />
+    <circle cx="17" cy="9" r="2.3" />
+    <path d="M15.5 14.3c2.3.2 4.1 1.9 4.6 4.7" />
+  </Icon>
+);
+export const ArrowRight = (p: P) => (
+  <Icon {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
