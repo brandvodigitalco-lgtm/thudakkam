@@ -23,11 +23,25 @@ const portal: BffConfig = {
 describe("sign-in redirect", () => {
   it("keeps the search filters in next= when a signed-out visitor follows the quick search", async () => {
     const middleware = createMiddleware(portal);
-    const res = await middleware(new NextRequest("http://localhost:3001/ml/candidate/discover?age_min=25&age_max=32&city=Kochi"));
+    const res = await middleware(new NextRequest("http://localhost:3001/en/candidate/discover?age_min=25&age_max=32&city=Kochi"));
     expect(res.status).toBe(307);
     const location = new URL(res.headers.get("location")!);
-    expect(location.pathname).toBe("/ml/login");
-    expect(location.searchParams.get("next")).toBe("/ml/candidate/discover?age_min=25&age_max=32&city=Kochi");
+    expect(location.pathname).toBe("/en/login");
+    expect(location.searchParams.get("next")).toBe("/en/candidate/discover?age_min=25&age_max=32&city=Kochi");
+  });
+
+  it("sends a switched-off language to the same page in English, keeping the query", async () => {
+    const res = await createMiddleware(portal)(new NextRequest("http://localhost:3001/ml/candidate/discover?city=Kochi"));
+    expect(res.status).toBe(307);
+    const location = new URL(res.headers.get("location")!);
+    expect(location.pathname).toBe("/en/candidate/discover");
+    expect(location.search).toBe("?city=Kochi");
+  });
+
+  it("ignores a saved Malayalam choice while Malayalam is switched off", async () => {
+    const req = new NextRequest("http://localhost:3001/", { headers: { cookie: "th-locale=ml", "accept-language": "ml-IN,ml;q=0.9" } });
+    const res = await createMiddleware(portal)(req);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/en");
   });
 
   it("still redirects a plain protected path with just the path", async () => {

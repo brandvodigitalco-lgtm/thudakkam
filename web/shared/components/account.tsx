@@ -7,6 +7,7 @@ import { ApiError, api } from "../lib/api";
 import type { AuthConfig, Me, SessionInfo } from "../lib/types";
 import { Alert, Badge, Card, ErrorState, LoadingBlock } from "./display";
 import { useApiQuery, useErrorMessage } from "./hooks";
+import { isMultilingual } from "../i18n";
 import { useI18n } from "./i18n-context";
 import { OTPInput } from "./inputs";
 import { Button, FormField, Input, Select } from "./primitives";
@@ -44,12 +45,15 @@ export function DetailsCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void
         <FormField label={t("auth.fullName")} error={error}>
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
         </FormField>
+        {/* Hidden while English is the only language offered (see enabledLocales). */}
+        {isMultilingual && (
         <FormField label={t("auth.preferredLanguage")}>
           <Select value={language} onChange={(e) => setLanguage(e.target.value as Me["preferred_language"])}>
             <option value="en">English</option>
             <option value="ml">മലയാളം</option>
           </Select>
         </FormField>
+        )}
         <div>
           <p className="font-medium">{t("account.phone")}</p>
           <p className="tabular-nums">{me.phone}</p>

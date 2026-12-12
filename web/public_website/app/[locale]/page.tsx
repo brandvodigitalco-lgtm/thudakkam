@@ -17,7 +17,6 @@ import {
   Family,
   Flag,
   HandHeart,
-  Language,
   Lock,
   Pause,
   Search,
@@ -77,6 +76,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <HowItWorks t={t} />
       <Safety t={t} />
       <WhyThudakkam t={t} />
+      <Traditions t={t} />
       <Families t={t} locale={locale} portal={portal} broker={broker} />
       <Faq t={t} locale={locale} />
       <ClosingCta t={t} locale={locale} portal={portal} />
@@ -89,11 +89,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 function Eyebrow({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "light" }) {
   return (
     <p
-      className={`flex items-center gap-3 text-[0.8125rem] font-bold uppercase tracking-[0.16em] [&:lang(ml)]:text-[0.9375rem] [&:lang(ml)]:normal-case [&:lang(ml)]:tracking-normal ${
+      className={`text-[0.8125rem] font-bold uppercase tracking-[0.16em] [&:lang(ml)]:text-[0.9375rem] [&:lang(ml)]:normal-case [&:lang(ml)]:tracking-normal ${
         tone === "gold" ? "text-gold-ink" : "text-gold-200"
       }`}
     >
-      <span aria-hidden className={`h-px w-8 ${tone === "gold" ? "bg-gold-400" : "bg-gold-200/70"}`} />
       {children}
     </p>
   );
@@ -163,14 +162,14 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
             {/* The owner's couple portrait. Decorative: it is not a member profile. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/hero-couple-1200.webp"
-              srcSet="/images/hero-couple-800.webp 800w, /images/hero-couple-1200.webp 1200w, /images/hero-couple-1600.webp 1600w"
+              src="/images/kerala-couple-1000.webp"
+              srcSet="/images/kerala-couple-640.webp 640w, /images/kerala-couple-1000.webp 1000w, /images/kerala-couple-1400.webp 1400w"
               sizes="(min-width: 1024px) 34rem, (min-width: 480px) 26rem, 92vw"
               alt=""
-              width={1200}
-              height={800}
+              width={1000}
+              height={1273}
               fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover object-[52%_30%]"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
             />
           </div>
           <Butterfly className="absolute -right-2 top-10 hidden sm:inline-block" size={38} drift={false} rotate={14} />
@@ -314,7 +313,7 @@ function SearchCard({ locale, t, portal, religions }: { locale: Locale; t: T; po
         <div className="mt-auto space-y-4">
           <button
             type="submit"
-            className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-navy-900 bg-white px-5 font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem] transition-colors duration-200 hover:bg-navy-900 hover:text-white"
+            className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full py-2 text-center leading-snug border border-navy-900 bg-white px-5 font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem] transition-colors duration-200 hover:bg-navy-900 hover:text-white"
           >
             <Search className="h-5 w-5" /> {t("public.quickSubmit")}
           </button>
@@ -341,7 +340,7 @@ function TrustStrip({ t }: { t: T }) {
     { icon: <BadgeCheck />, title: t("public.trust1Title"), body: t("public.trust1Body") },
     { icon: <HandHeart />, title: t("public.trust2Title"), body: t("public.trust2Body") },
     { icon: <Family />, title: t("public.trust3Title"), body: t("public.trust3Body") },
-    { icon: <Language />, title: t("public.trust4Title"), body: t("public.trust4Body") },
+    { icon: <Pause />, title: t("public.trust4Title"), body: t("public.trust4Body") },
   ];
   return (
     <section aria-label={t("public.trustLabel")} className="border-y border-navy-900/10 bg-ivory">
@@ -476,6 +475,44 @@ function WhyThudakkam({ t }: { t: T }) {
             <li key={p} data-reveal style={delay(i % 2)} className="flex items-start gap-4 bg-white p-6">
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-ink ring-1 ring-gold-200">{icons[i]}</span>
               <span className="pt-1.5 font-semibold leading-relaxed text-navy-900 [&:lang(ml)]:font-medium">{p}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ traditions (owner-supplied photos, decorative) */
+
+const TRADITION_PHOTOS = [
+  { name: "nikah-couple", pos: "50% 35%" },
+  { name: "church-couple", pos: "50% 40%" },
+  { name: "pheras-couple", pos: "50% 45%" },
+  { name: "varmala-couple", pos: "50% 30%" },
+];
+
+function Traditions({ t }: { t: T }) {
+  return (
+    <section id="traditions" aria-labelledby="th-traditions" className="scroll-mt-24 border-t border-navy-900/10 bg-ivory-deep py-20 sm:py-28">
+      <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
+        <SectionHeading id="th-traditions" eyebrow={t("public.galleryEyebrow")} title={t("public.galleryTitle")} intro={t("public.galleryIntro")} />
+        <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {TRADITION_PHOTOS.map((p, i) => (
+            <li key={p.name} data-reveal style={delay(i)} className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-navy-900 shadow-[0_20px_40px_-24px_rgb(7_42_99/0.55)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/images/${p.name}-640.webp`}
+                srcSet={`/images/${p.name}-640.webp 640w, /images/${p.name}-1000.webp 1000w`}
+                sizes="(min-width: 1024px) 18rem, 46vw"
+                alt=""
+                width={640}
+                height={800}
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: p.pos }}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
             </li>
           ))}
         </ul>

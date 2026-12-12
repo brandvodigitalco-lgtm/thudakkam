@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { type Locale, otherLocale, switchLocalePath } from "../i18n";
+import { isMultilingual, type Locale, otherLocale, switchLocalePath } from "../i18n";
 import { api } from "../lib/api";
 import { Icon } from "./icons";
 import { useI18n } from "./i18n-context";
@@ -49,6 +49,7 @@ export function Logo({ href, subtitle, onDark = false }: { href: string; subtitl
 
 export function LanguageSwitcher({ className }: { className?: string }) {
   const { locale, t } = useI18n();
+  const enabled = isMultilingual;
   const pathname = usePathname() ?? "/";
   const target = otherLocale(locale);
   const label = target === "ml" ? t("common.malayalam") : t("common.english");
@@ -60,6 +61,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, [pathname]);
+  if (!enabled) return null;
   return (
     <Link
       href={`${switchLocalePath(pathname, target)}${suffix}`}
@@ -230,17 +232,17 @@ export function AppShell({
             {tabs.map((tab) => {
               const active = tab.href === currentTab;
               return (
-                <li key={tab.href} className="flex-1">
+                <li key={tab.href} className="min-w-0 flex-auto">
                   <Link
                     href={tab.href}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[0.7rem] font-medium no-underline transition-colors hover:no-underline",
+                      "flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1 text-[0.7rem] [&:lang(ml)]:px-1 font-medium no-underline transition-colors hover:no-underline",
                       active ? "bg-gold-200 text-navy-900" : "text-blue-100 hover:text-white",
                     )}
                   >
                     {tab.icon && <Icon name={tab.icon} className="h-5 w-5" />}
-                    <span className="max-w-full truncate">{tab.label}</span>
+                    <span className="max-w-full truncate [&:lang(ml)]:text-[0.62rem]">{tab.label}</span>
                   </Link>
                 </li>
               );
