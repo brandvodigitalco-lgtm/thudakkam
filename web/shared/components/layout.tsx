@@ -230,17 +230,17 @@ export function AppShell({
             {tabs.map((tab) => {
               const active = tab.href === currentTab;
               return (
-                <li key={tab.href} className="flex-1">
+                <li key={tab.href} className="min-w-0 flex-auto">
                   <Link
                     href={tab.href}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[0.7rem] font-medium no-underline transition-colors hover:no-underline",
+                      "flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1 text-[0.7rem] [&:lang(ml)]:px-1 font-medium no-underline transition-colors hover:no-underline",
                       active ? "bg-gold-200 text-navy-900" : "text-blue-100 hover:text-white",
                     )}
                   >
                     {tab.icon && <Icon name={tab.icon} className="h-5 w-5" />}
-                    <span className="max-w-full truncate">{tab.label}</span>
+                    <span className="max-w-full truncate [&:lang(ml)]:text-[0.62rem]">{tab.label}</span>
                   </Link>
                 </li>
               );

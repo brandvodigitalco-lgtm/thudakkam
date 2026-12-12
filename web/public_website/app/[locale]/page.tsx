@@ -314,7 +314,7 @@ function SearchCard({ locale, t, portal, religions }: { locale: Locale; t: T; po
         <div className="mt-auto space-y-4">
           <button
             type="submit"
-            className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-navy-900 bg-white px-5 font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem] transition-colors duration-200 hover:bg-navy-900 hover:text-white"
+            className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full py-2 text-center leading-snug border border-navy-900 bg-white px-5 font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem] transition-colors duration-200 hover:bg-navy-900 hover:text-white"
           >
             <Search className="h-5 w-5" /> {t("public.quickSubmit")}
           </button>

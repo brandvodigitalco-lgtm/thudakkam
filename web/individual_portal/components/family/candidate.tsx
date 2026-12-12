@@ -58,11 +58,11 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `/${locale}/account`, label: t("candidate.nav.account"), icon: "settings", group: g.account },
   ];
   const tabs = [
-    { href: `${base}/home`, label: t("home.nav"), icon: "home" },
-    { href: `${base}/discover`, label: t("me.nav.discover"), icon: "discover" },
-    { href: `${base}/connections`, label: t("me.nav.connections"), icon: "heart" },
-    { href: `${base}/messages`, label: t("chat.title"), icon: "chat" },
-    { href: `${base}/profile`, label: t("me.nav.profile"), icon: "user" },
+    { href: `${base}/home`, label: t("nav.tab.home"), icon: "home" },
+    { href: `${base}/discover`, label: t("nav.tab.discover"), icon: "discover" },
+    { href: `${base}/connections`, label: t("nav.tab.connections"), icon: "heart" },
+    { href: `${base}/messages`, label: t("nav.tab.messages"), icon: "chat" },
+    { href: `${base}/profile`, label: t("nav.tab.profile"), icon: "user" },
   ];
   return (
     <AppShell logoHref={`${base}/home`} logoSubtitle={t("candidate.workspace")} nav={nav} tabs={tabs} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
