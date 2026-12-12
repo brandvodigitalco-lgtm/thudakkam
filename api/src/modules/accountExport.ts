@@ -34,7 +34,8 @@ import { orderData } from "./billing.js";
 import { brokerProfileData, clientForCandidate } from "./brokers.js";
 import { relationshipForCandidate } from "./family.js";
 import { relationshipForGuardian } from "./guardians.js";
-import { OWN_REPORT_SELECT, ownReport, type OwnReportRow } from "./moderation.js";
+import { APPEAL_COLUMNS, type AppealRow } from "../moderation/appeals.js";
+import { OWN_REPORT_SELECT, ownAppeal, ownReport, type OwnReportRow } from "./moderation.js";
 import { NOTIFICATION_COLUMNS, notificationsData, type NotificationRow } from "./notifications.js";
 import { memberCaseDetail } from "./support.js";
 
@@ -139,6 +140,14 @@ async function billing(user: UserRow) {
   };
 }
 
+/** Actions taken on the account and the member's own appeals. The internal reason, the lift reason
+ * and who acted or decided stay out, as they do in the app. */
+async function moderation(user: UserRow) {
+  const actions = await query(pool, "SELECT id, action, created_at, ends_at, lifted_at FROM moderation_actions WHERE target_user_id = $1 ORDER BY created_at, id", [user.id]);
+  const appeals = await query<AppealRow>(pool, `SELECT ${APPEAL_COLUMNS} FROM moderation_appeals WHERE user_id = $1 ORDER BY created_at, id`, [user.id]);
+  return { moderation_actions_on_my_account: actions, my_appeals: appeals.map(ownAppeal) };
+}
+
 async function activity(user: UserRow) {
   const lang = user.preferred_language;
   const notes = await query<NotificationRow>(pool, `SELECT ${NOTIFICATION_COLUMNS} FROM notifications WHERE user_id = $1 ORDER BY created_at, id`, [user.id]);
@@ -170,9 +179,10 @@ export async function buildExport(user: UserRow): Promise<Record<string, unknown
     consent_history: await consents(user, profileId),
     billing: await billing(user),
     ...(await activity(user)),
+    ...(await moderation(user)),
     not_included: [
       "Messages other members sent to you",
-      "Reports about you, moderation evidence and staff notes",
+      "Reports about you, moderation evidence, internal reasons and staff notes",
       "Identity document files",
       "Personal data of other members",
     ],

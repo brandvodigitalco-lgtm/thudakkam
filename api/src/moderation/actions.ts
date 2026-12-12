@@ -14,6 +14,7 @@ import { AppError, conflict, forbidden, notFound } from "../core/errors.js";
 import { getSetting } from "../core/settings.js";
 import { one, pool, query, transaction, type Db } from "../db/pool.js";
 import { notify } from "../notifications/notify.js";
+import { linkFor } from "./appealLinks.js";
 
 export const ACTIONS = ["warning", "restrict_interests", "hide_from_discovery", "temporary_suspension", "suspension"] as const;
 export type ActionKind = (typeof ACTIONS)[number];
@@ -224,6 +225,14 @@ export async function takeAction(
     );
     const [title, body] = NOTICES[action];
     await notify(db, target.id, "account", title, body, { params: endsAt ? { date: endsAt.toISOString().slice(0, 10) } : {} });
+    if (SUSPENSIONS.includes(action)) {
+      // The member is signed out and cannot sign in, so the appeal path travels as a signed link
+      // (moderation/appealLinks.ts). Essential category: always emailed.
+      await notify(db, target.id, "moderation.appeal_link", "moderation.appeal_link.title", "moderation.appeal_link.body", {
+        params: { url: linkFor({ id, target_user_id: target.id }), days: Number(await getSetting("moderation.appeal_window_days")) },
+        dedupeKey: `moderation.appeal_link:${id}`,
+      });
+    }
     return id;
   });
 }

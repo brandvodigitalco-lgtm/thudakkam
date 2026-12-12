@@ -72,6 +72,8 @@ export const TEMPLATES: Record<string, string> = {
   "moderation.appeal_upheld.body": "We reviewed your appeal and the original decision stands.",
   "moderation.appeal_overturned.title": "Appeal accepted",
   "moderation.appeal_overturned.body": "We reviewed your appeal and reversed the original decision.",
+  "moderation.appeal_link.title": "You can appeal this decision",
+  "moderation.appeal_link.body": "If you think this suspension is a mistake, you can appeal within {days} days at {url}",
   "interest.connection_ended.title": "Connection ended",
   "interest.connection_ended.body": "{name} ended your connection. The conversation is closed.",
   "message.received.title": "New message",

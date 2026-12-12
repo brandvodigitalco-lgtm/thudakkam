@@ -158,12 +158,14 @@ Generated from the Django OpenAPI schema (`manage.py spectacular`). Status: to d
 | `POST` | `notifications/read-all/` | ported, tested |
 | `GET` | `notifications/unread-count/` | ported, tested |
 
-## reports (2)
+## reports (4)
 
 | Method | Path | Status |
 | --- | --- | --- |
 | `GET` | `reports/` | ported, tested |
 | `POST` | `reports/` | ported, tested |
+| `POST` | `appeal-link/check/` | ported, tested (public, signed link from the suspension notice) |
+| `POST` | `appeal-link/` | ported, tested (public, signed link from the suspension notice) |
 
 ## support (5)
 
@@ -368,5 +370,6 @@ The running API also drains the delivery queue every 5 seconds.
 | rate-limit and nonce clean-up (Redis TTL in Django) | `every-minute` | ported, tested |
 | `notifications.tasks.publish_due_announcements` | jobs.js every-minute | ported, tested |
 | `verification` purge_verification_documents command | `daily` → `purgeDecidedDocuments` | ported, tested |
+| `core.tasks.retention_purge` (messages, OTP records, sessions, recently viewed) | `daily` → `core/retention.ts` runRetention | ported, tested |
 | `moderation.tasks.lift_expired_actions` | `every-minute` (and at sign-in) → `liftExpired` | ported, tested |
 | `subscriptions.tasks.billing_jobs` | `every-minute` → expireStaleOrders, sync, sendRenewalReminders | ported, tested |

@@ -14,6 +14,7 @@ import { drainDeliveryQueue } from "./notifications/delivery.js";
 import { expireStaleOrders } from "./payments/services.js";
 import { sendRenewalReminders, sync as syncSubscriptions } from "./subscriptions/services.js";
 import { purgeExpiredLimits } from "./core/rateLimit.js";
+import { runRetention } from "./core/retention.js";
 import { liftExpired } from "./moderation/actions.js";
 import { purgeDecidedDocuments } from "./verification/services.js";
 
@@ -46,7 +47,7 @@ export async function everyMinute(): Promise<Record<string, unknown>> {
 
 /** Once a day (any time): retention purges. Each one is a no-op while its setting is 0 (D-12). */
 export async function daily(): Promise<Record<string, unknown>> {
-  return { purged_verification_cases: await purgeDecidedDocuments() };
+  return { purged_verification_cases: await purgeDecidedDocuments(), retention: await runRetention() };
 }
 
 const JOBS: Record<string, () => Promise<Record<string, unknown>>> = { "every-minute": everyMinute, daily };

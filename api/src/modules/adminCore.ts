@@ -249,7 +249,7 @@ const CMS_SELECT = "SELECT id, slug, locale, title, body, status, version, publi
 
 // ------------------------------------------------------------------ platform settings
 
-const SUPER_ADMIN_ONLY_PREFIXES = ["auth.", "billing."];
+const SUPER_ADMIN_ONLY_PREFIXES = ["auth.", "billing.", "retention."];
 const GROUPS: Record<string, string> = {
   auth: "security",
   i18n: "content",
@@ -270,6 +270,7 @@ const GROUPS: Record<string, string> = {
   notifications: "notifications",
   billing: "billing",
   messaging: "messaging",
+  retention: "security",
 };
 const MAX_TEXT: Record<string, number> = {
   "platform.maintenance_message_en": 300,
@@ -307,10 +308,24 @@ const INT_RANGES: Record<string, [number, number]> = {
   "messaging.messages_per_day": [10, 5000],
   "messaging.max_length": [100, 2000],
   "account.data_exports_per_day": [1, 20],
+  // 0 = off. Upper bound ten years; the lower bound is enforced by MIN_RETENTION_DAYS below.
+  "retention.messages_after_connection_end_days": [0, 3650],
+  "retention.otp_records_days": [0, 3650],
+  "retention.ended_sessions_days": [0, 3650],
+  "retention.recently_viewed_days": [0, 3650],
 };
 const DOCUMENT_TYPES = ["passport", "driving_licence", "voter_id", "pan_card", "aadhaar_masked"];
 
 const isKey = (key: string): key is SettingKey => Object.prototype.hasOwnProperty.call(DEFAULTS, key);
+/** A retention period, once switched on, may not be shorter than this (guards against a typo such
+ * as 1 instead of 180 deleting every ended conversation's messages the next night). */
+const MIN_RETENTION_DAYS: Record<string, number> = {
+  "retention.messages_after_connection_end_days": 30,
+  "retention.otp_records_days": 1,
+  "retention.ended_sessions_days": 7,
+  "retention.recently_viewed_days": 7,
+};
+
 const groupOf = (key: string) => GROUPS[key.split(".", 1)[0]!] ?? "other";
 const superAdminOnly = (key: string) => SUPER_ADMIN_ONLY_PREFIXES.some((p) => key.startsWith(p));
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -337,6 +352,8 @@ export function settingProblem(key: string, value: unknown): string | null {
   }
   const range = INT_RANGES[key];
   if (range && ((value as number) < range[0] || (value as number) > range[1])) return `${key} must be between ${range[0]} and ${range[1]}`;
+  const minimum = MIN_RETENTION_DAYS[key];
+  if (minimum && (value as number) > 0 && (value as number) < minimum) return `${key} must be 0 (keep) or at least ${minimum} days`;
   if (key === "billing.enabled_currencies") {
     const list = value as unknown[];
     if (!list.length || list.some((c) => typeof c !== "string" || !/^[A-Z]{3}$/.test(c))) return "billing.enabled_currencies must list ISO 4217 codes such as INR";

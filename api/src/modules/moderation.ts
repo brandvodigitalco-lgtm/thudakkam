@@ -18,6 +18,7 @@ import { boolean, choice, isUuid, parse, string } from "../core/validate.js";
 import { one, pool, query } from "../db/pool.js";
 import { ACTIONS, closeReport, LIFTABLE, liftAction, OPEN_STATUSES, takeAction, takeReport, type ActionRow } from "../moderation/actions.js";
 import { APPEAL_COLUMNS, APPEAL_STATUSES, appealableActions, decideAppeal, KINDS, PERMISSION_FOR_KIND, submitAppeal, windowOpen, type AppealKind, type AppealRow } from "../moderation/appeals.js";
+import { actionFor, describe, submitThroughLink } from "../moderation/appealLinks.js";
 import { createReport, REPORT_CATEGORIES } from "../moderation/reports.js";
 
 // ------------------------------------------------------------------ member data shapes
@@ -46,7 +47,7 @@ export const ownReport = (r: OwnReportRow) => ({
 });
 
 /** The appellant's view: status and the decision reason, never who decided. */
-const ownAppeal = (a: AppealRow) => ({
+export const ownAppeal = (a: AppealRow) => ({
   id: a.id,
   kind: a.kind,
   moderation_action_id: a.moderation_action_id,
@@ -294,6 +295,35 @@ export function registerModeration(app: FastifyInstance): void {
     const appeal = await submitAppeal(user.id, { kind: body.kind, statement: body.statement, moderationActionId: (actionId as string | null | undefined)?.toLowerCase() ?? null }, request);
     return { data: ownAppeal(appeal), message: "Your appeal was received. We will tell you the outcome.", status: 201 };
   });
+
+  // ---------------------------------------------------------------- appeal links (suspended members)
+  // Public: a suspended member cannot sign in. The signed token from the suspension notice is the
+  // only credential, and it reaches only its own suspension. POST only, so the token never sits
+  // in a URL query string or an access log. Throttled like sign-in.
+  route(
+    app,
+    "POST",
+    "appeal-link/check/",
+    "none",
+    async (request) => {
+      const body = parse({ token: string({ max: 1000 }) }, request.body);
+      return { data: await describe(await actionFor(body.token)) };
+    },
+    { scope: "auth" },
+  );
+
+  route(
+    app,
+    "POST",
+    "appeal-link/",
+    "none",
+    async (request) => {
+      const body = parse({ token: string({ max: 1000 }), statement: string({ max: 2000 }) }, request.body);
+      const appeal = await submitThroughLink(body.token, body.statement, request);
+      return { data: ownAppeal(appeal), message: "Your appeal was received. We will tell you the outcome.", status: 201 };
+    },
+    { scope: "auth" },
+  );
 
   // ---------------------------------------------------------------- admin: reports
   route(app, "GET", "admin/reports/", "required", async (request) => {

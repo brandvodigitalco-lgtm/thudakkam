@@ -210,6 +210,8 @@ describe("platform settings", () => {
     expect(res.json().error.details.values).toHaveProperty("auth.max_failed_logins");
     const items = (await call("GET", `${A}settings/`, support.token)).json().data.items as { key: string; editable: boolean }[];
     expect(items.find((i) => i.key === "auth.max_failed_logins")!.editable).toBe(false);
+    expect(items.find((i) => i.key === "retention.recently_viewed_days")!.editable).toBe(false);
+    expect((await call("PATCH", `${A}settings/`, support.token, { values: { "retention.recently_viewed_days": 90 }, ...WHY })).statusCode).toBe(400);
     expect((await call("PATCH", `${A}settings/`, support.token, { values: { "interests.daily_limit": 12 }, ...WHY })).statusCode).toBe(200);
   });
 

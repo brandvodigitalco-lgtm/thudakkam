@@ -105,4 +105,29 @@ describe("data export", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().message).toMatch(/[ഀ-ൿ]/);
   });
+
+  it("includes moderation actions on the account and the member's own appeals, without internal details", async () => {
+    const m = await makeCandidate({ name: "Alice Export" });
+    const mod = await createUser({ roles: ["moderator"] });
+    const modToken = (await tokensFor(mod.id, ["pwd", "otp", "mfa", "totp"])).access;
+    const acted = await call("POST", "admin/moderation/actions/", modToken, { user_id: m.user.id, action: "restrict_interests", reason: "Internal note: synthetic spam signal" });
+    expect(acted.statusCode).toBe(201);
+    const actionId = acted.json().data.id;
+    const statement = "I believe this restriction was a mistake; please look again at my account.";
+    expect((await call("POST", "account/appeals/", m.token, { kind: "moderation_action", moderation_action_id: actionId, statement })).statusCode).toBe(201);
+    const res = await exportFor(m.token, m.user.phone);
+    expect(res.statusCode).toBe(200);
+    const body = res.json().data;
+    const actions = body.moderation_actions_on_my_account;
+    expect(actions.map((a: { id: string }) => a.id)).toEqual([actionId]);
+    expect(actions[0]).toMatchObject({ action: "restrict_interests", lifted_at: null });
+    expect(actions[0]).not.toHaveProperty("reason");
+    expect(body.my_appeals).toHaveLength(1);
+    expect(body.my_appeals[0]).toMatchObject({ statement, status: "open" });
+    expect(body.my_appeals[0]).not.toHaveProperty("decided_by");
+    const text = JSON.stringify(body);
+    expect(text).not.toContain("Internal note");
+    expect(text).not.toContain(mod.id);
+    expect(body.not_included).toContain("Reports about you, moderation evidence, internal reasons and staff notes");
+  });
 });

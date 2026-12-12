@@ -69,6 +69,12 @@ export const DEFAULTS = {
   "verification.submissions_per_day": 3,
   // 0 keeps documents until retention (D-12) is decided.
   "verification.purge_documents_after_days": 0,
+  // Retention purge jobs (core/retention.ts). 0 keeps the data: every period stays 0 until the
+  // retention decision D-12 is made (proposed values: PRIVACY_AND_DATA_PROTECTION §6).
+  "retention.messages_after_connection_end_days": 0,
+  "retention.otp_records_days": 0,
+  "retention.ended_sessions_days": 0,
+  "retention.recently_viewed_days": 0,
   // Reports and moderation (Phase 5, provisional)
   "moderation.reports_per_day": 5,
   "moderation.malicious_report_limit": 3,
