@@ -614,16 +614,26 @@ export const PRIVACY_CHOICES = {
   interest_permission: ["all_eligible", "nobody"],
 } as const;
 
-export type PrivacySettings = { [K in keyof typeof PRIVACY_CHOICES]: (typeof PRIVACY_CHOICES)[K][number] };
+/** On/off privacy switches (migration 0008). */
+export const PRIVACY_SWITCHES = ["show_profile_visits"] as const;
+
+export type PrivacySettings = { [K in keyof typeof PRIVACY_CHOICES]: (typeof PRIVACY_CHOICES)[K][number] } & { show_profile_visits: boolean };
 
 export async function privacyOf(db: Db, profileId: string): Promise<PrivacySettings> {
   await ensureCompanions(db, profileId);
-  return (await one<PrivacySettings>(db, `SELECT ${Object.keys(PRIVACY_CHOICES).join(", ")} FROM profile_privacy_settings WHERE profile_id = $1`, [profileId]))!;
+  return (await one<PrivacySettings>(db, `SELECT ${[...Object.keys(PRIVACY_CHOICES), ...PRIVACY_SWITCHES].join(", ")} FROM profile_privacy_settings WHERE profile_id = $1`, [profileId]))!;
 }
 
 export async function updatePrivacy(profileId: string, body: unknown, actorId: string, request: FastifyRequest): Promise<PrivacySettings> {
-  const rules = Object.fromEntries(
-    Object.entries(PRIVACY_CHOICES).map(([field, choices]) => [
+  const rules: Record<string, (value: unknown) => string | boolean> = Object.fromEntries([
+    ...PRIVACY_SWITCHES.map((field) => [
+      field,
+      (value: unknown) => {
+        if (typeof value !== "boolean") throw new ValidationError({ [field]: ["Must be a valid boolean."] });
+        return value;
+      },
+    ]),
+    ...Object.entries(PRIVACY_CHOICES).map(([field, choices]) => [
       field,
       (value: unknown) => {
         if (value === null) throw new ValidationError({ [field]: ["This field may not be null."] });
@@ -633,10 +643,10 @@ export async function updatePrivacy(profileId: string, body: unknown, actorId: s
         return value;
       },
     ]),
-  );
+  ]);
   // Collect every field error at once, as DRF does.
   const errors: FieldErrors = {};
-  const attrs: Record<string, string> = {};
+  const attrs: Record<string, string | boolean> = {};
   const input = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   for (const [field, rule] of Object.entries(rules)) {
     if (!(field in input)) continue;

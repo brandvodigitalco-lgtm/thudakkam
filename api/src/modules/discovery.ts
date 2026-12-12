@@ -9,7 +9,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 
 import { route } from "../app.js";
 import { requireRole } from "../auth/permissions.js";
-import { EDUCATION_LEVELS, MARITAL_STATUSES, VISIBILITY_LEVELS } from "../candidates/fields.js";
+import { DIETS, EDUCATION_LEVELS, EMPLOYER_TYPES, MARITAL_STATUSES, VISIBILITY_LEVELS } from "../candidates/fields.js";
 import { photoById, type PhotoRow } from "../candidates/photos.js";
 import { getOrCreateProfile, privacyOf } from "../candidates/profiles.js";
 import { notFound, ValidationError, type FieldErrors } from "../core/errors.js";
@@ -55,6 +55,28 @@ export async function pageList<T>(request: FastifyRequest, items: T[], render: (
 
 // ------------------------------------------------------------------ search parameters
 
+const CULTURAL_FILTERS = new Set(["religion", "community", "sub_community", "nakshatra", "rashi"]);
+
+export const SORTS = ["newest", "recently_updated", "age_asc", "age_desc"] as const;
+export type Sort = (typeof SORTS)[number];
+
+export function sortParam(raw: string | undefined): Sort {
+  if (raw === undefined || raw === "") return "newest";
+  if (!(SORTS as readonly string[]).includes(raw)) throw new ValidationError({ sort: [`"${raw}" is not a valid choice.`] });
+  return raw as Sort;
+}
+
+/** Order eligible profiles; ties keep the newest approval first. */
+export function sortProfiles<T extends Subject>(items: T[], sort: Sort): T[] {
+  const time = (d: Date | null) => (d ? d.getTime() : 0);
+  const dob = (p: Subject) => (p.date_of_birth ? new Date(p.date_of_birth).getTime() : Number.NaN);
+  const copy = [...items];
+  if (sort === "recently_updated") copy.sort((a, b) => time(b.updated_at) - time(a.updated_at));
+  else if (sort === "age_asc") copy.sort((a, b) => (dob(b) || 0) - (dob(a) || 0)); // youngest first
+  else if (sort === "age_desc") copy.sort((a, b) => (dob(a) || Infinity) - (dob(b) || Infinity));
+  return copy;
+}
+
 export function searchParams(raw: Record<string, string | undefined>): { extra: Extra; params: Record<string, unknown> } {
   const errors: FieldErrors = {};
   const params: Record<string, unknown> = {};
@@ -81,6 +103,34 @@ export function searchParams(raw: Record<string, string | undefined>): { extra: 
     if (!(choices as readonly string[]).includes(value)) errors[key] = [`"${value}" is not a valid choice.`];
     else params[key] = value;
   }
+  for (const key of ["height_min", "height_max"]) {
+    const value = raw[key];
+    if (value === undefined || value === "") continue;
+    if (!/^\s*\d+\s*$/.test(value)) errors[key] = ["A valid integer is required."];
+    else if (Number(value) < 90 || Number(value) > 250) errors[key] = ["Give a height between 90 and 250 cm."];
+    else params[key] = Number(value);
+  }
+  for (const [key, choices] of [
+    ["diet", DIETS],
+    ["employer_type", EMPLOYER_TYPES],
+  ] as const) {
+    const value = raw[key];
+    if (value === undefined || value === "") continue;
+    if (!(choices as readonly string[]).includes(value)) errors[key] = [`"${value}" is not a valid choice.`];
+    else params[key] = value;
+  }
+  for (const key of ["state", "district"]) {
+    const value = raw[key];
+    if (value === undefined || value === "") continue;
+    if (!isUuid(value)) errors[key] = ["Must be a valid UUID."];
+    else params[key] = value.toLowerCase();
+  }
+  if (raw.q !== undefined && raw.q.trim() !== "") {
+    const q = raw.q.trim();
+    if (q.length < 2) errors.q = ["Type at least 2 letters."];
+    else if (q.length > 60) errors.q = ["Ensure this field has no more than 60 characters."];
+    else params.q = q;
+  }
   if (raw.city !== undefined) {
     const city = raw.city.trim();
     if (!city) errors.city = ["This field may not be blank."];
@@ -104,9 +154,30 @@ export function searchParams(raw: Record<string, string | undefined>): { extra: 
       education_level: "education_level",
     };
     for (const [key, column] of Object.entries(columns)) {
-      if (params[key] !== undefined) sql.and(`p.${column} = ${sql.param(params[key])}${column.endsWith("_id") ? "::uuid" : ""}`);
+      if (params[key] === undefined) continue;
+      sql.and(`p.${column} = ${sql.param(params[key])}${column.endsWith("_id") ? "::uuid" : ""}`);
+      // A search never reveals a detail its owner keeps private: cultural filters only match
+      // profiles that show those details to all eligible members.
+      if (CULTURAL_FILTERS.has(key)) sql.and("priv.cultural_visibility = 'members'");
     }
+    if (params.height_min !== undefined) sql.and(`p.height_cm >= ${sql.param(params.height_min)}`);
+    if (params.height_max !== undefined) sql.and(`p.height_cm <= ${sql.param(params.height_max)}`);
+    if (params.diet !== undefined) sql.and(`p.diet = ${sql.param(params.diet)}`);
+    if (params.employer_type !== undefined) sql.and(`p.employer_type = ${sql.param(params.employer_type)}`);
+    // A state matches profiles in that state or in any district under it.
+    if (params.state !== undefined) {
+      const state = sql.param(params.state);
+      sql.and(`(p.current_state_id = ${state}::uuid OR p.current_state_id IN (SELECT id FROM locations WHERE parent_id = ${state}::uuid))`);
+    }
+    if (params.district !== undefined) sql.and(`p.current_state_id = ${sql.param(params.district)}::uuid`);
     if (params.city) sql.and(`position(lower(${sql.param(params.city)}) in lower(p.city)) > 0`);
+    if (params.q) {
+      const q = sql.param(`%${(params.q as string).toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      sql.and(
+        `(lower(p.profile_code) LIKE ${q} OR lower(p.display_name) LIKE ${q} OR lower(p.occupation) LIKE ${q} OR lower(p.field_of_study) LIKE ${q}
+          OR lower(p.city) LIKE ${q} OR lower(p.about) LIKE ${q})`,
+      );
+    }
   };
   return { extra, params };
 }
@@ -124,7 +195,15 @@ async function memberMaySee(viewer: Subject, photo: PhotoRow): Promise<boolean> 
   if (blocked) return false;
   const level = await relationshipLevel(viewer.id, target);
   const privacy = await privacyOf(pool, target);
-  if (VISIBILITY_LEVELS[level] < VISIBILITY_LEVELS[privacy.photo_visibility]) return false;
+  if (VISIBILITY_LEVELS[level] < VISIBILITY_LEVELS[privacy.photo_visibility]) {
+    // The owner may open their photos to this viewer by approving a photo request.
+    const granted = await one(
+      pool,
+      "SELECT 1 FROM photo_access_requests WHERE owner_profile_id = $1 AND requester_profile_id = $2 AND status = 'approved'",
+      [target, viewer.id],
+    );
+    if (!granted) return false;
+  }
   return level !== "members" || isEligible(viewer, target);
 }
 
@@ -161,7 +240,8 @@ export function registerDiscovery(app: FastifyInstance): void {
     const viewer = await me(request);
     const { extra, params } = searchParams(request.query as Record<string, string | undefined>);
     await checkSearchFilters(viewer.owner_user_id, params);
-    const results = await eligibleProfilesFor(viewer, extra);
+    const sort = sortParam((request.query as Record<string, string | undefined>).sort);
+    const results = sortProfiles(await eligibleProfilesFor(viewer, extra), sort);
     return pageList(request, results, (page) => cardsWithFlags(viewer.id, page.map((p) => p.id), request.lang));
   });
 
@@ -317,7 +397,7 @@ async function shortlistRows(
   lang: "en" | "ml",
 ) {
   const rel = await Relations.load(viewer.id, rows.map((r) => r.profile_id));
-  const cards = await cardsAt(rows.map((r) => ({ id: r.profile_id, level: rel.level(r.profile_id) })), lang);
+  const cards = await cardsAt(rows.map((r) => ({ id: r.profile_id, level: rel.level(r.profile_id), photo: rel.photo(r.profile_id) })), lang);
   return rows.map((r, i) => ({
     id: r.id,
     note: r.note,

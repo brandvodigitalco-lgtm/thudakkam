@@ -19,7 +19,7 @@ const REASON_FOR = {
   photo: "has_photo",
 } as const;
 
-async function excludedIds(viewerId: string): Promise<Set<string>> {
+export async function excludedIds(viewerId: string): Promise<Set<string>> {
   const rows = await query<{ a: string; b: string }>(
     pool,
     `SELECT from_profile_id AS a, to_profile_id AS b FROM interest_requests WHERE from_profile_id = $1 OR to_profile_id = $1

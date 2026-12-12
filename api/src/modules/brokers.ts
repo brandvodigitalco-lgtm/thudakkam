@@ -170,7 +170,7 @@ async function brokerCards(viewerProfileId: string, ids: string[], lang: Languag
   if (!ids.length) return [];
   const rel = await Relations.load(viewerProfileId, ids);
   const cards = await loadCardRows(pool, ids, lang);
-  return ids.map((id) => memberCard(cards.get(id)!, rel.level(id), { primary_photo_id: null }));
+  return ids.map((id) => memberCard(cards.get(id)!, rel.level(id), { primary_photo_id: null, photo_ids: [], photos_hidden: false }));
 }
 
 interface SuggestionRow {

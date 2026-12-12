@@ -21,7 +21,14 @@ interface CardRow {
   marital_status: string;
   city: string;
   education_level: string;
+  field_of_study: string;
   occupation: string;
+  employer_type: string;
+  diet: string;
+  completeness_pct: number;
+  phone_verified: boolean;
+  identity_verified: boolean;
+  approved_photo_ids: string[];
   about: string;
   family_type: string;
   father_occupation: string;
@@ -46,18 +53,33 @@ export async function loadCardRows(db: Db, ids: string[], lang: Language): Promi
   const rows = await query<CardRow>(
     db,
     `SELECT p.id, p.profile_code, p.display_name, p.date_of_birth, p.gender, p.height_cm, p.marital_status, p.city,
-            p.education_level, p.occupation, p.about, p.family_type, p.father_occupation, p.mother_occupation, p.siblings,
+            p.education_level, p.field_of_study, p.occupation, p.employer_type, p.diet, p.completeness_pct, p.about,
+            (u.phone_verified_at IS NOT NULL) AS phone_verified,
+            EXISTS (SELECT 1 FROM verification_cases vc WHERE vc.user_id = p.owner_user_id AND vc.status = 'approved') AS identity_verified,
+            ARRAY(SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved'
+                   ORDER BY ph.is_primary DESC, ph.created_at, ph.id) AS approved_photo_ids, p.family_type, p.father_occupation, p.mother_occupation, p.siblings,
             p.about_family, priv.photo_visibility, priv.cultural_visibility, priv.family_visibility,
             (SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved' AND ph.is_primary LIMIT 1) AS primary_photo_id,
             json_build_object(${refs}) AS refs
        FROM candidate_profiles p LEFT JOIN profile_privacy_settings priv ON priv.profile_id = p.id
+       LEFT JOIN users u ON u.id = p.owner_user_id
       WHERE p.id = ANY($1::uuid[])`,
     [ids],
   );
   return new Map(rows.map((r) => [r.id, r]));
 }
 
-export function memberCard(row: CardRow, level: Level, extras: Record<string, unknown> = {}): Record<string, unknown> {
+/**
+ * `photoGrant`: the owner approved this viewer's photo request, which opens the photos whatever
+ * the photo setting says. `photoRequest` is the viewer's own request status, shown only while
+ * the photos stay hidden.
+ */
+export function memberCard(
+  row: CardRow,
+  level: Level,
+  extras: Record<string, unknown> = {},
+  photo: { grant?: boolean; request?: string | null } = {},
+): Record<string, unknown> {
   const rank = VISIBILITY_LEVELS[level];
   const allowed = (setting: VisibilityLevel | null) => setting === null || rank >= VISIBILITY_LEVELS[setting];
   const card: Record<string, unknown> = {
@@ -70,8 +92,14 @@ export function memberCard(row: CardRow, level: Level, extras: Record<string, un
     marital_status: row.marital_status,
     city: row.city,
     current_country: row.refs.current_country ?? null,
+    current_state: row.refs.current_state ?? null,
     education_level: row.education_level,
+    field_of_study: row.field_of_study,
     occupation: row.occupation,
+    employer_type: row.employer_type,
+    diet: row.diet,
+    completeness_pct: row.completeness_pct,
+    verified: { mobile: Boolean(row.phone_verified), identity: Boolean(row.identity_verified) },
     mother_tongue: row.refs.mother_tongue ?? null,
     about: row.about,
     primary_photo_id: null,
@@ -88,7 +116,16 @@ export function memberCard(row: CardRow, level: Level, extras: Record<string, un
       about_family: row.about_family,
     });
   }
-  if (allowed(row.photo_visibility)) card.primary_photo_id = row.primary_photo_id;
+  const photoCount = row.approved_photo_ids?.length ?? 0;
+  if (allowed(row.photo_visibility) || photo.grant) {
+    card.primary_photo_id = row.primary_photo_id ?? row.approved_photo_ids?.[0] ?? null;
+    card.photo_ids = row.approved_photo_ids ?? [];
+    card.photos_hidden = false;
+  } else {
+    // Photos exist but this viewer may not see them yet: they can ask (no ids are sent).
+    card.photos_hidden = photoCount > 0;
+    if (photoCount > 0) card.photo_request_status = photo.request ?? null;
+  }
   return { ...card, ...extras };
 }
 
@@ -98,6 +135,7 @@ export class Relations {
   readonly openInterest = new Set<string>();
   readonly latestStatus = new Map<string, string>();
   readonly shortlisted = new Set<string>();
+  readonly photoRequests = new Map<string, string>();
 
   static async load(viewerId: string, others: string[]): Promise<Relations> {
     const rel = new Relations();
@@ -126,7 +164,18 @@ export class Relations {
       others,
     ]);
     for (const s of shortlist) rel.shortlisted.add(s.profile_id);
+    const photoRequests = await query<{ owner_profile_id: string; status: string }>(
+      pool,
+      "SELECT owner_profile_id, status FROM photo_access_requests WHERE requester_profile_id = $1 AND owner_profile_id = ANY($2::uuid[])",
+      [viewerId, others],
+    );
+    for (const r of photoRequests) rel.photoRequests.set(r.owner_profile_id, r.status);
     return rel;
+  }
+
+  photo(other: string): { grant: boolean; request: string | null } {
+    const status = this.photoRequests.get(other) ?? null;
+    return { grant: status === "approved", request: status };
   }
 
   level(other: string): Level {
@@ -144,12 +193,12 @@ export async function cardsWithFlags(viewerId: string, targetIds: string[], lang
   const rows = await loadCardRows(pool, targetIds, lang);
   const rel = await Relations.load(viewerId, targetIds);
   return targetIds.map((id) =>
-    memberCard(rows.get(id)!, rel.level(id), { shortlisted: rel.shortlisted.has(id), latest_interest_status: rel.latestStatus.get(id) ?? null }),
+    memberCard(rows.get(id)!, rel.level(id), { shortlisted: rel.shortlisted.has(id), latest_interest_status: rel.latestStatus.get(id) ?? null }, rel.photo(id)),
   );
 }
 
 /** Plain cards at given levels (no flags), keeping order. */
-export async function cardsAt(targets: { id: string; level: Level }[], lang: Language): Promise<Record<string, unknown>[]> {
+export async function cardsAt(targets: { id: string; level: Level; photo?: { grant: boolean; request: string | null } }[], lang: Language): Promise<Record<string, unknown>[]> {
   const rows = await loadCardRows(pool, targets.map((t) => t.id), lang);
-  return targets.map((t) => memberCard(rows.get(t.id)!, t.level));
+  return targets.map((t) => memberCard(rows.get(t.id)!, t.level, {}, t.photo));
 }

@@ -191,7 +191,7 @@ async function delegateTarget(d: Delegation, profileId: unknown): Promise<string
 async function delegateCards(d: Delegation, ids: string[], lang: Language) {
   const rel = await Relations.load(d.profileId, ids);
   const cards = await loadCardRows(pool, ids, lang);
-  return ids.map((id) => memberCard(cards.get(id)!, rel.level(id), { shortlisted: rel.shortlisted.has(id) }));
+  return ids.map((id) => memberCard(cards.get(id)!, rel.level(id), { shortlisted: rel.shortlisted.has(id) }, rel.photo(id)));
 }
 
 function delegatePayload(body: unknown): Record<string, unknown> {
