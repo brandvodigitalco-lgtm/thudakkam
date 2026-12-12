@@ -104,6 +104,22 @@ describe("auth handler", () => {
     expect(JSON.parse(String(calls[0]?.init.body)).purpose).toBe("register");
   });
 
+  it("passes the email through for sign-up codes sent by email, and keeps the verification token in a cookie", async () => {
+    stubBackend({
+      "auth/send-otp/": () => envelope({ resend_available_in: 30, code_channel: "email" }),
+      "auth/verify-otp/": () => envelope({ verification_token: "vt", expires_in: 900, code_channel: "email" }),
+    });
+    await POST(request("/api/auth/send-otp", { body: { phone: "+919800000001", email: "a@example.test", extra: "x" } }), params("send-otp"));
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ phone: "+919800000001", email: "a@example.test", purpose: "register" });
+    const res = await POST(
+      request("/api/auth/verify-otp", { body: { phone: "+919800000001", email: "a@example.test", code: "123456" } }),
+      params("verify-otp"),
+    );
+    expect(JSON.parse(String(calls[1]?.init.body))).toEqual({ phone: "+919800000001", email: "a@example.test", code: "123456", purpose: "register" });
+    expect(JSON.stringify(await res.json())).not.toContain("vt");
+    expect(res.headers.get("set-cookie")).toContain("HttpOnly");
+  });
+
   it("stores tokens only in HttpOnly cookies and never returns them", async () => {
     stubBackend({
       "auth/login/verify/": () => envelope({ tokens }),

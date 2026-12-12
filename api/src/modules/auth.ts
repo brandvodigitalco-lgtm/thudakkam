@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 
 import { route } from "../app.js";
 import { adminPermissions } from "../auth/permissions.js";
-import { issueOtp } from "../auth/otp.js";
+import { codeChannel, issueMemberOtp, issueOtp } from "../auth/otp.js";
 import { normalizePhone } from "../auth/phone.js";
 import { beginSetup, confirmSetup, readChallenge, verifyMfa } from "../auth/mfa.js";
 import {
@@ -21,7 +21,7 @@ import { hasUsablePassword, roleCodes, userById, workspaces } from "../auth/user
 import { verifyOtp } from "../auth/otp.js";
 import { config } from "../config.js";
 import { audit } from "../core/audit.js";
-import { AppError, forbidden, notAuthenticated } from "../core/errors.js";
+import { AppError, forbidden, notAuthenticated, ValidationError } from "../core/errors.js";
 import { requireFeature } from "../core/features.js";
 import { getSetting } from "../core/settings.js";
 import { boolean, choice, digits, email, parse, string } from "../core/validate.js";
@@ -43,14 +43,24 @@ async function otpMeta() {
 
 const maskPhone = (phone: string) => (phone.length > 6 ? `${phone.slice(0, 3)} ••••• ${phone.slice(-3)}` : "•••");
 
-async function sendLoginOtp(request: FastifyRequest, user: { id: string; phone: string; preferred_language: "en" | "ml" }, challenge: string) {
-  const { code } = await issueOtp(user.phone, "login", {
-    userId: user.id,
-    ip: request.clientIp,
-    device: String(request.headers["x-device-id"] ?? ""),
-    language: user.preferred_language,
-  });
-  return { otp_required: true, challenge, phone_hint: maskPhone(user.phone), ...(await otpMeta()), ...devCode(code) };
+const maskEmail = (email: string) => {
+  const [name = "", domain = ""] = email.split("@");
+  return `${name.slice(0, 2)}•••@${domain}`;
+};
+
+/** Where codes went, for the apps' "we sent a code to …" text. */
+const codeHint = (user: { phone: string; email: string }) => (codeChannel() === "email" ? maskEmail(user.email) : maskPhone(user.phone));
+const sentMessage = () =>
+  codeChannel() === "email" ? "A verification code has been sent to your email." : "A verification code has been sent to your mobile number.";
+
+async function sendLoginOtp(
+  request: FastifyRequest,
+  user: { id: string; phone: string; email: string; preferred_language: "en" | "ml" },
+  challenge: string,
+) {
+  const { code } = await issueMemberOtp(user, "login", { ip: request.clientIp, device: String(request.headers["x-device-id"] ?? "") });
+  // phone_hint keeps its name for older app versions; it holds the masked email while codes go by email.
+  return { otp_required: true, challenge, phone_hint: codeHint(user), code_channel: codeChannel(), ...(await otpMeta()), ...devCode(code) };
 }
 
 export async function meData(userId: string) {
@@ -100,20 +110,30 @@ export function registerAuth(app: FastifyInstance): void {
     "auth/send-otp/",
     "optional",
     async (request) => {
-      const body = parse({ phone: string({ max: 20, required: false }), purpose: choice(["register", "step_up"] as const) }, request.body);
+      const body = parse(
+        { phone: string({ max: 20, required: false }), email: email({ required: false }), purpose: choice(["register", "step_up"] as const) },
+        request.body,
+      );
       if (body.purpose === "register") await requireFeature("registration");
       const meta = await otpMeta();
       const device = String(request.headers["x-device-id"] ?? "");
       if (body.purpose === "step_up") {
         if (!request.user) throw new AppError("Please sign in first.", "not_authenticated", 401);
         const user = (await userById(pool, request.user.id))!;
-        const { code } = await issueOtp(user.phone, "step_up", { userId: user.id, ip: request.clientIp, device, language: user.preferred_language });
-        return { data: { ...meta, ...devCode(code) }, message: "A verification code has been sent to your mobile number." };
+        const { code } = await issueMemberOtp(user, "step_up", { ip: request.clientIp, device });
+        return { data: { ...meta, code_channel: codeChannel(), ...devCode(code) }, message: sentMessage() };
       }
       if (!body.phone) throw new AppError("Enter your mobile number.", "validation_error");
       const phone = await normalizePhone(body.phone);
+      if (codeChannel() === "email") {
+        // Stop-gap until WhatsApp: the sign-up code goes to the email; the mobile number is checked for format only.
+        if (!body.email) throw new ValidationError({ email: ["Enter your email address."] });
+        const address = body.email.trim().toLowerCase();
+        const { code } = await issueOtp(address, "register", { channel: "email", ip: request.clientIp, device, language: request.lang });
+        return { data: { ...meta, code_channel: "email", ...devCode(code) }, message: sentMessage() };
+      }
       const { code } = await issueOtp(phone, "register", { ip: request.clientIp, device, language: request.lang });
-      return { data: { ...meta, ...devCode(code) }, message: "A verification code has been sent to your mobile number." };
+      return { data: { ...meta, code_channel: "sms", ...devCode(code) }, message: sentMessage() };
     },
     auth,
   );
@@ -124,11 +144,30 @@ export function registerAuth(app: FastifyInstance): void {
     "auth/verify-otp/",
     "none",
     async (request) => {
-      const body = parse({ phone: string({ max: 20 }), purpose: choice(["register"] as const), code: digits(6) }, request.body);
+      const body = parse(
+        { phone: string({ max: 20 }), email: email({ required: false }), purpose: choice(["register"] as const), code: digits(6) },
+        request.body,
+      );
       const phone = await normalizePhone(body.phone);
+      if (codeChannel() === "email") {
+        if (!body.email) throw new ValidationError({ email: ["Enter your email address."] });
+        const record = await verifyOtp(body.email.trim().toLowerCase(), body.purpose, body.code);
+        return {
+          data: {
+            verification_token: createVerificationToken(record, phone),
+            expires_in: await getSetting("auth.registration_token_ttl_seconds"),
+            code_channel: "email",
+          },
+          message: "Email address verified.",
+        };
+      }
       const record = await verifyOtp(phone, body.purpose, body.code);
       return {
-        data: { verification_token: createVerificationToken(record), expires_in: await getSetting("auth.registration_token_ttl_seconds") },
+        data: {
+          verification_token: createVerificationToken(record),
+          expires_in: await getSetting("auth.registration_token_ttl_seconds"),
+          code_channel: "sms",
+        },
         message: "Mobile number verified.",
       };
     },
@@ -170,7 +209,10 @@ export function registerAuth(app: FastifyInstance): void {
     async (request) => {
       const body = parse({ identifier: string({ max: 254 }), password: string({ max: 128, trim: false }) }, request.body);
       const { user, challenge } = await startLogin(body.identifier, body.password, request);
-      return { data: await sendLoginOtp(request, user, challenge), message: "Enter the verification code sent to your mobile number." };
+      return {
+        data: await sendLoginOtp(request, user, challenge),
+        message: codeChannel() === "email" ? "Enter the verification code sent to your email." : "Enter the verification code sent to your mobile number.",
+      };
     },
     auth,
   );
@@ -347,7 +389,14 @@ export function registerAuth(app: FastifyInstance): void {
       const codes = await requestPasswordReset(body.identifier, request);
       const data: Record<string, unknown> = await otpMeta();
       if (codes && config.environment === "development" && config.smsProvider === "console") data.dev_codes = codes;
-      return { data, message: "If an account matches, we have sent one code to its mobile number and another to its email." };
+      data.code_channel = codeChannel();
+      return {
+        data,
+        message:
+          codeChannel() === "email"
+            ? "If an account matches, we have sent a code to its email."
+            : "If an account matches, we have sent one code to its mobile number and another to its email.",
+      };
     },
     auth,
   );
@@ -359,7 +408,12 @@ export function registerAuth(app: FastifyInstance): void {
     "none",
     async (request) => {
       const body = parse(
-        { identifier: string({ max: 254 }), sms_code: digits(6), email_code: digits(6), new_password: string({ max: 128, trim: false }) },
+        {
+          identifier: string({ max: 254 }),
+          sms_code: codeChannel() === "email" ? digits(6, { required: false }) : digits(6),
+          email_code: digits(6),
+          new_password: string({ max: 128, trim: false }),
+        },
         request.body,
       );
       await resetPassword(body, request);

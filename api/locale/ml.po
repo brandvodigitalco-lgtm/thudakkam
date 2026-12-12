@@ -2563,3 +2563,24 @@ msgstr "ഈ സസ്പെൻഷൻ തെറ്റാണെന്ന് നി
 
 msgid "This appeal link is not valid or has expired. Contact support for help."
 msgstr "ഈ അപ്പീൽ ലിങ്ക് സാധുവല്ല, അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു. സഹായത്തിനായി സപ്പോർട്ടുമായി ബന്ധപ്പെടുക."
+
+msgid "A verification code has been sent to your email."
+msgstr "നിങ്ങളുടെ ഇമെയിലിലേക്ക് ഒരു വെരിഫിക്കേഷൻ കോഡ് അയച്ചു."
+
+msgid "Email address verified."
+msgstr "ഇമെയിൽ വിലാസം സ്ഥിരീകരിച്ചു."
+
+msgid "Enter the verification code sent to your email."
+msgstr "നിങ്ങളുടെ ഇമെയിലിലേക്ക് അയച്ച വെരിഫിക്കേഷൻ കോഡ് നൽകുക."
+
+msgid "If an account matches, we have sent a code to its email."
+msgstr "ഈ വിവരങ്ങളുള്ള അക്കൗണ്ട് ഉണ്ടെങ്കിൽ, അതിന്റെ ഇമെയിലിലേക്ക് ഒരു കോഡ് അയച്ചിട്ടുണ്ട്."
+
+msgid "Use the same email address that you verified."
+msgstr "വെരിഫൈ ചെയ്ത അതേ ഇമെയിൽ വിലാസം തന്നെ നൽകൂ."
+
+msgid "Enter your email address."
+msgstr "നിങ്ങളുടെ ഇമെയിൽ വിലാസം നൽകൂ."
+
+msgid "Your verification has expired. Please verify again."
+msgstr "വെരിഫിക്കേഷൻ സമയം കഴിഞ്ഞു. വീണ്ടും വെരിഫൈ ചെയ്യൂ."

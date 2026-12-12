@@ -27,6 +27,8 @@ export interface AuthConfig {
   login_identifiers: Array<"phone" | "email">;
   email_verification_enabled: boolean;
   otp_length: number;
+  /** "email" while sign-in codes go by email (until WhatsApp is set up). Older APIs omit it. */
+  code_channel?: "sms" | "email";
   terms_version: string;
   languages: string[];
   registration_enabled?: boolean;

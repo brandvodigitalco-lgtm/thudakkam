@@ -12,7 +12,7 @@
 import type { FastifyInstance } from "fastify";
 
 import { route } from "../app.js";
-import { verifyOtp } from "../auth/otp.js";
+import { codeDestination, verifyOtp } from "../auth/otp.js";
 import { userById, type UserRow } from "../auth/users.js";
 import { BROKER_PROFILE_COLUMNS, CLIENT_SELECT, type BrokerProfileRow, type Client } from "../brokers/access.js";
 import { listPhotos, photoData } from "../candidates/photos.js";
@@ -201,7 +201,7 @@ export function registerAccountExport(app: FastifyInstance): void {
     const limit = await getSetting("account.data_exports_per_day");
     const used = (await one<{ count: number }>(pool, "SELECT count FROM api_rate_limits WHERE key = $1 AND window_ends_at > now()", [key]))?.count ?? 0;
     if (used >= limit) throw rateLimited("You have downloaded your data the maximum number of times today. Try again tomorrow.", "export_limit");
-    await verifyOtp(user.phone, "step_up", body.code);
+    await verifyOtp(codeDestination(user), "step_up", body.code);
     const data = await buildExport(user);
     await query(
       pool,

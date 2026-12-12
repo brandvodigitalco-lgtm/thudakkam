@@ -14,6 +14,8 @@ export function registerAuthConfig(app: FastifyInstance): void {
       login_identifiers: ["phone", "email"],
       email_verification_enabled: await getSetting("auth.require_email_verification"),
       otp_length: 6,
+      // "sms" (codes to the mobile) or "email" (stop-gap until WhatsApp is set up).
+      code_channel: config.otpChannel,
       terms_version: await getSetting("auth.terms_version"),
       languages: ["en", "ml"],
       registration_enabled: await getSetting("features.registration_enabled"),

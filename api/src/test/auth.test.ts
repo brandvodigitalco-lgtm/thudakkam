@@ -134,7 +134,7 @@ describe("codes", () => {
   it("stores codes hashed, never returns them outside development, and verifies once", async () => {
     const phone = newPhone();
     const res = await post("auth/send-otp/", { phone, purpose: "register" });
-    expect(res.json().data).toEqual({ expires_in: 300, resend_available_in: 30 });
+    expect(res.json().data).toEqual({ expires_in: 300, resend_available_in: 30, code_channel: "sms" });
     const code = lastCode(phone);
     const stored = await pool.query("SELECT code_hash FROM otp_verifications WHERE destination = $1", [phone]);
     expect(stored.rows[0].code_hash).toMatch(/^[0-9a-f]{64}$/);
@@ -408,5 +408,93 @@ describe("SMS_PROVIDER=disabled (before WhatsApp is set up)", () => {
     } finally {
       config.smsProvider = saved;
     }
+  });
+});
+
+describe("OTP_CHANNEL=email (stop-gap until WhatsApp)", () => {
+  async function withEmailCodes(run: () => Promise<void>) {
+    const { config } = await import("../config.js");
+    const saved = config.otpChannel;
+    config.otpChannel = "email";
+    try {
+      await run();
+    } finally {
+      config.otpChannel = saved;
+    }
+  }
+
+  it("signs up with an email code, leaves the mobile unverified, and verifies it at the first phone code", async () => {
+    let phone = "";
+    let email = "";
+    await withEmailCodes(async () => {
+      phone = newPhone();
+      email = `mail-${Math.random().toString(36).slice(2, 8)}@example.test`;
+      expect((await get("auth/config/")).json().data.code_channel).toBe("email");
+      const missing = await post("auth/send-otp/", { phone, purpose: "register" });
+      expect(missing.statusCode).toBe(400);
+      const sent = await post("auth/send-otp/", { phone, email: email.toUpperCase(), purpose: "register" });
+      expect(sent.statusCode, sent.body).toBe(200);
+      expect(sent.json().data.code_channel).toBe("email");
+      expect(outbox.some((m) => m.to === phone)).toBe(false);
+      const verified = await post("auth/verify-otp/", { phone, email, purpose: "register", code: lastCode(email) });
+      expect(verified.statusCode, verified.body).toBe(200);
+      const token = verified.json().data.verification_token as string;
+
+      const other = await post("auth/register/", registration(token, { email: "someone-else@example.test" }));
+      expect(other.statusCode).toBe(400);
+      expect(other.json().error.details.email).toBeTruthy();
+    });
+    // The failed attempt used the token, so verify again.
+    await withEmailCodes(async () => {
+      await allowResend(email);
+      await post("auth/send-otp/", { phone, email, purpose: "register" });
+      const verified = await post("auth/verify-otp/", { phone, email, purpose: "register", code: lastCode(email) });
+      const res = await post("auth/register/", registration(verified.json().data.verification_token, { email }));
+      expect(res.statusCode, res.body).toBe(201);
+      expect(res.json().data.user).toMatchObject({ phone, email });
+      const row = await pool.query("SELECT phone_verified_at, email_verified_at FROM users WHERE phone = $1", [phone]);
+      expect(row.rows[0].phone_verified_at).toBeNull();
+      expect(row.rows[0].email_verified_at).not.toBeNull();
+
+      // Sign-in code goes to the email too.
+      const start = await startSignIn(phone);
+      expect(start.statusCode, start.body).toBe(200);
+      expect(start.json().data.code_channel).toBe("email");
+      expect(start.json().data.phone_hint).toContain("@example.test");
+      const done = await post("auth/login/verify/", { challenge: start.json().data.challenge, code: lastCode(email), platform: "web" });
+      expect(done.statusCode, done.body).toBe(200);
+      const still = await pool.query("SELECT phone_verified_at FROM users WHERE phone = $1", [phone]);
+      expect(still.rows[0].phone_verified_at).toBeNull();
+    });
+    // Back on phone codes: the first sign-in proves the mobile number.
+    const signedIn = await signIn(phone, phone);
+    expect(signedIn.statusCode, signedIn.body).toBe(200);
+    const after = await pool.query("SELECT phone_verified_at FROM users WHERE phone = $1", [phone]);
+    expect(after.rows[0].phone_verified_at).not.toBeNull();
+  });
+
+  it("resets a password with the email code alone", async () => {
+    await withEmailCodes(async () => {
+      const user = await createUser();
+      const sent = outbox.length;
+      const req = await post("auth/password/reset/request/", { identifier: user.phone });
+      expect(req.statusCode).toBe(200);
+      expect(outbox.slice(sent).map((m) => m.to)).toEqual([user.email]);
+      const ok = await post("auth/password/reset/", { identifier: user.phone, email_code: lastCode(user.email), new_password: "Brand-New-Pass-2027" });
+      expect(ok.statusCode, ok.body).toBe(200);
+    });
+  });
+
+  it("rejects a sign-up token that carries no mobile number", async () => {
+    await withEmailCodes(async () => {
+      const email = `nophone-${Math.random().toString(36).slice(2, 8)}@example.test`;
+      await post("auth/send-otp/", { phone: newPhone(), email, purpose: "register" });
+      const { verifyOtp } = await import("../auth/otp.js");
+      const { createVerificationToken } = await import("../auth/service.js");
+      const record = await verifyOtp(email, "register", lastCode(email));
+      const res = await post("auth/register/", registration(createVerificationToken(record), { email }));
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe("verification_token_invalid");
+    });
   });
 });

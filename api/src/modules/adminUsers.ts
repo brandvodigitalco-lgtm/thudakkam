@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 
 import type { FastifyInstance, FastifyRequest } from "fastify";
 
+import { codeChannel } from "../auth/otp.js";
 import { route } from "../app.js";
 import { CATALOGUE, PRIVILEGED_ROLES, requireAdmin, type AdminContext } from "../auth/permissions.js";
 import { requestPasswordReset } from "../auth/service.js";
@@ -501,7 +502,13 @@ export function registerAdminUsers(app: FastifyInstance): void {
     });
     // One code to the registered mobile and one to the email (D-16 recovery). Never returned here.
     await requestPasswordReset(row.phone, request);
-    return { data: { sessions_revoked: revoked }, message: "Recovery codes have been sent to the member's own mobile number and email." };
+    return {
+      data: { sessions_revoked: revoked },
+      message:
+        codeChannel() === "email"
+          ? "A recovery code has been sent to the member's own email."
+          : "Recovery codes have been sent to the member's own mobile number and email.",
+    };
   });
 
   route(app, "GET", "admin/users/:user_id/history/", "required", async (request) => {

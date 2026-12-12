@@ -18,7 +18,7 @@ import { liftExpired } from "../moderation/actions.js";
 import { notify } from "../notifications/notify.js";
 import type { IssuedTokens } from "./jwt.js";
 import { createChallenge, hasConfirmedDevice } from "./mfa.js";
-import { issueOtp, verifyOtp, type OtpRecord } from "./otp.js";
+import { codeChannel, codeDestination, issueOtp, verifyOtp, type OtpRecord } from "./otp.js";
 import { checkPassword, checkPasswordPolicy, equaliseTiming, makePassword } from "./passwords.js";
 import { tryNormalizePhone } from "./phone.js";
 import { revokeAllSessions, startSession, tokensFor } from "./sessions.js";
@@ -41,23 +41,39 @@ const LOGIN_CHALLENGE_SALT = "thudakkam.auth.login";
 
 // ------------------------------------------------------------------ verification tokens
 
-export function createVerificationToken(record: Pick<OtpRecord, "id" | "destination" | "purpose">): string {
-  return dumps({ otp: record.id, dest: record.destination, purpose: record.purpose }, VERIFICATION_SALT);
+/**
+ * Proof that a sign-up code was entered. With codes by email (OTP_CHANNEL=email) the code went to
+ * the email address, so the (not yet verified) mobile number travels in the signed token.
+ */
+export function createVerificationToken(record: Pick<OtpRecord, "id" | "destination" | "purpose">, phone?: string): string {
+  return dumps({ otp: record.id, dest: record.destination, purpose: record.purpose, ...(phone ? { phone } : {}) }, VERIFICATION_SALT);
 }
 
-async function redeemVerificationToken(db: Db, token: string, purpose: string): Promise<{ id: string; destination: string }> {
-  const invalid = new AppError("Your verification has expired. Please verify your mobile number again.", "verification_token_invalid");
-  const data = loads<{ otp: string; dest: string; purpose: string }>(token, VERIFICATION_SALT, await getSetting("auth.registration_token_ttl_seconds"));
+interface RedeemedVerification {
+  id: string;
+  destination: string;
+  channel: "sms" | "email";
+  phone: string | null;
+}
+
+async function redeemVerificationToken(db: Db, token: string, purpose: string): Promise<RedeemedVerification> {
+  const invalid = new AppError("Your verification has expired. Please verify again.", "verification_token_invalid");
+  const data = loads<{ otp: string; dest: string; purpose: string; phone?: string }>(
+    token,
+    VERIFICATION_SALT,
+    await getSetting("auth.registration_token_ttl_seconds"),
+  );
   if (!data || data.purpose !== purpose) throw invalid;
-  const row = await one<{ id: string; destination: string }>(
+  const row = await one<{ id: string; destination: string; channel: "sms" | "email" }>(
     db,
     `UPDATE otp_verifications SET token_used_at = now(), updated_at = now()
       WHERE id = $1 AND destination = $2 AND purpose = $3 AND consumed_at IS NOT NULL AND token_used_at IS NULL
-      RETURNING id, destination`,
+      RETURNING id, destination, channel`,
     [data.otp, data.dest, purpose],
   );
   if (!row) throw invalid;
-  return row;
+  if (row.channel === "email" && !data.phone) throw invalid;
+  return { ...row, phone: row.channel === "email" ? data.phone! : null };
 }
 
 // ------------------------------------------------------------------ registration
@@ -100,7 +116,12 @@ export async function register(input: RegisterInput, request: FastifyRequest): P
 
   return transaction(async (db) => {
     const otp = await redeemVerificationToken(db, input.verification_token, "register");
-    const phone = otp.destination;
+    // A code sent by SMS proves the mobile number; one sent by email proves the email address.
+    const byEmail = otp.channel === "email";
+    const phone = byEmail ? otp.phone! : otp.destination;
+    if (byEmail && otp.destination !== email) {
+      throw new ValidationError({ email: ["Use the same email address that you verified."] });
+    }
     if (await userByPhone(db, phone)) throw conflict("This mobile number is already registered. Please sign in.", "phone_taken");
     if (await userByEmail(db, email)) throw conflict("This email address is already registered.", "email_taken");
     checkPasswordPolicy(input.password, { email });
@@ -114,8 +135,19 @@ export async function register(input: RegisterInput, request: FastifyRequest): P
         `INSERT INTO users (id, password, last_login, is_superuser, phone, phone_verified_at, email, email_verified_at, full_name,
            preferred_language, status, is_adult_confirmed_at, terms_version_accepted, failed_login_count, locked_until, last_login_ip,
            is_staff, created_at, updated_at, deleted_at, country_of_residence_id)
-         VALUES ($1, $2, NULL, false, $3, $4, $5, NULL, $6, $7, 'active', $4, $8, 0, NULL, NULL, false, $4, $4, NULL, NULL)`,
-        [userId, await makePassword(input.password), phone, now, email, input.full_name.trim(), input.preferred_language, input.terms_version],
+         VALUES ($1, $2, NULL, false, $3, $9, $5, $10, $6, $7, 'active', $4, $8, 0, NULL, NULL, false, $4, $4, NULL, NULL)`,
+        [
+          userId,
+          await makePassword(input.password),
+          phone,
+          now,
+          email,
+          input.full_name.trim(),
+          input.preferred_language,
+          input.terms_version,
+          byEmail ? null : now,
+          byEmail ? now : null,
+        ],
       );
     } catch (error) {
       if ((error as { code?: string }).code === "23505") {
@@ -219,11 +251,16 @@ export async function completeLogin(
   const user = await readLoginChallenge(challenge);
   if (isLocked(user)) throw locked();
   if (!isActive(user)) throw suspended();
+  let otp: OtpRecord;
   try {
-    await verifyOtp(user.phone, "login", code);
+    otp = await verifyOtp(codeDestination(user), "login", code);
   } catch (error) {
     await registerFailure(user);
     throw error;
+  }
+  // Members who signed up while codes went by email prove their mobile number at their first phone code.
+  if (otp.channel === "sms" && !user.phone_verified_at) {
+    await pool.query("UPDATE users SET phone_verified_at = now(), updated_at = now() WHERE id = $1 AND phone_verified_at IS NULL", [user.id]);
   }
   const amr = ["pwd", "otp"];
   await pool.query("UPDATE users SET failed_login_count = 0, locked_until = NULL, last_login = now(), last_login_ip = $2 WHERE id = $1", [
@@ -251,12 +288,16 @@ export async function completeMfa(db: Db, user: UserRow, amr: string[], method: 
 
 // ------------------------------------------------------------------ recovery
 
-/** Send a code by SMS AND by email. Always looks the same to the caller. Codes only for dev tooling. */
-export async function requestPasswordReset(identifier: string, request: FastifyRequest): Promise<{ sms: string; email: string } | null> {
+/**
+ * Send a code by SMS AND by email (only the email one while codes go by email). Always looks the
+ * same to the caller. Codes only for dev tooling.
+ */
+export async function requestPasswordReset(identifier: string, request: FastifyRequest): Promise<{ sms?: string; email: string } | null> {
   const user = await findUserByIdentifier(identifier);
   if (!user || !isActive(user)) return null;
   try {
-    const sms = await issueOtp(user.phone, "password_reset", { userId: user.id, ip: request.clientIp, language: user.preferred_language });
+    const sms =
+      codeChannel() === "sms" ? await issueOtp(user.phone, "password_reset", { userId: user.id, ip: request.clientIp, language: user.preferred_language }) : null;
     const email = await issueOtp(user.email.toLowerCase(), "password_reset", {
       channel: "email",
       userId: user.id,
@@ -264,7 +305,7 @@ export async function requestPasswordReset(identifier: string, request: FastifyR
       language: user.preferred_language,
     });
     await audit(pool, "auth.password_reset_requested", { targetType: "authentication.user", targetId: user.id }, request);
-    return { sms: sms.code, email: email.code };
+    return { ...(sms ? { sms: sms.code } : {}), email: email.code };
   } catch (error) {
     // A cooldown, send limit or provider outage must not reveal that the account exists.
     if (!(error instanceof AppError)) throw error;
@@ -274,7 +315,7 @@ export async function requestPasswordReset(identifier: string, request: FastifyR
 }
 
 export async function resetPassword(
-  input: { identifier: string; sms_code: string; email_code: string; new_password: string },
+  input: { identifier: string; sms_code?: string; email_code: string; new_password: string },
   request: FastifyRequest,
 ): Promise<void> {
   const invalid = new AppError("The verification code is incorrect or has expired.", "otp_invalid");
@@ -283,10 +324,9 @@ export async function resetPassword(
   checkPasswordPolicy(input.new_password, user);
   // Check both codes; each failure counts against that code's own attempt limit.
   const errors: unknown[] = [];
-  for (const [destination, code] of [
-    [user.phone, input.sms_code],
-    [user.email.toLowerCase(), input.email_code],
-  ] as const) {
+  const checks: Array<readonly [string, string]> = [[user.email.toLowerCase(), input.email_code]];
+  if (codeChannel() === "sms") checks.unshift([user.phone, input.sms_code ?? ""]);
+  for (const [destination, code] of checks) {
     try {
       await verifyOtp(destination, "password_reset", code);
     } catch (error) {

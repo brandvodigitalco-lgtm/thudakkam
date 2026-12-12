@@ -22,27 +22,43 @@ function useCountdown(): [number, (seconds: number) => void] {
   return [remaining, setRemaining];
 }
 
-function PhoneForm({ onSent }: { onSent: (phone: string, resendIn: number) => void }) {
+/** True while codes go by email (stop-gap until WhatsApp is set up; see the API's OTP_CHANNEL). */
+const codesByEmail = (config?: AuthConfig) => config?.code_channel === "email";
+
+const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+/** Masked email for "we sent a code to …" text. */
+function maskEmail(email: string): string {
+  const [name = "", domain = ""] = email.trim().toLowerCase().split("@");
+  return `${name.slice(0, 2)}•••@${domain}`;
+}
+
+function PhoneForm({ byEmail, onSent }: { byEmail: boolean; onSent: (phone: string, email: string, resendIn: number) => void }) {
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
   const [digits, setDigits] = useState("");
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string>();
+  const [emailError, setEmailError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(undefined);
+    setEmailError(undefined);
     const phone = toE164India(digits);
+    const address = email.trim().toLowerCase();
     setBusy(true);
     try {
       const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", {
         method: "POST",
-        body: { phone },
+        body: byEmail ? { phone, email: address } : { phone },
         locale,
       });
-      onSent(phone, result.data.resend_available_in ?? 30);
+      onSent(phone, address, result.data.resend_available_in ?? 30);
     } catch (err) {
-      setError(err instanceof ApiError ? (err.field("phone") ?? errorMessage(err)) : errorMessage(err));
+      if (err instanceof ApiError && err.field("email")) setEmailError(err.field("email"));
+      else setError(err instanceof ApiError ? (err.field("phone") ?? errorMessage(err)) : errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -50,10 +66,20 @@ function PhoneForm({ onSent }: { onSent: (phone: string, resendIn: number) => vo
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <FormField label={t("auth.phoneLabel")} hint={t("auth.phoneHint")} error={error}>
+      <FormField label={t("auth.phoneLabel")} hint={byEmail ? t("auth.phoneHintEmailCodes") : t("auth.phoneHint")} error={error}>
         <PhoneInput value={digits} onChange={(e) => setDigits(e.target.value)} required autoFocus />
       </FormField>
-      <Button type="submit" block loading={busy} disabled={digits.replace(/\D/g, "").length < 10}>
+      {byEmail && (
+        <FormField label={t("auth.email")} hint={t("auth.emailCodeHint")} error={emailError}>
+          <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </FormField>
+      )}
+      <Button
+        type="submit"
+        block
+        loading={busy}
+        disabled={digits.replace(/\D/g, "").length < 10 || (byEmail && !looksLikeEmail(email))}
+      >
         {t("auth.sendCode")}
       </Button>
     </form>
@@ -131,7 +157,7 @@ function PasswordPair({
   );
 }
 
-type OtpStep = { status: "otp_required"; phone_hint: string; resend_available_in: number };
+type OtpStep = { status: "otp_required"; phone_hint: string; code_channel?: "sms" | "email"; resend_available_in: number };
 type SignInStep = "credentials" | "code" | "mfa-setup" | "mfa-verify" | "recovery";
 
 /**
@@ -145,6 +171,7 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [phoneHint, setPhoneHint] = useState("");
+  const [hintByEmail, setHintByEmail] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -175,6 +202,7 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
     try {
       const result = await api<OtpStep>("/api/auth/login", { method: "POST", body: { identifier: identifier.trim(), password }, locale });
       setPhoneHint(result.data.phone_hint);
+      setHintByEmail(result.data.code_channel === "email");
       restart(result.data.resend_available_in ?? 30);
       setCode("");
       setStep("code");
@@ -254,7 +282,7 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
       <form onSubmit={submitCode} noValidate className="space-y-5">
         <h1 className="text-2xl font-semibold">{t("auth.codeLabel")}</h1>
         {error && <Alert tone="danger">{error}</Alert>}
-        <FormField label={t("auth.codeLabel")} hint={t("auth.codeHint", { phone: phoneHint })}>
+        <FormField label={t("auth.codeLabel")} hint={t(hintByEmail ? "auth.codeHintEmail" : "auth.codeHint", { phone: phoneHint, email: phoneHint })}>
           <OTPInput value={code} onChange={(e) => setCode(e.target.value)} autoFocus required />
         </FormField>
         <Button type="submit" block loading={busy} disabled={code.length !== 6}>
@@ -337,6 +365,8 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
 export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
+  const config = useApiQuery<AuthConfig>("/api/auth/config");
+  const byEmail = codesByEmail(config.data);
   const [step, setStep] = useState<"identifier" | "codes" | "done">("identifier");
   const [identifier, setIdentifier] = useState("");
   const [smsCode, setSmsCode] = useState("");
@@ -379,7 +409,9 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
     try {
       await api("/api/auth/password-reset", {
         method: "POST",
-        body: { identifier: identifier.trim(), sms_code: smsCode, email_code: emailCode, new_password: password },
+        body: byEmail
+          ? { identifier: identifier.trim(), email_code: emailCode, new_password: password }
+          : { identifier: identifier.trim(), sms_code: smsCode, email_code: emailCode, new_password: password },
         locale,
       });
       setStep("done");
@@ -407,7 +439,7 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
       <form onSubmit={submitIdentifier} noValidate className="space-y-5">
         <div>
           <h1 className="text-2xl font-semibold">{t("auth.resetTitle")}</h1>
-          <p className="mt-1 text-muted">{t("auth.resetIntro")}</p>
+          <p className="mt-1 text-muted">{t(byEmail ? "auth.resetIntroEmail" : "auth.resetIntro")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
         <FormField label={t("auth.identifierLabel")} hint={t("auth.identifierHint")}>
@@ -423,14 +455,16 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
     <form onSubmit={submitReset} noValidate className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">{t("auth.resetTitle")}</h1>
-        <p className="mt-1 text-muted">{t("auth.resetCodesIntro")}</p>
+        <p className="mt-1 text-muted">{t(byEmail ? "auth.resetCodeIntroEmail" : "auth.resetCodesIntro")}</p>
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
-      <FormField label={t("auth.smsCodeLabel")}>
-        <OTPInput value={smsCode} onChange={(e) => setSmsCode(e.target.value)} autoFocus />
-      </FormField>
+      {!byEmail && (
+        <FormField label={t("auth.smsCodeLabel")}>
+          <OTPInput value={smsCode} onChange={(e) => setSmsCode(e.target.value)} autoFocus />
+        </FormField>
+      )}
       <FormField label={t("auth.emailCodeLabel")}>
-        <OTPInput value={emailCode} onChange={(e) => setEmailCode(e.target.value)} />
+        <OTPInput value={emailCode} onChange={(e) => setEmailCode(e.target.value)} autoFocus={byEmail} />
       </FormField>
       <PasswordPair
         label={t("auth.newPassword")}
@@ -444,12 +478,12 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
         type="submit"
         block
         loading={busy}
-        disabled={smsCode.length !== 6 || emailCode.length !== 6 || !password || password !== confirm}
+        disabled={(!byEmail && smsCode.length !== 6) || emailCode.length !== 6 || !password || password !== confirm}
       >
         {t("auth.resetSubmit")}
       </Button>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ResendButton remaining={remaining} restart={restart} send={requestCodes} label={t("auth.resendCodes")} />
+        <ResendButton remaining={remaining} restart={restart} send={requestCodes} label={byEmail ? t("auth.resendCode") : t("auth.resendCodes")} />
         <Button variant="ghost" onClick={() => { setStep("identifier"); setSmsCode(""); setEmailCode(""); }}>
           {t("auth.startOver")}
         </Button>
@@ -475,7 +509,9 @@ export function RegisterFlow({
   const errorMessage = useErrorMessage();
   const config = useApiQuery<AuthConfig>("/api/auth/config");
   const [step, setStep] = useState<RegisterStep>("phone");
+  const byEmail = codesByEmail(config.data);
   const [phone, setPhone] = useState("");
+  const [verifiedEmail, setVerifiedEmail] = useState("");
   const [code, setCode] = useState("");
   const [remaining, restart] = useCountdown();
   const [busy, setBusy] = useState(false);
@@ -498,7 +534,8 @@ export function RegisterFlow({
     setError(undefined);
     setBusy(true);
     try {
-      await api("/api/auth/verify-otp", { method: "POST", body: { phone, code }, locale });
+      await api("/api/auth/verify-otp", { method: "POST", body: byEmail ? { phone, email: verifiedEmail, code } : { phone, code }, locale });
+      if (byEmail) set("email", verifiedEmail);
       setStep("details");
     } catch (err) {
       setError(errorMessage(err));
@@ -543,7 +580,7 @@ export function RegisterFlow({
     }
   }
 
-  const progress = <StepIndicator steps={[t("auth.stepPhone"), t("auth.stepCode"), t("auth.stepDetails")]} current={step === "phone" ? 0 : step === "code" ? 1 : 2} />;
+  const progress = <StepIndicator steps={[byEmail ? t("auth.stepContact") : t("auth.stepPhone"), t("auth.stepCode"), t("auth.stepDetails")]} current={step === "phone" ? 0 : step === "code" ? 1 : 2} />;
 
   if (step === "phone") {
     return (
@@ -551,10 +588,15 @@ export function RegisterFlow({
         {progress}
         <div>
           <h1 className="text-2xl font-semibold">{t("auth.registerTitle")}</h1>
-          <p className="mt-1 text-muted">{t("auth.registerSubtitle")}</p>
+          <p className="mt-1 text-muted">{t(byEmail ? "auth.registerSubtitleEmail" : "auth.registerSubtitle")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
-        <PhoneForm onSent={(p, wait) => { setPhone(p); restart(wait); setError(undefined); setStep("code"); }} />
+        {config.data ? (
+          <PhoneForm
+            byEmail={byEmail}
+            onSent={(p, mail, wait) => { setPhone(p); setVerifiedEmail(mail); restart(wait); setError(undefined); setStep("code"); }}
+          />
+        ) : null}
       </div>
     );
   }
@@ -565,7 +607,10 @@ export function RegisterFlow({
         {progress}
         <h1 className="text-2xl font-semibold">{t("auth.codeLabel")}</h1>
         {error && <Alert tone="danger">{error}</Alert>}
-        <FormField label={t("auth.codeLabel")} hint={t("auth.codeHint", { phone: maskPhone(phone) })}>
+        <FormField
+          label={t("auth.codeLabel")}
+          hint={byEmail ? t("auth.codeHintEmail", { email: maskEmail(verifiedEmail) }) : t("auth.codeHint", { phone: maskPhone(phone) })}
+        >
           <OTPInput value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
         </FormField>
         <Button type="submit" block loading={busy} disabled={code.length !== 6}>{t("auth.verify")}</Button>
@@ -574,11 +619,17 @@ export function RegisterFlow({
             remaining={remaining}
             restart={restart}
             send={async () => {
-              const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", { method: "POST", body: { phone }, locale });
+              const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", {
+                method: "POST",
+                body: byEmail ? { phone, email: verifiedEmail } : { phone },
+                locale,
+              });
               return result.data.resend_available_in ?? 30;
             }}
           />
-          <Button variant="ghost" onClick={() => { setStep("phone"); setCode(""); }}>{t("auth.changeNumber")}</Button>
+          <Button variant="ghost" onClick={() => { setStep("phone"); setCode(""); }}>
+            {byEmail ? t("auth.changeDetails") : t("auth.changeNumber")}
+          </Button>
         </div>
       </form>
     );
@@ -589,14 +640,16 @@ export function RegisterFlow({
       {progress}
       <div>
         <h1 className="text-2xl font-semibold">{t("auth.detailsTitle")}</h1>
-        <p className="mt-1 text-sm text-success">{t("auth.verified")} {maskPhone(phone)}</p>
+        <p className="mt-1 text-sm text-success">
+          {byEmail ? `${t("auth.emailVerified")} ${maskEmail(verifiedEmail)}` : `${t("auth.verified")} ${maskPhone(phone)}`}
+        </p>
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
       <FormField label={t("auth.fullName")} error={fieldErrors.full_name}>
         <Input autoComplete="name" value={form.full_name} onChange={(e) => set("full_name", e.target.value)} required />
       </FormField>
       <FormField label={t("auth.email")} hint={t("auth.emailHint")} error={fieldErrors.email}>
-        <Input type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} required />
+        <Input type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} readOnly={byEmail} required />
       </FormField>
       {accountTypes.length > 1 && (
         <fieldset className="space-y-2">

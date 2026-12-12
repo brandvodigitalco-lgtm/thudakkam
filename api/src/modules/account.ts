@@ -6,7 +6,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 
 import { route } from "../app.js";
-import { verifyOtp } from "../auth/otp.js";
+import { codeDestination, verifyOtp } from "../auth/otp.js";
 import { checkPassword, checkPasswordPolicy, makePassword } from "../auth/passwords.js";
 import { requireMember } from "../auth/permissions.js";
 import { registerFailure } from "../auth/service.js";
@@ -27,7 +27,7 @@ async function currentUser(request: FastifyRequest): Promise<UserRow> {
   return user;
 }
 
-const stepUp = (user: UserRow, code: string) => verifyOtp(user.phone, "step_up", code);
+const stepUp = (user: UserRow, code: string) => verifyOtp(codeDestination(user), "step_up", code);
 
 interface DeletionRow {
   id: string;

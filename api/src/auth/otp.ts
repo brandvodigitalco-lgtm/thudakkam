@@ -45,6 +45,22 @@ async function checkSendLimits(destination: string, ip: string | null): Promise<
  * Create and send a code. Returns the record and the code; the code is only for the provider and
  * development tooling, never returned to clients outside development.
  */
+/** Which channel codes for a signed-up member go to (see config.otpChannel). */
+export const codeChannel = (): "sms" | "email" => config.otpChannel;
+
+/** Where a member's sign-in, step-up and reset codes go. */
+export const codeDestination = (user: { phone: string; email: string }): string =>
+  codeChannel() === "email" ? user.email.trim().toLowerCase() : user.phone;
+
+/** Send a member a code on the current channel. */
+export function issueMemberOtp(
+  user: { id: string; phone: string; email: string; preferred_language: Language },
+  purpose: Purpose,
+  opts: { ip?: string | null; device?: string } = {},
+) {
+  return issueOtp(codeDestination(user), purpose, { ...opts, channel: codeChannel(), userId: user.id, language: user.preferred_language });
+}
+
 export async function issueOtp(
   destination: string,
   purpose: Purpose,
@@ -107,7 +123,7 @@ async function deliver(record: OtpRecord, code: string, language: Language): Pro
   const minutes = Math.max(1, Math.floor((record.expires_at.getTime() - record.created_at.getTime()) / 60000));
   const text = render("otp.sms", language, { code, minutes });
   try {
-    if (record.channel === "email") await sendEmail(record.destination, "THUDAKKAM verification code", text);
+    if (record.channel === "email") await sendEmail(record.destination, "Your Thudakkam verification code", text);
     else await sendSms(record.destination, text, "otp", { code, language });
   } catch (error) {
     console.error(`otp delivery failed channel=${record.channel} error=${(error as Error).name} ${error instanceof Error && error.name === "PhoneDeliveryError" ? error.message : ""}`);

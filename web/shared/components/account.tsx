@@ -66,6 +66,7 @@ export function DetailsCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void
 /** Request a step-up OTP to the user's own phone, then run `action(code)`. */
 function StepUp({ children, submitLabel, onSubmit, disabled }: { children?: React.ReactNode; submitLabel: string; onSubmit: (code: string) => Promise<void>; disabled?: boolean }) {
   const { t, locale } = useI18n();
+  const authConfig = useApiQuery<AuthConfig>("/api/auth/config");
   const errorMessage = useErrorMessage();
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
@@ -110,7 +111,7 @@ function StepUp({ children, submitLabel, onSubmit, disabled }: { children?: Reac
       {error && <Alert tone="danger">{error}</Alert>}
       {!sent ? (
         <Button variant="secondary" onClick={send} loading={busy} disabled={disabled}>
-          {t("account.sendStepUpCode")}
+          {authConfig.data?.code_channel === "email" ? t("account.sendStepUpCodeEmail") : t("account.sendStepUpCode")}
         </Button>
       ) : (
         <>

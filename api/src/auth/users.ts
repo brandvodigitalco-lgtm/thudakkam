@@ -9,6 +9,7 @@ export interface UserRow {
   phone: string;
   email: string;
   email_verified_at: Date | null;
+  phone_verified_at: Date | null;
   full_name: string;
   preferred_language: "en" | "ml";
   status: "active" | "suspended" | "deactivated" | "deleted";
@@ -18,7 +19,7 @@ export interface UserRow {
 }
 
 const USER_COLUMNS =
-  "id, password, phone, email, email_verified_at, full_name, preferred_language, status, failed_login_count, locked_until, created_at";
+  "id, password, phone, email, email_verified_at, phone_verified_at, full_name, preferred_language, status, failed_login_count, locked_until, created_at";
 
 export async function userById(db: Db, id: string): Promise<UserRow | undefined> {
   return one<UserRow>(db, `SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id]);

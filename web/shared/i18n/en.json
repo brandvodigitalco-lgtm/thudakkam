@@ -133,7 +133,16 @@
     "panelFooter": "Thudakkam Matrimony is for Malayalis of every religion and community, wherever they live.",
     "stepPhone": "Mobile number",
     "stepCode": "Verify",
-    "stepDetails": "Your details"
+    "stepDetails": "Your details",
+    "phoneHintEmailCodes": "An Indian mobile number.",
+    "emailCodeHint": "We'll email you a 6-digit code. Other members never see your email.",
+    "codeHintEmail": "Enter the 6-digit code we sent to {email}. Check your spam folder if it isn't there.",
+    "stepContact": "Mobile and email",
+    "registerSubtitleEmail": "First, let's confirm your email.",
+    "changeDetails": "Change number or email",
+    "emailVerified": "Email confirmed.",
+    "resetIntroEmail": "Enter your mobile number or email. We'll send a code to your email.",
+    "resetCodeIntroEmail": "Enter the code from your email and choose a new password. You'll be signed out on all your devices."
   },
   "account": {
     "title": "My account",
@@ -169,7 +178,8 @@
     "exportIntro": "Get a copy of what Thudakkam holds about you: your details, profile, partner preferences, interests, connections, messages you've sent, family and broker links, consents, payments and support requests. To keep it safe, we'll text a code to your mobile first.",
     "exportNotIncluded": "Not included: messages others sent you, reports about you, ID document files, and other members' personal details.",
     "exportButton": "Download (JSON file)",
-    "exportDone": "Your data file has downloaded."
+    "exportDone": "Your data file has downloaded.",
+    "sendStepUpCodeEmail": "Email me a code"
   },
   "broker": {
     "title": "Broker dashboard",

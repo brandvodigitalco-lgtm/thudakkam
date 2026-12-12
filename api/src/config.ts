@@ -51,6 +51,12 @@ export const config = {
   /** "whatsapp" (Meta WhatsApp Cloud API), or "console" in development. */
   smsProvider: env.SMS_PROVIDER ?? (isProduction ? "" : "console"),
   /**
+   * Where sign-up, sign-in, step-up and reset codes go. "sms" (default) = the member's mobile (D-16).
+   * "email" is a stop-gap until WhatsApp is set up: codes go to the member's email and new members'
+   * mobile numbers stay unverified until their first sign-in by phone code.
+   */
+  otpChannel: (env.OTP_CHANNEL === "email" ? "email" : "sms") as "sms" | "email",
+  /**
    * Meta WhatsApp Cloud API. Sign-in codes go out as an approved "authentication" template
    * (copy-code button). Other texts (invitations, notices) need an approved "utility" template
    * with one body variable; without it they are not sent by phone.
@@ -116,7 +122,9 @@ export function assertProductionConfig(): void {
   if (!config.smsProvider || config.smsProvider === "console") {
     throw new Error("SMS_PROVIDER must name a real provider in production (whatsapp), or be \"disabled\" until one is ready.");
   }
-  if (smsDisabled()) {
+  if (config.otpChannel === "email") {
+    console.warn("OTP_CHANNEL=email: verification codes go by email; mobile numbers are not verified until codes go by phone again.");
+  } else if (smsDisabled()) {
     console.warn("SMS_PROVIDER=disabled: verification codes cannot be sent, so nobody can sign up or sign in until WhatsApp is configured.");
   }
   if (config.smsProvider === "whatsapp" && (!config.whatsapp.token || !config.whatsapp.phoneNumberId || !config.whatsapp.otpTemplate)) {
