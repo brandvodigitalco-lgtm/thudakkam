@@ -5,8 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
-function safeNext(next: string | null, locale: string): string {
-  return next && next.startsWith(`/${locale}/`) && !next.startsWith("//") ? next : `/${locale}/account`;
+import type { Me } from "@thudakkam/shared/lib/types";
+
+/** Where to go after sign-in: the page that asked for it, else a candidate's own profile, else the account page. */
+function afterSignIn(next: string | null, locale: string, me: Me): string {
+  if (next && next.startsWith(`/${locale}/`) && !next.startsWith("//")) return next;
+  return me.workspaces.includes("candidate") ? `/${locale}/candidate/profile` : `/${locale}/account`;
 }
 
 function Inner() {
@@ -17,8 +21,8 @@ function Inner() {
     <AuthLayout homeHref={`/${locale}`}>
       <SignInFlow
         forgotPasswordHref={`/${locale}/forgot-password`}
-        onSignedIn={() => {
-          router.replace(safeNext(next, locale));
+        onSignedIn={(me) => {
+          router.replace(afterSignIn(next, locale, me));
           router.refresh();
         }}
       />

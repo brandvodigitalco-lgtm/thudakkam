@@ -105,7 +105,7 @@ async function noHorizontalScroll(page) {
     await anu.getByLabel("Verification code").focus();
     await anu.keyboard.type(code);
     await anu.keyboard.press("Enter");
-    await anu.waitForURL(/\/en\/account/, { timeout: 15000 });
+    await anu.waitForURL(/\/en\/(account|candidate\/profile)/, { timeout: 15000 });
     check("keyboard-only sign-in reaches the account page", true);
 
     // ---------------------------------------------------------------- data export
@@ -155,7 +155,7 @@ async function noHorizontalScroll(page) {
       const problems = await a11yProblems(p);
       check(`a11y basics ${url.replace(/http:\/\/localhost:/, ":")}`, problems.length === 0, problems.join("; "));
     }
-    await signIn(p, PORTAL, "candidate.one@example.test", /\/en\/account/);
+    await signIn(p, PORTAL, "candidate.one@example.test", /\/en\/(account|candidate\/profile)/);
     for (const route of ["account", "candidate/profile", "candidate/discover", "candidate/interests", "candidate/messages", "candidate/notifications", "candidate/subscription"]) {
       await p.goto(`${PORTAL}/en/${route}`);
       await settle(p);

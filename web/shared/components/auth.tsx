@@ -88,6 +88,41 @@ function PhoneForm({ byEmail, onSent }: { byEmail: boolean; onSent: (phone: stri
   );
 }
 
+/** Sign-up with an email only: the code goes to the email and no mobile number is asked. */
+function EmailForm({ onSent }: { onSent: (email: string, resendIn: number) => void }) {
+  const { t, locale } = useI18n();
+  const errorMessage = useErrorMessage();
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    const address = email.trim().toLowerCase();
+    setBusy(true);
+    try {
+      const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", { method: "POST", body: { email: address }, locale });
+      onSent(address, result.data.resend_available_in ?? 30);
+    } catch (err) {
+      setError(err instanceof ApiError ? (err.field("email") ?? errorMessage(err)) : errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-5">
+      <FormField label={t("auth.email")} hint={t("auth.emailCodeHint")} error={error}>
+        <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+      </FormField>
+      <Button type="submit" block loading={busy} disabled={!looksLikeEmail(email)}>
+        {t("auth.sendCode")}
+      </Button>
+    </form>
+  );
+}
+
 /** Countdown text, then a resend button that runs `send` and restarts the countdown. */
 function ResendButton({
   remaining,
@@ -537,7 +572,10 @@ export function RegisterFlow({
   const errorMessage = useErrorMessage();
   const config = useApiQuery<AuthConfig>("/api/auth/config");
   const [step, setStep] = useState<RegisterStep>("phone");
-  const byEmail = codesByEmail(config.data);
+  // Sign up with a mobile number or with only an email. With a mobile number the code still goes
+  // by email while codes go by email (see the API's OTP_CHANNEL).
+  const [method, setMethod] = useState<"phone" | "email">("phone");
+  const byEmail = method === "email" || codesByEmail(config.data);
   const [phone, setPhone] = useState("");
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [code, setCode] = useState("");
@@ -557,12 +595,15 @@ export function RegisterFlow({
   });
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
 
+  /** Who the code went to: the email (with the mobile, if one was given), or the mobile. */
+  const codeTarget = byEmail ? (method === "phone" ? { phone, email: verifiedEmail } : { email: verifiedEmail }) : { phone };
+
   async function verify(e: FormEvent) {
     e.preventDefault();
     setError(undefined);
     setBusy(true);
     try {
-      await api("/api/auth/verify-otp", { method: "POST", body: byEmail ? { phone, email: verifiedEmail, code } : { phone, code }, locale });
+      await api("/api/auth/verify-otp", { method: "POST", body: { ...codeTarget, code }, locale });
       if (byEmail) set("email", verifiedEmail);
       setStep("details");
     } catch (err) {
@@ -608,7 +649,8 @@ export function RegisterFlow({
     }
   }
 
-  const progress = <StepIndicator steps={[byEmail ? t("auth.stepContact") : t("auth.stepPhone"), t("auth.stepCode"), t("auth.stepDetails")]} current={step === "phone" ? 0 : step === "code" ? 1 : 2} />;
+  const firstStep = method === "email" ? t("auth.stepEmail") : byEmail ? t("auth.stepContact") : t("auth.stepPhone");
+  const progress = <StepIndicator steps={[firstStep, t("auth.stepCode"), t("auth.stepDetails")]} current={step === "phone" ? 0 : step === "code" ? 1 : 2} />;
 
   if (step === "phone") {
     return (
@@ -619,12 +661,30 @@ export function RegisterFlow({
           <p className="mt-1 text-muted">{t(byEmail ? "auth.registerSubtitleEmail" : "auth.registerSubtitle")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
-        {config.data ? (
-          <PhoneForm
-            byEmail={byEmail}
-            onSent={(p, mail, wait) => { setPhone(p); setVerifiedEmail(mail); restart(wait); setError(undefined); setStep("code"); }}
-          />
-        ) : null}
+        <SegmentedTabs
+          idPrefix="register"
+          label={t("auth.registerWith")}
+          tabs={[
+            { key: "phone", label: t("auth.phoneLabel") },
+            { key: "email", label: t("auth.email") },
+          ]}
+          value={method}
+          onChange={(key) => { setMethod(key); setError(undefined); }}
+        />
+        <div role="tabpanel" id={`register-panel-${method}`} aria-labelledby={`register-tab-${method}`}>
+          {!config.data ? null : method === "email" ? (
+            <EmailForm
+              key="email"
+              onSent={(mail, wait) => { setPhone(""); setVerifiedEmail(mail); restart(wait); setError(undefined); setStep("code"); }}
+            />
+          ) : (
+            <PhoneForm
+              key="phone"
+              byEmail={byEmail}
+              onSent={(p, mail, wait) => { setPhone(p); setVerifiedEmail(mail); restart(wait); setError(undefined); setStep("code"); }}
+            />
+          )}
+        </div>
       </div>
     );
   }
@@ -649,14 +709,14 @@ export function RegisterFlow({
             send={async () => {
               const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", {
                 method: "POST",
-                body: byEmail ? { phone, email: verifiedEmail } : { phone },
+                body: codeTarget,
                 locale,
               });
               return result.data.resend_available_in ?? 30;
             }}
           />
           <Button variant="ghost" onClick={() => { setStep("phone"); setCode(""); }}>
-            {byEmail ? t("auth.changeDetails") : t("auth.changeNumber")}
+            {method === "email" ? t("auth.changeEmail") : byEmail ? t("auth.changeDetails") : t("auth.changeNumber")}
           </Button>
         </div>
       </form>

@@ -6,7 +6,8 @@ export type AccountType = "candidate" | "guardian" | "broker_owner";
 export interface Me {
   id: string;
   full_name: string;
-  phone: string;
+  /** Empty for members who signed up with only an email. */
+  phone: string | null;
   email: string;
   email_verified_at: string | null;
   preferred_language: "en" | "ml";

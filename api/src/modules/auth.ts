@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 
 import { route } from "../app.js";
 import { adminPermissions } from "../auth/permissions.js";
-import { codeChannel, issueMemberOtp, issueOtp } from "../auth/otp.js";
+import { codeChannel, issueMemberOtp, issueOtp, memberCodeChannel } from "../auth/otp.js";
 import { normalizePhone } from "../auth/phone.js";
 import { beginSetup, confirmSetup, readChallenge, verifyMfa } from "../auth/mfa.js";
 import {
@@ -49,25 +49,26 @@ const maskEmail = (email: string) => {
 };
 
 /** Where codes went, for the apps' "we sent a code to …" text. */
-const codeHint = (user: { phone: string; email: string }) => (codeChannel() === "email" ? maskEmail(user.email) : maskPhone(user.phone));
-const sentMessage = () =>
-  codeChannel() === "email" ? "A verification code has been sent to your email." : "A verification code has been sent to your mobile number.";
+const codeHint = (user: { phone: string | null; email: string }) =>
+  memberCodeChannel(user) === "email" ? maskEmail(user.email) : maskPhone(user.phone!);
+const sentMessage = (channel: "sms" | "email" = codeChannel()) =>
+  channel === "email" ? "A verification code has been sent to your email." : "A verification code has been sent to your mobile number.";
 
 async function sendLoginOtp(
   request: FastifyRequest,
-  user: { id: string; phone: string; email: string; preferred_language: "en" | "ml" },
+  user: { id: string; phone: string | null; email: string; preferred_language: "en" | "ml" },
   challenge: string,
 ) {
   const { code } = await issueMemberOtp(user, "login", { ip: request.clientIp, device: String(request.headers["x-device-id"] ?? "") });
   // phone_hint keeps its name for older app versions; it holds the masked email while codes go by email.
-  return { otp_required: true, challenge, phone_hint: codeHint(user), code_channel: codeChannel(), ...(await otpMeta()), ...devCode(code) };
+  return { otp_required: true, challenge, phone_hint: codeHint(user), code_channel: memberCodeChannel(user), ...(await otpMeta()), ...devCode(code) };
 }
 
 export async function meData(userId: string) {
   const user = await one<{
     id: string;
     full_name: string;
-    phone: string;
+    phone: string | null;
     email: string;
     email_verified_at: Date | null;
     preferred_language: string;
@@ -121,17 +122,20 @@ export function registerAuth(app: FastifyInstance): void {
         if (!request.user) throw new AppError("Please sign in first.", "not_authenticated", 401);
         const user = (await userById(pool, request.user.id))!;
         const { code } = await issueMemberOtp(user, "step_up", { ip: request.clientIp, device });
-        return { data: { ...meta, code_channel: codeChannel(), ...devCode(code) }, message: sentMessage() };
+        const channel = memberCodeChannel(user);
+        return { data: { ...meta, code_channel: channel, ...devCode(code) }, message: sentMessage(channel) };
       }
-      if (!body.phone) throw new AppError("Enter your mobile number.", "validation_error");
-      const phone = await normalizePhone(body.phone);
-      if (codeChannel() === "email") {
-        // Stop-gap until WhatsApp: the sign-up code goes to the email; the mobile number is checked for format only.
+      // Sign-up with an email only (no mobile number), or with a mobile number while codes go by
+      // email (stop-gap until WhatsApp): the code goes to the email and the mobile, if given, is
+      // checked for format only.
+      if (!body.phone || codeChannel() === "email") {
         if (!body.email) throw new ValidationError({ email: ["Enter your email address."] });
+        if (body.phone) await normalizePhone(body.phone);
         const address = body.email.trim().toLowerCase();
         const { code } = await issueOtp(address, "register", { channel: "email", ip: request.clientIp, device, language: request.lang });
-        return { data: { ...meta, code_channel: "email", ...devCode(code) }, message: sentMessage() };
+        return { data: { ...meta, code_channel: "email", ...devCode(code) }, message: sentMessage("email") };
       }
+      const phone = await normalizePhone(body.phone);
       const { code } = await issueOtp(phone, "register", { ip: request.clientIp, device, language: request.lang });
       return { data: { ...meta, code_channel: "sms", ...devCode(code) }, message: sentMessage() };
     },
@@ -145,12 +149,12 @@ export function registerAuth(app: FastifyInstance): void {
     "none",
     async (request) => {
       const body = parse(
-        { phone: string({ max: 20 }), email: email({ required: false }), purpose: choice(["register"] as const), code: digits(6) },
+        { phone: string({ max: 20, required: false }), email: email({ required: false }), purpose: choice(["register"] as const), code: digits(6) },
         request.body,
       );
-      const phone = await normalizePhone(body.phone);
-      if (codeChannel() === "email") {
+      if (!body.phone || codeChannel() === "email") {
         if (!body.email) throw new ValidationError({ email: ["Enter your email address."] });
+        const phone = body.phone ? await normalizePhone(body.phone) : undefined;
         const record = await verifyOtp(body.email.trim().toLowerCase(), body.purpose, body.code);
         return {
           data: {
@@ -161,6 +165,7 @@ export function registerAuth(app: FastifyInstance): void {
           message: "Email address verified.",
         };
       }
+      const phone = await normalizePhone(body.phone);
       const record = await verifyOtp(phone, body.purpose, body.code);
       return {
         data: {
@@ -410,7 +415,8 @@ export function registerAuth(app: FastifyInstance): void {
       const body = parse(
         {
           identifier: string({ max: 254 }),
-          sms_code: codeChannel() === "email" ? digits(6, { required: false }) : digits(6),
+          // Needed only while codes go by SMS and the account has a mobile number (checked in resetPassword).
+          sms_code: digits(6, { required: false }),
           email_code: digits(6),
           new_password: string({ max: 128, trim: false }),
         },

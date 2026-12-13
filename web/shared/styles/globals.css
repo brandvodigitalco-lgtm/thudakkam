@@ -128,6 +128,14 @@
   .th-float {
     animation: th-float 6s ease-in-out infinite;
   }
+  /* The scattered butterflies stay for about 5 seconds after the page loads, then fade out and
+     are hidden. With reduced motion the fade is instant, so they go at the same moment. */
+  .th-butterflies-brief {
+    animation: th-fade-away 0.8s ease-in 4.2s forwards;
+  }
+  @keyframes th-fade-away {
+    to { opacity: 0; visibility: hidden; }
+  }
   @keyframes th-flap {
     from { transform: scaleX(1); }
     to { transform: scaleX(0.35); }

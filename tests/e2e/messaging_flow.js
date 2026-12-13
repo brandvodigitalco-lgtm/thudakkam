@@ -75,8 +75,8 @@ async function act(page, urlPart, click) {
   const hello = `Hello Anu, synthetic test ${tag}`;
   const reply = `<img src=x onerror=alert(1)> reply ${tag}`;
   try {
-    await signIn(anu, PORTAL, "candidate.one@example.test", /\/en\/account/);
-    await signIn(arjun, PORTAL, "candidate.two@example.test", /\/en\/account/);
+    await signIn(anu, PORTAL, "candidate.one@example.test", /\/en\/(account|candidate\/profile)/);
+    await signIn(arjun, PORTAL, "candidate.two@example.test", /\/en\/(account|candidate\/profile)/);
     check("both candidates signed in", true);
 
     // ---- mutual acceptance opens the conversation (an earlier run may already have done it)

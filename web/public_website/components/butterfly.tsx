@@ -64,6 +64,7 @@ export function Butterfly({
 }
 
 /* A few butterflies scattered near the edges of a section. The section must be `relative`.
+ * They fly for about 5 seconds after the page loads, then fade away (.th-butterflies-brief).
  * Positions keep to the sides so they never sit on top of text; on phones only the first
  * one or two show, so small screens stay calm. */
 type Spot = { top: string; left?: string; right?: string; size: number; tone: Tone; rotate?: number; phone?: boolean };
@@ -101,7 +102,7 @@ const SETS: Record<SetName, Spot[]> = {
 
 export function Butterflies({ set }: { set: SetName }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="th-butterflies-brief pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {SETS[set].map((s, i) => (
         <Butterfly
           key={i}

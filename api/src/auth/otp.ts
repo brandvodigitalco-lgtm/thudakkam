@@ -49,17 +49,20 @@ async function checkSendLimits(destination: string, ip: string | null): Promise<
 /** Which channel codes for a signed-up member go to (see config.otpChannel). */
 export const codeChannel = (): "sms" | "email" => config.otpChannel;
 
-/** Where a member's sign-in, step-up and reset codes go. */
-export const codeDestination = (user: { phone: string; email: string }): string =>
-  codeChannel() === "email" ? user.email.trim().toLowerCase() : user.phone;
+/** Which channel a member's codes go to: email while codes go by email, and always for members without a mobile number. */
+export const memberCodeChannel = (user: { phone: string | null }): "sms" | "email" => (user.phone ? codeChannel() : "email");
 
-/** Send a member a code on the current channel. */
+/** Where a member's sign-in, step-up and reset codes go. */
+export const codeDestination = (user: { phone: string | null; email: string }): string =>
+  memberCodeChannel(user) === "email" ? user.email.trim().toLowerCase() : user.phone!;
+
+/** Send a member a code on their channel. */
 export function issueMemberOtp(
-  user: { id: string; phone: string; email: string; preferred_language: Language },
+  user: { id: string; phone: string | null; email: string; preferred_language: Language },
   purpose: Purpose,
   opts: { ip?: string | null; device?: string } = {},
 ) {
-  return issueOtp(codeDestination(user), purpose, { ...opts, channel: codeChannel(), userId: user.id, language: user.preferred_language });
+  return issueOtp(codeDestination(user), purpose, { ...opts, channel: memberCodeChannel(user), userId: user.id, language: user.preferred_language });
 }
 
 export async function issueOtp(

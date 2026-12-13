@@ -56,8 +56,8 @@ export function DetailsCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void
         )}
         <div>
           <p className="font-medium">{t("account.phone")}</p>
-          <p className="tabular-nums">{me.phone}</p>
-          <p className="text-sm text-muted">{t("account.phoneFixed")}</p>
+          <p className="tabular-nums">{me.phone ?? t("account.phoneNone")}</p>
+          {me.phone && <p className="text-sm text-muted">{t("account.phoneFixed")}</p>}
         </div>
         <Button type="submit" loading={busy} disabled={!fullName.trim()}>
           {t("common.save")}

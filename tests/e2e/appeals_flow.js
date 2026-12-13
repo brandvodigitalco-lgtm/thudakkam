@@ -59,7 +59,7 @@ async function signIn(page) {
   const code = await devCode(page, "/api/auth/login", () => page.getByRole("button", { name: "Continue" }).click());
   await page.getByLabel("Verification code").fill(code);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/en\/account/, { timeout: 15000 });
+  await page.waitForURL(/\/en\/(account|candidate\/profile)/, { timeout: 15000 });
 }
 
 (async () => {
