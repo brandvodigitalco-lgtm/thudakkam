@@ -76,7 +76,7 @@ export async function normalizeContact(channel: string, raw: string): Promise<st
 
 export interface ContactUser {
   id: string;
-  phone: string;
+  phone: string | null;
   email: string;
   email_verified_at: Date | null;
   full_name: string;
@@ -88,7 +88,8 @@ export async function contactUser(userId: string): Promise<ContactUser> {
 }
 
 export function userContactHashes(user: ContactUser, includeUnverifiedEmail = false): Partial<Record<ContactChannel, string>> {
-  const hashes: Partial<Record<ContactChannel, string>> = { phone: contactHash("phone", user.phone) };
+  const hashes: Partial<Record<ContactChannel, string>> = {};
+  if (user.phone) hashes.phone = contactHash("phone", user.phone);
   if (user.email && (user.email_verified_at || includeUnverifiedEmail)) hashes.email = contactHash("email", user.email.toLowerCase());
   return hashes;
 }
@@ -256,13 +257,16 @@ export async function createInvitation(
 }
 
 async function linkedContact(guardianId: string, channel: string, digest: string): Promise<boolean> {
-  const owners = await query<{ phone: string; email: string }>(
+  const owners = await query<{ phone: string | null; email: string }>(
     pool,
     `SELECT u.phone, u.email FROM candidate_guardians g JOIN candidate_profiles p ON p.id = g.candidate_profile_id JOIN users u ON u.id = p.owner_user_id
       WHERE g.guardian_id = $1 AND g.status = 'active'`,
     [guardianId],
   );
-  return owners.some((o) => contactHash(channel, channel === "phone" ? o.phone : (o.email ?? "").toLowerCase()) === digest);
+  return owners.some((o) => {
+    const value = channel === "phone" ? o.phone : (o.email ?? "").toLowerCase();
+    return Boolean(value) && contactHash(channel, value!) === digest;
+  });
 }
 
 /** The guardian re-enters the contact (never stored in clear); it must match. */

@@ -72,8 +72,8 @@ async function redeemVerificationToken(db: Db, token: string, purpose: string): 
     [data.otp, data.dest, purpose],
   );
   if (!row) throw invalid;
-  if (row.channel === "email" && !data.phone) throw invalid;
-  return { ...row, phone: row.channel === "email" ? data.phone! : null };
+  // An email code may come with an unverified mobile number, or none (email-only sign-up).
+  return { ...row, phone: row.channel === "email" ? (data.phone ?? null) : null };
 }
 
 // ------------------------------------------------------------------ registration
@@ -118,11 +118,11 @@ export async function register(input: RegisterInput, request: FastifyRequest): P
     const otp = await redeemVerificationToken(db, input.verification_token, "register");
     // A code sent by SMS proves the mobile number; one sent by email proves the email address.
     const byEmail = otp.channel === "email";
-    const phone = byEmail ? otp.phone! : otp.destination;
+    const phone: string | null = byEmail ? otp.phone : otp.destination;
     if (byEmail && otp.destination !== email) {
       throw new ValidationError({ email: ["Use the same email address that you verified."] });
     }
-    if (await userByPhone(db, phone)) throw conflict("This mobile number is already registered. Please sign in.", "phone_taken");
+    if (phone && (await userByPhone(db, phone))) throw conflict("This mobile number is already registered. Please sign in.", "phone_taken");
     if (await userByEmail(db, email)) throw conflict("This email address is already registered.", "email_taken");
     checkPasswordPolicy(input.password, { email });
 
@@ -297,7 +297,7 @@ export async function requestPasswordReset(identifier: string, request: FastifyR
   if (!user || !isActive(user)) return null;
   try {
     const sms =
-      codeChannel() === "sms" ? await issueOtp(user.phone, "password_reset", { userId: user.id, ip: request.clientIp, language: user.preferred_language }) : null;
+      codeChannel() === "sms" && user.phone ? await issueOtp(user.phone, "password_reset", { userId: user.id, ip: request.clientIp, language: user.preferred_language }) : null;
     const email = await issueOtp(user.email.toLowerCase(), "password_reset", {
       channel: "email",
       userId: user.id,
@@ -325,7 +325,7 @@ export async function resetPassword(
   // Check both codes; each failure counts against that code's own attempt limit.
   const errors: unknown[] = [];
   const checks: Array<readonly [string, string]> = [[user.email.toLowerCase(), input.email_code]];
-  if (codeChannel() === "sms") checks.unshift([user.phone, input.sms_code ?? ""]);
+  if (codeChannel() === "sms" && user.phone) checks.unshift([user.phone, input.sms_code ?? ""]);
   for (const [destination, code] of checks) {
     try {
       await verifyOtp(destination, "password_reset", code);

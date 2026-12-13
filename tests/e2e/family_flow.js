@@ -31,7 +31,7 @@ async function signIn(page, identifier) {
   if (!code) throw new Error("no dev_code");
   await page.getByLabel("Verification code").fill(code);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/en\/account/);
+  await page.waitForURL(/\/en\/(account|candidate\/profile)/);
 }
 
 /** Click and wait for the BFF call to finish; returns the response status. */

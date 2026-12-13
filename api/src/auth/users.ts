@@ -6,7 +6,7 @@ export const SELF_REGISTRATION_ROLES = ["candidate", "guardian", "broker_owner"]
 export interface UserRow {
   id: string;
   password: string;
-  phone: string;
+  phone: string | null;
   email: string;
   email_verified_at: Date | null;
   phone_verified_at: Date | null;

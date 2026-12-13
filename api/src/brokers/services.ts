@@ -386,13 +386,16 @@ export async function createInvitation(
 }
 
 async function linkedContact(brokerId: string, channel: string, digest: string): Promise<boolean> {
-  const owners = await query<{ phone: string; email: string }>(
+  const owners = await query<{ phone: string | null; email: string }>(
     pool,
     `SELECT u.phone, u.email FROM broker_clients c JOIN candidate_profiles p ON p.id = c.candidate_profile_id JOIN users u ON u.id = p.owner_user_id
       WHERE c.broker_id = $1 AND c.status = 'active'`,
     [brokerId],
   );
-  return owners.some((o) => contactHash(channel, channel === "phone" ? o.phone : (o.email ?? "").toLowerCase()) === digest);
+  return owners.some((o) => {
+    const value = channel === "phone" ? o.phone : (o.email ?? "").toLowerCase();
+    return Boolean(value) && contactHash(channel, value!) === digest;
+  });
 }
 
 export async function resendInvitation(user: Parameters<typeof requireApprovedBroker>[0], invitationId: string, contact: string, request: FastifyRequest): Promise<BrokerInvitationRow> {

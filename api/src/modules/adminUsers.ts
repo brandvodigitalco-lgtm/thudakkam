@@ -68,7 +68,7 @@ const CATALOGUE_INFO: Record<string, [string, string]> = {
 interface AccountRow {
   id: string;
   full_name: string;
-  phone: string;
+  phone: string | null;
   email: string;
   status: string;
   preferred_language: string;
@@ -96,7 +96,7 @@ function maskEmail(email: string): string {
 const account = (row: AccountRow, fullContact = true) => ({
   id: row.id,
   full_name: row.full_name,
-  phone: fullContact ? row.phone : maskPhone(row.phone),
+  phone: fullContact || !row.phone ? row.phone : maskPhone(row.phone),
   email: fullContact ? row.email : maskEmail(row.email),
   status: row.status,
   preferred_language: row.preferred_language,
@@ -501,7 +501,7 @@ export function registerAdminUsers(app: FastifyInstance): void {
       return count;
     });
     // One code to the registered mobile and one to the email (D-16 recovery). Never returned here.
-    await requestPasswordReset(row.phone, request);
+    await requestPasswordReset(row.phone ?? row.email, request);
     return {
       data: { sessions_revoked: revoked },
       message:

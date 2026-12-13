@@ -148,7 +148,10 @@
     "signInWith": "Sign in with",
     "signInPhoneHint": "The mobile number you registered with.",
     "signInEmailHint": "The email you registered with.",
-    "signInSubtitleEmail": "Enter your mobile number or email and your password. We'll then email you a code."
+    "signInSubtitleEmail": "Enter your mobile number or email and your password. We'll then email you a code.",
+    "registerWith": "Sign up with",
+    "stepEmail": "Email",
+    "changeEmail": "Use a different email"
   },
   "account": {
     "title": "My account",
@@ -185,7 +188,8 @@
     "exportNotIncluded": "Not included: messages others sent you, reports about you, ID document files, and other members' personal details.",
     "exportButton": "Download (JSON file)",
     "exportDone": "Your data file has downloaded.",
-    "sendStepUpCodeEmail": "Email me a code"
+    "sendStepUpCodeEmail": "Email me a code",
+    "phoneNone": "Not added"
   },
   "broker": {
     "title": "Broker dashboard",
