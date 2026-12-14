@@ -22,6 +22,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { can } from "./access";
 import { PageTitle, RequireArea, useAdmin } from "./admin-shell";
+import { localePath } from "@thudakkam/shared/i18n";
 
 /* Admin broker management. Reviewers see business details, plan and usage counts only —
  * never candidate profiles, contact details or messages. Every decision is audited by the
@@ -156,7 +157,7 @@ export function BrokersListPage() {
       <PageTitle intro={t("admin.brokers.intro")}>{t("admin.nav_brokers")}</PageTitle>
       {can(admin, "brokerReports") && (
         <p className="mb-4">
-          <Link href={`/${locale}/brokers/reports`}>{t("admin.brokers.reportsLink")}</Link>
+          <Link href={localePath(locale, `/brokers/reports`)}>{t("admin.brokers.reportsLink")}</Link>
         </p>
       )}
       <div className="mb-4 grid gap-4 md:grid-cols-[2fr_1fr_1fr] md:items-end">
@@ -187,7 +188,7 @@ export function BrokersListPage() {
                   key: "name",
                   header: t("auth.fullName"),
                   cell: (b) => (
-                    <Link href={`/${locale}/brokers/${b.id}`} className="font-medium">
+                    <Link href={localePath(locale, `/brokers/${b.id}`)} className="font-medium">
                       {b.full_name}
                     </Link>
                   ),
@@ -315,7 +316,7 @@ export function BrokerDetailPage({ id }: { id: string }) {
   return (
     <RequireArea area="brokers">
       <p className="mb-4">
-        <Link href={`/${locale}/brokers`}>← {t("admin.nav_brokers")}</Link>
+        <Link href={localePath(locale, `/brokers`)}>← {t("admin.nav_brokers")}</Link>
       </p>
       <QueryView query={query}>
         {(b) => (

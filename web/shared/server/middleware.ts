@@ -4,7 +4,7 @@
  */
 import { type NextRequest, NextResponse } from "next/server";
 
-import { defaultLocale, isEnabledLocale, isLocale, type Locale } from "../i18n";
+import { defaultLocale, isEnabledLocale, isLocale, isMultilingual, type Locale, localePath } from "../i18n";
 import { refreshTokens, setAuthCookies, setCsrfCookie } from "./backend";
 import { type BffConfig, cookieNames, needsRefresh } from "./config";
 
@@ -37,21 +37,35 @@ export function createMiddleware(config: BffConfig) {
     const { pathname, search } = request.nextUrl;
     const first = pathname.split("/")[1];
 
-    if (!isLocale(first)) {
+    // One language only: addresses have no /en part. Old /en (or /ml) links redirect to the
+    // plain address (307, so switching Malayalam back on later is not blocked by cached
+    // redirects), and plain addresses are served from the English pages behind the scenes.
+    let rewriteTo: URL | null = null;
+    if (!isMultilingual) {
+      if (isLocale(first)) {
+        const url = request.nextUrl.clone();
+        url.pathname = pathname.slice(first.length + 1) || "/";
+        url.search = search;
+        return NextResponse.redirect(url, 307);
+      }
+      rewriteTo = request.nextUrl.clone();
+      rewriteTo.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
+      rewriteTo.search = search;
+    } else if (!isLocale(first)) {
       const url = request.nextUrl.clone();
       url.pathname = `/${preferredLocale(request)}${pathname === "/" ? "" : pathname}`;
       url.search = search;
       return NextResponse.redirect(url);
     }
-    if (!isEnabledLocale(first)) {
+    if (isMultilingual && !isEnabledLocale(first)) {
       // A language that is switched off: show the same page in the default language.
       const url = request.nextUrl.clone();
-      url.pathname = `/${defaultLocale}${pathname.slice(first.length + 1)}`;
+      url.pathname = `/${defaultLocale}${pathname.slice((first ?? "").length + 1)}`;
       url.search = search;
       return NextResponse.redirect(url);
     }
-    const locale = first;
-    const rest = pathname.slice(locale.length + 1) || "/";
+    const locale: Locale = rewriteTo ? defaultLocale : (first as Locale);
+    const rest = rewriteTo ? pathname : pathname.slice(locale.length + 1) || "/";
 
     let access = request.cookies.get(names.access)?.value;
     const refresh = request.cookies.get(names.refresh)?.value;
@@ -74,12 +88,13 @@ export function createMiddleware(config: BffConfig) {
     let response: NextResponse;
     if (isProtected && !access) {
       const url = request.nextUrl.clone();
-      url.pathname = `/${locale}${config.loginPath}`;
+      url.pathname = localePath(locale, config.loginPath);
       // Keep the query (e.g. search filters from the public homepage) so it survives sign-in.
       url.search = `?next=${encodeURIComponent(pathname + search)}`;
       response = NextResponse.redirect(url);
     } else {
-      response = NextResponse.next({ request: { headers: withCookies(request, updates) } });
+      const init = { request: { headers: withCookies(request, updates) } };
+      response = rewriteTo ? NextResponse.rewrite(rewriteTo, init) : NextResponse.next(init);
     }
 
     if (rotated) setAuthCookies(response, config.app, rotated);

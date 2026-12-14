@@ -40,6 +40,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { localePath } from "@thudakkam/shared/i18n";
 
 const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
 const STATUS_TONE: Record<string, "info" | "success" | "warning" | "danger"> = {
@@ -80,7 +81,7 @@ export function MyProfilePage() {
               {canSubmit && (
                 <Card title={t("onboarding.cardTitle")}>
                   <p>{t("onboarding.cardBody")}</p>
-                  <Link href={`/${locale}/candidate/onboarding`} className="mt-4 inline-flex min-h-touch items-center rounded-md bg-primary px-5 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
+                  <Link href={localePath(locale, `/candidate/onboarding`)} className="mt-4 inline-flex min-h-touch items-center rounded-md bg-primary px-5 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
                     {t("onboarding.cardCta")}
                   </Link>
                 </Card>
@@ -90,7 +91,7 @@ export function MyProfilePage() {
               {!p.looking_for_set && (
                 <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
                   {t("me.profile.lookingForBody")}{" "}
-                  <Link className="text-link" href={`/${locale}/candidate/preferences`}>
+                  <Link className="text-link" href={localePath(locale, `/candidate/preferences`)}>
                     {t("me.nav.preferences")}
                   </Link>
                 </Alert>
@@ -119,13 +120,13 @@ export function MyProfilePage() {
                       {t("safety.profile.submit")}
                     </Button>
                   )}
-                  <Link className="inline-flex min-h-touch items-center text-link" href={`/${locale}/candidate/photos`}>
+                  <Link className="inline-flex min-h-touch items-center text-link" href={localePath(locale, `/candidate/photos`)}>
                     {t("me.nav.photos")}
                   </Link>
-                  <Link className="inline-flex min-h-touch items-center text-link" href={`/${locale}/candidate/privacy`}>
+                  <Link className="inline-flex min-h-touch items-center text-link" href={localePath(locale, `/candidate/privacy`)}>
                     {t("me.nav.privacy")}
                   </Link>
-                  <Link className="inline-flex min-h-touch items-center text-link" href={`/${locale}/candidate/verification`}>
+                  <Link className="inline-flex min-h-touch items-center text-link" href={localePath(locale, `/candidate/verification`)}>
                     {t("safety.verification.title")}
                   </Link>
                 </div>
@@ -356,7 +357,7 @@ function MemberActions({ card, onDone, showView = true }: { card: MemberCard; on
   return (
     <>
       {showView && (
-        <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/profiles/${card.id}`}>
+        <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={localePath(locale, `/candidate/profiles/${card.id}`)}>
           {t("me.discover.view")}
         </Link>
       )}
@@ -401,7 +402,7 @@ function RecommendedPanel({ onSearch }: { onSearch: () => void }) {
           ) : (
             <PhotoCardGrid>
               {cards.map((card) => (
-                <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
+                <ProfilePhotoCard key={card.id} card={card} href={localePath(locale, `/candidate/profiles/${card.id}`)} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
               ))}
             </PhotoCardGrid>
           )
@@ -425,7 +426,7 @@ function RecentPanel() {
           ) : (
             <PhotoCardGrid>
               {cards.map((card) => (
-                <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
+                <ProfilePhotoCard key={card.id} card={card} href={localePath(locale, `/candidate/profiles/${card.id}`)} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
               ))}
             </PhotoCardGrid>
           )
@@ -467,21 +468,21 @@ export function DiscoverPage() {
           p.status === "paused" ? (
             <Alert tone="info" title={t("me.discover.pausedTitle")}>
               {t("me.discover.pausedBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/profile`}>
+              <Link className="text-link" href={localePath(locale, `/candidate/profile`)}>
                 {t("me.nav.profile")}
               </Link>
             </Alert>
           ) : p.status !== "approved" ? (
             <Alert tone="info" title={t("me.discover.notApprovedTitle")}>
               {t("me.discover.notApprovedBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/profile`}>
+              <Link className="text-link" href={localePath(locale, `/candidate/profile`)}>
                 {t("me.nav.profile")}
               </Link>
             </Alert>
           ) : !p.looking_for_set ? (
             <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
               {t("me.profile.lookingForBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/preferences`}>
+              <Link className="text-link" href={localePath(locale, `/candidate/preferences`)}>
                 {t("me.nav.preferences")}
               </Link>
             </Alert>
@@ -501,7 +502,7 @@ export function DiscoverPage() {
                       {(cards) => (
                         <PhotoCardGrid>
                           {cards.map((card) => (
-                            <ProfilePhotoCard key={card.id} card={card} href={`/${locale}/candidate/profiles/${card.id}`} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
+                            <ProfilePhotoCard key={card.id} card={card} href={localePath(locale, `/candidate/profiles/${card.id}`)} actions={<MemberActions card={card} onDone={query.reload} showView={false} />} />
                           ))}
                         </PhotoCardGrid>
                       )}
@@ -530,7 +531,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
 
   return (
     <div className="space-y-6">
-      <BackLink href={`/${locale}/candidate/discover`}>{t("me.nav.discover")}</BackLink>
+      <BackLink href={localePath(locale, `/candidate/discover`)}>{t("me.nav.discover")}</BackLink>
       <QueryView query={query}>
         {(card) => {
           const family = FAMILY.filter((f) => card[f]);
@@ -542,7 +543,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                   <>
                     <MemberActions card={card} onDone={query.reload} showView={false} />
                     {card.latest_interest_status && (
-                      <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/interests`}>
+                      <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={localePath(locale, `/candidate/interests`)}>
                         {t("candidate.nav.interests")}
                       </Link>
                     )}
@@ -574,7 +575,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                   <Button
                     loading={busy === "block"}
                     onClick={async () => {
-                      if (await run("block", "/api/backend/candidate/blocks", "POST", { profile_id: card.id }, t("me.block.done"))) router.push(`/${locale}/candidate/discover`);
+                      if (await run("block", "/api/backend/candidate/blocks", "POST", { profile_id: card.id }, t("me.block.done"))) router.push(localePath(locale, `/candidate/discover`));
                     }}
                   >
                     {t("me.block.confirm")}
@@ -657,11 +658,11 @@ export function ConnectionsPage() {
                 actions={
                   <>
                     <span className="mr-auto self-center text-sm text-muted">{t("me.connections.since", { date: fmtDate(c.since, locale) })}</span>
-                    <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/profiles/${c.profile.id}`}>
+                    <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={localePath(locale, `/candidate/profiles/${c.profile.id}`)}>
                       {t("me.discover.view")}
                     </Link>
                     {c.chat_available && (
-                      <Link className="inline-flex min-h-touch items-center rounded-md bg-primary px-4 font-semibold text-primary-fg" href={`/${locale}/candidate/messages/${c.conversation_id}`}>
+                      <Link className="inline-flex min-h-touch items-center rounded-md bg-primary px-4 font-semibold text-primary-fg" href={localePath(locale, `/candidate/messages/${c.conversation_id}`)}>
                         {t("chat.open")}
                       </Link>
                     )}

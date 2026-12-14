@@ -117,8 +117,8 @@ async function webhook(payload, { secret = SANDBOX_SECRET, stamp = Math.floor(Da
     await adm.getByLabel("Authenticator code").fill(await freshCode());
     await adm.getByRole("button", { name: "Verify" }).click();
     await adm.waitForURL((u) => u.pathname === "/en/dashboard", { timeout: 15000 }).catch(() => { throw new Error(`admin did not reach dashboard: ${adm.url()}`); });
-    await signIn(asha, PORTAL, "candidate.three@example.test", /\/en\/(account|candidate\/profile)/);
-    await signIn(anu, PORTAL, "candidate.one@example.test", /\/en\/(account|candidate\/profile)/);
+    await signIn(asha, PORTAL, "candidate.three@example.test", /\/(en\/)?(account|candidate\/profile)/);
+    await signIn(anu, PORTAL, "candidate.one@example.test", /\/(en\/)?(account|candidate\/profile)/);
     check("admin (with authenticator) and two candidates signed in", true);
 
     // ---- tidy up: an open checkout from an earlier run would be replaced anyway; cancel it

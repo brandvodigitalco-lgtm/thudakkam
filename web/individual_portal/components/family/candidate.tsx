@@ -25,10 +25,11 @@ import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, Notific
 import type { Activity, CandidateInvitation, CandidateLink, ChangeSuggestion, FamilyNote, Interest, MatchSuggestion, Scope } from "./types";
 import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
 import { NotesList } from "./workspace";
+import { localePath } from "@thudakkam/shared/i18n";
 
 export function CandidateShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, locale } = useI18n();
-  const base = `/${locale}/candidate`;
+  const base = localePath(locale, `/candidate`);
   const g = {
     match: t("nav.group.matches"),
     me: t("nav.group.profile"),
@@ -54,8 +55,8 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `${base}/brokers`, label: t("candidate.nav.brokers"), icon: "briefcase", group: g.family },
     { href: `${base}/subscription`, label: t("billing.nav"), icon: "card", group: g.account },
     { href: `${base}/notifications`, label: t("candidate.nav.notifications"), icon: "bell", group: g.account },
-    { href: `/${locale}/support`, label: t("safety.nav.support"), icon: "help", group: g.account },
-    { href: `/${locale}/account`, label: t("candidate.nav.account"), icon: "settings", group: g.account },
+    { href: localePath(locale, `/support`), label: t("safety.nav.support"), icon: "help", group: g.account },
+    { href: localePath(locale, `/account`), label: t("candidate.nav.account"), icon: "settings", group: g.account },
   ];
   const tabs = [
     { href: `${base}/home`, label: t("nav.tab.home"), icon: "home" },
@@ -585,12 +586,12 @@ export function InvitationLanding({ token, me }: { token: string; me: Me }) {
         <p className="text-muted">{t("common.loading")}</p>
       ) : state.inv ? (
         <ul>
-          <InvitationRow inv={state.inv} token={token} onDone={() => router.push(`/${locale}/candidate/family`)} />
+          <InvitationRow inv={state.inv} token={token} onDone={() => router.push(localePath(locale, `/candidate/family`))} />
         </ul>
       ) : (
         <Alert tone="danger">{state.error ?? t("errors.invitation_invalid")}</Alert>
       )}
-      <Link href={`/${locale}/candidate/family`} className="text-link">
+      <Link href={localePath(locale, `/candidate/family`)} className="text-link">
         {t("candidate.nav.family")}
       </Link>
     </div>

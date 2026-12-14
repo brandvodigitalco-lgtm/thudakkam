@@ -12,6 +12,16 @@ export const defaultLocale: Locale = "en";
 export const enabledLocales: readonly Locale[] = ["en"];
 export const isMultilingual = enabledLocales.length > 1;
 
+/**
+ * The address of a page in a language. With one language switched on, addresses carry no
+ * language part at all (thudakkam.in/, not thudakkam.in/en); the middleware maps them to the
+ * English pages. `path` is the part after the language, starting with "/" ("" for home).
+ */
+export function localePath(locale: Locale | string, path = ""): string {
+  if (isMultilingual) return `/${locale}${path}`;
+  return path || "/";
+}
+
 export function isEnabledLocale(value: unknown): boolean {
   return isLocale(value) && enabledLocales.includes(value);
 }
