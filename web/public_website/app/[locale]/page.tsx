@@ -269,7 +269,7 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
             type="submit"
             className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 font-bold text-white shadow-[0_10px_24px_-12px_rgb(7_42_99/0.7)] transition-colors duration-200 hover:bg-blue-700"
           >
-            {t("public.ctaRegisterShort")}
+            {t("public.regCta")}
             <ArrowRight className="h-4 w-4" />
           </button>
           <p className="text-center text-sm text-muted">

@@ -32,14 +32,14 @@ function check(name, ok) {
     const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
     check("hero heading", await desk.getByRole("heading", { level: 1 }).isVisible());
-    for (const name of ["Register, or take a first look", "Four steps, that's all", "Built around your privacy", "Made for how Kerala looks for a partner", "Let your family help", "Common questions"]) {
+    for (const name of ["Your first step starts here", "Getting started is simple", "Your privacy. Your choices. Always.", "Matchmaking that respects what matters to you", "Family can be part of the journey", "A few things you might want to know"]) {
       check(`section: ${name}`, await desk.getByRole("heading", { name }).isVisible());
     }
     check("religions loaded from the backend", (await desk.locator("#qs-religion option").count()) > 1);
     check("no profiles, counts or stories on the public page", (await desk.locator("img[src*='/photos/']").count()) === 0);
     await desk.getByText("Who can see my profile?").click();
-    check("FAQ answer opens", await desk.getByText(/only signed-in members who suit what you're looking for/).isVisible());
-    check("hero promises", await desk.getByRole("list", { name: "What we promise" }).isVisible());
+    check("FAQ answer opens", await desk.getByText(/only signed-in members who match your preferences/).isVisible());
+    check("hero promises", await desk.getByRole("list", { name: "Our promises" }).isVisible());
     // Language switch: visible in the desktop header, keeps the #section and query.
     await desk.goto(`${PUBLIC}/en?ref=e2e#faq`, { waitUntil: "networkidle" });
     const toMl = desk.locator("header").getByRole("link", { name: /^മലയാളം/ });
@@ -48,9 +48,9 @@ function check(name, ok) {
     await Promise.all([desk.waitForURL(/\/ml\?ref=e2e#faq$/), toMl.click()]);
     check("switch keeps the query and #faq, html lang is ml", (await desk.getAttribute("html", "lang")) === "ml");
     await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
-    await desk.getByText("A parent or guardian", { exact: true }).click();
+    await desk.getByText("Me, as a parent or guardian", { exact: true }).click();
     check("sign-up card: family note shown for a parent", await desk.getByText(/creates their own profile and then invites you/).isVisible());
-    await Promise.all([desk.waitForURL(/\/en\/register\?for=family$/, { waitUntil: "commit" }), desk.getByRole("button", { name: "Register free" }).click({ noWaitAfter: true })]);
+    await Promise.all([desk.waitForURL(/\/en\/register\?for=family$/, { waitUntil: "commit" }), desk.getByRole("button", { name: "Create free account" }).click({ noWaitAfter: true })]);
     await desk.waitForLoadState("networkidle");
     // The account type is asked after the mobile number is verified: use a fresh synthetic number.
     await desk.getByLabel("Mobile number").fill(`98${String(Date.now()).slice(-8)}`);
