@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LanguageSwitch } from "./language-switch";
 import { ArrowRight, Menu, XMark } from "./icons";
+import { localePath } from "@thudakkam/shared/i18n";
 
 export interface HeaderLabels {
   nav: string;
@@ -103,7 +104,7 @@ export function SiteHeader({
     >
       <div className="mx-auto flex h-[4.25rem] max-w-site items-center gap-3 px-4 sm:h-[4.75rem] sm:px-6 lg:px-8">
         <div className="mr-auto shrink-0">
-          <Logo href={`/${locale}`} />
+          <Logo href={localePath(locale)} />
         </div>
 
         <nav aria-label={labels.nav} className={`${navShow} items-center gap-1`}>

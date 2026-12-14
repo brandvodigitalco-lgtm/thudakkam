@@ -23,30 +23,36 @@ const portal: BffConfig = {
 describe("sign-in redirect", () => {
   it("keeps the search filters in next= when a signed-out visitor follows the quick search", async () => {
     const middleware = createMiddleware(portal);
-    const res = await middleware(new NextRequest("http://localhost:3001/en/candidate/discover?age_min=25&age_max=32&city=Kochi"));
+    const res = await middleware(new NextRequest("http://localhost:3001/candidate/discover?age_min=25&age_max=32&city=Kochi"));
     expect(res.status).toBe(307);
     const location = new URL(res.headers.get("location")!);
-    expect(location.pathname).toBe("/en/login");
-    expect(location.searchParams.get("next")).toBe("/en/candidate/discover?age_min=25&age_max=32&city=Kochi");
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.get("next")).toBe("/candidate/discover?age_min=25&age_max=32&city=Kochi");
   });
 
-  it("sends a switched-off language to the same page in English, keeping the query", async () => {
-    const res = await createMiddleware(portal)(new NextRequest("http://localhost:3001/ml/candidate/discover?city=Kochi"));
-    expect(res.status).toBe(307);
-    const location = new URL(res.headers.get("location")!);
-    expect(location.pathname).toBe("/en/candidate/discover");
-    expect(location.search).toBe("?city=Kochi");
+  it("sends old /en and switched-off /ml addresses to the plain address, keeping the query", async () => {
+    for (const prefix of ["/en", "/ml"]) {
+      const res = await createMiddleware(portal)(new NextRequest(`http://localhost:3001${prefix}/candidate/discover?city=Kochi`));
+      expect(res.status).toBe(307);
+      const location = new URL(res.headers.get("location")!);
+      expect(location.pathname).toBe("/candidate/discover");
+      expect(location.search).toBe("?city=Kochi");
+    }
+    const home = await createMiddleware(portal)(new NextRequest("http://localhost:3001/en"));
+    expect(new URL(home.headers.get("location")!).pathname).toBe("/");
   });
 
-  it("ignores a saved Malayalam choice while Malayalam is switched off", async () => {
+  it("serves a plain address from the English pages without redirecting", async () => {
     const req = new NextRequest("http://localhost:3001/", { headers: { cookie: "th-locale=ml", "accept-language": "ml-IN,ml;q=0.9" } });
     const res = await createMiddleware(portal)(req);
-    expect(new URL(res.headers.get("location")!).pathname).toBe("/en");
+    expect(res.headers.get("location")).toBeNull();
+    expect(new URL(res.headers.get("x-middleware-rewrite")!).pathname).toBe("/en");
+    expect(res.headers.get("Content-Language")).toBe("en");
   });
 
   it("still redirects a plain protected path with just the path", async () => {
-    const res = await createMiddleware(portal)(new NextRequest("http://localhost:3001/en/candidate/profile"));
-    expect(new URL(res.headers.get("location")!).searchParams.get("next")).toBe("/en/candidate/profile");
+    const res = await createMiddleware(portal)(new NextRequest("http://localhost:3001/candidate/profile"));
+    expect(new URL(res.headers.get("location")!).searchParams.get("next")).toBe("/candidate/profile");
   });
 });
 

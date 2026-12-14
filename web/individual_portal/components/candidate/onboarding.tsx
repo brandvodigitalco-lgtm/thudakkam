@@ -12,6 +12,7 @@ import { type Photo, PhotoThumb, type Preferences, PreferencesForm, type Profile
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useRef, useState } from "react";
+import { localePath } from "@thudakkam/shared/i18n";
 
 const STEPS: { key: string; sections?: string[] }[] = [
   { key: "basics", sections: ["identity", "personal"] },
@@ -56,7 +57,7 @@ export function OnboardingPage() {
           ["submitted", "approved", "paused"].includes(String(p.status)) && current.key !== "review" ? (
             <Alert tone="info" title={t(`caseStatus.${p.status}`)}>
               {t("onboarding.alreadySubmitted")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/profile`}>
+              <Link className="text-link" href={localePath(locale, `/candidate/profile`)}>
                 {t("me.nav.profile")}
               </Link>
             </Alert>
@@ -229,14 +230,14 @@ function ReviewStep({ profile, onSaved, back, onEdit }: { profile: ProfileData; 
               const r = await run("submit", "/api/backend/candidate/profile/submit", "POST", {}, t("safety.profile.submitted"));
               if (r) {
                 onSaved(r.data as ProfileData);
-                router.push(`/${locale}/candidate/profile`);
+                router.push(localePath(locale, `/candidate/profile`));
               }
             }}
           >
             {t("safety.profile.submit")}
           </Button>
         )}
-        <Link href={`/${locale}/candidate/profile`} className="inline-flex min-h-touch items-center rounded-md px-4 font-medium text-link">
+        <Link href={localePath(locale, `/candidate/profile`)} className="inline-flex min-h-touch items-center rounded-md px-4 font-medium text-link">
           {t("onboarding.finishLater")}
         </Link>
         {back}

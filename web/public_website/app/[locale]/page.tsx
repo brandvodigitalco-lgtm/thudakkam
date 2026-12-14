@@ -1,4 +1,4 @@
-import { isLocale, type Locale, translate } from "@thudakkam/shared/i18n";
+import { isLocale, type Locale, localePath, translate } from "@thudakkam/shared/i18n";
 import { publicGet } from "@thudakkam/shared/server/session";
 import { siteUrls } from "@thudakkam/shared/server/urls";
 import type { Metadata } from "next";
@@ -150,7 +150,7 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
         <div className="rounded-2xl border border-white/10 bg-navy-900/75 p-5 shadow-2xl backdrop-blur-md sm:p-5">
           <h2 id="th-quick-search" className="sr-only">{t("public.quickTitle")}</h2>
           <QuickSearchForm
-            action={`${portal}/${locale}/candidate/discover`}
+            action={`${portal}${localePath(locale, `/candidate/discover`)}`}
             labelledBy="th-quick-search"
             ageError={t("public.quickAgeError")}
             className="grid grid-cols-2 items-end gap-3 text-left md:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4"
@@ -253,7 +253,7 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
     <div data-reveal className={`${card} flex flex-col bg-gradient-to-b from-white to-ivory/60`}>
       <h3 id="th-register" className="text-xl font-bold text-navy-900 sm:text-2xl [&:lang(ml)]:text-xl">{t("public.regTitle")}</h3>
       <p className="mt-1.5 text-muted">{t("public.regSub")}</p>
-      <QuickSearchForm action={`${portal}/${locale}/register`} labelledBy="th-register" className="group/reg mt-6 flex flex-1 flex-col gap-5">
+      <QuickSearchForm action={`${portal}${localePath(locale, `/register`)}`} labelledBy="th-register" className="group/reg mt-6 flex flex-1 flex-col gap-5">
         <fieldset>
           <legend className="mb-3 text-sm font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem]">{t("public.regFor")}</legend>
           <div className="grid gap-3">
@@ -274,7 +274,7 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
           </button>
           <p className="text-center text-sm text-muted">
             {t("auth.haveAccount")}{" "}
-            <a href={`${portal}/${locale}/login`} className="inline-flex min-h-touch items-center font-bold text-navy-900">
+            <a href={`${portal}${localePath(locale, `/login`)}`} className="inline-flex min-h-touch items-center font-bold text-navy-900">
               {t("public.ctaSignIn")}
             </a>
           </p>
@@ -500,7 +500,7 @@ function Families({ t, locale, portal, broker }: { t: T; locale: Locale; portal:
               ))}
             </ul>
             <a
-              href={`${portal}/${locale}/register?for=family`}
+              href={`${portal}${localePath(locale, `/register?for=family`)}`}
               className="mt-8 inline-flex min-h-[3rem] items-center justify-center gap-2 self-stretch rounded-full bg-navy-900 px-6 text-center sm:self-start font-bold text-white no-underline transition-colors hover:bg-blue-700 hover:no-underline"
             >
               {t("public.parentsCta")} <ArrowRight className="h-4 w-4" />
@@ -520,7 +520,7 @@ function Families({ t, locale, portal, broker }: { t: T; locale: Locale; portal:
             </ul>
             <div className="flex-1" />
             <a
-              href={`${broker}/${locale}/register`}
+              href={`${broker}${localePath(locale, `/register`)}`}
               className="mt-8 inline-flex min-h-[3rem] items-center justify-center gap-2 self-stretch rounded-full border border-navy-900/25 px-6 text-center sm:self-start font-bold text-navy-900 no-underline transition-colors hover:border-navy-900 hover:no-underline"
             >
               {t("public.brokersCta")} <ArrowRight className="h-4 w-4" />
@@ -544,7 +544,7 @@ function Faq({ t, locale }: { t: T; locale: Locale }) {
           <SectionHeading id="th-faq" eyebrow={t("public.faqEyebrow")} title={t("public.faqTitle")} />
           <p data-reveal className="mt-6 text-fg/75">
             {t("public.faqMore")}{" "}
-            <a href={`/${locale}/legal/help`} className="font-bold text-navy-900 underline decoration-gold-400 decoration-2 underline-offset-4">
+            <a href={localePath(locale, `/legal/help`)} className="font-bold text-navy-900 underline decoration-gold-400 decoration-2 underline-offset-4">
               {t("public.faqMoreLink")}
             </a>
           </p>
@@ -569,7 +569,7 @@ function ClosingCta({ t, locale, portal }: { t: T; locale: Locale; portal: strin
         <p className="relative mx-auto mt-5 max-w-xl text-lg leading-relaxed text-blue-100/85 [&:lang(ml)]:text-[1.0625rem]">{t("public.closingBody")}</p>
         <div className="relative mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
-            href={`${portal}/${locale}/register`}
+            href={`${portal}${localePath(locale, `/register`)}`}
             className="group inline-flex min-h-[3.25rem] items-center gap-3 rounded-full bg-gold-200 pl-7 pr-2 font-bold text-navy-900 no-underline transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-[rgb(245_228_176)] hover:no-underline"
           >
             <span className="sm:hidden">{t("public.ctaRegisterShort")}</span>
@@ -578,7 +578,7 @@ function ClosingCta({ t, locale, portal }: { t: T; locale: Locale; portal: strin
               <ArrowRight className="h-4 w-4" />
             </span>
           </a>
-          <a href={`${portal}/${locale}/login`} className="inline-flex min-h-[3.25rem] items-center px-5 font-semibold text-white no-underline hover:underline">
+          <a href={`${portal}${localePath(locale, `/login`)}`} className="inline-flex min-h-[3.25rem] items-center px-5 font-semibold text-white no-underline hover:underline">
             {t("public.ctaSignIn")}
           </a>
         </div>

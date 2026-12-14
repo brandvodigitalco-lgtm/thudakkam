@@ -1,5 +1,5 @@
 import { Logo } from "@thudakkam/shared/components";
-import { type Locale, translate } from "@thudakkam/shared/i18n";
+import { type Locale, localePath, translate } from "@thudakkam/shared/i18n";
 import { siteUrls } from "@thudakkam/shared/server/urls";
 import type { ReactNode } from "react";
 
@@ -10,7 +10,7 @@ import { SiteHeader } from "./site-header";
 export function SiteChrome({ locale, children }: { locale: Locale; children: ReactNode }) {
   const t = (key: string, params?: Record<string, string | number>) => translate(locale, key, params);
   const { portal, broker } = siteUrls();
-  const home = `/${locale}`;
+  const home = localePath(locale);
   const links = [
     { href: `${home}#how`, label: t("public.nav_how") },
     { href: `${home}#safety`, label: t("public.nav_safety") },
@@ -24,8 +24,8 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       <SiteHeader
         locale={locale}
         links={links}
-        signInHref={`${portal}/${locale}/login`}
-        registerHref={`${portal}/${locale}/register`}
+        signInHref={`${portal}${localePath(locale, `/login`)}`}
+        registerHref={`${portal}${localePath(locale, `/register`)}`}
         labels={{
           nav: t("common.mainNavigation"),
           menuOpen: t("public.menuOpen"),
@@ -51,14 +51,14 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
             ))}
           </FooterColumn>
           <FooterColumn title={t("public.footerJoin")}>
-            <a href={`${portal}/${locale}/register`}>{t("public.ctaRegister")}</a>
-            <a href={`${portal}/${locale}/login`}>{t("public.ctaSignIn")}</a>
-            <a href={`${broker}/${locale}/register`}>{t("public.ctaBroker")}</a>
+            <a href={`${portal}${localePath(locale, `/register`)}`}>{t("public.ctaRegister")}</a>
+            <a href={`${portal}${localePath(locale, `/login`)}`}>{t("public.ctaSignIn")}</a>
+            <a href={`${broker}${localePath(locale, `/register`)}`}>{t("public.ctaBroker")}</a>
           </FooterColumn>
           <FooterColumn title={t("public.footerHelp")}>
-            <a href={`${home}/legal/help`}>{t("public.nav_help")}</a>
-            <a href={`${home}/legal/terms`}>{t("public.footerTerms")}</a>
-            <a href={`${home}/legal/privacy`}>{t("public.footerPrivacy")}</a>
+            <a href={localePath(locale, "/legal/help")}>{t("public.nav_help")}</a>
+            <a href={localePath(locale, "/legal/terms")}>{t("public.footerTerms")}</a>
+            <a href={localePath(locale, "/legal/privacy")}>{t("public.footerPrivacy")}</a>
           </FooterColumn>
         </div>
         <div className="border-t border-white/10">

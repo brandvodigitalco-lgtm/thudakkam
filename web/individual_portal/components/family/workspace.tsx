@@ -25,6 +25,7 @@ import { PreferencesForm, ProfileSections, SectionForm } from "./profile-forms";
 import { EMPTY_SEARCH, SearchFilters, type SearchForm, searchQuery } from "@thudakkam/shared/profile";
 import type { ChangeSuggestion, FamilyNote, GuardianLink, Interest, MatchSuggestion, MemberCard, Photo, Preferences, ProfileData, Scope, ShortlistEntry } from "./types";
 import { SCOPES } from "./types";
+import { localePath } from "@thudakkam/shared/i18n";
 
 const TABS: { key: string; scope?: Scope }[] = [
   { key: "overview" },
@@ -52,7 +53,7 @@ export function CandidateWorkspace({ relId, initialTab }: { relId: string; initi
 
   return (
     <div className="space-y-6">
-      <BackLink href={`/${locale}/guardian/candidates`}>{t("guardian.nav.candidates")}</BackLink>
+      <BackLink href={localePath(locale, `/guardian/candidates`)}>{t("guardian.nav.candidates")}</BackLink>
       <QueryView query={query}>
         {(link) => {
           const granted = new Set(link.scopes.map((s) => s.scope));
@@ -622,7 +623,7 @@ function PermissionsTab({ link }: { link: GuardianLink }) {
           <Button
             loading={busy === "leave"}
             onClick={async () => {
-              if (await run("leave", `/api/backend/guardians/candidates/${link.id}/leave`, "POST", {}, t("guardian.leave.done"))) router.push(`/${locale}/guardian/candidates`);
+              if (await run("leave", `/api/backend/guardians/candidates/${link.id}/leave`, "POST", {}, t("guardian.leave.done"))) router.push(localePath(locale, `/guardian/candidates`));
             }}
           >
             {t("guardian.leave.confirm")}
@@ -632,7 +633,7 @@ function PermissionsTab({ link }: { link: GuardianLink }) {
         <p>{t("guardian.leave.confirmBody", { name: link.candidate.display_name || link.candidate.profile_code })}</p>
       </Modal>
       <p className="text-sm">
-        <Link href={`/${locale}/guardian/notifications`} className="text-link">
+        <Link href={localePath(locale, `/guardian/notifications`)} className="text-link">
           {t("guardian.nav.notifications")}
         </Link>
       </p>

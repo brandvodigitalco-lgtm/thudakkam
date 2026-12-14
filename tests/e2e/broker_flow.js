@@ -75,7 +75,7 @@ async function settle(page) {
   const cand = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   const brok = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   try {
-    await signIn(cand, PORTAL, "candidate.one@example.test", /\/en\/(account|candidate\/profile)/);
+    await signIn(cand, PORTAL, "candidate.one@example.test", /\/(en\/)?(account|candidate\/profile)/);
     await signIn(brok, BROKER, "broker@example.test", /\/en\/dashboard/);
     check("candidate and broker signed in", true);
     check("approved broker sees overview", await visible(brok.getByRole("heading", { level: 1, name: "Overview" })));
