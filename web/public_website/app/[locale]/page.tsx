@@ -133,17 +133,17 @@ function Hero({ locale, t, portal, religions }: { locale: Locale; t: T; portal: 
         fetchPriority="high"
         className="absolute inset-x-0 top-0 -z-10 h-[30rem] w-full object-cover object-[50%_40%] md:h-[34rem] lg:inset-0 lg:h-full lg:object-[50%_66%]"
       />
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-gradient-to-t from-navy-900 via-navy-900/30 to-transparent md:h-[34rem] lg:inset-0 lg:h-full lg:from-navy-900/90 lg:via-navy-900/0 lg:via-45% lg:to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-gradient-to-t from-navy-900 via-navy-900/45 to-transparent md:h-[34rem] lg:inset-0 lg:h-full lg:from-navy-900/95 lg:via-navy-900/55 lg:via-50% lg:to-transparent" />
       <Butterflies set="hero" />
 
       <div className="mx-auto w-full max-w-site px-4 pb-5 pt-[23rem] text-center sm:px-6 md:pt-[27rem] lg:px-8 lg:pt-0">
         <h1
           id="th-hero"
-          className="th-display mx-auto max-w-4xl text-[2.5rem] font-extrabold leading-[1.05] text-white [text-shadow:0_2px_24px_rgb(7_42_99/0.45)] sm:text-[3.25rem] lg:text-[3rem] lg:leading-tight [&:lang(ml)]:text-[2.05rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.75rem] lg:[&:lang(ml)]:text-[3.1rem]"
+          className="th-display mx-auto max-w-4xl text-[2.5rem] font-extrabold leading-[1.05] text-white [text-shadow:0_2px_6px_rgb(4_26_63/0.6),0_2px_28px_rgb(4_26_63/0.65)] sm:text-[3.25rem] lg:text-[3rem] lg:leading-tight [&:lang(ml)]:text-[2.05rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.75rem] lg:[&:lang(ml)]:text-[3.1rem]"
         >
           {t("public.heroTitleA")} <span className="text-gold-200">{t("public.heroTitleB")}</span>
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgb(7_42_99/0.7)] lg:text-base [&:lang(ml)]:text-[1.0625rem]">{t("public.heroBody2")}</p>
+        <p className="mx-auto mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-white [text-shadow:0_1px_3px_rgb(4_26_63/0.8),0_1px_16px_rgb(4_26_63/0.85)] lg:text-base [&:lang(ml)]:text-[1.0625rem]">{t("public.heroBody2")}</p>
       </div>
 
       <div className="mx-auto w-full max-w-site px-4 pb-8 sm:px-6 lg:px-8 lg:pb-12">
