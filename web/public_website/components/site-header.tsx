@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LanguageSwitch } from "./language-switch";
 import { ArrowRight, Menu, XMark } from "./icons";
-import { localePath } from "@thudakkam/shared/i18n";
+import { isMultilingual, localePath } from "@thudakkam/shared/i18n";
 
 export interface HeaderLabels {
   nav: string;
@@ -152,10 +152,13 @@ export function SiteHeader({
           }`}
         >
           <div className="mx-auto max-w-site space-y-5 px-4 pb-6 pt-4 sm:px-6">
+            {/* Shown only while more than one language is switched on (see enabledLocales). */}
+            {isMultilingual && (
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-muted [&:lang(ml)]:text-sm [&:lang(ml)]:normal-case [&:lang(ml)]:tracking-normal">{labels.language}</p>
-              <LanguageSwitch locale={locale} label={labels.switchTo} variant="row" />
-            </div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-muted [&:lang(ml)]:text-sm [&:lang(ml)]:normal-case [&:lang(ml)]:tracking-normal">{labels.language}</p>
+                <LanguageSwitch locale={locale} label={labels.switchTo} variant="row" />
+              </div>
+            )}
             <nav aria-label={labels.nav}>
               <ul className="divide-y divide-navy-900/10 border-y border-navy-900/10">
                 {links.map((l) => (
