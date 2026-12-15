@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { PageTitle, RequireArea } from "@/components/admin-shell";
 import { type AdminUser, statusTone } from "@/components/users";
+import { localePath } from "@thudakkam/shared/i18n";
 
 const ROLES = ["candidate", "guardian", "broker_owner", "broker_staff", "moderator", "verification_officer", "finance_admin", "support_admin", "super_admin"];
 const STATUSES = ["active", "suspended", "deactivated", "deleted"];
@@ -71,7 +72,7 @@ export default function UsersPage() {
             rows={users.data}
             rowKey={(u) => u.id}
             columns={[
-              { key: "name", header: t("auth.fullName"), cell: (u) => <Link href={`/${locale}/users/${u.id}`} className="font-medium">{u.full_name}</Link> },
+              { key: "name", header: t("auth.fullName"), cell: (u) => <Link href={localePath(locale, `/users/${u.id}`)} className="font-medium">{u.full_name}</Link> },
               { key: "contact", header: t("account.phone"), cell: (u) => <span className="tabular-nums text-muted">{u.phone}<br />{u.email}</span> },
               { key: "roles", header: t("admin.rolesTitle"), cell: (u) => <span className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r}>{t(`roles.${r}`)}</Badge>)}</span> },
               { key: "status", header: t("common.status"), cell: (u) => <Badge tone={statusTone(u.status)}>{t(`status.${u.status}`)}</Badge> },

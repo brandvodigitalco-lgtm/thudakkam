@@ -6,7 +6,8 @@ export type AccountType = "candidate" | "guardian" | "broker_owner";
 export interface Me {
   id: string;
   full_name: string;
-  phone: string;
+  /** Empty for members who signed up with only an email. */
+  phone: string | null;
   email: string;
   email_verified_at: string | null;
   preferred_language: "en" | "ml";
@@ -27,6 +28,8 @@ export interface AuthConfig {
   login_identifiers: Array<"phone" | "email">;
   email_verification_enabled: boolean;
   otp_length: number;
+  /** "email" while sign-in codes go by email (until WhatsApp is set up). Older APIs omit it. */
+  code_channel?: "sms" | "email";
   terms_version: string;
   languages: string[];
   registration_enabled?: boolean;

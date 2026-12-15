@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { bff } from "@/bff.config";
 import { AdminShell } from "@/components/admin-shell";
+import { localePath } from "@thudakkam/shared/i18n";
 
 // Reads the session cookie on every request — never prerender.
 export const dynamic = "force-dynamic";
@@ -11,6 +12,6 @@ export const dynamic = "force-dynamic";
 export default async function AdminAppLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const me = await getSession(bff);
-  if (!me) redirect(`/${locale}/login`);
+  if (!me) redirect(localePath(locale, `/login`));
   return <AdminShell me={me}>{children}</AdminShell>;
 }

@@ -120,6 +120,18 @@ export interface MemberCard {
   family_type?: string;
   shortlisted?: boolean;
   latest_interest_status?: string | null;
+  /** Recommendations only: why the profile was suggested (codes, no score). */
+  reasons?: string[];
+  /** Recommendations and compare: the card against the viewer's own preferences. */
+  compatibility?: Compatibility;
+  /** Recently viewed only. */
+  viewed_at?: string;
+}
+
+export interface Compatibility {
+  criteria: { key: string; status: "match" | "no_match" | "not_specified" | "not_shared"; hard: boolean }[];
+  matched: number;
+  considered: number;
 }
 
 export type ProfileValue = string | number | null | Ref;

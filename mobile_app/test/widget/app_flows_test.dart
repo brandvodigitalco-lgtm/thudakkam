@@ -70,7 +70,7 @@ void main() {
     await settle(tester);
 
     expect(
-      find.text('ഒരു പുതിയ തുടക്കം. ഒരു പൂർണ്ണ ജീവിതപങ്കാളി.'),
+      find.text('ഒരു പുതിയ തുടക്കം. ജീവിതയാത്രയിൽ കൂടെ ഒരാൾ.'),
       findsOneWidget,
     );
     expect(h.languages.current, 'ml');

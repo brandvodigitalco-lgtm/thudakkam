@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { PageTitle, RequireArea, useCan } from "./admin-shell";
 import { CaseStatus, Facts, Filter, FilterBar, PriorityBadge, qs } from "./ops";
+import { localePath } from "@thudakkam/shared/i18n";
 
 /* Support desk. Internal notes are visible to support staff only — the member never sees them
  * (the member API filters them out). Members are notified of public replies and status changes. */
@@ -74,7 +75,7 @@ export function SupportQueuePage() {
             rows={rows}
             rowKey={(r) => r.id}
             columns={[
-              { key: "subject", header: t("admin.sup.subject"), cell: (r) => <Link href={`/${locale}/support/${r.id}`}>{r.subject}</Link> },
+              { key: "subject", header: t("admin.sup.subject"), cell: (r) => <Link href={localePath(locale, `/support/${r.id}`)}>{r.subject}</Link> },
               { key: "cat", header: t("admin.rep.category"), cell: (r) => t(`supportCategory.${r.category}`) },
               { key: "status", header: t("admin.ops.status"), cell: (r) => <CaseStatus status={r.status} /> },
               { key: "priority", header: t("admin.sup.priority"), cell: (r) => <PriorityBadge priority={r.priority} /> },
@@ -104,7 +105,7 @@ export function SupportDetailPage({ id }: { id: string }) {
   }
   return (
     <RequireArea area="support">
-      <BackLink href={`/${locale}/support`}>{t("admin.nav_support")}</BackLink>
+      <BackLink href={localePath(locale, `/support`)}>{t("admin.nav_support")}</BackLink>
       <QueryView query={query}>
         {(c) => (
           <div className="space-y-6">
@@ -114,7 +115,7 @@ export function SupportDetailPage({ id }: { id: string }) {
                 rows={[
                   [t("admin.rep.category"), t(`supportCategory.${c.category}`)],
                   [t("admin.sup.priority"), <PriorityBadge key="p" priority={c.priority} />],
-                  [t("admin.sup.requester"), can("users") ? <Link href={`/${locale}/users/${c.requester.id}`}>{c.requester.name}</Link> : c.requester.name],
+                  [t("admin.sup.requester"), can("users") ? <Link href={localePath(locale, `/users/${c.requester.id}`)}>{c.requester.name}</Link> : c.requester.name],
                   [t("admin.rep.roles"), c.requester.roles.map((r) => t(`roles.${r}`)).join(", ") || "—"],
                   [t("admin.sup.reference"), c.reference || "—"],
                   [t("admin.ops.assignedTo"), c.assigned_to?.name ?? t("admin.ops.unassigned")],

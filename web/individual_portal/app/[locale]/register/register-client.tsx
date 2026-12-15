@@ -3,23 +3,25 @@
 import { AuthLayout, RegisterFlow, useI18n } from "@thudakkam/shared/components";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { localePath } from "@thudakkam/shared/i18n";
 
-export function RegisterClient({ termsHref, privacyHref }: { termsHref: string; privacyHref: string }) {
+export function RegisterClient({ family = false, termsHref, privacyHref }: { family?: boolean; termsHref: string; privacyHref: string }) {
   const { locale, t } = useI18n();
   const router = useRouter();
   return (
-    <AuthLayout homeHref={`/${locale}`}>
+    <AuthLayout homeHref={localePath(locale)}>
       <RegisterFlow
-        accountTypes={["candidate", "guardian"]}
+        accountTypes={family ? ["guardian", "candidate"] : ["candidate", "guardian"]}
         termsHref={termsHref}
         privacyHref={privacyHref}
         onRegistered={(me) => {
-          router.replace(`/${me.preferred_language}/account`);
+          // New candidates go straight to the guided profile setup; guardians to their account.
+          router.replace(localePath(me.preferred_language, me.workspaces.includes("candidate") ? `/candidate/onboarding` : `/account`));
           router.refresh();
         }}
       />
       <p className="mt-6 text-center text-muted">
-        {t("auth.haveAccount")} <Link href={`/${locale}/login`}>{t("common.signIn")}</Link>
+        {t("auth.haveAccount")} <Link href={localePath(locale, `/login`)}>{t("common.signIn")}</Link>
       </p>
     </AuthLayout>
   );

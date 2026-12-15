@@ -9,6 +9,7 @@ import { useState } from "react";
 
 import { PageTitle, RequireArea, useCan } from "./admin-shell";
 import { CaseStatus, Facts, Filter, FilterBar, ReasonDialog, qs } from "./ops";
+import { localePath } from "@thudakkam/shared/i18n";
 
 /* Profile approval (moderation of submitted profiles) and photo review. Approval is separate from
  * identity verification: an approved profile can still be unverified and vice versa. Only approved
@@ -115,7 +116,7 @@ function ProfileQueue() {
             rows={rows}
             rowKey={(r) => r.id}
             columns={[
-              { key: "code", header: t("admin.ops.profileCode"), cell: (r) => <Link href={`/${locale}/profiles/${r.id}`}>{r.profile_code}</Link> },
+              { key: "code", header: t("admin.ops.profileCode"), cell: (r) => <Link href={localePath(locale, `/profiles/${r.id}`)}>{r.profile_code}</Link> },
               { key: "name", header: t("admin.ops.name"), cell: (r) => r.display_name || "—" },
               { key: "status", header: t("admin.ops.status"), cell: (r) => <CaseStatus status={r.status} /> },
               { key: "complete", header: t("admin.prof.completeness"), cell: (r) => `${r.completeness_pct}%` },
@@ -193,7 +194,7 @@ export function ProfileDetailPage({ id }: { id: string }) {
   const [deciding, setDeciding] = useState<Decision | null>(null);
   return (
     <RequireArea area="profiles">
-      <BackLink href={`/${locale}/profiles`}>{t("admin.nav_profiles")}</BackLink>
+      <BackLink href={localePath(locale, `/profiles`)}>{t("admin.nav_profiles")}</BackLink>
       <QueryView query={query}>
         {(p) => (
           <div className="space-y-6">

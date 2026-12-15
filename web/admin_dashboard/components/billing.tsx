@@ -29,6 +29,7 @@ import Link from "next/link";
 import { type FormEvent, useRef, useState } from "react";
 
 import { PageTitle, RequireArea, useCan } from "./admin-shell";
+import { localePath } from "@thudakkam/shared/i18n";
 
 const A = "/api/backend/admin";
 const numOrNull = (v: string): number | null => (v.trim() === "" ? null : Number(v));
@@ -374,7 +375,7 @@ export function SubscriptionsPage() {
               rows={rows}
               rowKey={(r) => r.id}
               columns={[
-                { key: "member", header: t("admin.billing.member"), cell: (r) => <Link href={`/${locale}/subscriptions/${r.user.id}`}>{r.user.full_name}</Link> },
+                { key: "member", header: t("admin.billing.member"), cell: (r) => <Link href={localePath(locale, `/subscriptions/${r.user.id}`)}>{r.user.full_name}</Link> },
                 { key: "plan", header: t("billing.plan"), cell: (r) => planName(r.plan, locale) },
                 { key: "status", header: t("billing.statusLabel"), cell: (r) => <BillingStatusBadge status={r.status} /> },
                 { key: "source", header: t("admin.billing.source"), cell: (r) => t(`admin.billing.source_${r.source}`) },
@@ -492,7 +493,7 @@ export function MemberBillingPage({ userId }: { userId: string }) {
   const query = useApiQuery<MemberBilling>(`${A}/billing/members/${userId}`);
   return (
     <RequireArea area="subscriptions">
-      <Link href={`/${locale}/subscriptions`} className="text-sm">
+      <Link href={localePath(locale, `/subscriptions`)} className="text-sm">
         ← {t("admin.nav_subscriptions")}
       </Link>
       <QueryView query={query}>
@@ -554,7 +555,7 @@ function OrdersTable({ rows }: { rows: AdminOrderRow[] }) {
       rows={rows}
       rowKey={(r) => r.id}
       columns={[
-        { key: "date", header: t("billing.col.date"), cell: (r) => <Link href={`/${locale}/payments/${r.id}`}>{fmtDate(r.created_at, locale)}</Link> },
+        { key: "date", header: t("billing.col.date"), cell: (r) => <Link href={localePath(locale, `/payments/${r.id}`)}>{fmtDate(r.created_at, locale)}</Link> },
         { key: "member", header: t("admin.billing.member"), cell: (r) => r.user.full_name },
         { key: "plan", header: t("billing.plan"), cell: (r) => `${r.plan.name_en} · ${t(`admin.billing.kind_${r.kind}`)}` },
         { key: "amount", header: t("billing.col.amount"), cell: (r) => formatMoney(r.amount, r.currency, locale) },
@@ -705,7 +706,7 @@ export function PaymentDetailPage({ id }: { id: string }) {
   const query = useApiQuery<OrderDetail>(`${A}/payments/${id}`);
   return (
     <RequireArea area="payments">
-      <Link href={`/${locale}/payments`} className="text-sm">
+      <Link href={localePath(locale, `/payments`)} className="text-sm">
         ← {t("admin.nav_payments")}
       </Link>
       <QueryView query={query}>
@@ -715,7 +716,7 @@ export function PaymentDetailPage({ id }: { id: string }) {
             <Card>
               <dl className="grid gap-2 text-sm sm:grid-cols-2">
                 <dt className="text-muted">{t("admin.billing.member")}</dt>
-                <dd>{can("subscriptions") ? <Link href={`/${locale}/subscriptions/${o.user.id}`}>{o.user.full_name}</Link> : o.user.full_name}</dd>
+                <dd>{can("subscriptions") ? <Link href={localePath(locale, `/subscriptions/${o.user.id}`)}>{o.user.full_name}</Link> : o.user.full_name}</dd>
                 <dt className="text-muted">{t("billing.plan")}</dt>
                 <dd>
                   {o.plan.name_en} · {t(`admin.billing.kind_${o.kind}`)}

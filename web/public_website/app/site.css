@@ -1,0 +1,71 @@
+/* Public website only: page colours, reveal-on-scroll and accordion motion.
+   Fonts come from the shared globals.css (Metropolis for English, Noto Sans Malayalam). */
+
+:root,
+:root[data-theme="light"] {
+  --th-font-sans: "Thudakkam Malayalam", "Metropolis", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --th-bg: 250 247 241;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Body copy measure and Malayalam rhythm. Malayalam needs more leading and no tracking. */
+:lang(ml) p {
+  line-height: 1.75;
+}
+:lang(ml) .th-display {
+  letter-spacing: 0;
+  line-height: 1.38;
+}
+:lang(en) .th-display {
+  letter-spacing: -0.022em;
+}
+
+/* Reveal on scroll. Content is only hidden once the script has marked the page (html.th-js), so it
+   is never lost without JavaScript, and nothing moves for people who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .th-js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(.22,.61,.36,1), transform 0.7s cubic-bezier(.22,.61,.36,1);
+    transition-delay: var(--th-reveal-delay, 0ms);
+  }
+  .th-js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* FAQ accordion: animate the answer's height with a grid row, no layout measuring. */
+.th-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(.22,.61,.36,1);
+}
+.th-acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.th-acc-panel > div {
+  overflow: hidden;
+}
+
+/* Mobile menu sheet. */
+.th-sheet {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.22,.61,.36,1), visibility 0s linear 0.25s;
+}
+.th-sheet[data-open="true"] {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.22,.61,.36,1), visibility 0s;
+}
+
+/* Arch frame for the hero portrait: a nod to Kerala doorways, kept plain. */
+.th-arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
+}

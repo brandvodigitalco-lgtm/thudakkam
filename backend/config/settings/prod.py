@@ -59,6 +59,16 @@ if not DATABASES["default"].get("OPTIONS", {}).get("pool"):  # noqa: F405
         "timeout": int(env("DB_POOL_TIMEOUT", "10")),
     }
 
+# S3-compatible storage. Leave AWS_S3_ENDPOINT_URL empty for AWS S3; set it for Supabase Storage's
+# S3 endpoint (https://<project-ref>.storage.supabase.co/storage/v1/s3), which needs path-style
+# addressing and SigV4. Access keys come from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY.
+AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL", "").strip() or None
+if AWS_S3_ENDPOINT_URL:
+    if not AWS_S3_ENDPOINT_URL.startswith("https://"):
+        raise ImproperlyConfigured("AWS_S3_ENDPOINT_URL must use https://")
+    AWS_S3_ADDRESSING_STYLE = "path"
+AWS_S3_SIGNATURE_VERSION = "s3v4"
+
 # Real SMS adapters available in notifications/providers.py. None exists yet: the provider is an
 # owner decision (PHASE_8_REPORT, OD-1), so production and staging refuse to start until one is
 # implemented and listed here. Kept last so every other check above is reported first.
@@ -76,7 +86,7 @@ CSRF_COOKIE_SECURE = True
 API_DOCS_PUBLIC = env_bool("API_DOCS_PUBLIC", False)
 ENABLE_DJANGO_ADMIN = env_bool("ENABLE_DJANGO_ADMIN", False)
 
-# Private S3 storage (buckets are created by infrastructure/aws).
+# Private S3-compatible storage: AWS S3, or Supabase Storage via AWS_S3_ENDPOINT_URL (above).
 STORAGES = {
     "default": {
         "BACKEND": "storages.backends.s3.S3Storage",
@@ -89,7 +99,7 @@ STORAGES = {
         },
     },
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-    # Separate private bucket with its own KMS key (CLOUD_INFRASTRUCTURE §8). Files are streamed
+    # Separate private bucket (on AWS, with its own KMS key: CLOUD_INFRASTRUCTURE §8). Files are streamed
     # through the API to the assigned reviewer only, so no pre-signed URLs are issued.
     "identity_documents": {
         "BACKEND": "storages.backends.s3.S3Storage",
