@@ -148,10 +148,7 @@
     "signInWith": "Sign in with",
     "signInPhoneHint": "The mobile number you registered with.",
     "signInEmailHint": "The email you registered with.",
-    "signInSubtitleEmail": "Enter your mobile number or email and your password. We'll then email you a code.",
-    "registerWith": "Sign up with",
-    "stepEmail": "Email",
-    "changeEmail": "Use a different email"
+    "signInSubtitleEmail": "Enter your mobile number or email and your password. We'll then email you a code."
   },
   "account": {
     "title": "My account",
@@ -1106,7 +1103,7 @@
     "howIntro": "From creating your profile to your first conversation, here's how it works.",
     "stepLabel": "Step {n}",
     "step1Title": "Create your account",
-    "step1Body": "Sign up with your mobile number or email address. You must be 18 or older to join.",
+    "step1Body": "Sign up with your mobile number and email address. You must be 18 or older to join.",
     "step2Title": "Tell us about yourself",
     "step2Body": "Add your details, photos and what you're looking for in a partner. Our team reviews your profile before it goes live.",
     "step3Title": "Explore suitable profiles",
@@ -1159,7 +1156,7 @@
     "faq1Q": "Who can join Thudakkam?",
     "faq1A": "Anyone aged 18 or over who is looking for a life partner. We welcome people of every religion, caste and community. Parents and guardians can also join, when a family member invites them.",
     "faq2Q": "How do I create an account?",
-    "faq2A": "Sign up with your mobile number or email address and choose a password. Enter the one-time code (OTP) we send you, then start building your profile.",
+    "faq2A": "Enter your mobile number, email address and a password. Type in the one-time code (OTP) we send you, then start building your profile.",
     "faq3Q": "Who can see my profile?",
     "faq3A": "Once our team has reviewed it, only signed-in members who match your preferences, and whose preferences match yours. Your privacy settings decide who sees your photos.",
     "faq4Q": "When can I start a conversation?",
