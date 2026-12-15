@@ -25,33 +25,48 @@ import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, Notific
 import type { Activity, CandidateInvitation, CandidateLink, ChangeSuggestion, FamilyNote, Interest, MatchSuggestion, Scope } from "./types";
 import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
 import { NotesList } from "./workspace";
+import { localePath } from "@thudakkam/shared/i18n";
 
 export function CandidateShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, locale } = useI18n();
-  const base = `/${locale}/candidate`;
+  const base = localePath(locale, `/candidate`);
+  const g = {
+    match: t("nav.group.matches"),
+    me: t("nav.group.profile"),
+    family: t("nav.group.family"),
+    account: t("nav.group.account"),
+  };
   const nav = [
-    { href: `${base}/profile`, label: t("me.nav.profile") },
-    { href: `${base}/photos`, label: t("me.nav.photos") },
-    { href: `${base}/preferences`, label: t("me.nav.preferences") },
-    { href: `${base}/privacy`, label: t("me.nav.privacy") },
-    { href: `${base}/discover`, label: t("me.nav.discover") },
-    { href: `${base}/shortlist`, label: t("me.nav.shortlist") },
-    { href: `${base}/interests`, label: t("candidate.nav.interests") },
-    { href: `${base}/connections`, label: t("me.nav.connections") },
-    { href: `${base}/messages`, label: t("chat.title") },
-    { href: `${base}/verification`, label: t("safety.nav.verification") },
-    { href: `${base}/family`, label: t("candidate.nav.family") },
-    { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions") },
-    { href: `${base}/brokers`, label: t("candidate.nav.brokers") },
-    { href: `${base}/subscription`, label: t("billing.nav") },
-    { href: `${base}/family/notes`, label: t("candidate.nav.notes") },
-    { href: `${base}/history`, label: t("candidate.nav.history") },
-    { href: `${base}/notifications`, label: t("candidate.nav.notifications") },
-    { href: `/${locale}/support`, label: t("safety.nav.support") },
-    { href: `/${locale}/account`, label: t("candidate.nav.account") },
+    { href: `${base}/home`, label: t("home.nav"), icon: "home", group: g.match },
+    { href: `${base}/discover`, label: t("me.nav.discover"), icon: "discover", group: g.match },
+    { href: `${base}/shortlist`, label: t("me.nav.shortlist"), icon: "star", group: g.match },
+    { href: `${base}/interests`, label: t("candidate.nav.interests"), icon: "heart", group: g.match },
+    { href: `${base}/connections`, label: t("me.nav.connections"), icon: "link", group: g.match },
+    { href: `${base}/messages`, label: t("chat.title"), icon: "chat", group: g.match },
+    { href: `${base}/profile`, label: t("me.nav.profile"), icon: "user", group: g.me },
+    { href: `${base}/photos`, label: t("me.nav.photos"), icon: "image", group: g.me },
+    { href: `${base}/preferences`, label: t("me.nav.preferences"), icon: "sliders", group: g.me },
+    { href: `${base}/privacy`, label: t("me.nav.privacy"), icon: "lock", group: g.me },
+    { href: `${base}/verification`, label: t("safety.nav.verification"), icon: "shield", group: g.me },
+    { href: `${base}/history`, label: t("candidate.nav.history"), icon: "clock", group: g.me },
+    { href: `${base}/family`, label: t("candidate.nav.family"), icon: "family", group: g.family },
+    { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions"), icon: "sparkle", group: g.family },
+    { href: `${base}/family/notes`, label: t("candidate.nav.notes"), icon: "notes", group: g.family },
+    { href: `${base}/brokers`, label: t("candidate.nav.brokers"), icon: "briefcase", group: g.family },
+    { href: `${base}/subscription`, label: t("billing.nav"), icon: "card", group: g.account },
+    { href: `${base}/notifications`, label: t("candidate.nav.notifications"), icon: "bell", group: g.account },
+    { href: localePath(locale, `/support`), label: t("safety.nav.support"), icon: "help", group: g.account },
+    { href: localePath(locale, `/account`), label: t("candidate.nav.account"), icon: "settings", group: g.account },
+  ];
+  const tabs = [
+    { href: `${base}/home`, label: t("nav.tab.home"), icon: "home" },
+    { href: `${base}/discover`, label: t("nav.tab.discover"), icon: "discover" },
+    { href: `${base}/connections`, label: t("nav.tab.connections"), icon: "heart" },
+    { href: `${base}/messages`, label: t("nav.tab.messages"), icon: "chat" },
+    { href: `${base}/profile`, label: t("nav.tab.profile"), icon: "user" },
   ];
   return (
-    <AppShell logoHref={`${base}/profile`} logoSubtitle={t("candidate.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+    <AppShell logoHref={`${base}/home`} logoSubtitle={t("candidate.workspace")} nav={nav} tabs={tabs} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <MaintenanceBanner />
       {children}
     </AppShell>
@@ -571,12 +586,12 @@ export function InvitationLanding({ token, me }: { token: string; me: Me }) {
         <p className="text-muted">{t("common.loading")}</p>
       ) : state.inv ? (
         <ul>
-          <InvitationRow inv={state.inv} token={token} onDone={() => router.push(`/${locale}/candidate/family`)} />
+          <InvitationRow inv={state.inv} token={token} onDone={() => router.push(localePath(locale, `/candidate/family`))} />
         </ul>
       ) : (
         <Alert tone="danger">{state.error ?? t("errors.invitation_invalid")}</Alert>
       )}
-      <Link href={`/${locale}/candidate/family`} className="text-link">
+      <Link href={localePath(locale, `/candidate/family`)} className="text-link">
         {t("candidate.nav.family")}
       </Link>
     </div>

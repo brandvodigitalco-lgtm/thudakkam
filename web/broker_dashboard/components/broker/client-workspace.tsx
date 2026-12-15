@@ -23,6 +23,7 @@ import { useState } from "react";
 
 import { PageTitle } from "./shell";
 import type { BrokerClient, BrokerScope, InterestStatus, Suggestion } from "./types";
+import { localePath } from "@thudakkam/shared/i18n";
 
 /** Each tab needs one candidate-granted permission. The backend re-checks it on every request. */
 const TABS: { key: string; scope?: BrokerScope }[] = [
@@ -48,7 +49,7 @@ export function ClientWorkspace({ clientId, initialTab }: { clientId: string; in
 
   return (
     <div className="space-y-6">
-      <BackLink href={`/${locale}/dashboard/clients`}>{t("broker.nav.clients")}</BackLink>
+      <BackLink href={localePath(locale, `/dashboard/clients`)}>{t("broker.nav.clients")}</BackLink>
       <QueryView query={query}>
         {(client) => {
           const granted = new Set(client.scopes.map((s) => s.scope));
@@ -57,7 +58,7 @@ export function ClientWorkspace({ clientId, initialTab }: { clientId: string; in
           return (
             <>
               <PageTitle intro={`${client.candidate.display_name} · ${client.candidate.profile_code}`}>{client.client_label}</PageTitle>
-              <div role="tablist" aria-label={t("broker.client.workspace")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
+              <div role="tablist" aria-label={t("broker.client.workspace")} className="relative -mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
                 {TABS.map((x) => {
                   const locked = x.scope && !granted.has(x.scope);
                   return (
@@ -187,7 +188,7 @@ function OverviewTab({ client, base }: { client: BrokerClient; base: string }) {
             variant="danger"
             loading={busy === "end"}
             onClick={async () => {
-              if (await run("end", `${base}/end`, "POST")) router.push(`/${locale}/dashboard/clients`);
+              if (await run("end", `${base}/end`, "POST")) router.push(localePath(locale, `/dashboard/clients`));
             }}
           >
             {t("broker.client.end")}

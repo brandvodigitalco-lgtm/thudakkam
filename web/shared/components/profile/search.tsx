@@ -28,9 +28,24 @@ export function searchQuery(form: SearchForm): string {
   return new URLSearchParams(Object.entries(form).filter(([, v]) => v !== "")).toString();
 }
 
-export function SearchFilters({ onApply }: { onApply: (form: SearchForm) => void }) {
+/** Filters carried in a link (e.g. the public homepage's quick search). Unknown keys are dropped
+ * and values are length-capped; the backend validates every filter again. */
+export function searchFromParams(params: URLSearchParams): SearchForm | null {
+  const form = { ...EMPTY_SEARCH };
+  let any = false;
+  for (const key of Object.keys(EMPTY_SEARCH) as (keyof SearchForm)[]) {
+    const value = params.get(key)?.trim().slice(0, 100);
+    if (value) {
+      form[key] = value;
+      any = true;
+    }
+  }
+  return any ? form : null;
+}
+
+export function SearchFilters({ onApply, initial = EMPTY_SEARCH }: { onApply: (form: SearchForm) => void; initial?: SearchForm }) {
   const { t } = useI18n();
-  const [form, setForm] = useState<SearchForm>(EMPTY_SEARCH);
+  const [form, setForm] = useState<SearchForm>(initial);
   const religions = useRefList("religions");
   // Community lists depend on the choice above them; nothing is fetched until a parent is chosen.
   const communities = useRefList(form.religion ? `communities?religion=${form.religion}` : undefined);

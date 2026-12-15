@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { PageTitle, RequireArea, useAdmin, useCan } from "./admin-shell";
 import { CaseStatus, Facts, Filter, FilterBar, ReasonDialog, qs } from "./ops";
+import { localePath } from "@thudakkam/shared/i18n";
 
 /* Reports and moderation. Moderators see the report, the people involved (names, roles, profile
  * code — no phone or email) and earlier actions. There is no access to private conversations.
@@ -102,7 +103,7 @@ export function ReportQueuePage() {
             rows={rows}
             rowKey={(r) => r.id}
             columns={[
-              { key: "cat", header: t("admin.rep.category"), cell: (r) => <Link href={`/${locale}/reports/${r.id}`}>{t(`reportCategory.${r.category}`)}</Link> },
+              { key: "cat", header: t("admin.rep.category"), cell: (r) => <Link href={localePath(locale, `/reports/${r.id}`)}>{t(`reportCategory.${r.category}`)}</Link> },
               { key: "target", header: t("admin.rep.reported"), cell: (r) => r.target.name },
               { key: "status", header: t("admin.ops.status"), cell: (r) => <CaseStatus status={r.status} /> },
               { key: "assigned", header: t("admin.ops.assignedTo"), cell: (r) => r.assigned_to ?? t("admin.ops.unassigned") },
@@ -122,7 +123,7 @@ function PersonFacts({ person, extra }: { person: Person; extra?: [string, strin
   return (
     <Facts
       rows={[
-        [t("admin.ops.name"), can("users") ? <Link href={`/${locale}/users/${person.id}`}>{person.name}</Link> : person.name],
+        [t("admin.ops.name"), can("users") ? <Link href={localePath(locale, `/users/${person.id}`)}>{person.name}</Link> : person.name],
         [t("admin.rep.account"), t(`status.${person.status}`)],
         [t("admin.rep.roles"), person.roles.map((r) => t(`roles.${r}`)).join(", ") || "—"],
         [t("admin.ops.profileCode"), person.profile_code ?? "—"],
@@ -143,7 +144,7 @@ export function ReportDetailPage({ id }: { id: string }) {
   const [note, setNote] = useState("");
   return (
     <RequireArea area="reports">
-      <BackLink href={`/${locale}/reports`}>{t("admin.nav_reports")}</BackLink>
+      <BackLink href={localePath(locale, `/reports`)}>{t("admin.nav_reports")}</BackLink>
       <QueryView query={query}>
         {(r) => {
           const open = r.status === "open" || r.status === "under_review";

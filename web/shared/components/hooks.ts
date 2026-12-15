@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import type { PageMeta } from "../lib/types";
 import { useI18n } from "./i18n-context";
+import { localePath } from "../i18n";
 
 export interface Query<T> {
   data?: T;
@@ -33,7 +34,7 @@ export function useApiQuery<T>(path: string | null): Query<T> {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         if (error instanceof ApiError && error.status === 401 && typeof window !== "undefined") {
-          window.location.assign(`/${locale}/login?next=${encodeURIComponent(window.location.pathname)}`);
+          window.location.assign(localePath(locale, `/login?next=${encodeURIComponent(window.location.pathname)}`));
           return;
         }
         setState({ loading: false, error: error instanceof ApiError ? error : new ApiError("error", 0, "unknown") });

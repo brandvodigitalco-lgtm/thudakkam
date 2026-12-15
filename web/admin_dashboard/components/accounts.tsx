@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { PageTitle, RequireArea, useAdmin, useCan } from "./admin-shell";
 import { CaseStatus, Facts, Filter, FilterBar, ReasonDialog, qs } from "./ops";
+import { localePath } from "@thudakkam/shared/i18n";
 
 /* Deletion requests, admin roles and per-account history. */
 
@@ -45,7 +46,7 @@ export function DeletionRequestsPage() {
             rows={rows}
             rowKey={(r) => r.id}
             columns={[
-              { key: "who", header: t("admin.ops.name"), cell: (r) => (can("users") ? <Link href={`/${locale}/users/${r.user.id}`}>{r.user.name}</Link> : r.user.name) },
+              { key: "who", header: t("admin.ops.name"), cell: (r) => (can("users") ? <Link href={localePath(locale, `/users/${r.user.id}`)}>{r.user.name}</Link> : r.user.name) },
               { key: "roles", header: t("admin.rep.roles"), cell: (r) => r.user.roles.map((x) => t(`roles.${x}`)).join(", ") },
               { key: "reason", header: t("admin.ops.reason"), cell: (r) => r.reason || "—" },
               { key: "status", header: t("admin.ops.status"), cell: (r) => <CaseStatus status={r.status} /> },
@@ -201,7 +202,7 @@ export function UserHistory({ userId }: { userId: string }) {
           <Card title={t("admin.hist.title")}>
             <Facts
               rows={[
-                [t("admin.hist.profile"), h.profile ? (can("profiles") ? <Link href={`/${locale}/profiles/${h.profile.id}`}>{h.profile.profile_code}</Link> : h.profile.profile_code) : "—"],
+                [t("admin.hist.profile"), h.profile ? (can("profiles") ? <Link href={localePath(locale, `/profiles/${h.profile.id}`)}>{h.profile.profile_code}</Link> : h.profile.profile_code) : "—"],
                 [t("admin.hist.profileStatus"), h.profile ? <CaseStatus status={h.profile.status} /> : "—"],
                 [t("admin.prof.identity"), h.verification ? <CaseStatus status={h.verification.status} /> : "—"],
                 [t("admin.hist.reports"), t("admin.hist.reportsValue", { total: h.reports_against, open: h.open_reports_against })],
@@ -235,7 +236,7 @@ export function UserHistory({ userId }: { userId: string }) {
               <ul className="divide-y divide-line">
                 {h.support_cases.map((c) => (
                   <li key={c.id} className="py-2">
-                    <Link href={`/${locale}/support/${c.id}`}>{c.subject}</Link> <CaseStatus status={c.status} />
+                    <Link href={localePath(locale, `/support/${c.id}`)}>{c.subject}</Link> <CaseStatus status={c.status} />
                   </li>
                 ))}
               </ul>

@@ -7,7 +7,7 @@ import { Button, cx } from "./primitives";
 
 export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-lg border border-line bg-surface p-5 shadow-sm sm:p-6", className)}>
+    <section className={cx("rounded-3xl border border-line/70 bg-surface p-5 shadow-[0_1px_2px_rgb(7_42_99/0.04),0_8px_24px_-12px_rgb(7_42_99/0.12)] sm:p-7", className)}>
       {(title || actions) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title && <h2 className="text-lg font-semibold text-fg">{title}</h2>}
@@ -21,7 +21,7 @@ export function Card({ title, actions, children, className }: { title?: ReactNod
 
 export function StatCard({ label, value }: { label: ReactNode; value: ReactNode }) {
   return (
-    <div className="rounded-lg border border-line bg-surface p-5">
+    <div className="rounded-3xl border border-line/70 bg-surface p-5 shadow-sm">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-3xl font-semibold text-fg tabular-nums">{value}</p>
     </div>
@@ -44,7 +44,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 
 export function Alert({ tone = "info", title, children }: { tone?: Exclude<Tone, "neutral" | "gold">; title?: ReactNode; children: ReactNode }) {
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={cx("rounded-md border px-4 py-3", tones[tone])}>
+    <div role={tone === "danger" ? "alert" : "status"} className={cx("rounded-2xl border px-4 py-3", tones[tone])}>
       {title && <p className="font-semibold">{title}</p>}
       <div className={title ? "mt-1" : undefined}>{children}</div>
     </div>
@@ -61,7 +61,7 @@ export function Avatar({ name }: { name: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("animate-pulse rounded-md bg-line/60", className ?? "h-5 w-full")} />;
+  return <div aria-hidden className={cx("animate-pulse rounded-xl bg-line/60", className ?? "h-5 w-full")} />;
 }
 
 export function LoadingBlock() {
@@ -79,7 +79,7 @@ export function LoadingBlock() {
 export function EmptyState({ title, children }: { title?: ReactNode; children?: ReactNode }) {
   const { t } = useI18n();
   return (
-    <div className="rounded-lg border border-dashed border-line px-6 py-10 text-center">
+    <div className="rounded-3xl border border-dashed border-line px-6 py-10 text-center">
       <p className="font-medium text-fg">{title ?? t("common.noResults")}</p>
       {children && <div className="mt-2 text-muted">{children}</div>}
     </div>
@@ -89,7 +89,7 @@ export function EmptyState({ title, children }: { title?: ReactNode; children?: 
 export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   const { t } = useI18n();
   return (
-    <div role="alert" className="rounded-lg border border-danger/40 bg-danger-bg px-6 py-6 text-center">
+    <div role="alert" className="rounded-3xl border border-danger/40 bg-danger-bg px-6 py-6 text-center">
       <p className="font-medium text-danger">{message ?? t("errors.generic")}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-4" onClick={onRetry}>
@@ -116,7 +116,7 @@ export function Modal({ open, title, onClose, children, footer }: { open: boolea
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby="th-modal-title"
-      className="w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-fg shadow-xl backdrop:bg-navy-900/50"
+      className="w-[min(32rem,calc(100vw-2rem))] rounded-3xl border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-navy-900/50"
     >
       <div className="p-6">
         <h2 id="th-modal-title" className="text-lg font-semibold">
@@ -144,7 +144,7 @@ export interface Column<T> {
 export function DataTable<T>({ columns, rows, rowKey, caption }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; caption: string }) {
   if (!rows.length) return <EmptyState />;
   return (
-    <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
       <table className="min-w-full text-left">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-bg text-sm text-muted">

@@ -3,9 +3,10 @@
 import { AuthLayout, SignInFlow, useI18n } from "@thudakkam/shared/components";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { localePath } from "@thudakkam/shared/i18n";
 
 function safeNext(next: string | null, locale: string): string {
-  return next && next.startsWith(`/${locale}/`) && !next.startsWith("//") ? next : `/${locale}/dashboard`;
+  return next && next.startsWith(localePath(locale, `/`)) && !next.startsWith("//") ? next : localePath(locale, `/dashboard`);
 }
 
 function Inner() {
@@ -13,9 +14,9 @@ function Inner() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   return (
-    <AuthLayout homeHref={`/${locale}`}>
+    <AuthLayout homeHref={localePath(locale)} highlights={[]}>
       <SignInFlow
-        forgotPasswordHref={`/${locale}/forgot-password`}
+        forgotPasswordHref={localePath(locale, `/forgot-password`)}
         onSignedIn={() => {
           router.replace(safeNext(next, locale));
           router.refresh();

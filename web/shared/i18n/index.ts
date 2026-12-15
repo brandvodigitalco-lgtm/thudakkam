@@ -4,6 +4,27 @@ import ml from "./ml.json";
 export const locales = ["en", "ml"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
+/**
+ * Languages offered to people right now. The owner asked (2026-12-12) for English only for the
+ * time being; the Malayalam text in ml.json stays maintained so it can be switched back on by
+ * adding "ml" here. Disabled languages redirect to English and their switches are hidden.
+ */
+export const enabledLocales: readonly Locale[] = ["en"];
+export const isMultilingual = enabledLocales.length > 1;
+
+/**
+ * The address of a page in a language. With one language switched on, addresses carry no
+ * language part at all (thudakkam.in/, not thudakkam.in/en); the middleware maps them to the
+ * English pages. `path` is the part after the language, starting with "/" ("" for home).
+ */
+export function localePath(locale: Locale | string, path = ""): string {
+  if (isMultilingual) return `/${locale}${path}`;
+  return path || "/";
+}
+
+export function isEnabledLocale(value: unknown): boolean {
+  return isLocale(value) && enabledLocales.includes(value);
+}
 export type Dictionary = typeof en;
 export type Params = Record<string, string | number>;
 

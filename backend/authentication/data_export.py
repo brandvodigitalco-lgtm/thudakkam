@@ -7,7 +7,9 @@ uses, so nothing appears here that the member could not already see in the app.
 
 Deliberately left out (owner / counsel questions, PHASE_8_REPORT OD-6):
 * messages other members sent to the user (only the user's own messages are included);
-* reports other members filed about the user, moderation evidence and internal staff notes;
+* reports other members filed about the user, moderation evidence and internal staff notes
+  (moderation actions on the account and the member's own appeals are included, without the
+  internal reason or who decided);
 * identity document files (only the verification case status is included);
 * other members' personal data held by a broker or guardian account (counts only);
 * hashes, secrets, encrypted fields and IP addresses.
@@ -172,6 +174,34 @@ def _billing(user) -> dict:
     }
 
 
+def _moderation(user) -> dict:
+    """Actions taken on the account and the member's own appeals. The internal reason, the lift
+    reason and who acted or decided stay out, as they do in the app."""
+    from moderation.models import Appeal, ModerationAction
+    from moderation.views import own_appeal
+
+    return {
+        "moderation_actions_on_my_account": [
+            {
+                "id": str(a.pk),
+                "action": a.action,
+                "created_at": _iso(a.created_at),
+                "ends_at": _iso(a.ends_at),
+                "lifted_at": _iso(a.lifted_at),
+            }
+            for a in ModerationAction.objects.filter(target_user=user).order_by("created_at")
+        ],
+        "my_appeals": [
+            {
+                **own_appeal(a),
+                "created_at": _iso(a.created_at),
+                "decided_at": _iso(a.decided_at),
+            }
+            for a in Appeal.objects.filter(user=user).order_by("created_at")
+        ],
+    }
+
+
 def _activity(user) -> dict:
     from moderation.models import Report
     from moderation.views import own_report
@@ -220,9 +250,10 @@ def build_export(user) -> dict:
         "consent_history": _consents(user, profile_id),
         "billing": _billing(user),
         **_activity(user),
+        **_moderation(user),
         "not_included": [
             "Messages other members sent to you",
-            "Reports about you, moderation evidence and staff notes",
+            "Reports about you, moderation evidence, internal reasons and staff notes",
             "Identity document files",
             "Personal data of other members",
         ],

@@ -12,7 +12,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<
     return (
       <div className="flex">
         <span
-          className="inline-flex min-h-touch items-center rounded-l-md border border-r-0 border-line bg-bg px-3 font-medium text-muted"
+          className="inline-flex min-h-touch items-center rounded-l-xl border border-r-0 border-line bg-bg px-3 font-medium text-muted"
           aria-label={t("auth.countryCode")}
         >
           +91
@@ -24,7 +24,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<
           autoComplete="tel-national"
           maxLength={12}
           className={cx(
-            "block min-h-touch w-full rounded-r-md border border-line bg-surface px-3 py-2 text-base tracking-wide text-fg aria-[invalid=true]:border-danger",
+            "block min-h-touch w-full rounded-r-xl border border-line bg-surface px-3 py-2 text-base tracking-wide text-fg aria-[invalid=true]:border-danger",
             className,
           )}
           {...rest}
@@ -50,7 +50,7 @@ export const OTPInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HT
           onChange?.(e);
         }}
         className={cx(
-          "block min-h-touch w-full rounded-md border border-line bg-surface px-3 py-2 text-center font-mono text-2xl tracking-[0.5em] text-fg aria-[invalid=true]:border-danger",
+          "block min-h-touch w-full rounded-xl border border-line bg-surface px-3 py-2 text-center font-mono text-2xl tracking-[0.5em] text-fg aria-[invalid=true]:border-danger",
           className,
         )}
         {...rest}

@@ -106,14 +106,16 @@ export function createAuthHandlers(config: BffConfig) {
       case "send-otp": {
         // Registration only: sign-in OTPs are sent by the backend after a correct password (D-16).
         if (config.accountTypes.length === 0) return fail(404, "not_found", "Not found.");
-        return json(await backend("auth/send-otp/", { method: "POST", body: { phone: body.phone, purpose: "register" }, request }));
+        return json(
+          await backend("auth/send-otp/", { method: "POST", body: { ...pick(body, ["phone", "email"]), purpose: "register" }, request }),
+        );
       }
 
       case "verify-otp": {
         if (config.accountTypes.length === 0) return fail(404, "not_found", "Not found.");
         const result = await backend<{ verification_token: string; expires_in: number }>("auth/verify-otp/", {
           method: "POST",
-          body: { phone: body.phone, code: body.code, purpose: "register" },
+          body: { ...pick(body, ["phone", "email", "code"]), purpose: "register" },
           request,
         });
         if (result.status !== 200) return json(result);

@@ -8,6 +8,7 @@ import { createContext, type ReactNode, useContext } from "react";
 
 import { ApplicationView } from "./application";
 import type { BrokerProfile } from "./types";
+import { localePath } from "@thudakkam/shared/i18n";
 
 interface BrokerContextValue {
   me: Me;
@@ -30,7 +31,7 @@ export function BrokerShell({ me, children }: { me: Me; children: ReactNode }) {
   const pathname = usePathname();
   const query = useApiQuery<BrokerProfile>("/api/backend/brokers/me");
   const approved = query.data?.status === "approved";
-  const base = `/${locale}/dashboard`;
+  const base = localePath(locale, `/dashboard`);
   const nav = approved
     ? [
         { href: base, label: t("broker.nav.overview") },
@@ -40,15 +41,17 @@ export function BrokerShell({ me, children }: { me: Me; children: ReactNode }) {
         { href: `${base}/notifications`, label: t("broker.nav.notifications") },
         { href: `${base}/support`, label: t("safety.nav.support") },
         { href: `${base}/reports`, label: t("safety.nav.reports") },
+        { href: `${base}/appeals`, label: t("appeals.nav") },
         { href: `${base}/account`, label: t("broker.nav.account") },
       ]
     : [
         { href: base, label: t("broker.nav.application") },
         { href: `${base}/support`, label: t("safety.nav.support") },
+        { href: `${base}/appeals`, label: t("appeals.nav") },
         { href: `${base}/account`, label: t("broker.nav.account") },
       ];
-  // Account and support pages stay open while the application is pending, so a broker can get help.
-  const onAccount = pathname?.endsWith("/dashboard/account") || pathname?.includes("/dashboard/support");
+  // Account, support and appeals pages stay open while the application is pending, so a broker can get help.
+  const onAccount = pathname?.endsWith("/dashboard/account") || pathname?.includes("/dashboard/support") || pathname?.endsWith("/dashboard/appeals");
   return (
     <AppShell logoHref={base} logoSubtitle={t("broker.title")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <MaintenanceBanner />

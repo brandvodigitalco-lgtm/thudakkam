@@ -1,0 +1,23 @@
+# HTTPS for the API (certificates from Let's Encrypt, renewed automatically).
+{
+	email {$ACME_EMAIL}
+	servers {
+		# Requests from the web apps arrive from Hostinger's servers; only those addresses may
+		# tell us the visitor's real IP. Everyone else (the mobile app) is taken at face value.
+		trusted_proxies static {$TRUSTED_PROXY_IPS}
+		trusted_proxies_strict
+		client_ip_headers X-Forwarded-For
+	}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	header -Server
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy backend:8000 {
+		# Exactly one address reaches Django (NUM_PROXIES=1), so rate limits see real visitors.
+		header_up X-Forwarded-For {client_ip}
+	}
+}
