@@ -4,13 +4,13 @@
  */
 export const SECTIONS = {
   identity: ["display_name", "gender", "date_of_birth", "marital_status"],
-  personal: ["height_cm", "diet", "mother_tongue", "smoking", "drinking"],
+  personal: ["height_cm", "diet", "mother_tongue", "smoking", "drinking", "physical_status", "hobbies"],
   religion: ["religion", "community", "sub_community"],
   location: ["current_country", "current_state", "current_district", "city", "native_place", "willing_to_relocate"],
-  education_career: ["education_level", "field_of_study", "occupation", "employer_type", "work_country", "work_city"],
+  education_career: ["education_level", "field_of_study", "occupation", "employer_type", "annual_income", "work_country", "work_city"],
   about: ["about"],
   family: ["family_type", "father_occupation", "mother_occupation", "siblings", "about_family"],
-  horoscope: ["nakshatra", "rashi"],
+  horoscope: ["nakshatra", "rashi", "dosham"],
 } as const;
 
 export type Section = keyof typeof SECTIONS;
@@ -70,9 +70,15 @@ export const HABITS = ["no", "occasionally", "yes"] as const;
 export const RELOCATE_CHOICES = ["yes", "no", "maybe"] as const;
 export const FAMILY_TYPES = ["nuclear", "joint", "other"] as const;
 
+/** Yearly income in Indian rupees (L = lakh, CR = crore), lowest first. */
+export const INCOME_BANDS = ["under_3l", "3l_5l", "5l_10l", "10l_15l", "15l_25l", "25l_50l", "50l_1cr", "above_1cr"] as const;
+export const PHYSICAL_STATUSES = ["no_disability", "has_disability"] as const;
+export const DOSHAM_CHOICES = ["no", "yes", "not_sure"] as const;
+
 /** Preference many-to-many fields: field → [link table, column, reference table]. */
 export const PREFERENCE_M2M = {
   countries: ["partner_preferences_countries", "country_id", "countries"],
+  states: ["partner_preferences_states", "location_id", "locations"],
   religions: ["partner_preferences_religions", "religion_id", "religions"],
   communities: ["partner_preferences_communities", "community_id", "communities"],
   sub_communities: ["partner_preferences_sub_communities", "subcommunity_id", "sub_communities"],
@@ -83,6 +89,21 @@ export const PREFERENCE_M2M = {
 
 export type PreferenceM2M = keyof typeof PREFERENCE_M2M;
 
+/** Preferences kept as a list of choice codes: preference → [profile field, allowed codes]. */
+export const PREFERENCE_CHOICES = {
+  diets: ["diet", DIETS],
+  smoking: ["smoking", HABITS],
+  drinking: ["drinking", HABITS],
+  education_levels: ["education_level", EDUCATION_LEVELS],
+  employer_types: ["employer_type", EMPLOYER_TYPES],
+  annual_incomes: ["annual_income", INCOME_BANDS],
+  physical_statuses: ["physical_status", PHYSICAL_STATUSES],
+  doshams: ["dosham", DOSHAM_CHOICES],
+} as const;
+
+export type PreferenceChoice = keyof typeof PREFERENCE_CHOICES;
+export const PREFERENCE_CHOICE_KEYS = Object.keys(PREFERENCE_CHOICES) as PreferenceChoice[];
+
 export const PREFERENCE_SCALARS = [
   "seeking_genders",
   "age_min",
@@ -90,13 +111,14 @@ export const PREFERENCE_SCALARS = [
   "height_min_cm",
   "height_max_cm",
   "marital_statuses",
+  ...PREFERENCE_CHOICE_KEYS,
   "must_have",
   "include_unspecified",
   "about_partner",
 ] as const;
 
 /** Keys allowed in must_have / include_unspecified. */
-export const OPTIONAL_FILTER_KEYS = ["height", "religions", "communities", "sub_communities", "mother_tongues", "nakshatras", "rashis"] as const;
+export const OPTIONAL_FILTER_KEYS = ["height", "religions", "communities", "sub_communities", "mother_tongues", "nakshatras", "rashis", "states", ...PREFERENCE_CHOICE_KEYS] as const;
 
 export const VISIBILITY_LEVELS = { members: 0, after_interest: 1, after_mutual: 2, only_me: 99 } as const;
 export type VisibilityLevel = keyof typeof VISIBILITY_LEVELS;

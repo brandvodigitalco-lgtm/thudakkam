@@ -9,7 +9,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 
 import { route } from "../app.js";
 import { requireRole } from "../auth/permissions.js";
-import { DIETS, EDUCATION_LEVELS, EMPLOYER_TYPES, HABITS, MARITAL_STATUSES, RELOCATE_CHOICES, VISIBILITY_LEVELS } from "../candidates/fields.js";
+import { DIETS, DOSHAM_CHOICES, EDUCATION_LEVELS, EMPLOYER_TYPES, HABITS, INCOME_BANDS, MARITAL_STATUSES, PHYSICAL_STATUSES, RELOCATE_CHOICES, VISIBILITY_LEVELS } from "../candidates/fields.js";
 import { photoById, type PhotoRow } from "../candidates/photos.js";
 import { getOrCreateProfile, privacyOf } from "../candidates/profiles.js";
 import { notFound, ValidationError, type FieldErrors } from "../core/errors.js";
@@ -116,6 +116,9 @@ export function searchParams(raw: Record<string, string | undefined>): { extra: 
     ["smoking", HABITS],
     ["drinking", HABITS],
     ["willing_to_relocate", RELOCATE_CHOICES],
+    ["annual_income", INCOME_BANDS],
+    ["physical_status", PHYSICAL_STATUSES],
+    ["dosham", DOSHAM_CHOICES],
   ] as const) {
     const value = raw[key];
     if (value === undefined || value === "") continue;
@@ -167,6 +170,9 @@ export function searchParams(raw: Record<string, string | undefined>): { extra: 
     if (params.height_max !== undefined) sql.and(`p.height_cm <= ${sql.param(params.height_max)}`);
     for (const key of ["diet", "employer_type", "smoking", "drinking", "willing_to_relocate"]) {
       if (params[key] !== undefined) sql.and(`p.${key} = ${sql.param(params[key])}`);
+    }
+    for (const [key, setting] of [["annual_income", "sensitive"], ["physical_status", "sensitive"], ["dosham", "cultural"]] as const) {
+      if (params[key] !== undefined) sql.and(`p.${key} = ${sql.param(params[key])}`).and(`priv.${setting}_visibility = 'members'`);
     }
     if (params.work_country !== undefined) sql.and(`p.work_country_id = ${sql.param(params.work_country)}::uuid`);
     // Family location is a family detail: it only matches profiles that show family details to all.

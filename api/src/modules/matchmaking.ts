@@ -29,8 +29,27 @@ const DAY = 86_400_000;
 
 // ------------------------------------------------------------------ sections
 
-export const SECTIONS = ["mutual", "new", "recently_joined", "recently_updated"] as const;
+/** Lists of profiles that match what the viewer chose for one part of their preferences. */
+const BY_PREFERENCE = {
+  education: ["education_levels"],
+  work: ["employer_types"],
+  location: ["states", "countries"],
+  star: ["nakshatras"],
+} as const;
+type PreferenceSection = keyof typeof BY_PREFERENCE;
+
+export const SECTIONS = [
+  "mutual", "looking_for_me", "new", "recently_joined", "recently_updated", "with_photo", "nearby", "abroad",
+  ...(Object.keys(BY_PREFERENCE) as PreferenceSection[]),
+] as const;
 type Section = (typeof SECTIONS)[number];
+
+const fits = (e: ReturnType<typeof explain>) => e.criteria.every((c) => c.status !== "no_match");
+
+/** The viewer's own card with everything shown, to check it against other members' preferences. */
+async function ownCard(viewer: Subject): Promise<Record<string, unknown>> {
+  return memberCard((await loadCardRows(pool, [viewer.id], "en")).get(viewer.id)!, "after_mutual");
+}
 
 /**
  * Mutual matches: the profile fits the viewer's own preferences (as far as the viewer can see it)
@@ -40,12 +59,10 @@ async function mutualMatches(viewer: Subject, profiles: Subject[]): Promise<Subj
   if (!profiles.length) return [];
   const prefs = viewer.prefs;
   const cards = await cardsWithFlags(viewer.id, profiles.map((p) => p.id), "en");
-  const own = (await loadCardRows(pool, [viewer.id], "en")).get(viewer.id)!;
-  const myCard = memberCard(own, "after_mutual");
+  const myCard = await ownCard(viewer);
   return profiles.filter((p, i) => {
     const mine = explain(prefs, cards[i]!);
     const theirs = explain(p.prefs, myCard);
-    const fits = (e: ReturnType<typeof explain>) => e.criteria.every((c) => c.status !== "no_match");
     return mine.considered > 0 && fits(mine) && fits(theirs);
   });
 }
@@ -66,7 +83,33 @@ async function sectionProfiles(viewer: Subject, section: Section): Promise<Subje
     const seen = await excludedIds(viewer.id);
     return all.filter((p) => p.approved_at && now - p.approved_at.getTime() <= 7 * DAY && !seen.has(p.id));
   }
-  return mutualMatches(viewer, all);
+  if (section === "mutual") return mutualMatches(viewer, all);
+  if (section === "looking_for_me") {
+    // Members whose own preferences the viewer fits, whatever the viewer asked for.
+    const myCard = await ownCard(viewer);
+    return all.filter((p) => {
+      const theirs = explain(p.prefs, myCard);
+      return theirs.matched > 0 && fits(theirs);
+    });
+  }
+  if (section === "abroad") {
+    const india = (await one<{ id: string }>(pool, "SELECT id FROM countries WHERE iso2 = 'IN'"))?.id;
+    return all.filter((p) => p.current_country_id && p.current_country_id !== india);
+  }
+  if (section === "nearby") {
+    // The same state, or the same country for members who gave no state.
+    if (viewer.current_state_id) return all.filter((p) => p.current_state_id === viewer.current_state_id);
+    return viewer.current_country_id ? all.filter((p) => p.current_country_id === viewer.current_country_id) : [];
+  }
+  if (!all.length) return [];
+  const cards = await cardsWithFlags(viewer.id, all.map((p) => p.id), "en");
+  // Only photos this viewer may see count.
+  if (section === "with_photo") return all.filter((_, i) => Boolean(cards[i]!.primary_photo_id));
+  const keys = BY_PREFERENCE[section] as readonly string[];
+  return all.filter((_, i) => {
+    const relevant = explain(viewer.prefs, cards[i]!).criteria.filter((c) => keys.includes(c.key === "country" ? "countries" : c.key));
+    return relevant.some((c) => c.status === "match") && relevant.every((c) => c.status !== "no_match");
+  });
 }
 
 // ------------------------------------------------------------------ saved searches
@@ -75,7 +118,7 @@ const SAVED_SEARCH_MAX = 10;
 const SAVED_KEYS = [
   "age_min", "age_max", "height_min", "height_max", "religion", "community", "sub_community", "mother_tongue", "nakshatra", "rashi",
   "country", "state", "district", "city", "native", "work_country", "marital_status", "education_level", "employer_type", "diet", "smoking",
-  "drinking", "willing_to_relocate", "q", "sort",
+  "drinking", "willing_to_relocate", "annual_income", "physical_status", "dosham", "q", "sort",
 ];
 
 interface SavedSearchRow {

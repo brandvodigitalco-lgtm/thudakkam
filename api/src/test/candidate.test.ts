@@ -227,6 +227,7 @@ describe("privacy", () => {
       profile_visibility: "members",
       photo_visibility: "after_mutual",
       cultural_visibility: "members",
+      sensitive_visibility: "after_mutual",
       family_visibility: "after_interest",
       contact_visibility: "nobody",
       interest_permission: "all_eligible",

@@ -47,6 +47,11 @@ import {
   type PreferenceM2M,
   type ProfileField,
   type Section,
+  DOSHAM_CHOICES,
+  INCOME_BANDS,
+  PHYSICAL_STATUSES,
+  PREFERENCE_CHOICE_KEYS,
+  type PreferenceChoice,
 } from "./fields.js";
 
 export const PROFILE_TARGET = "candidates.candidateprofile";
@@ -83,6 +88,10 @@ export interface ProfileRow {
   willing_to_relocate: string;
   smoking: string;
   drinking: string;
+  physical_status: string;
+  hobbies: string;
+  annual_income: string;
+  dosham: string;
   about: string;
   family_type: string;
   father_occupation: string;
@@ -225,6 +234,10 @@ const PROFILE_RULES = {
   work_city: text(100),
   smoking: blankChoice(HABITS),
   drinking: blankChoice(HABITS),
+  physical_status: blankChoice(PHYSICAL_STATUSES),
+  hobbies: text(200),
+  annual_income: blankChoice(INCOME_BANDS),
+  dosham: blankChoice(DOSHAM_CHOICES),
   education_level: blankChoice(EDUCATION_LEVELS),
   field_of_study: text(120),
   occupation: text(120),
@@ -464,7 +477,7 @@ export async function setPaused(profileId: string, pause: boolean, actorId: stri
 
 // ------------------------------------------------------------------ partner preferences
 
-interface PreferencesRow {
+interface PreferencesRow extends Record<PreferenceChoice, string[]> {
   id: string;
   profile_id: string;
   seeking_genders: string[];
@@ -500,6 +513,7 @@ export async function preferencesData(db: Db, profileId: string, lang: Language)
     height_max_cm: prefs.height_max_cm,
     marital_statuses: prefs.marital_statuses,
   };
+  for (const key of PREFERENCE_CHOICE_KEYS) out[key] = prefs[key];
   for (const [field, [table, col, refTable]] of Object.entries(PREFERENCE_M2M)) {
     const order = refTable === "nakshatras" || refTable === "rashis" ? "r.number" : "r.sort_order, r.name_en";
     out[field] = await query(
@@ -523,6 +537,15 @@ const PREFERENCE_RULES = {
   height_max_cm: integer({ min: 90, max: 250, nullable: true }),
   marital_statuses: choiceList(MARITAL_STATUSES),
   countries: pkList(),
+  states: pkList(),
+  diets: choiceList(DIETS),
+  smoking: choiceList(HABITS),
+  drinking: choiceList(HABITS),
+  education_levels: choiceList(EDUCATION_LEVELS),
+  employer_types: choiceList(EMPLOYER_TYPES),
+  annual_incomes: choiceList(INCOME_BANDS),
+  physical_statuses: choiceList(PHYSICAL_STATUSES),
+  doshams: choiceList(DOSHAM_CHOICES),
   religions: pkList(),
   communities: pkList(),
   sub_communities: pkList(),
@@ -551,7 +574,7 @@ export async function validatePreferenceChanges(body: unknown, profileId: string
   for (const [field, [, , refTable]] of Object.entries(PREFERENCE_M2M)) {
     const ids = attrs[field] as string[] | undefined;
     if (!ids?.length) continue;
-    const rows = await query<{ id: string }>(pool, `SELECT id FROM ${refTable} WHERE id = ANY($1::uuid[]) AND is_active`, [ids]);
+    const rows = await query<{ id: string }>(pool, `SELECT id FROM ${refTable} WHERE id = ANY($1::uuid[]) AND is_active${field === "states" ? " AND type = 'state'" : ""}`, [ids]);
     const known = new Set(rows.map((r) => r.id));
     const bad = ids.find((id) => !known.has(id));
     if (bad) errors[field] = [DOES_NOT_EXIST(bad)];
@@ -564,7 +587,7 @@ export async function validatePreferenceChanges(body: unknown, profileId: string
   if (ageLo && ageHi && ageLo > ageHi) throw new ValidationError({ age_min: ["Minimum age must not be above maximum age."] });
   const [hLo, hHi] = [value("height_min_cm"), value("height_max_cm")];
   if (hLo && hHi && hLo > hHi) throw new ValidationError({ height_min_cm: ["Minimum height must not be above maximum height."] });
-  for (const key of ["must_have", "marital_statuses"]) {
+  for (const key of ["must_have", "marital_statuses", ...PREFERENCE_CHOICE_KEYS]) {
     if (key in attrs) attrs[key] = [...new Set(attrs[key] as string[])].sort();
   }
   return attrs as PreferenceChanges;
@@ -608,7 +631,7 @@ export async function updatePreferences(
     }
     if (changed.length) {
       const fields = Object.keys(scalarSets);
-      const jsonFields = new Set(["seeking_genders", "marital_statuses", "must_have", "include_unspecified"]);
+      const jsonFields = new Set(["seeking_genders", "marital_statuses", "must_have", "include_unspecified", ...PREFERENCE_CHOICE_KEYS]);
       const sets = fields.map((f, i) => `${f} = $${i + 2}`);
       await query(
         db,
@@ -632,6 +655,7 @@ export const PRIVACY_CHOICES = {
   photo_visibility: ["members", "after_interest", "after_mutual"],
   cultural_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   family_visibility: ["members", "after_interest", "after_mutual", "only_me"],
+  sensitive_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   contact_visibility: ["nobody", "mutual_connections"],
   interest_permission: ["all_eligible", "nobody"],
 } as const;

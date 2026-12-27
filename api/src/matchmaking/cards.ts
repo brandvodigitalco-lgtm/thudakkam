@@ -28,6 +28,10 @@ interface CardRow {
   willing_to_relocate: string;
   smoking: string;
   drinking: string;
+  hobbies: string;
+  annual_income: string;
+  physical_status: string;
+  dosham: string;
   diet: string;
   completeness_pct: number;
   phone_verified: boolean;
@@ -42,6 +46,7 @@ interface CardRow {
   photo_visibility: VisibilityLevel | null;
   cultural_visibility: VisibilityLevel | null;
   family_visibility: VisibilityLevel | null;
+  sensitive_visibility: VisibilityLevel | null;
   primary_photo_id: string | null;
   refs: Record<string, Ref | null>;
 }
@@ -57,12 +62,12 @@ export async function loadCardRows(db: Db, ids: string[], lang: Language): Promi
   const rows = await query<CardRow>(
     db,
     `SELECT p.id, p.profile_code, p.display_name, p.date_of_birth, p.gender, p.height_cm, p.marital_status, p.city,
-            p.education_level, p.field_of_study, p.occupation, p.employer_type, p.work_city, p.willing_to_relocate, p.smoking, p.drinking, p.diet, p.completeness_pct, p.about,
+            p.education_level, p.field_of_study, p.occupation, p.employer_type, p.work_city, p.willing_to_relocate, p.smoking, p.drinking, p.hobbies, p.annual_income, p.physical_status, p.dosham, p.diet, p.completeness_pct, p.about,
             (u.phone_verified_at IS NOT NULL) AS phone_verified,
             EXISTS (SELECT 1 FROM verification_cases vc WHERE vc.user_id = p.owner_user_id AND vc.status = 'approved') AS identity_verified,
             ARRAY(SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved'
                    ORDER BY ph.is_primary DESC, ph.created_at, ph.id) AS approved_photo_ids, p.family_type, p.father_occupation, p.mother_occupation, p.siblings,
-            p.about_family, priv.photo_visibility, priv.cultural_visibility, priv.family_visibility,
+            p.about_family, priv.photo_visibility, priv.cultural_visibility, priv.family_visibility, priv.sensitive_visibility,
             (SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved' AND ph.is_primary LIMIT 1) AS primary_photo_id,
             json_build_object(${refs}) AS refs
        FROM candidate_profiles p LEFT JOIN profile_privacy_settings priv ON priv.profile_id = p.id
@@ -108,6 +113,7 @@ export function memberCard(
     diet: row.diet,
     smoking: row.smoking,
     drinking: row.drinking,
+    hobbies: row.hobbies,
     completeness_pct: row.completeness_pct,
     verified: { mobile: Boolean(row.phone_verified), identity: Boolean(row.identity_verified) },
     mother_tongue: row.refs.mother_tongue ?? null,
@@ -116,7 +122,9 @@ export function memberCard(
   };
   if (allowed(row.cultural_visibility)) {
     for (const key of ["religion", "community", "sub_community", "nakshatra", "rashi"]) card[key] = row.refs[key] ?? null;
+    card.dosham = row.dosham;
   }
+  if (allowed(row.sensitive_visibility)) Object.assign(card, { annual_income: row.annual_income, physical_status: row.physical_status });
   if (allowed(row.family_visibility)) {
     Object.assign(card, {
       family_type: row.family_type,
