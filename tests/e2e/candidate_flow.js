@@ -132,18 +132,15 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
   try {
     // ---- 1. register as a candidate (password + mandatory mobile OTP, D-16)
     await me.goto(`${PORTAL}/en/register`);
+    await me.getByLabel("Myself").check({ force: true });
+    await me.getByLabel("Your name").fill("Synthetic Candidate");
     await me.getByLabel("Mobile number").fill(phone);
-    const regCode = await devCode(me, "/api/auth/send-otp", () => me.getByRole("button", { name: "Send code" }).click());
-    await me.getByLabel("Verification code").fill(regCode);
-    await me.getByRole("button", { name: "Verify" }).click();
-    await me.getByLabel("Full name").fill("Synthetic Candidate");
     await me.getByLabel("Email", { exact: true }).fill(`cand${stamp}@example.test`);
-    await me.getByLabel("Myself").check();
-    await me.getByLabel("Choose a password").fill(PASSWORD);
-    await me.getByLabel("Type it again").fill(PASSWORD);
-    await me.getByLabel("I'm 18 or older").check();
-    await me.getByLabel(/I've read and agree/).check();
-    await me.getByRole("button", { name: "Create account" }).click();
+    await me.getByLabel("Create a password").fill(PASSWORD);
+    await me.getByLabel(/I'm 18 or older/).check();
+    const regCode = await devCode(me, "/api/auth/send-otp", () => me.getByRole("button", { name: "Register free" }).click());
+    await me.getByLabel("Verification code").fill(regCode);
+    await me.getByRole("button", { name: "Confirm and continue" }).click();
     await me.waitForURL(/\/en\/(account|candidate\/onboarding)/, { timeout: 15000 });
     check("register candidate → account", true);
 

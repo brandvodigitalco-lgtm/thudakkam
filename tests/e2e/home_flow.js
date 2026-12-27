@@ -52,16 +52,7 @@ function check(name, ok) {
     check("sign-up card: family note shown for a parent", await desk.getByText(/creates their own profile and then invites you/).isVisible());
     await Promise.all([desk.waitForURL(/\/en\/register\?for=family$/, { waitUntil: "commit" }), desk.getByRole("button", { name: "Create free account" }).click({ noWaitAfter: true })]);
     await desk.waitForLoadState("networkidle");
-    // The account type is asked after the mobile number is verified: use a fresh synthetic number.
-    await desk.getByLabel("Mobile number").fill(`98${String(Date.now()).slice(-8)}`);
-    const [otp] = await Promise.all([
-      desk.waitForResponse((r) => r.url().includes("/api/auth/send-otp") && r.request().method() === "POST"),
-      desk.getByRole("button", { name: "Send code" }).click(),
-    ]);
-    await desk.getByLabel("Verification code").fill((await otp.json()).data?.dev_code ?? "");
-    await desk.getByRole("button", { name: "Verify" }).click();
-    await desk.getByRole("radio", { name: /A parent or guardian/ }).waitFor();
-    check("sign-up card opens registration with the parent account type chosen", await desk.getByRole("radio", { name: /A parent or guardian/ }).isChecked());
+    check("sign-up card opens registration with the parent account type chosen", await desk.getByRole("radio", { name: "My child or relative" }).isChecked());
     await desk.goto(`${PUBLIC}/en`, { waitUntil: "networkidle" });
     check("desktop: no horizontal scroll", (await desk.evaluate(() => document.documentElement.scrollWidth)) <= 1440);
 
