@@ -1,4 +1,6 @@
 // Shared Next.js configuration: security headers and workspace transpilation.
+import { readFileSync } from "node:fs";
+
 const isDev = process.env.NODE_ENV !== "production";
 
 const csp = [
@@ -14,6 +16,13 @@ const csp = [
   "form-action 'self'",
   "object-src 'none'",
 ].join("; ");
+
+// Leave the text of switched-off languages out of the browser bundles (ml.json is ~260 KB).
+const enabledLocales = JSON.parse(readFileSync(new URL("./i18n/enabled.json", import.meta.url), "utf8"));
+
+// Files in public/ keep their names between releases, so browsers may reuse them for a week
+// without asking and then refresh them in the background.
+const REUSE = { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" };
 
 export function createNextConfig(overrides = {}) {
   return {
@@ -34,7 +43,15 @@ export function createNextConfig(overrides = {}) {
           ],
         },
         { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+        { source: "/brand/:path*", headers: [REUSE] },
+        { source: "/images/:path*", headers: [REUSE] },
       ];
+    },
+    webpack(config, { webpack }) {
+      if (!enabledLocales.includes("ml")) {
+        config.plugins.push(new webpack.NormalModuleReplacementPlugin(/[\\/]ml\.json$/, "./en.json"));
+      }
+      return config;
     },
     ...overrides,
   };

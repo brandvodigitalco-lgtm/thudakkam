@@ -1,4 +1,5 @@
 import en from "./en.json";
+import enabled from "./enabled.json";
 import ml from "./ml.json";
 
 export const locales = ["en", "ml"] as const;
@@ -7,9 +8,10 @@ export const defaultLocale: Locale = "en";
 /**
  * Languages offered to people right now. The owner asked (2026-12-12) for English only for the
  * time being; the Malayalam text in ml.json stays maintained so it can be switched back on by
- * adding "ml" here. Disabled languages redirect to English and their switches are hidden.
+ * adding "ml" to enabled.json. Disabled languages redirect to English, their switches are hidden
+ * and next-config.mjs leaves their text out of what visitors download.
  */
-export const enabledLocales: readonly Locale[] = ["en"];
+export const enabledLocales: readonly Locale[] = enabled as Locale[];
 export const isMultilingual = enabledLocales.length > 1;
 
 /**
