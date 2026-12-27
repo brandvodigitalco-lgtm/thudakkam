@@ -39,6 +39,7 @@
     "menu": "Menu",
     "delete": "Delete",
     "notSpecified": "Not given",
+    "choose": "Choose",
     "progress": "Progress",
     "stepOf": "Step {step} of {total}",
     "quickNavigation": "Quick links",
@@ -1273,7 +1274,8 @@
       "removed": "Removed",
       "ended": "Ended",
       "closed": "Closed",
-      "failed": "Failed"
+      "failed": "Failed",
+      "received": "New"
     }
   },
   "scopes": {
@@ -2598,7 +2600,8 @@
         "browse": "Browse",
         "byPreference": "By your preferences"
       },
-      "setPreferences": "Set partner preferences"
+      "setPreferences": "Set partner preferences",
+      "everyoneInstead": "No special picks today, so here is everyone who fits what you asked for."
     },
     "card": {
       "id": "ID {code}",

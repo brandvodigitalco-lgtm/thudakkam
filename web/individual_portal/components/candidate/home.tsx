@@ -192,7 +192,7 @@ function ReceivedInterests({ base }: { base: string }) {
                     <p className="truncate font-semibold">{r.profile.display_name}</p>
                     <p className="truncate text-sm text-muted">{[r.profile.age, r.profile.city].filter(Boolean).join(" · ")}</p>
                   </div>
-                  <StatusBadge status={r.status} />
+                  <StatusBadge status="received" />
                 </li>
               ))}
             </ul>

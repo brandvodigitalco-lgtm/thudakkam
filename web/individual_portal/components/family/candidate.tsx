@@ -468,7 +468,7 @@ export function InterestsPage() {
                 actions={
                   <>
                     <span className="mr-auto flex flex-wrap items-center gap-2 text-sm text-muted">
-                      <StatusBadge status={i.status} />
+                      <StatusBadge status={box === "received" && i.status === "sent" ? "received" : i.status} />
                       {i.prepared_by_family && <Badge tone="gold">{t("guardian.interests.preparedByFamily")}</Badge>}
                       {fmtDate(i.sent_at ?? i.created_at, locale)}
                     </span>
@@ -496,6 +496,11 @@ export function InterestsPage() {
                       <Button variant="ghost" loading={busy === `withdraw-${i.id}`} onClick={act(i.id, "withdraw")}>
                         {t("guardian.withdraw")}
                       </Button>
+                    )}
+                    {i.status === "accepted" && (
+                      <Link className="inline-flex min-h-touch items-center rounded-full bg-primary px-4 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages`)}>
+                        {t("chat.open")}
+                      </Link>
                     )}
                     <ReportButton profileId={i.profile.id} name={i.profile.display_name} />
                   </>

@@ -38,12 +38,15 @@ export function useHeight() {
 
 /** Render a profile value (reference, choice code or plain value) for display. */
 export function useDisplayValue() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const height = useHeight();
   return (field: string, value: unknown): string => {
     if (value === null || value === undefined || value === "") return "—";
     if (typeof value === "object" && value !== null && "name" in value) return String((value as Ref).name);
     if (Array.isArray(value)) return value.length ? value.map((v) => (typeof v === "object" && v && "name" in v ? (v as Ref).name : typeof v === "string" && t(`profile.opt.${v}`) !== `profile.opt.${v}` ? t(`profile.opt.${v}`) : String(v))).join(", ") : "—";
+    // Plain dates (no time) are read as UTC, so nobody sees the day before.
+    if (field === "date_of_birth" && typeof value === "string")
+      return new Intl.DateTimeFormat(locale === "ml" ? "ml-IN" : "en-IN", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value));
     if (typeof value === "string") {
       const key = `profile.opt.${value}`;
       const label = t(key);
@@ -58,6 +61,7 @@ const TONES: Record<string, "neutral" | "success" | "warning" | "danger" | "info
   pending: "warning",
   awaiting_candidate: "warning",
   sent: "info",
+  received: "gold",
   submitted: "info",
   approved: "success",
   accepted: "success",

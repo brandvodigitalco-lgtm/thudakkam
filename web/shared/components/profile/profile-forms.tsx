@@ -51,7 +51,7 @@ function RefSelect({ def, values, onChange, ...rest }: { def: FieldDef; values: 
   const value = values[def.name] ?? "";
   return (
     <Select {...rest} value={value} onChange={(e) => onChange(e.target.value)} disabled={path === null}>
-      <option value="">{path === null ? t("profile.chooseParentFirst") : t("common.notSpecified")}</option>
+      <option value="">{path === null ? t("profile.chooseParentFirst") : t("common.choose")}</option>
       {(options.data ?? []).map((o) => (
         <option key={o.id} value={o.id}>
           {o.name}
@@ -96,7 +96,7 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
       control = <Textarea value={value} maxLength={2000} onChange={(e) => setValue(def.name, e.target.value)} className="min-h-24" />;
       break;
     case "height":
-      control = <HeightSelect value={value} onChange={(v) => setValue(def.name, v)} emptyLabel={t("common.notSpecified")} />;
+      control = <HeightSelect value={value} onChange={(v) => setValue(def.name, v)} emptyLabel={t("common.choose")} />;
       break;
     case "date":
       control = <Input type="date" value={value} onChange={(e) => setValue(def.name, e.target.value)} />;
@@ -104,7 +104,7 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
     case "choice":
       control = (
         <Select value={value} onChange={(e) => setValue(def.name, e.target.value)}>
-          <option value="">{t("common.notSpecified")}</option>
+          <option value="">{t("common.choose")}</option>
           {def.options?.map((o) => (
             <option key={o} value={o}>
               {t(`profile.opt.${o}`)}

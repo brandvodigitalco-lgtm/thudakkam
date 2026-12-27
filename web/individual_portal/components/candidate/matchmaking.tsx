@@ -266,25 +266,38 @@ function SectionPanel({ tab, layout }: { tab: Exclude<DiscoverTab, "recommended"
   );
 }
 
-/** Ranked suggestions with the backend's reasons; no score is returned or shown (D-10). */
-function RecommendedPanel({ layout }: { layout: Layout }) {
+/** Everyone who fits, shown when there are no picks today, so the page is never a dead end. */
+function EveryoneWhoFits({ layout }: { layout: Layout }) {
   const { t, locale } = useI18n();
-  const query = useApiQuery<MemberCard[]>("/api/backend/candidate/recommendations");
+  const { query, pager } = usePaged<MemberCard>("/api/backend/candidate/search");
   return (
-    <>
-      <p className="text-muted">{t("me.discover.recommendedIntro")}</p>
+    <div className="space-y-6">
+      {(query.data?.length ?? 0) > 0 && <Alert tone="info">{t("match.discover.everyoneInstead")}</Alert>}
       <ResultCards
         query={query}
         layout={layout}
         empty={
           <Card>
             <p className="font-medium">{t("me.discover.noRecommendations")}</p>
-            <Link className="mt-3 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/search`)}>
-              {t("match.discover.searchCta")}
+            <Link className="mt-3 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
+              {t("match.discover.setPreferences")}
             </Link>
           </Card>
         }
       />
+      {pager}
+    </div>
+  );
+}
+
+/** Ranked suggestions with the backend's reasons; no score is returned or shown (D-10). */
+function RecommendedPanel({ layout }: { layout: Layout }) {
+  const { t } = useI18n();
+  const query = useApiQuery<MemberCard[]>("/api/backend/candidate/recommendations");
+  return (
+    <>
+      {(query.data?.length ?? 0) > 0 && <p className="text-muted">{t("me.discover.recommendedIntro")}</p>}
+      <ResultCards query={query} layout={layout} empty={<EveryoneWhoFits layout={layout} />} />
     </>
   );
 }
@@ -351,7 +364,7 @@ export function DiscoverPage() {
             ))}
           </div>
           <section aria-label={t(`match.discover.tab.${tab}`)} className="min-w-0 space-y-6">
-              <h2 className="hidden text-lg font-bold md:block">{t(`match.discover.tab.${tab}`)}</h2>
+            <h2 className="hidden text-lg font-bold md:block">{t(`match.discover.tab.${tab}`)}</h2>
             {tab === "recommended" ? <RecommendedPanel layout={layout} /> : <SectionPanel key={tab} tab={tab} layout={layout} />}
           </section>
         </div>

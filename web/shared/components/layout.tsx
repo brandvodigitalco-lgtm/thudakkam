@@ -232,7 +232,7 @@ export function AppShell({
               </button>
             </div>
             {navList}
-            {topActions && <div className="mt-6 border-t border-line pt-4 [&_button]:w-full">{topActions}</div>}
+            {topActions && <div className="mt-6 border-t border-line pt-4 [&_button]:w-full [&_button]:border-line [&_button]:text-fg">{topActions}</div>}
           </nav>
         </div>
       )}

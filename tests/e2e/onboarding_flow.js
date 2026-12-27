@@ -1,8 +1,8 @@
 // End-to-end test of the guided onboarding on the member portal (port 3001). Synthetic data only:
 // it registers a throwaway candidate on every run. Needs the local stack in documentation/TESTING.md.
 //
-// register → lands on onboarding → basics saved with version → unchanged step advances without a
-// PATCH → home → preferences → photo → review → submit → notice on return → Malayalam → 390px.
+// register → lands on onboarding → about you saved with version → unchanged step advances without
+// a PATCH → your life → who you're looking for → photo and send → notice on return → 390px.
 const { chromium } = require("playwright");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -89,73 +89,90 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     const regCode = await devCode(page, "/api/auth/send-otp", () => page.getByRole("button", { name: "Register free" }).click());
     await page.getByLabel("Verification code").fill(regCode);
     await page.getByRole("button", { name: "Confirm and continue" }).click();
-    await page.waitForURL(/\/en\/candidate\/onboarding/, { timeout: 15000 });
+    await page.waitForURL(/\/candidate\/onboarding/, { timeout: 15000 });
     check("register lands on guided setup", true);
-    check("step 1 of 7 shown", await visible(page.getByText("Step 1 of 7")));
+    check("step 1 of 4 shown", await visible(page.getByText("Step 1 of 4")));
     await settle(page);
-    await shot(page, "01-basics");
+    await shot(page, "01-about");
 
-    // ---- 2. step 1 saves through the version-checked PATCH
+    // ---- 2. step 1 says what is missing, then saves through the version-checked PATCH
     await page.getByLabel(/^Name shown on your profile/).fill(`Lekha ${stamp.slice(-4)}`);
+    await next(page).click();
+    check("missing details are named", await visible(page.getByText(/^Please fill in: Gender/)));
     await page.getByLabel(/^Gender/).selectOption("woman");
     await page.getByLabel(/^Date of birth/).fill("1997-05-20");
     await page.getByLabel(/^Marital status/).selectOption("never_married");
+    await page.getByLabel(/^Height/).selectOption({ label: "5 ft 5 in (165 cm)" });
     const [patch] = await Promise.all([
       page.waitForResponse((r) => r.url().endsWith("/api/backend/candidate/profile") && r.request().method() === "PATCH"),
       next(page).click(),
     ]);
-    check("basics saved (PATCH 200)", patch.status() === 200);
+    check("about you saved (PATCH 200)", patch.status() === 200);
     check("PATCH carried the profile version", typeof patch.request().postDataJSON().version === "number");
-    check("moved to faith step", await visible(stepHeading(page, "Religion and horoscope")));
+    check("moved to the next step", await visible(stepHeading(page, "Your life")));
     check("focus moved to the step heading", await page.evaluate(() => document.activeElement?.tagName === "H2"));
 
     // ---- 3. an unchanged step advances without saving
     let patched = false;
     const watch = (r) => { if (r.method() === "PATCH") patched = true; };
+    await page.getByRole("button", { name: "Back" }).click();
+    await stepHeading(page, "About you").waitFor();
     page.on("request", watch);
     await next(page).click();
-    check("unchanged step advances", await visible(stepHeading(page, "Education and work")));
+    check("unchanged step advances", await visible(stepHeading(page, "Your life")));
     check("unchanged step sent no PATCH", !patched);
     page.off("request", watch);
-    await next(page).click();
 
-    // ---- 4. home: location is required
-    check("home step shown", await visible(stepHeading(page, "Home and family")));
+    // ---- 4. your life: location is required
     const country = page.getByLabel(/^Country/);
     await country.locator("option", { hasText: "India" }).first().waitFor({ state: "attached", timeout: 10000 });
     await country.selectOption({ label: "India" });
     await page.getByLabel(/^City/).fill("Alappuzha");
-    check("home saved", (await act(page, "/candidate/profile", () => next(page).click())) === 200);
+    await shot(page, "02-life");
+    check("your life saved", (await act(page, "/candidate/profile", () => next(page).click())) === 200);
 
-    // ---- 5. preferences
+    // ---- 5. who you're looking for
     check("preferences step shown", await visible(stepHeading(page, "Who you're looking for")));
+    await next(page).click();
+    check("asks who you're looking for", await visible(page.getByText("Choose who you're looking for.")));
     await page.getByLabel("Man", { exact: true }).check();
-    await page.getByLabel("Minimum age").fill("26");
+    await page.getByLabel("Minimum age").selectOption("26");
+    await shot(page, "03-preferences");
     check("preferences saved", (await act(page, "/candidate/preferences", () => next(page).click())) === 200);
 
-    // ---- 6. photos
-    check("photos step shown", await visible(stepHeading(page, "Photos")));
-    check("no-photo hint shown", await visible(page.getByText("No photo yet")));
+    // ---- 6. photo and send
+    check("last step shown", await visible(stepHeading(page, "Photo and send")));
     const status = await act(page, "/candidate/photos", () =>
       page.locator("#th-onboarding-photo").setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: pngBytes() }),
     );
     check("photo uploaded", status === 201 || status === 200, `(${status})`);
-    await shot(page, "02-photos");
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-
-    // ---- 7. review and submit
-    check("review step shown", await visible(stepHeading(page, "Check and send")));
-    check("ready for review", await visible(page.getByText("All set")));
-    await shot(page, "03-review");
+    check("ready to send", await visible(page.getByText("All set")));
+    await shot(page, "04-finish");
     check("submitted", (await act(page, "/candidate/profile/submit", () => page.getByRole("button", { name: "Submit for review" }).click())) === 200);
-    await page.waitForURL(/\/en\/candidate\/profile/, { timeout: 15000 });
+    await page.waitForURL(/\/candidate\/profile/, { timeout: 15000 });
     check("lands on profile page after submit", true);
+    await settle(page);
+    await shot(page, "05-profile");
+
+    // ---- 7. partner preferences: one row at a time
+    await page.goto(`${PORTAL}/en/candidate/preferences`);
+    check("age row reads in words", await visible(page.getByText("26 or more years")));
+    await page.getByRole("button", { name: "Edit Food habits" }).click();
+    await page.getByLabel("Vegetarian", { exact: true }).check();
+    await page.getByLabel("This is a must").check();
+    await shot(page, "06-preference-editor");
+    check("row saved", (await act(page, "/candidate/preferences", () => page.getByRole("button", { name: "Save", exact: true }).click())) === 200);
+    check("editor closes and shows the must", await visible(page.getByText("Must", { exact: true })));
+    await page.getByRole("button", { name: "Edit Community / caste" }).click();
+    check("long lists can be searched", await visible(page.getByLabel("Search this list")));
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await shot(page, "07-preferences");
 
     // ---- 8. returning to the wizard after submitting shows a notice, not the forms
     await page.goto(`${PORTAL}/en/candidate/onboarding`);
     check("already-submitted notice", await visible(page.getByText("already sent your profile")));
 
-    // ---- 9. Malayalam and 390px
+    // ---- 9. Raw keys (Malayalam when it is switched on) and 390px
     await page.goto(`${PORTAL}/ml/candidate/onboarding`);
     await settle(page);
     check("Malayalam page has no raw keys", !(await page.locator("body").innerText()).includes("onboarding."));
