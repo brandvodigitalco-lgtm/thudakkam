@@ -109,18 +109,9 @@
   }
 }
 
-/* Decorative butterflies (public site). Wings flap and the butterfly drifts on a slow loop;
+/* Decorative butterflies (public site). The butterfly drifts on a slow loop (the wings flap in the image);
    both stop for people who ask for reduced motion (see the base layer above). */
 @layer utilities {
-  .th-wing-l,
-  .th-wing-r {
-    transform-box: view-box;
-    transform-origin: 32px 32px;
-    animation: th-flap 0.45s ease-in-out infinite alternate;
-  }
-  .th-wing-r {
-    animation-name: th-flap-r;
-  }
   .th-drift {
     animation: th-drift var(--th-drift-duration, 14s) ease-in-out infinite;
     animation-delay: var(--th-drift-delay, 0s);
@@ -135,14 +126,6 @@
   }
   @keyframes th-fade-away {
     to { opacity: 0; visibility: hidden; }
-  }
-  @keyframes th-flap {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0.35); }
-  }
-  @keyframes th-flap-r {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0.35); }
   }
   @keyframes th-drift {
     0%, 100% { transform: translate(0, 0) rotate(-8deg); }

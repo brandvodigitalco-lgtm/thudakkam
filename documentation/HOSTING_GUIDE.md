@@ -129,6 +129,8 @@ Never set `COOKIE_SECURE` or `ALLOW_LOCALHOST_URLS` here. A missing URL makes th
 
 **Memory and processes:** the plan has 3 GB RAM and 120 processes for all sites; each Next.js app uses roughly 150 to 300 MB and the API about 100 MB. Check hPanel's resource usage after launch.
 
+**Keeping the apps awake:** Hostinger stops a Node app that nobody has used for a while, and the next visitor then waits 3 to 4 seconds. While any web app is running, `web/shared/scripts/keep-awake.mjs` visits the public site, portal, broker app and API every 4 minutes. It needs the URLs above and does nothing outside Hostinger. The admin dashboard is left to sleep.
+
 **Retire Vercel:** once `https://<domain>` works, delete the `thudakkam-website` Vercel project or remove its domain.
 
 ## 8. Backups and restore
