@@ -118,6 +118,7 @@ export function AppShell({
   logoHref,
   logoSubtitle,
   nav = [],
+  moreNav = [],
   tabs = [],
   userName,
   children,
@@ -126,6 +127,8 @@ export function AppShell({
   logoHref: string;
   logoSubtitle?: string;
   nav?: NavItem[];
+  /** Less-used pages, folded under "More" (open by itself on one of those pages). */
+  moreNav?: NavItem[];
   tabs?: NavItem[];
   userName?: string;
   children: ReactNode;
@@ -143,11 +146,13 @@ export function AppShell({
   // Tab bar items are matched most-specific first, so only one is current.
   const currentTab = [...tabs].sort((a, b) => b.href.length - a.href.length).find((tab) => isActive(pathname, tab.href))?.href;
 
-  const navList = (
+  // The most specific match wins, so /family/notes doesn't also mark /family.
+  const currentHref = [...nav, ...moreNav].filter((item) => isActive(pathname, item.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const renderItems = (items: NavItem[]) => (
     <ul className="space-y-0.5">
-      {nav.map((item, i) => {
-        const active = isActive(pathname, item.href);
-        const heading = item.group && item.group !== nav[i - 1]?.group ? item.group : null;
+      {items.map((item, i) => {
+        const active = item.href === currentHref;
+        const heading = item.group && item.group !== items[i - 1]?.group ? item.group : null;
         return (
           <li key={item.href}>
             {heading && <p className={cx("px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted [&:lang(ml)]:tracking-normal", i > 0 && "pt-5")}>{heading}</p>}
@@ -167,6 +172,21 @@ export function AppShell({
         );
       })}
     </ul>
+  );
+  const navList = (
+    <>
+      {renderItems(nav)}
+      {moreNav.length > 0 && (
+        <details className="group mt-2" open={moreNav.some((item) => item.href === currentHref) || undefined}>
+          <summary className="flex min-h-touch cursor-pointer list-none items-center gap-3 rounded-full px-3 font-medium text-fg hover:bg-blue-50 dark:hover:bg-accent-soft [&::-webkit-details-marker]:hidden">
+            <Icon name="menu" className="h-5 w-5 shrink-0" />
+            {t("common.more")}
+            <span aria-hidden className="ml-auto pr-1 text-muted transition-transform group-open:rotate-90">›</span>
+          </summary>
+          <div className="mt-1">{renderItems(moreNav)}</div>
+        </details>
+      )}
+    </>
   );
 
   return (

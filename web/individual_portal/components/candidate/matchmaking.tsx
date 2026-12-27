@@ -233,17 +233,34 @@ function DiscoveryGate({ children }: { children: ReactNode }) {
 
 /* ------------------------------------------------------------------ discover */
 
-type DiscoverTab = "recommended" | "mutual" | "new" | "recently_joined" | "recently_updated" | "recent";
-const DISCOVER_TABS: DiscoverTab[] = ["recommended", "mutual", "new", "recently_joined", "recently_updated", "recent"];
+/** Match lists, grouped. "recommended" and "recent" have their own endpoints; the rest are
+ * candidate/discover/<list>/. */
+const DISCOVER_LISTS = [
+  { group: "forYou", lists: ["recommended", "mutual", "looking_for_me", "new", "recently_joined", "recently_updated", "recent"] },
+  { group: "browse", lists: ["with_photo", "nearby", "abroad"] },
+  { group: "byPreference", lists: ["location", "education", "work", "star"] },
+] as const;
+type DiscoverTab = (typeof DISCOVER_LISTS)[number]["lists"][number];
+/** Lists that stay empty until the member picks something in partner preferences. */
+const NEEDS_PREFERENCE = new Set<DiscoverTab>(["mutual", "location", "education", "work", "star"]);
 
 function SectionPanel({ tab, layout }: { tab: Exclude<DiscoverTab, "recommended">; layout: Layout }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const path = tab === "recent" ? "/api/backend/candidate/recently-viewed" : `/api/backend/candidate/discover/${tab}`;
   const { query, pager } = usePaged<MemberCard>(path);
   return (
     <>
       <p className="text-muted">{tab === "recent" ? t("me.discover.recentIntro") : t(`match.discover.intro.${tab}`)}</p>
-      <ResultCards query={query} layout={layout} empty={<EmptyState title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)} />} />
+      <ResultCards query={query} layout={layout} empty={
+          <EmptyState title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
+            {NEEDS_PREFERENCE.has(tab) && (
+              <Link className="mt-3 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
+                {t("match.discover.setPreferences")}
+              </Link>
+            )}
+          </EmptyState>
+        }
+      />
       {pager}
     </>
   );
@@ -296,23 +313,47 @@ export function DiscoverPage() {
         </div>
       </div>
       <DiscoveryGate>
-        <Alert tone="info">{t("me.discover.explain")}</Alert>
-        {/* Six sections don't fit a phone as pills: phones get a menu, wider screens the tabs. */}
-        <label className="block sm:hidden">
-          <span className="sr-only">{t("me.nav.discover")}</span>
+        {/* Phones get one menu; wider screens the same lists down the side. */}
+        <label className="block md:hidden">
+          <span className="mb-1.5 block font-medium">{t("match.discover.show")}</span>
           <Select value={tab} onChange={(e) => setTab(e.target.value as DiscoverTab)}>
-            {DISCOVER_TABS.map((key) => (
-              <option key={key} value={key}>
-                {t(`match.discover.tab.${key}`)}
-              </option>
+            {DISCOVER_LISTS.map(({ group, lists }) => (
+              <optgroup key={group} label={t(`match.discover.group.${group}`)}>
+                {lists.map((key) => (
+                  <option key={key} value={key}>
+                    {t(`match.discover.tab.${key}`)}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </Select>
         </label>
-        <div className="hidden sm:block">
-          <SegmentedTabs idPrefix="th-discover" label={t("me.nav.discover")} value={tab} onChange={setTab} tabs={DISCOVER_TABS.map((key) => ({ key, label: t(`match.discover.tab.${key}`) }))} />
-        </div>
-        <div id={`th-discover-panel-${tab}`} role="tabpanel" aria-label={t(`match.discover.tab.${tab}`)} className="space-y-6">
-          {tab === "recommended" ? <RecommendedPanel layout={layout} /> : <SectionPanel key={tab} tab={tab} layout={layout} />}
+        <div className="grid gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+          <div className="hidden space-y-5 md:block">
+            {DISCOVER_LISTS.map(({ group, lists }) => (
+              <div key={group}>
+                <p className="mb-1 px-3 text-sm font-semibold text-muted">{t(`match.discover.group.${group}`)}</p>
+                <ul>
+                  {lists.map((key) => (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        aria-pressed={tab === key}
+                        onClick={() => setTab(key)}
+                        className={`flex min-h-touch w-full items-center rounded-xl px-3 text-left font-medium ${tab === key ? "bg-gold-50 text-navy-900 ring-1 ring-gold-200" : "text-fg hover:bg-blue-50 dark:hover:bg-accent-soft"}`}
+                      >
+                        {t(`match.discover.tab.${key}`)}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <section aria-label={t(`match.discover.tab.${tab}`)} className="min-w-0 space-y-6">
+              <h2 className="hidden text-lg font-bold md:block">{t(`match.discover.tab.${tab}`)}</h2>
+            {tab === "recommended" ? <RecommendedPanel layout={layout} /> : <SectionPanel key={tab} tab={tab} layout={layout} />}
+          </section>
         </div>
       </DiscoveryGate>
     </div>
@@ -636,7 +677,7 @@ function Facts({ rows }: { rows: [string, ReactNode][] }) {
   const { t } = useI18n();
   return (
     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-      {rows.map(([label, value]) => (
+      {rows.filter(([label]) => label).map(([label, value]) => (
         <div key={label}>
           <dt className="text-sm text-muted">{label}</dt>
           <dd className="whitespace-pre-line font-medium">{value || <span className="font-normal text-muted">{t("match.profile.notGiven")}</span>}</dd>
@@ -765,7 +806,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                   <Facts
                     rows={[
                       [t("profile.field.marital_status"), card.marital_status ? show("marital_status", card.marital_status) : ""],
-                      [t("profile.field.height_cm"), card.height_cm ? t("match.profile.heightValue", { cm: card.height_cm }) : ""],
+                      [t("profile.field.height_cm"), card.height_cm ? show("height_cm", card.height_cm) : ""],
                       [t("profile.field.mother_tongue"), card.mother_tongue?.name ?? ""],
                     ]}
                   />
@@ -777,6 +818,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                       [t("profile.field.field_of_study"), card.field_of_study ?? ""],
                       [t("profile.field.occupation"), card.occupation],
                       [t("profile.field.employer_type"), card.employer_type ? t(`profile.opt.${card.employer_type}`) : ""],
+                      ["annual_income" in card ? t("profile.field.annual_income") : "", "annual_income" in card && card.annual_income ? t(`profile.opt.${card.annual_income}`) : ""],
                       [t("profile.field.work_country"), card.work_country?.name ?? ""],
                       [t("profile.field.work_city"), card.work_city ?? ""],
                     ]}
@@ -799,6 +841,8 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                       [t("profile.field.diet"), card.diet ? t(`profile.opt.${card.diet}`) : ""],
                       [t("profile.field.smoking"), card.smoking ? t(`profile.opt.${card.smoking}`) : ""],
                       [t("profile.field.drinking"), card.drinking ? t(`profile.opt.${card.drinking}`) : ""],
+                      [t("profile.field.hobbies"), card.hobbies ?? ""],
+                      ["physical_status" in card ? t("profile.field.physical_status") : "", card.physical_status ? t(`profile.opt.${card.physical_status}`) : ""],
                     ]}
                   />
                 </Card>
@@ -811,6 +855,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                         [t("profile.field.sub_community"), card.sub_community?.name ?? ""],
                         [t("profile.field.nakshatra"), card.nakshatra?.name ?? ""],
                         [t("profile.field.rashi"), card.rashi?.name ?? ""],
+                        [t("profile.field.dosham"), card.dosham ? t(`profile.opt.${card.dosham}`) : ""],
                       ]}
                     />
                   ) : (

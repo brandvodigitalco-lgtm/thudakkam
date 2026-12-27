@@ -8,14 +8,14 @@
  * contact details: there is no contact or chat before — or, until D-11/D-12 are decided,
  * after — mutual acceptance. */
 
-import { Alert, Badge, Button, Card, FormField, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { Alert, Badge, Button, Card, FormField, Icon, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
 import {
   type MemberCard,
   MemberCardView,
   type Photo,
   PhotoThumb,
   type Preferences,
-  PreferencesForm,
+  PreferencesList,
   ProfileRejectionAppeal,
   ProfileVisibilityCard,
   type ProfileData,
@@ -63,72 +63,40 @@ export function MyProfilePage() {
           const canSubmit = status === "draft" || status === "changes_required";
           return (
             <>
-              <Alert tone={STATUS_TONE[status] ?? "info"} title={t(`caseStatus.${status}`)}>
-                {t(`safety.profile.explain.${status}`)}
-                {p.status_reason_text && status !== "approved" && (
-                  <span className="mt-2 block">
-                    <strong>{t("safety.profile.reason")}:</strong> {p.status_reason_text}
-                  </span>
-                )}
-              </Alert>
-              {canSubmit && (
-                <Card title={t("onboarding.cardTitle")}>
-                  <p>{t("onboarding.cardBody")}</p>
-                  <Link href={localePath(locale, `/candidate/onboarding`)} className="mt-4 inline-flex min-h-touch items-center rounded-md bg-primary px-5 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
-                    {t("onboarding.cardCta")}
-                  </Link>
-                </Card>
-              )}
-              {status === "rejected" && <ProfileRejectionAppeal />}
-              <ProfileVisibilityCard profile={p} onChange={query.setData} />
-              {!p.looking_for_set && (
-                <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
-                  {t("me.profile.lookingForBody")}{" "}
-                  <Link className="text-link" href={localePath(locale, `/candidate/preferences`)}>
-                    {t("me.nav.preferences")}
-                  </Link>
+              <ProfileSummary profile={p} />
+              {(status !== "approved" || p.status_reason_text) && (
+                <Alert tone={STATUS_TONE[status] ?? "info"} title={t(`caseStatus.${status}`)}>
+                  {t(`safety.profile.explain.${status}`)}
+                  {p.status_reason_text && status !== "approved" && (
+                    <span className="mt-2 block">
+                      <strong>{t("safety.profile.reason")}:</strong> {p.status_reason_text}
+                    </span>
+                  )}
                 </Alert>
               )}
-              <Card title={t("safety.profile.summary")}>
-                <p>{t("safety.profile.completeness", { pct: p.completeness_pct })}</p>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={p.completeness_pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("safety.profile.completeness", { pct: p.completeness_pct })}>
-                  <div className="h-full bg-gold-500" style={{ width: `${p.completeness_pct}%` }} />
-                </div>
-                <p className="mt-3 text-sm text-muted">{t("me.profile.optionalNote")}</p>
-                {canSubmit && missing.length > 0 && (
-                  <p className="mt-3 text-sm">
-                    <strong>{t("me.profile.missing")}:</strong> {missing.map((f) => t(`profile.field.${f}`)).join(", ")}
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  {canSubmit && (
-                    <Button
-                      disabled={missing.length > 0}
-                      loading={busy === "submit"}
-                      onClick={async () => {
-                        const r = await run("submit", "/api/backend/candidate/profile/submit", "POST", {}, t("safety.profile.submitted"));
-                        if (r) query.setData(r.data as ProfileData);
-                      }}
-                    >
-                      {t("safety.profile.submit")}
-                    </Button>
-                  )}
-                  <Link className="inline-flex min-h-touch items-center text-link" href={localePath(locale, `/candidate/photos`)}>
-                    {t("me.nav.photos")}
+              {canSubmit &&
+                (missing.length > 0 || !p.looking_for_set ? (
+                  <Link href={localePath(locale, `/candidate/onboarding`)} className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
+                    {t("onboarding.cardCta")}
                   </Link>
-                  <Link className="inline-flex min-h-touch items-center text-link" href={localePath(locale, `/candidate/privacy`)}>
-                    {t("me.nav.privacy")}
-                  </Link>
-                  <Link className="inline-flex min-h-touch items-center text-link" href={localePath(locale, `/candidate/verification`)}>
-                    {t("safety.verification.title")}
-                  </Link>
-                </div>
-              </Card>
+                ) : (
+                  <Button
+                    loading={busy === "submit"}
+                    onClick={async () => {
+                      const r = await run("submit", "/api/backend/candidate/profile/submit", "POST", {}, t("safety.profile.submitted"));
+                      if (r) query.setData(r.data as ProfileData);
+                    }}
+                  >
+                    {t("safety.profile.submit")}
+                  </Button>
+                ))}
+              {status === "rejected" && <ProfileRejectionAppeal />}
               <p className="text-sm text-muted">{t("me.profile.saveExplain")}</p>
               <ProfileSections
                 profile={p}
                 sections={SECTIONS}
                 editing={editing}
+                onAdd={setEditing}
                 actions={(section) =>
                   editing === section ? null : (
                     <Button variant="secondary" onClick={() => setEditing(section)}>
@@ -154,11 +122,50 @@ export function MyProfilePage() {
                   />
                 )}
               />
+              <ProfileVisibilityCard profile={p} onChange={query.setData} />
             </>
           );
         }}
       </QueryView>
     </div>
+  );
+}
+
+/** Photo, name and how complete the profile is, with the next useful things to do. */
+function ProfileSummary({ profile }: { profile: ProfileData }) {
+  const { t, locale } = useI18n();
+  const photos = useApiQuery<Photo[]>("/api/backend/candidate/photos");
+  const base = localePath(locale, `/candidate`);
+  const main = photos.data?.find((ph) => ph.is_primary) ?? photos.data?.[0];
+  const label = t("safety.profile.completeness", { pct: profile.completeness_pct });
+  const next = [
+    photos.data?.length === 0 && { href: `${base}/photos`, icon: "image", label: t("me.profile.next.photo") },
+    !profile.looking_for_set && { href: `${base}/preferences`, icon: "sliders", label: t("me.profile.next.preferences") },
+    { href: `${base}/verification`, icon: "shield", label: t("me.profile.next.verify") },
+    { href: `${base}/privacy`, icon: "lock", label: t("me.profile.next.privacy") },
+  ].filter((x) => x !== false);
+  return (
+    <Card>
+      <div className="flex items-center gap-4">
+        <PhotoThumb photoId={main?.id ?? null} name={String(profile.display_name || "")} size="lg" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xl font-bold">{String(profile.display_name || "")}</p>
+          <p className="text-sm text-muted">{t("match.card.id", { code: profile.profile_code })}</p>
+          <p className="mt-3 text-sm font-medium">{label}</p>
+          <div className="mt-1.5 h-2 w-full max-w-sm overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={profile.completeness_pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+            <div className="h-full bg-gold-500" style={{ width: `${profile.completeness_pct}%` }} />
+          </div>
+        </div>
+      </div>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {next.map((x) => (
+          <Link key={x.href} href={x.href} className="inline-flex min-h-touch items-center gap-2 rounded-full border border-line px-4 font-semibold text-fg no-underline hover:bg-blue-50 hover:no-underline dark:hover:bg-accent-soft">
+            <Icon name={x.icon} className="h-5 w-5 text-gold-600" />
+            {x.label}
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -244,31 +251,26 @@ export function MyPreferencesPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t("me.nav.preferences")}</h1>
       <Alert tone="info">{t("me.preferences.explain")}</Alert>
-      <Card title={t("me.nav.preferences")}>
-        <QueryView query={query}>
-          {(prefs) => (
-            <>
-              {prefs.seeking_genders.length === 0 && (
-                <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
-                  {t("me.preferences.lookingForRequired")}
-                </Alert>
-              )}
-              <div className="mt-4">
-                <PreferencesForm
-                  key={prefs.version}
-                  prefs={prefs}
-                  busy={busy === "prefs"}
-                  onSubmit={async (changes) => {
-                    const r = await run("prefs", "/api/backend/candidate/preferences", "PATCH", { ...changes, version: prefs.version }, t("me.preferences.saved"));
-                    if (r) query.setData(r.data as Preferences);
-                    else query.reload();
-                  }}
-                />
-              </div>
-            </>
-          )}
-        </QueryView>
-      </Card>
+      <QueryView query={query}>
+        {(prefs) => (
+          <>
+            {prefs.seeking_genders.length === 0 && (
+              <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
+                {t("me.preferences.lookingForRequired")}
+              </Alert>
+            )}
+            <PreferencesList
+              prefs={prefs}
+              busy={busy === "prefs"}
+              onSubmit={async (changes) => {
+                const r = await run("prefs", "/api/backend/candidate/preferences", "PATCH", { ...changes, version: prefs.version }, t("me.preferences.saved"));
+                if (r) query.setData(r.data as Preferences);
+                else query.reload();
+              }}
+            />
+          </>
+        )}
+      </QueryView>
     </div>
   );
 }
@@ -280,6 +282,7 @@ interface Privacy {
   photo_visibility: string;
   cultural_visibility: string;
   family_visibility: string;
+  sensitive_visibility: string;
   contact_visibility: string;
   interest_permission: string;
   show_profile_visits: boolean;
@@ -292,6 +295,7 @@ const PRIVACY_OPTIONS: Record<PrivacyChoice, string[]> = {
   photo_visibility: ["members", "after_interest", "after_mutual"],
   cultural_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   family_visibility: ["members", "after_interest", "after_mutual", "only_me"],
+  sensitive_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   contact_visibility: ["nobody", "mutual_connections"],
   interest_permission: ["all_eligible", "nobody"],
 };

@@ -1,11 +1,11 @@
 "use client";
 
-import { Button, Card, Checkbox, FormField, Input, Select, Textarea, useApiQuery, useI18n } from "@thudakkam/shared/components";
+import { Button, Card, FormField, Input, Select, Textarea, useApiQuery, useI18n } from "@thudakkam/shared/components";
 import { type FormEvent, type ReactNode, useMemo, useState } from "react";
 
-import { useDisplayValue } from "./common";
-import { type FieldDef, REQUIRED_FOR_SUBMISSION, SECTIONS } from "./fields";
-import type { Preferences, ProfileData, Ref } from "./types";
+import { useDisplayValue, useHeight } from "./common";
+import { type FieldDef, FIELDS, HEIGHTS_CM, REQUIRED_FOR_SUBMISSION, SECTIONS } from "./fields";
+import type { ProfileData, Ref } from "./types";
 
 type FormValues = Record<string, string>;
 
@@ -22,7 +22,7 @@ function diff(defs: FieldDef[], initial: FormValues, values: FormValues): Record
     const v = values[def.name] ?? "";
     if (v === (initial[def.name] ?? "")) continue;
     if (def.type === "ref" || def.type === "date") out[def.name] = v || null;
-    else if (def.type === "number") out[def.name] = v === "" ? null : Number(v);
+    else if (def.type === "height") out[def.name] = v === "" ? null : Number(v);
     else out[def.name] = v;
   }
   return out;
@@ -61,6 +61,31 @@ function RefSelect({ def, values, onChange, ...rest }: { def: FieldDef; values: 
   );
 }
 
+/** Fields whose audience is worth saying next to the box. */
+const PRIVATE_HINT: Record<string, string> = {
+  annual_income: "profile.hint.sensitive",
+  physical_status: "profile.hint.sensitive",
+  hobbies: "profile.hint.hobbies",
+};
+
+/** Height in feet and inches; the value stays in centimetres. */
+export function HeightSelect({ value, onChange, emptyLabel, ...rest }: { value: string; onChange: (v: string) => void; emptyLabel: string; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {
+  const height = useHeight();
+  // A height saved in another way (say 171 cm) stays on the list, so opening a form never changes it.
+  const saved = Number(value);
+  const options = saved && !HEIGHTS_CM.includes(saved) ? [...HEIGHTS_CM, saved].sort((a, b) => a - b) : HEIGHTS_CM;
+  return (
+    <Select {...rest} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{emptyLabel}</option>
+      {options.map((cm) => (
+        <option key={cm} value={cm}>
+          {height(cm)}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
 function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValues; setValue: (name: string, v: string) => void }) {
   const { t } = useI18n();
   const value = values[def.name] ?? "";
@@ -70,8 +95,8 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
     case "textarea":
       control = <Textarea value={value} maxLength={2000} onChange={(e) => setValue(def.name, e.target.value)} className="min-h-24" />;
       break;
-    case "number":
-      control = <Input type="number" inputMode="numeric" min={90} max={250} value={value} onChange={(e) => setValue(def.name, e.target.value)} />;
+    case "height":
+      control = <HeightSelect value={value} onChange={(v) => setValue(def.name, v)} emptyLabel={t("common.notSpecified")} />;
       break;
     case "date":
       control = <Input type="date" value={value} onChange={(e) => setValue(def.name, e.target.value)} />;
@@ -108,10 +133,10 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
       );
       break;
     default:
-      control = <Input value={value} maxLength={100} onChange={(e) => setValue(def.name, e.target.value)} />;
+      control = <Input value={value} maxLength={def.maxLength ?? 100} onChange={(e) => setValue(def.name, e.target.value)} />;
   }
   return (
-    <FormField label={label} optionalLabel={REQUIRED_FOR_SUBMISSION.includes(def.name) ? undefined : t("common.optional")}>
+    <FormField label={label} hint={def.name in PRIVATE_HINT ? t(PRIVATE_HINT[def.name]!) : undefined} optionalLabel={REQUIRED_FOR_SUBMISSION.includes(def.name) ? undefined : t("common.optional")}>
       {control}
     </FormField>
   );
@@ -184,18 +209,17 @@ export function SectionForm({
   );
 }
 
-/** Read-only section listing with per-section actions. */
-/** Several profile sections in one form, for the guided setup. Submitting with nothing changed
+/** Chosen profile fields in one form, for the guided setup. Submitting with nothing changed
  * moves on (onSubmit receives {}); the backend still validates every value it is sent. */
-export function WizardSectionsForm({
-  sections,
+export function WizardFieldsForm({
+  fields,
   profile,
   busy,
   onSubmit,
   submitLabel,
   extraActions,
 }: {
-  sections: string[];
+  fields: string[];
   profile: ProfileData;
   busy: boolean;
   onSubmit: (changes: Record<string, unknown>) => void;
@@ -203,30 +227,36 @@ export function WizardSectionsForm({
   extraActions?: ReactNode;
 }) {
   const { t } = useI18n();
-  const defs = useMemo(() => sections.flatMap((s) => SECTIONS[s] ?? []), [sections]);
+  const defs = useMemo(() => fields.map((name) => FIELDS[name]!), [fields]);
   const initial = useMemo(() => Object.fromEntries(defs.map((d) => [d.name, toFormValue(profile[d.name])])), [defs, profile]);
   const [values, setValues] = useState<FormValues>(initial);
+  const [error, setError] = useState<string | null>(null);
   const setValue = (name: string, v: string) => setValues((s) => ({ ...s, [name]: v }));
   return (
     <form
-      className="space-y-8"
+      className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
+        // Say what is missing here rather than on the last step.
+        const missing = fields.filter((f) => REQUIRED_FOR_SUBMISSION.includes(f) && !values[f]?.trim());
+        if (missing.length) {
+          setError(t("onboarding.fillIn", { fields: missing.map((f) => t(`profile.field.${f}`)).join(", ") }));
+          return;
+        }
+        setError(null);
         onSubmit(diff(defs, initial, values));
       }}
     >
-      {sections.map((section) => (
-        <fieldset key={section} className="space-y-4">
-          <legend className="text-lg font-semibold text-navy-900 dark:text-gold-200">{t(`profile.section.${section}`)}</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {(SECTIONS[section] ?? []).map((def) => (
-              <div key={def.name} className={def.type === "textarea" ? "sm:col-span-2" : undefined}>
-                <FieldInput def={def} values={values} setValue={setValue} />
-              </div>
-            ))}
-          </div>
-        </fieldset>
-      ))}
+      <div className="grid gap-5 sm:grid-cols-2">
+        {defs.map((def) => (
+          <FieldInput key={def.name} def={def} values={values} setValue={setValue} />
+        ))}
+      </div>
+      {error && (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
         <Button type="submit" loading={busy}>
           {submitLabel}
@@ -237,14 +267,17 @@ export function WizardSectionsForm({
   );
 }
 
+/** Read-only section listing with per-section actions. With `onAdd`, blanks become "Add" links. */
 export function ProfileSections({
   profile,
   sections,
   actions,
   editing,
   renderForm,
+  onAdd,
 }: {
   profile: ProfileData;
+  onAdd?: (section: string) => void;
   sections: string[];
   actions: (section: string) => React.ReactNode;
   editing: string | null;
@@ -263,7 +296,15 @@ export function ProfileSections({
               {(SECTIONS[section] ?? []).map((def) => (
                 <div key={def.name} className={def.type === "textarea" ? "sm:col-span-2" : undefined}>
                   <dt className="text-sm text-muted">{t(`profile.field.${def.name}`)}</dt>
-                  <dd className="whitespace-pre-line">{show(def.name, profile[def.name])}</dd>
+                  <dd className="whitespace-pre-line">
+                    {onAdd && (profile[def.name] === null || profile[def.name] === undefined || profile[def.name] === "") ? (
+                      <button type="button" className="font-medium text-link" aria-label={`${t("profile.add")} ${t(`profile.field.${def.name}`)}`} onClick={() => onAdd(section)}>
+                        + {t("profile.add")}
+                      </button>
+                    ) : (
+                      show(def.name, profile[def.name])
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -271,180 +312,5 @@ export function ProfileSections({
         </Card>
       ))}
     </div>
-  );
-}
-
-const MULTI_REFS: { name: keyof Preferences; ref: string; filterKey?: string }[] = [
-  { name: "countries", ref: "countries" },
-  { name: "religions", ref: "religions", filterKey: "religions" },
-  { name: "communities", ref: "communities", filterKey: "communities" },
-  { name: "sub_communities", ref: "sub-communities", filterKey: "sub_communities" },
-  { name: "mother_tongues", ref: "languages", filterKey: "mother_tongues" },
-  { name: "nakshatras", ref: "nakshatras", filterKey: "nakshatras" },
-  { name: "rashis", ref: "rashis", filterKey: "rashis" },
-];
-const MARITAL = ["never_married", "divorced", "widowed", "awaiting_divorce", "annulled"];
-const FILTER_KEYS = ["height", "religions", "communities", "sub_communities", "mother_tongues", "nakshatras", "rashis"];
-
-function MultiRef({ legend, kind, selected, onChange }: { legend: string; kind: string; selected: string[]; onChange: (ids: string[]) => void }) {
-  const options = useApiQuery<Ref[]>(`/api/backend/reference/${kind}`);
-  return (
-    <fieldset>
-      <legend className="mb-2 font-medium">{legend}</legend>
-      <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-line p-2">
-        {(options.data ?? []).map((o) => (
-          <Checkbox
-            key={o.id}
-            label={o.name}
-            checked={selected.includes(o.id)}
-            onChange={(e) => onChange(e.target.checked ? [...selected, o.id] : selected.filter((x) => x !== o.id))}
-          />
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** Partner preferences editor; submits only changed keys plus the version. */
-export function PreferencesForm({
-  prefs,
-  busy,
-  onSubmit,
-  submitLabel,
-  allowUnchanged = false,
-  extraActions,
-}: {
-  prefs: Preferences;
-  busy: boolean;
-  onSubmit: (changes: Record<string, unknown>) => void;
-  /** Guided setup: "Save and continue" instead of "Save". */
-  submitLabel?: string;
-  /** Guided setup: submitting with nothing changed just moves on (onSubmit receives {}). */
-  allowUnchanged?: boolean;
-  extraActions?: ReactNode;
-}) {
-  const { t } = useI18n();
-  const initial = useMemo(
-    () => ({
-      seeking_genders: prefs.seeking_genders,
-      age_min: prefs.age_min?.toString() ?? "",
-      age_max: prefs.age_max?.toString() ?? "",
-      height_min_cm: prefs.height_min_cm?.toString() ?? "",
-      height_max_cm: prefs.height_max_cm?.toString() ?? "",
-      marital_statuses: prefs.marital_statuses,
-      countries: prefs.countries.map((r) => r.id),
-      religions: prefs.religions.map((r) => r.id),
-      communities: prefs.communities.map((r) => r.id),
-      sub_communities: (prefs.sub_communities ?? []).map((r) => r.id),
-      mother_tongues: prefs.mother_tongues.map((r) => r.id),
-      nakshatras: prefs.nakshatras.map((r) => r.id),
-      rashis: (prefs.rashis ?? []).map((r) => r.id),
-      must_have: prefs.must_have,
-      include_unspecified: prefs.include_unspecified,
-      about_partner: prefs.about_partner,
-    }),
-    [prefs],
-  );
-  const [v, setV] = useState(initial);
-  const [error, setError] = useState<string | null>(null);
-  const toggle = (list: string[], item: string, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((x) => x !== item));
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const changes: Record<string, unknown> = {};
-    for (const key of Object.keys(initial) as (keyof typeof initial)[]) {
-      if (JSON.stringify(v[key]) === JSON.stringify(initial[key])) continue;
-      const value = v[key];
-      changes[key] = ["age_min", "age_max", "height_min_cm", "height_max_cm"].includes(key) ? (value === "" ? null : Number(value)) : value;
-    }
-    if (Object.keys(changes).length === 0 && !allowUnchanged) {
-      setError(t("profile.noChanges"));
-      return;
-    }
-    setError(null);
-    onSubmit(changes);
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-6">
-      <fieldset>
-        <legend className="mb-2 font-medium">{t("prefs.seeking")}</legend>
-        <div className="flex flex-wrap gap-4">
-          {["woman", "man"].map((g) => (
-            <Checkbox key={g} label={t(`profile.opt.${g}`)} checked={v.seeking_genders.includes(g)} onChange={(e) => setV({ ...v, seeking_genders: toggle(v.seeking_genders, g, e.target.checked) })} />
-          ))}
-        </div>
-      </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={t("prefs.ageMin")} optionalLabel={t("common.optional")}>
-          <Input type="number" min={18} max={99} value={v.age_min} onChange={(e) => setV({ ...v, age_min: e.target.value })} />
-        </FormField>
-        <FormField label={t("prefs.ageMax")} optionalLabel={t("common.optional")}>
-          <Input type="number" min={18} max={99} value={v.age_max} onChange={(e) => setV({ ...v, age_max: e.target.value })} />
-        </FormField>
-        <FormField label={t("prefs.heightMin")} optionalLabel={t("common.optional")}>
-          <Input type="number" min={90} max={250} value={v.height_min_cm} onChange={(e) => setV({ ...v, height_min_cm: e.target.value })} />
-        </FormField>
-        <FormField label={t("prefs.heightMax")} optionalLabel={t("common.optional")}>
-          <Input type="number" min={90} max={250} value={v.height_max_cm} onChange={(e) => setV({ ...v, height_max_cm: e.target.value })} />
-        </FormField>
-      </div>
-      <fieldset>
-        <legend className="mb-2 font-medium">{t("prefs.maritalStatuses")}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {MARITAL.map((m) => (
-            <Checkbox key={m} label={t(`profile.opt.${m}`)} checked={v.marital_statuses.includes(m)} onChange={(e) => setV({ ...v, marital_statuses: toggle(v.marital_statuses, m, e.target.checked) })} />
-          ))}
-        </div>
-      </fieldset>
-      <div className="grid gap-4 md:grid-cols-2">
-        {MULTI_REFS.map((m) => (
-          <MultiRef
-            key={m.name}
-            legend={t(`prefs.${m.name}`)}
-            kind={m.ref}
-            selected={v[m.name as keyof typeof v] as string[]}
-            onChange={(ids) => setV({ ...v, [m.name]: ids })}
-          />
-        ))}
-      </div>
-      <fieldset>
-        <legend className="mb-1 font-medium">{t("prefs.mustHave")}</legend>
-        <p className="mb-2 text-sm text-muted">{t("prefs.mustHaveHint")}</p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {FILTER_KEYS.map((k) => (
-            <Checkbox key={k} label={t(`prefs.filter.${k}`)} checked={v.must_have.includes(k)} onChange={(e) => setV({ ...v, must_have: toggle(v.must_have, k, e.target.checked) })} />
-          ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="mb-1 font-medium">{t("prefs.includeUnspecified")}</legend>
-        <p className="mb-2 text-sm text-muted">{t("prefs.includeUnspecifiedHint")}</p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {FILTER_KEYS.map((k) => (
-            <Checkbox
-              key={k}
-              label={t(`prefs.filter.${k}`)}
-              checked={v.include_unspecified[k] ?? (k !== "height" && k !== "mother_tongues")}
-              onChange={(e) => setV({ ...v, include_unspecified: { ...v.include_unspecified, [k]: e.target.checked } })}
-            />
-          ))}
-        </div>
-      </fieldset>
-      <FormField label={t("prefs.aboutPartner")} optionalLabel={t("common.optional")}>
-        <Textarea value={v.about_partner} maxLength={1000} onChange={(e) => setV({ ...v, about_partner: e.target.value })} className="min-h-24" />
-      </FormField>
-      {error && (
-        <p role="alert" className="text-sm font-medium text-danger">
-          {error}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" loading={busy}>
-          {submitLabel ?? t("common.save")}
-        </Button>
-        {extraActions}
-      </div>
-    </form>
   );
 }

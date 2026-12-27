@@ -9,7 +9,7 @@ import { Icon, useI18n } from "@thudakkam/shared/components";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { StatusBadge, useDisplayValue } from "./common";
+import { StatusBadge, useDisplayValue, useHeight } from "./common";
 import type { MemberCard } from "./types";
 
 function Photo({ card, className }: { card: MemberCard; className?: string }) {
@@ -41,11 +41,12 @@ export function VerifiedBadge() {
 export function ProfilePhotoCard({ card, href, actions }: { card: MemberCard; href: string; actions?: ReactNode }) {
   const { t } = useI18n();
   const show = useDisplayValue();
+  const height = useHeight();
   const verified = card.verified?.identity ?? card.reasons?.includes("identity_verified") ?? false;
   const otherReasons = (card.reasons ?? []).filter((r) => r !== "identity_verified");
   const place = [card.city, card.current_country?.name].filter(Boolean).join(", ");
   const facts = [
-    card.height_cm ? `${card.height_cm} cm` : null,
+    card.height_cm ? height(card.height_cm, false) : null,
     card.marital_status ? show("marital_status", card.marital_status) : null,
     card.education_level ? show("education_level", card.education_level) : null,
     card.occupation || null,

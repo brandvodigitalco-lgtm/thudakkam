@@ -134,6 +134,10 @@ export interface MemberCard {
   willing_to_relocate?: string;
   smoking?: string;
   drinking?: string;
+  hobbies?: string;
+  annual_income?: string;
+  physical_status?: string;
+  dosham?: string;
   field_of_study?: string;
   employer_type?: string;
   diet?: string;
@@ -186,6 +190,15 @@ export interface Preferences {
   countries: Ref[];
   nakshatras: Ref[];
   rashis: Ref[];
+  states: Ref[];
+  diets: string[];
+  smoking: string[];
+  drinking: string[];
+  education_levels: string[];
+  employer_types: string[];
+  annual_incomes: string[];
+  physical_statuses: string[];
+  doshams: string[];
   must_have: string[];
   include_unspecified: Record<string, boolean>;
   about_partner: string;
