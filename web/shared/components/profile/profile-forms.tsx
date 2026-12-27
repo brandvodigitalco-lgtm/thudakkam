@@ -35,12 +35,17 @@ interface RefRow extends Ref {
 /** `rest` carries the id and aria attributes FormField adds, so the label stays linked. */
 function RefSelect({ def, values, onChange, ...rest }: { def: FieldDef; values: FormValues; onChange: (v: string) => void; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {
   const { t } = useI18n();
-  const countries = useApiQuery<RefRow[]>(def.parent?.useIso2 ? "/api/backend/reference/countries" : null);
+  const countries = useApiQuery<RefRow[]>(def.parent?.useIso2 || def.parent?.countryField ? "/api/backend/reference/countries" : null);
   let path: string | null = `/api/backend/reference/${def.ref}`;
   if (def.parent) {
     let parentValue = values[def.parent.field] ?? "";
     if (def.parent.useIso2) parentValue = countries.data?.find((c) => c.id === parentValue)?.iso2 ?? "";
-    path = parentValue ? `${path}?${def.parent.param}=${encodeURIComponent(parentValue)}${def.parent.extra ? `&${def.parent.extra}` : ""}` : null;
+    // Locations also need their country (as ISO code), e.g. districts of a state.
+    const countryIso = def.parent.countryField ? (countries.data?.find((c) => c.id === values[def.parent!.countryField!])?.iso2 ?? "") : null;
+    path =
+      parentValue && countryIso !== ""
+        ? `${path}?${def.parent.param}=${encodeURIComponent(parentValue)}${countryIso ? `&country=${countryIso}` : ""}${def.parent.extra ? `&${def.parent.extra}` : ""}`
+        : null;
   }
   const options = useApiQuery<RefRow[]>(path);
   const value = values[def.name] ?? "";
@@ -91,7 +96,13 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
           onChange={(v) => {
             setValue(def.name, v);
             // Changing a parent clears its dependants (e.g. religion → community → sub-community).
-            for (const child of Object.values(SECTIONS).flat().filter((d) => d.parent?.field === def.name)) setValue(child.name, "");
+            const clear = (name: string) => {
+              for (const child of Object.values(SECTIONS).flat().filter((d) => d.parent?.field === name || d.parent?.countryField === name)) {
+                setValue(child.name, "");
+                clear(child.name);
+              }
+            };
+            clear(def.name);
           }}
         />
       );

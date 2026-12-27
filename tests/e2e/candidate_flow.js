@@ -132,18 +132,15 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
   try {
     // ---- 1. register as a candidate (password + mandatory mobile OTP, D-16)
     await me.goto(`${PORTAL}/en/register`);
+    await me.getByLabel("Myself").check({ force: true });
+    await me.getByLabel("Your name").fill("Synthetic Candidate");
     await me.getByLabel("Mobile number").fill(phone);
-    const regCode = await devCode(me, "/api/auth/send-otp", () => me.getByRole("button", { name: "Send code" }).click());
-    await me.getByLabel("Verification code").fill(regCode);
-    await me.getByRole("button", { name: "Verify" }).click();
-    await me.getByLabel("Full name").fill("Synthetic Candidate");
     await me.getByLabel("Email", { exact: true }).fill(`cand${stamp}@example.test`);
-    await me.getByLabel("Myself").check();
-    await me.getByLabel("Choose a password").fill(PASSWORD);
-    await me.getByLabel("Type it again").fill(PASSWORD);
-    await me.getByLabel("I'm 18 or older").check();
-    await me.getByLabel(/I've read and agree/).check();
-    await me.getByRole("button", { name: "Create account" }).click();
+    await me.getByLabel("Create a password").fill(PASSWORD);
+    await me.getByLabel(/I'm 18 or older/).check();
+    const regCode = await devCode(me, "/api/auth/send-otp", () => me.getByRole("button", { name: "Register free" }).click());
+    await me.getByLabel("Verification code").fill(regCode);
+    await me.getByRole("button", { name: "Confirm and continue" }).click();
     await me.waitForURL(/\/en\/(account|candidate\/onboarding)/, { timeout: 15000 });
     check("register candidate → account", true);
 
@@ -227,9 +224,11 @@ const settle = (page) => page.waitForLoadState("networkidle").catch(() => undefi
     await settle(me);
     check("discovery open after approval", await visible(me.getByText(/You'll see approved members who suit/)));
     check("recommendations tab shown first", (await me.getByRole("tab", { name: "For you" }).getAttribute("aria-selected")) === "true");
-    await me.getByRole("tab", { name: "Search" }).click();
-    await me.locator("form").filter({ has: me.getByRole("button", { name: "Search" }) }).getByLabel("City").fill(OTHER.city);
-    await Promise.all([me.waitForResponse((r) => r.url().includes("/candidate/search") && r.url().includes("city=")), me.getByRole("button", { name: "Search" }).click()]);
+    await me.goto(`${PORTAL}/en/candidate/search`);
+    await settle(me);
+    await me.getByRole("button", { name: "More filters" }).click();
+    await me.locator("form").filter({ has: me.getByRole("button", { name: "Search", exact: true }) }).getByLabel("City or town").fill(OTHER.city);
+    await Promise.all([me.waitForResponse((r) => r.url().includes("/candidate/search") && r.url().includes("city=")), me.getByRole("button", { name: "Search", exact: true }).click()]);
     await settle(me);
     const arjun = me.locator("article").filter({ hasText: OTHER.name });
     check("eligible member listed", await visible(arjun));

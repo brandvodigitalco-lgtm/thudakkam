@@ -80,18 +80,15 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
   try {
     // ---- 1. a new candidate lands on the guided setup right after registering
     await page.goto(`${PORTAL}/en/register`);
+    await page.getByLabel("Myself").check({ force: true });
+    await page.getByLabel("Your name").fill("Synthetic Onboarding");
     await page.getByLabel("Mobile number").fill(phone);
-    const regCode = await devCode(page, "/api/auth/send-otp", () => page.getByRole("button", { name: "Send code" }).click());
-    await page.getByLabel("Verification code").fill(regCode);
-    await page.getByRole("button", { name: "Verify" }).click();
-    await page.getByLabel("Full name").fill("Synthetic Onboarding");
     await page.getByLabel("Email", { exact: true }).fill(`onb${stamp}@example.test`);
-    await page.getByLabel("Myself").check();
-    await page.getByLabel("Choose a password").fill(PASSWORD);
-    await page.getByLabel("Type it again").fill(PASSWORD);
-    await page.getByLabel("I'm 18 or older").check();
-    await page.getByLabel(/I've read and agree/).check();
-    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByLabel("Create a password").fill(PASSWORD);
+    await page.getByLabel(/I'm 18 or older/).check();
+    const regCode = await devCode(page, "/api/auth/send-otp", () => page.getByRole("button", { name: "Register free" }).click());
+    await page.getByLabel("Verification code").fill(regCode);
+    await page.getByRole("button", { name: "Confirm and continue" }).click();
     await page.waitForURL(/\/en\/candidate\/onboarding/, { timeout: 15000 });
     check("register lands on guided setup", true);
     check("step 1 of 7 shown", await visible(page.getByText("Step 1 of 7")));
