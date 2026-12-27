@@ -129,4 +129,18 @@ describe("support cases", () => {
     expect((await call("GET", "support/cases/", null)).statusCode).toBe(401);
     expect((await call("GET", "support/cases/", sup.token)).statusCode).toBe(403);
   });
+
+  it("assisted matchmaking requests use their own categories and can be listed on their own", async () => {
+    const m = await member();
+    await openCase(m);
+    const help = await call("POST", "support/cases/", m.token, { category: "matchmaking", subject: "Help finding matches", description: "Looking for someone in Thrissur who works in teaching." });
+    expect(help.statusCode).toBe(201);
+    const callback = await call("POST", "support/cases/", m.token, { category: "callback", subject: "Please call me", description: "Evenings after 6 pm are best." });
+    expect(callback.statusCode).toBe(201);
+    const assisted = (await call("GET", "support/cases/?category=matchmaking,callback", m.token)).json();
+    expect(assisted.data.map((c: { category: string }) => c.category).sort()).toEqual(["callback", "matchmaking"]);
+    expect(assisted.meta.total).toBe(2);
+    expect((await call("GET", "support/cases/", m.token)).json().meta.total).toBe(3);
+    expect((await call("GET", "support/cases/?category=nope", m.token)).statusCode).toBe(400);
+  });
 });

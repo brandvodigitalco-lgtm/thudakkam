@@ -12,7 +12,7 @@ export const CATEGORIES: { code: string; label: string; essential: boolean; pref
   { code: "billing", label: "Payments and subscription", essential: true, prefixes: ["payment", "subscription"] },
   { code: "support", label: "Support", essential: true, prefixes: ["support"] },
   { code: "profile", label: "Profile and verification", essential: false, prefixes: ["profile", "verification"] },
-  { code: "interests", label: "Interests and matches", essential: false, prefixes: ["interest"] },
+  { code: "interests", label: "Interests and matches", essential: false, prefixes: ["interest", "photo_request", "saved_search"] },
   { code: "messages", label: "Messages", essential: false, prefixes: ["message"] },
   { code: "family", label: "Family members", essential: false, prefixes: ["guardian"] },
   { code: "brokers", label: "Marriage brokers", essential: false, prefixes: ["broker"] },

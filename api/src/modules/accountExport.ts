@@ -92,6 +92,13 @@ async function candidate(user: UserRow, lang: Language) {
         WHERE r.viewer_id = $1 ORDER BY r.last_viewed_at DESC, r.id`,
       [pid],
     ),
+    saved_searches: await query(pool, "SELECT name, params, notify, created_at FROM saved_searches WHERE profile_id = $1 ORDER BY created_at, id", [pid]),
+    photo_requests_sent: await query(
+      pool,
+      `SELECT p.profile_code, r.status, r.created_at, r.decided_at FROM photo_access_requests r JOIN candidate_profiles p ON p.id = r.owner_profile_id
+        WHERE r.requester_profile_id = $1 ORDER BY r.created_at, r.id`,
+      [pid],
+    ),
     blocked_profiles: await query(
       pool,
       `SELECT p.profile_code, b.created_at AS blocked_at FROM blocked_users b JOIN candidate_profiles p ON p.id = b.blocked_id

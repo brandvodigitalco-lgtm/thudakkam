@@ -4,10 +4,10 @@
  */
 export const SECTIONS = {
   identity: ["display_name", "gender", "date_of_birth", "marital_status"],
-  personal: ["height_cm", "diet", "mother_tongue"],
+  personal: ["height_cm", "diet", "mother_tongue", "smoking", "drinking"],
   religion: ["religion", "community", "sub_community"],
-  location: ["current_country", "current_state", "city"],
-  education_career: ["education_level", "field_of_study", "occupation", "employer_type"],
+  location: ["current_country", "current_state", "current_district", "city", "native_place", "willing_to_relocate"],
+  education_career: ["education_level", "field_of_study", "occupation", "employer_type", "work_country", "work_city"],
   about: ["about"],
   family: ["family_type", "father_occupation", "mother_occupation", "siblings", "about_family"],
   horoscope: ["nakshatra", "rashi"],
@@ -33,6 +33,9 @@ export const FK_FIELDS = {
   sub_community: "sub_communities",
   current_country: "countries",
   current_state: "locations",
+  current_district: "locations",
+  native_place: "locations",
+  work_country: "countries",
   nakshatra: "nakshatras",
   rashi: "rashis",
 } as const;
@@ -63,6 +66,8 @@ export const MARITAL_STATUSES = ["never_married", "divorced", "widowed", "awaiti
 export const EDUCATION_LEVELS = ["high_school", "diploma", "bachelors", "masters", "doctorate", "other"] as const;
 export const DIETS = ["veg", "non_veg", "eggetarian", "vegan"] as const;
 export const EMPLOYER_TYPES = ["private", "government", "business", "self_employed", "not_working"] as const;
+export const HABITS = ["no", "occasionally", "yes"] as const;
+export const RELOCATE_CHOICES = ["yes", "no", "maybe"] as const;
 export const FAMILY_TYPES = ["nuclear", "joint", "other"] as const;
 
 /** Preference many-to-many fields: field → [link table, column, reference table]. */
