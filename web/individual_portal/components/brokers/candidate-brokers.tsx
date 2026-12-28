@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { PageHeader } from "@/components/page-header";
+
 /* Candidate side of the broker system. The candidate alone decides: accepting an invitation
  * grants nothing; each permission is a separate, revocable grant; a broker's suggestion only
  * becomes an interest when the candidate approves it. The backend enforces all of this. */
@@ -429,10 +431,7 @@ export function BrokersPage() {
   };
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("candidate.nav.brokers")}</h1>
-        <p className="max-w-3xl text-muted">{t("candidate.brokers.intro")}</p>
-      </header>
+      <PageHeader art="brokers" title={t("candidate.nav.brokers")} intro={t("candidate.brokers.intro")} />
       <QueryView query={invitations}>
         {(rows) =>
           rows.length > 0 ? (

@@ -29,6 +29,8 @@ import { NotificationSettings, Notifications, QueryView, StatusBadge, fmtDate, u
 import type { GuardianInvitation, GuardianLink } from "./types";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { PageHeader } from "@/components/page-header";
+
 export function GuardianShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, locale } = useI18n();
   const base = localePath(locale, `/guardian`);
@@ -60,10 +62,7 @@ export function GuardianOverview({ me }: { me: Me }) {
   const query = useApiQuery<Overview>("/api/backend/guardians/overview");
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("guardian.overview.title", { name: me.full_name })}</h1>
-        <p className="text-muted">{t("guardian.overview.intro")}</p>
-      </header>
+      <PageHeader art="family" title={t("guardian.overview.title", { name: me.full_name })} intro={t("guardian.overview.intro")} />
       <Alert tone="info">{t("guardian.overview.ownership")}</Alert>
       <QueryView query={query}>
         {(data) => (
@@ -177,7 +176,7 @@ export function Invitations() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("guardian.nav.invitations")}</h1>
+      <PageHeader art="interests" title={t("guardian.nav.invitations")} />
       <Card title={t("guardian.invitations.send")}>
         <form onSubmit={send} className="space-y-4">
           <Alert tone="info">{t("guardian.invitations.explain")}</Alert>
@@ -297,7 +296,7 @@ export function GuardianSettings({ me: initialMe }: { me: Me }) {
   const values = form ?? { city: query.data?.city ?? "", about: query.data?.about ?? "" };
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">{t("guardian.nav.settings")}</h1>
+      <PageHeader art="account" title={t("guardian.nav.settings")} />
       <Card title={t("guardian.settings.profile")}>
         <QueryView query={query}>
           {() => (

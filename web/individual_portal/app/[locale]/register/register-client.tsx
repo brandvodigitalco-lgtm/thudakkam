@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { CouplePhoto } from "@/components/couple-photo";
+
 export function RegisterClient({ family = false, termsHref, privacyHref }: { family?: boolean; termsHref: string; privacyHref: string }) {
   const { locale, t } = useI18n();
   const router = useRouter();
   return (
-    <AuthLayout homeHref={localePath(locale)}>
+    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="veranda" sizes="(min-width: 1024px) 44vw, 90vw" />}>
       <RegisterFlow
         accountTypes={family ? ["guardian", "candidate"] : ["candidate", "guardian"]}
         termsHref={termsHref}

@@ -19,7 +19,7 @@ const REASON_FOR = {
   photo: "has_photo",
 } as const;
 
-async function excludedIds(viewerId: string): Promise<Set<string>> {
+export async function excludedIds(viewerId: string): Promise<Set<string>> {
   const rows = await query<{ a: string; b: string }>(
     pool,
     `SELECT from_profile_id AS a, to_profile_id AS b FROM interest_requests WHERE from_profile_id = $1 OR to_profile_id = $1
@@ -68,7 +68,10 @@ export async function recommend(viewer: Subject, lang: Language): Promise<Record
     const score = SIGNALS.reduce((sum, s) => sum + weights[s] * values[s], 0);
     const reasons = SIGNALS.filter(
       (s) => weights[s] > 0 && (s === "preferences" || s === "completeness" ? values[s] >= 0.8 : values[s] === 1) && (s !== "preferences" || soft.length > 0),
-    ).map((s) => REASON_FOR[s]);
+    )
+      // Never say "has a photo" when this viewer can't see it.
+      .filter((s) => s !== "photo" || Boolean(card.primary_photo_id))
+      .map((s) => REASON_FOR[s]);
     card.compatibility = compat;
     card.reasons = reasons;
     return { score, at: (profile.approved_at ?? profile.created_at).getTime(), id: profile.id, card };

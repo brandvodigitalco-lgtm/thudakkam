@@ -131,6 +131,70 @@ export function FormField({
   );
 }
 
+/** A short list as buttons to tap, one answer. With `optionalLabel`, tapping the answer again clears it. */
+export function ChoicePills({
+  name,
+  label,
+  options,
+  value,
+  onChange,
+  hint,
+  error,
+  optionalLabel,
+}: {
+  name: string;
+  label: ReactNode;
+  options: { value: string; label: ReactNode }[];
+  value: string;
+  onChange: (value: string) => void;
+  hint?: ReactNode;
+  error?: string;
+  optionalLabel?: string;
+}) {
+  const id = useId();
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  return (
+    <fieldset role="radiogroup" aria-describedby={describedBy} aria-invalid={error ? true : undefined}>
+      <legend className="mb-2 font-medium text-fg">
+        {label}
+        {optionalLabel && <span className="ml-1 text-sm font-normal text-muted">({optionalLabel})</span>}
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={cx(
+              "inline-flex min-h-touch cursor-pointer items-center rounded-full border px-5 font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
+              value === o.value ? "border-primary bg-primary text-primary-fg" : error ? "border-danger bg-surface text-fg" : "border-line bg-surface text-fg",
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              onClick={() => optionalLabel && value === o.value && onChange("")}
+              className="sr-only"
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      {hint && (
+        <p id={`${id}-hint`} className="mt-2 text-sm text-muted">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="mt-2 text-sm font-medium text-danger" role="alert">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 const fieldClass =
   "block w-full min-h-touch rounded-xl border border-line bg-surface px-4 py-2.5 transition-shadow focus:border-blue-500 focus:shadow-[0_0_0_4px_rgb(var(--th-blue-100))] text-base text-fg placeholder:text-muted aria-[invalid=true]:border-danger";
 

@@ -118,6 +118,7 @@ export function AppShell({
   logoHref,
   logoSubtitle,
   nav = [],
+  moreNav = [],
   tabs = [],
   userName,
   children,
@@ -126,6 +127,8 @@ export function AppShell({
   logoHref: string;
   logoSubtitle?: string;
   nav?: NavItem[];
+  /** Less-used pages, folded under "More" (open by itself on one of those pages). */
+  moreNav?: NavItem[];
   tabs?: NavItem[];
   userName?: string;
   children: ReactNode;
@@ -143,11 +146,13 @@ export function AppShell({
   // Tab bar items are matched most-specific first, so only one is current.
   const currentTab = [...tabs].sort((a, b) => b.href.length - a.href.length).find((tab) => isActive(pathname, tab.href))?.href;
 
-  const navList = (
+  // The most specific match wins, so /family/notes doesn't also mark /family.
+  const currentHref = [...nav, ...moreNav].filter((item) => isActive(pathname, item.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const renderItems = (items: NavItem[]) => (
     <ul className="space-y-0.5">
-      {nav.map((item, i) => {
-        const active = isActive(pathname, item.href);
-        const heading = item.group && item.group !== nav[i - 1]?.group ? item.group : null;
+      {items.map((item, i) => {
+        const active = item.href === currentHref;
+        const heading = item.group && item.group !== items[i - 1]?.group ? item.group : null;
         return (
           <li key={item.href}>
             {heading && <p className={cx("px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted [&:lang(ml)]:tracking-normal", i > 0 && "pt-5")}>{heading}</p>}
@@ -167,6 +172,21 @@ export function AppShell({
         );
       })}
     </ul>
+  );
+  const navList = (
+    <>
+      {renderItems(nav)}
+      {moreNav.length > 0 && (
+        <details className="group mt-2" open={moreNav.some((item) => item.href === currentHref) || undefined}>
+          <summary className="flex min-h-touch cursor-pointer list-none items-center gap-3 rounded-full px-3 font-medium text-fg hover:bg-blue-50 dark:hover:bg-accent-soft [&::-webkit-details-marker]:hidden">
+            <Icon name="menu" className="h-5 w-5 shrink-0" />
+            {t("common.more")}
+            <span aria-hidden className="ml-auto pr-1 text-muted transition-transform group-open:rotate-90">›</span>
+          </summary>
+          <div className="mt-1">{renderItems(moreNav)}</div>
+        </details>
+      )}
+    </>
   );
 
   return (
@@ -212,7 +232,7 @@ export function AppShell({
               </button>
             </div>
             {navList}
-            {topActions && <div className="mt-6 border-t border-line pt-4 [&_button]:w-full">{topActions}</div>}
+            {topActions && <div className="mt-6 border-t border-line pt-4 [&_button]:w-full [&_button]:border-line [&_button]:text-fg">{topActions}</div>}
           </nav>
         </div>
       )}
@@ -256,8 +276,9 @@ export function AppShell({
 
 /** Sign-in, registration and recovery screens. On large screens a brand panel sits beside the
  * form; on phones it shrinks to a compact header so the form starts near the top. `highlights`
- * (member apps) lists what the platform promises; staff screens pass an empty list. */
-export function AuthLayout({ children, homeHref, highlights }: { children: ReactNode; homeHref: string; highlights?: string[] }) {
+ * (member apps) lists what the platform promises; staff screens pass an empty list. `photo` fills
+ * the panel, and a slim strip above the form on phones. */
+export function AuthLayout({ children, homeHref, highlights, photo }: { children: ReactNode; homeHref: string; highlights?: string[]; photo?: ReactNode }) {
   const { t } = useI18n();
   const points = highlights ?? [t("auth.panel1"), t("auth.panel2"), t("auth.panel3")];
   return (
@@ -265,18 +286,35 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
       <a href="#main" className="th-skip-link">
         {t("common.skipToContent")}
       </a>
-      <aside className="relative hidden overflow-hidden bg-navy-900 text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:p-12">
-        <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold-200/10" />
-        <div aria-hidden className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-blue-500/20" />
+      <aside
+        className={cx(
+          "relative hidden overflow-hidden bg-navy-900 text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:p-12",
+          // Long forms scroll past the photo instead of stretching it.
+          Boolean(photo) && "lg:sticky lg:top-0 lg:h-screen lg:min-h-[40rem]",
+        )}
+      >
+        {photo ? (
+          // Faces stay clear of the logo above and the words below, also on short laptop screens.
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] [&>img]:h-full [&>img]:w-full [&>img]:object-[50%_8%]">
+            {photo}
+            <div className="absolute inset-0 bg-gradient-to-b from-navy-900/40 via-transparent via-40% to-navy-900" />
+            <div className="absolute inset-0 bg-gradient-to-r from-navy-900/95 via-navy-900/60 via-20% to-transparent to-40%" />
+          </div>
+        ) : (
+          <>
+            <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold-200/10" />
+            <div aria-hidden className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-blue-500/20" />
+          </>
+        )}
         <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-600 via-gold-200 to-gold-600" />
         <Link href={homeHref} className="relative self-start" aria-label="Thudakkam">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-stacked-on-dark.png" alt="" width={140} height={197} className="h-auto w-[120px]" />
+          <img src="/brand/logo-stacked-on-dark.png" alt="" width={140} height={197} className={cx("h-auto", photo ? "w-[96px]" : "w-[120px]")} />
         </Link>
-        <div className="relative max-w-md">
-          <p className="font-display text-3xl italic leading-snug text-gold-200">{t("common.tagline")}</p>
+        <div className={cx("relative max-w-md", Boolean(photo) && "mb-6 mt-auto")}>
+          <p className={cx("font-display italic leading-snug text-gold-200", photo ? "text-2xl" : "text-3xl")}>{t("common.tagline")}</p>
           {points.length > 0 && (
-            <ul className="mt-8 space-y-4">
+            <ul className={photo ? "mt-4 space-y-2" : "mt-8 space-y-4"}>
               {points.map((p) => (
                 <li key={p} className="flex items-start gap-3 text-blue-50">
                   <span aria-hidden className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-200 text-xs font-bold text-navy-900">✓</span>
@@ -295,7 +333,12 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
           </span>
           <LanguageSwitcher />
         </div>
-        <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-12 pt-4 lg:max-w-lg">
+        {photo && (
+          <div aria-hidden className="mx-auto w-full max-w-md px-4 lg:hidden [&>img]:h-36 [&>img]:w-full [&>img]:rounded-3xl">
+            {photo}
+          </div>
+        )}
+        <main id="main" className={cx("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-12 pt-4 lg:max-w-lg", photo ? "lg:justify-center" : "justify-center")}>
           <div className="rounded-3xl border border-line/70 bg-surface p-6 shadow-[0_8px_30px_-12px_rgb(7_42_99/0.18)] sm:p-8">{children}</div>
         </main>
       </div>
@@ -304,14 +347,18 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
 }
 
 /** "Step 2 of 3" progress for multi-step forms; the current step is announced to screen readers. */
-export function StepIndicator({ steps, current }: { steps: string[]; current: number }) {
+/** `compact` shows only the current step's name, for journeys with many steps. */
+export function StepIndicator({ steps, current, compact = false }: { steps: string[]; current: number; compact?: boolean }) {
   const { t } = useI18n();
   return (
     <nav aria-label={t("common.progress")} className="mb-6">
+      {compact && current > 0 && (
+        <p className="float-right text-sm font-semibold text-fg">{t("common.percentDone", { percent: Math.round((current / steps.length) * 100) })}</p>
+      )}
       <p className="mb-2 text-sm font-medium text-muted">
         {t("common.stepOf", { step: current + 1, total: steps.length })}
         {/* On phones the labels under the bars would not fit, so the current one is shown here. */}
-        <span className="text-fg sm:hidden" aria-hidden="true">
+        <span className={cx("text-fg", !compact && "sm:hidden")} aria-hidden="true">
           {" · "}
           {steps[current]}
         </span>
@@ -320,7 +367,7 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
         {steps.map((label, i) => (
           <li key={label} aria-current={i === current ? "step" : undefined} className="min-w-0 flex-1">
             <span className={cx("block h-1.5 rounded-full", i <= current ? "bg-gold-400" : "bg-line")} />
-            <span className={cx("sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:break-words sm:text-xs", i === current ? "font-semibold text-fg" : "text-muted")}>{label}</span>
+            <span className={cx("sr-only", !compact && "sm:not-sr-only sm:mt-1.5 sm:block sm:break-words sm:text-xs", i === current ? "font-semibold text-fg" : "text-muted")}>{label}</span>
           </li>
         ))}
       </ol>

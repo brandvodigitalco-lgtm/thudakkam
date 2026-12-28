@@ -28,9 +28,13 @@ import { one, pool, query, transaction, type Db } from "../db/pool.js";
 import {
   COMPLETENESS_FIELDS,
   DIETS,
+  HABITS,
+  RELOCATE_CHOICES,
   EDUCATION_LEVELS,
   EMPLOYER_TYPES,
+  FAMILY_STATUSES,
   FAMILY_TYPES,
+  FAMILY_VALUES,
   FIELD_TO_SECTION,
   FK_FIELDS,
   isFk,
@@ -45,6 +49,12 @@ import {
   type PreferenceM2M,
   type ProfileField,
   type Section,
+  DOSHAM_CHOICES,
+  SUDDHA_JADHAGAM_CHOICES,
+  INCOME_BANDS,
+  PHYSICAL_STATUSES,
+  PREFERENCE_CHOICE_KEYS,
+  type PreferenceChoice,
 } from "./fields.js";
 
 export const PROFILE_TARGET = "candidates.candidateprofile";
@@ -77,8 +87,21 @@ export interface ProfileRow {
   field_of_study: string;
   occupation: string;
   employer_type: string;
+  work_city: string;
+  willing_to_relocate: string;
+  smoking: string;
+  drinking: string;
+  physical_status: string;
+  hobbies: string;
+  annual_income: string;
+  dosham: string;
+  gothram: string;
+  suddha_jadhagam: string;
+  additional_degree: string;
   about: string;
   family_type: string;
+  family_status: string;
+  family_values: string;
   father_occupation: string;
   mother_occupation: string;
   siblings: string;
@@ -211,13 +234,29 @@ const PROFILE_RULES = {
   sub_community: pk({ nullable: true }),
   current_country: pk({ nullable: true }),
   current_state: pk({ nullable: true }),
+  current_district: pk({ nullable: true }),
   city: text(100),
+  native_place: pk({ nullable: true }),
+  willing_to_relocate: blankChoice(RELOCATE_CHOICES),
+  work_country: pk({ nullable: true }),
+  work_city: text(100),
+  smoking: blankChoice(HABITS),
+  drinking: blankChoice(HABITS),
+  physical_status: blankChoice(PHYSICAL_STATUSES),
+  hobbies: text(200),
+  annual_income: blankChoice(INCOME_BANDS),
+  dosham: blankChoice(DOSHAM_CHOICES),
+  gothram: text(80),
+  suddha_jadhagam: blankChoice(SUDDHA_JADHAGAM_CHOICES),
   education_level: blankChoice(EDUCATION_LEVELS),
   field_of_study: text(120),
+  additional_degree: text(120),
   occupation: text(120),
   employer_type: blankChoice(EMPLOYER_TYPES),
   about: text(2000),
   family_type: blankChoice(FAMILY_TYPES),
+  family_status: blankChoice(FAMILY_STATUSES),
+  family_values: blankChoice(FAMILY_VALUES),
   father_occupation: text(120),
   mother_occupation: text(120),
   siblings: text(200),
@@ -234,16 +273,17 @@ interface RefInfo {
   community_id?: string;
   country_id?: string;
   type?: string;
+  parent_id?: string | null;
 }
 
 async function activeRef(db: Db, table: string, id: string): Promise<RefInfo | undefined> {
-  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type" : "";
+  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type, parent_id" : "";
   return one<RefInfo>(db, `SELECT id${extra} FROM ${table} WHERE id = $1 AND is_active`, [id]);
 }
 
 async function anyRef(db: Db, table: string, id: string | null): Promise<RefInfo | null> {
   if (!id) return null;
-  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type" : "";
+  const extra = table === "communities" ? ", religion_id" : table === "sub_communities" ? ", community_id" : table === "locations" ? ", country_id, type, parent_id" : "";
   return (await one<RefInfo>(db, `SELECT id${extra} FROM ${table} WHERE id = $1`, [id])) ?? null;
 }
 
@@ -273,7 +313,11 @@ export async function validateProfileChanges(body: unknown, current: ProfileRow 
     const id = attrs[field];
     if (id == null) continue;
     const ref = await activeRef(pool, FK_FIELDS[field], id as string);
-    if (!ref || (field === "current_state" && ref.type !== "state")) errors[field] = [DOES_NOT_EXIST(id)];
+    const wrongType =
+      (field === "current_state" && ref?.type !== "state") ||
+      (field === "current_district" && ref?.type !== "district") ||
+      (field === "native_place" && ref?.type !== "state" && ref?.type !== "district");
+    if (!ref || wrongType) errors[field] = [DOES_NOT_EXIST(id)];
     else found[field] = ref;
   }
   if (Object.keys(errors).length) throw new ValidationError(errors);
@@ -295,6 +339,10 @@ export async function validateProfileChanges(body: unknown, current: ProfileRow 
   const state = await pick("current_state");
   if (state && (!country || state.country_id !== country.id)) {
     throw new ValidationError({ current_state: ["This state does not belong to the country."] });
+  }
+  const district = await pick("current_district");
+  if (district && (!state || district.parent_id !== state.id)) {
+    throw new ValidationError({ current_district: ["This district does not belong to the state."] });
   }
   return attrs;
 }
@@ -442,7 +490,7 @@ export async function setPaused(profileId: string, pause: boolean, actorId: stri
 
 // ------------------------------------------------------------------ partner preferences
 
-interface PreferencesRow {
+interface PreferencesRow extends Record<PreferenceChoice, string[]> {
   id: string;
   profile_id: string;
   seeking_genders: string[];
@@ -478,6 +526,7 @@ export async function preferencesData(db: Db, profileId: string, lang: Language)
     height_max_cm: prefs.height_max_cm,
     marital_statuses: prefs.marital_statuses,
   };
+  for (const key of PREFERENCE_CHOICE_KEYS) out[key] = prefs[key];
   for (const [field, [table, col, refTable]] of Object.entries(PREFERENCE_M2M)) {
     const order = refTable === "nakshatras" || refTable === "rashis" ? "r.number" : "r.sort_order, r.name_en";
     out[field] = await query(
@@ -501,6 +550,15 @@ const PREFERENCE_RULES = {
   height_max_cm: integer({ min: 90, max: 250, nullable: true }),
   marital_statuses: choiceList(MARITAL_STATUSES),
   countries: pkList(),
+  states: pkList(),
+  diets: choiceList(DIETS),
+  smoking: choiceList(HABITS),
+  drinking: choiceList(HABITS),
+  education_levels: choiceList(EDUCATION_LEVELS),
+  employer_types: choiceList(EMPLOYER_TYPES),
+  annual_incomes: choiceList(INCOME_BANDS),
+  physical_statuses: choiceList(PHYSICAL_STATUSES),
+  doshams: choiceList(DOSHAM_CHOICES),
   religions: pkList(),
   communities: pkList(),
   sub_communities: pkList(),
@@ -529,7 +587,7 @@ export async function validatePreferenceChanges(body: unknown, profileId: string
   for (const [field, [, , refTable]] of Object.entries(PREFERENCE_M2M)) {
     const ids = attrs[field] as string[] | undefined;
     if (!ids?.length) continue;
-    const rows = await query<{ id: string }>(pool, `SELECT id FROM ${refTable} WHERE id = ANY($1::uuid[]) AND is_active`, [ids]);
+    const rows = await query<{ id: string }>(pool, `SELECT id FROM ${refTable} WHERE id = ANY($1::uuid[]) AND is_active${field === "states" ? " AND type = 'state'" : ""}`, [ids]);
     const known = new Set(rows.map((r) => r.id));
     const bad = ids.find((id) => !known.has(id));
     if (bad) errors[field] = [DOES_NOT_EXIST(bad)];
@@ -542,7 +600,7 @@ export async function validatePreferenceChanges(body: unknown, profileId: string
   if (ageLo && ageHi && ageLo > ageHi) throw new ValidationError({ age_min: ["Minimum age must not be above maximum age."] });
   const [hLo, hHi] = [value("height_min_cm"), value("height_max_cm")];
   if (hLo && hHi && hLo > hHi) throw new ValidationError({ height_min_cm: ["Minimum height must not be above maximum height."] });
-  for (const key of ["must_have", "marital_statuses"]) {
+  for (const key of ["must_have", "marital_statuses", ...PREFERENCE_CHOICE_KEYS]) {
     if (key in attrs) attrs[key] = [...new Set(attrs[key] as string[])].sort();
   }
   return attrs as PreferenceChanges;
@@ -586,7 +644,7 @@ export async function updatePreferences(
     }
     if (changed.length) {
       const fields = Object.keys(scalarSets);
-      const jsonFields = new Set(["seeking_genders", "marital_statuses", "must_have", "include_unspecified"]);
+      const jsonFields = new Set(["seeking_genders", "marital_statuses", "must_have", "include_unspecified", ...PREFERENCE_CHOICE_KEYS]);
       const sets = fields.map((f, i) => `${f} = $${i + 2}`);
       await query(
         db,
@@ -610,20 +668,31 @@ export const PRIVACY_CHOICES = {
   photo_visibility: ["members", "after_interest", "after_mutual"],
   cultural_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   family_visibility: ["members", "after_interest", "after_mutual", "only_me"],
+  sensitive_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   contact_visibility: ["nobody", "mutual_connections"],
   interest_permission: ["all_eligible", "nobody"],
 } as const;
 
-export type PrivacySettings = { [K in keyof typeof PRIVACY_CHOICES]: (typeof PRIVACY_CHOICES)[K][number] };
+/** On/off privacy switches (migration 0009). */
+export const PRIVACY_SWITCHES = ["show_profile_visits"] as const;
+
+export type PrivacySettings = { [K in keyof typeof PRIVACY_CHOICES]: (typeof PRIVACY_CHOICES)[K][number] } & { show_profile_visits: boolean };
 
 export async function privacyOf(db: Db, profileId: string): Promise<PrivacySettings> {
   await ensureCompanions(db, profileId);
-  return (await one<PrivacySettings>(db, `SELECT ${Object.keys(PRIVACY_CHOICES).join(", ")} FROM profile_privacy_settings WHERE profile_id = $1`, [profileId]))!;
+  return (await one<PrivacySettings>(db, `SELECT ${[...Object.keys(PRIVACY_CHOICES), ...PRIVACY_SWITCHES].join(", ")} FROM profile_privacy_settings WHERE profile_id = $1`, [profileId]))!;
 }
 
 export async function updatePrivacy(profileId: string, body: unknown, actorId: string, request: FastifyRequest): Promise<PrivacySettings> {
-  const rules = Object.fromEntries(
-    Object.entries(PRIVACY_CHOICES).map(([field, choices]) => [
+  const rules: Record<string, (value: unknown) => string | boolean> = Object.fromEntries([
+    ...PRIVACY_SWITCHES.map((field) => [
+      field,
+      (value: unknown) => {
+        if (typeof value !== "boolean") throw new ValidationError({ [field]: ["Must be a valid boolean."] });
+        return value;
+      },
+    ]),
+    ...Object.entries(PRIVACY_CHOICES).map(([field, choices]) => [
       field,
       (value: unknown) => {
         if (value === null) throw new ValidationError({ [field]: ["This field may not be null."] });
@@ -633,10 +702,10 @@ export async function updatePrivacy(profileId: string, body: unknown, actorId: s
         return value;
       },
     ]),
-  );
+  ]);
   // Collect every field error at once, as DRF does.
   const errors: FieldErrors = {};
-  const attrs: Record<string, string> = {};
+  const attrs: Record<string, string | boolean> = {};
   const input = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   for (const [field, rule] of Object.entries(rules)) {
     if (!(field in input)) continue;
