@@ -33,7 +33,7 @@ interface CaseDetail extends CaseRow {
   messages: { id: string; author: string; from_staff: boolean; is_internal: boolean; body: string; created_at: string }[];
 }
 
-export const SUPPORT_CATEGORIES = ["account", "profile", "verification", "payments", "safety", "technical", "matchmaking", "callback", "other"];
+export const SUPPORT_CATEGORIES = ["account", "profile", "verification", "payments", "safety", "technical", "other"];
 const STATUSES = ["open", "in_progress", "waiting_on_user", "resolved", "closed"];
 const PRIORITIES = ["low", "normal", "high", "urgent"];
 

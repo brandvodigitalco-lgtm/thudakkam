@@ -66,16 +66,19 @@ const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} 
   // 1. Register on the individual portal
   const phone = "98" + String(Date.now()).slice(-8);
   await page.goto(`${URLS.portal}/en/register`);
-  await page.getByLabel("My child or relative").check({ force: true });
-  await page.getByLabel("Your name").fill("Synthetic Tester");
   await page.getByLabel("Mobile number").fill(phone);
-  await page.getByLabel("Email", { exact: true }).fill(`tester${phone}@example.test`);
-  await page.getByLabel("Create a password").fill(TESTER_PASSWORD);
-  await page.getByLabel(/I'm 18 or older/).check();
-  await page.screenshot({ path: `${OUT}/01-register-details.png`, fullPage: true });
-  const regCode = await otpFrom(page, "/api/auth/send-otp", () => page.getByRole("button", { name: "Register free" }).click());
+  const regCode = await otpFrom(page, "/api/auth/send-otp", () => page.getByRole("button", { name: "Send code" }).click());
   await page.getByLabel("Verification code").fill(regCode);
-  await page.getByRole("button", { name: "Confirm and continue" }).click();
+  await page.getByRole("button", { name: "Verify" }).click();
+  await page.getByLabel("Full name").fill("Synthetic Tester");
+  await page.getByLabel("Email", { exact: true }).fill(`tester${phone}@example.test`);
+  await page.getByLabel("A parent or guardian").check();
+  await page.getByLabel("Choose a password").fill(TESTER_PASSWORD);
+  await page.getByLabel("Type it again").fill(TESTER_PASSWORD);
+  await page.getByLabel("I'm 18 or older").check();
+  await page.getByLabel(/I've read and agree/).check();
+  await page.screenshot({ path: `${OUT}/01-register-details.png`, fullPage: true });
+  await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL((u) => u.pathname === "/en/account", { timeout: 15000 });
   check("register → account", await page.getByRole("heading", { name: /Welcome, Synthetic Tester/ }).isVisible());
   check("family workspace link shown", await page.getByRole("link", { name: /Family space/ }).isVisible());

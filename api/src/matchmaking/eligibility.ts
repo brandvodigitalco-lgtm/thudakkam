@@ -4,10 +4,8 @@
  * Profile B is eligible for viewer A iff hard(A.preferences) ⊨ B and hard(B.preferences) ⊨ A.
  * * `seeking_genders` must be set on both sides; eligibility never derives from gender alone.
  * * Age, marital status and countries are hard filters whenever set.
- * * Every other filter is hard only when listed in `must_have`.
+ * * Height and cultural filters are hard only when listed in `must_have`.
  * * A blank field on B satisfies a hard filter only if A's `include_unspecified` allows it.
- * * Income, physical status and dosham count as blank unless B shows them to all members, so a
- *   preference never reveals what someone chose to keep private.
  *
  * The SQL pre-filter applies every hard filter it can express in both directions and only ever
  * narrows; the exact rule is `satisfies()`, applied to every row returned. A guardian or broker
@@ -16,7 +14,6 @@
 import { AppError } from "../core/errors.js";
 import { requireFeature } from "../core/features.js";
 import { pool, query } from "../db/pool.js";
-import { PREFERENCE_CHOICE_KEYS, PREFERENCE_CHOICES, type PreferenceChoice } from "../candidates/fields.js";
 import { ageOn } from "../candidates/profiles.js";
 
 export const INCLUDE_UNSPECIFIED_DEFAULTS: Record<string, boolean> = {
@@ -27,39 +24,21 @@ export const INCLUDE_UNSPECIFIED_DEFAULTS: Record<string, boolean> = {
   mother_tongues: false,
   nakshatras: true,
   rashis: true,
-  states: true,
-  ...Object.fromEntries(PREFERENCE_CHOICE_KEYS.map((key) => [key, true])),
 };
 
-/** Preferences that hold reference ids: preference → profile column. */
-export const REF_FILTERS = [
+export const CULTURAL = [
   ["religions", "religion_id"],
   ["communities", "community_id"],
   ["sub_communities", "sub_community_id"],
   ["mother_tongues", "mother_tongue_id"],
   ["nakshatras", "nakshatra_id"],
   ["rashis", "rashi_id"],
-  ["states", "current_state_id"],
 ] as const;
 
-type RefKey = (typeof REF_FILTERS)[number][0];
-type RefAttr = (typeof REF_FILTERS)[number][1];
-type ChoiceAttr = (typeof PREFERENCE_CHOICES)[PreferenceChoice][0];
+type CulturalKey = (typeof CULTURAL)[number][0];
+type CulturalAttr = (typeof CULTURAL)[number][1];
 
-/** Details that count only when shown to all members: field → its privacy setting. */
-const PRIVATE_CHOICES: Partial<Record<ChoiceAttr, string>> = {
-  annual_income: "sensitive_visibility",
-  physical_status: "sensitive_visibility",
-  dosham: "cultural_visibility",
-};
-
-/** SQL for a profile's choice as every member may know it ('' when blank or not shown to all). */
-function visibleChoiceSql(attr: ChoiceAttr): string {
-  const setting = PRIVATE_CHOICES[attr];
-  return setting ? `(CASE WHEN priv.${setting} = 'members' THEN p.${attr} ELSE '' END)` : `p.${attr}`;
-}
-
-export interface Preferences extends Record<PreferenceChoice, string[]> {
+export interface Preferences {
   id: string;
   seeking_genders: string[];
   age_min: number | null;
@@ -76,11 +55,10 @@ export interface Preferences extends Record<PreferenceChoice, string[]> {
   mother_tongues: string[];
   nakshatras: string[];
   rashis: string[];
-  states: string[];
 }
 
 /** The facts eligibility needs about a profile, plus that profile's own preferences. */
-export interface Subject extends Record<RefAttr, string | null>, Record<ChoiceAttr, string> {
+export interface Subject extends Record<CulturalAttr, string | null> {
   id: string;
   owner_user_id: string | null;
   status: string;
@@ -92,7 +70,6 @@ export interface Subject extends Record<RefAttr, string | null>, Record<ChoiceAt
   completeness_pct: number;
   approved_at: Date | null;
   created_at: Date;
-  updated_at: Date;
   last_login: Date | null;
   prefs: Preferences | null;
 }
@@ -105,19 +82,16 @@ const M2M = [
   ["mother_tongues", "partner_preferences_mother_tongues", "language_id"],
   ["nakshatras", "partner_preferences_nakshatras", "nakshatra_id"],
   ["rashis", "partner_preferences_rashis", "rashi_id"],
-  ["states", "partner_preferences_states", "location_id"],
 ] as const;
 
 const SUBJECT_SELECT = `
   SELECT p.id, p.owner_user_id, p.status, p.gender, p.date_of_birth, p.marital_status, p.current_country_id, p.height_cm,
          p.religion_id, p.community_id, p.sub_community_id, p.mother_tongue_id, p.nakshatra_id, p.rashi_id,
-         p.completeness_pct, p.approved_at, p.created_at, p.updated_at, p.current_state_id, u.last_login,
-         ${PREFERENCE_CHOICE_KEYS.map((key) => PREFERENCE_CHOICES[key][0]).map((attr) => `${visibleChoiceSql(attr)} AS ${attr}`).join(", ")},
+         p.completeness_pct, p.approved_at, p.created_at, u.last_login,
          CASE WHEN pp.id IS NULL THEN NULL ELSE json_build_object(
            'id', pp.id, 'seeking_genders', pp.seeking_genders, 'age_min', pp.age_min, 'age_max', pp.age_max,
            'height_min_cm', pp.height_min_cm, 'height_max_cm', pp.height_max_cm, 'marital_statuses', pp.marital_statuses,
            'must_have', pp.must_have, 'include_unspecified', pp.include_unspecified,
-           ${PREFERENCE_CHOICE_KEYS.map((key) => `'${key}', pp.${key}`).join(", ")},
            ${M2M.map(([name, table, col]) => `'${name}', (SELECT coalesce(json_agg(${col}), '[]'::json) FROM ${table} WHERE partnerpreferences_id = pp.id)`).join(",\n           ")}
          ) END AS prefs
     FROM candidate_profiles p
@@ -146,9 +120,9 @@ export function satisfies(prefs: Preferences | null, subject: Subject): boolean 
       return false;
     }
   }
-  for (const [key, attr] of REF_FILTERS) {
+  for (const [key, attr] of CULTURAL) {
     if (!must.has(key)) continue;
-    const wanted = prefs[key as RefKey];
+    const wanted = prefs[key as CulturalKey];
     if (!wanted.length) continue;
     const value = subject[attr];
     if (value === null) {
@@ -156,11 +130,6 @@ export function satisfies(prefs: Preferences | null, subject: Subject): boolean 
     } else if (!wanted.includes(value)) {
       return false;
     }
-  }
-  for (const key of PREFERENCE_CHOICE_KEYS) {
-    if (!must.has(key) || !prefs[key]?.length) continue;
-    const value = subject[PREFERENCE_CHOICES[key][0]];
-    if (value ? !(prefs[key] as string[]).includes(value) : !include[key]) return false;
   }
   return true;
 }
@@ -234,16 +203,11 @@ function viewerFilters(sql: Sql, prefs: Preferences): void {
     if (prefs.height_max_cm) range.push(`p.height_cm <= ${sql.param(prefs.height_max_cm)}`);
     sql.and(include.height ? `((${range.join(" AND ")}) OR p.height_cm IS NULL)` : `(${range.join(" AND ")})`);
   }
-  for (const [key, attr] of REF_FILTERS) {
-    const wanted = must.has(key) ? prefs[key as RefKey] : [];
+  for (const [key, attr] of CULTURAL) {
+    const wanted = must.has(key) ? prefs[key as CulturalKey] : [];
     if (!wanted.length) continue;
     const hit = `p.${attr} = ANY(${sql.param(wanted)}::uuid[])`;
     sql.and(include[key] ? `(${hit} OR p.${attr} IS NULL)` : hit);
-  }
-  for (const key of PREFERENCE_CHOICE_KEYS) {
-    if (!must.has(key) || !prefs[key]?.length) continue;
-    const accepted = include[key] ? [...prefs[key], ""] : prefs[key];
-    sql.and(`${visibleChoiceSql(PREFERENCE_CHOICES[key][0])} = ANY(${sql.param(accepted)}::text[])`);
   }
 }
 

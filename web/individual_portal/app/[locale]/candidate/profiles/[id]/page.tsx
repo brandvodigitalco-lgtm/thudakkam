@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { MemberProfilePage } from "@/components/candidate/matchmaking";
+import { MemberProfilePage } from "@/components/candidate/self-service";
 
 export const metadata: Metadata = { title: "Member profile" };
 

@@ -26,9 +26,7 @@ import { BackLink, QueryView, useMutation, usePaged } from "./common";
  * maintenance notice. Used by the portal (candidates, guardians) and the broker dashboard. */
 
 export const REPORT_CATEGORIES = ["fake_profile", "harassment", "inappropriate_content", "scam_or_fraud", "underage", "offensive_behaviour", "privacy_violation", "other"];
-export const SUPPORT_CATEGORIES = ["account", "profile", "verification", "payments", "safety", "technical", "matchmaking", "callback", "other"];
-/** Requests the assisted matchmaking page opens and lists. */
-export const ASSIST_CATEGORIES = ["matchmaking", "callback"];
+export const SUPPORT_CATEGORIES = ["account", "profile", "verification", "payments", "safety", "technical", "other"];
 
 const TONE: Record<string, "neutral" | "success" | "warning" | "info" | "gold"> = {
   open: "warning",
@@ -169,12 +167,11 @@ interface MemberCase {
   messages?: { id: string; from_staff: boolean; body: string; created_at: string }[];
 }
 
-export function NewCaseForm({ onCreated, categories = SUPPORT_CATEGORIES, initialCategory }: { onCreated: (c: MemberCase) => void; categories?: string[]; initialCategory?: string }) {
+function NewCaseForm({ onCreated }: { onCreated: (c: MemberCase) => void }) {
   const { t, locale } = useI18n();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const first = initialCategory ?? categories[0]!;
-  const [form, setForm] = useState({ category: first, subject: "", description: "", reference: "" });
+  const [form, setForm] = useState({ category: "account", subject: "", description: "", reference: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   async function submit(e: FormEvent) {
@@ -184,7 +181,7 @@ export function NewCaseForm({ onCreated, categories = SUPPORT_CATEGORIES, initia
     try {
       const r = await api<MemberCase>("/api/backend/support/cases", { method: "POST", body: form, locale });
       toast(t("safety.support.created"));
-      setForm({ category: first, subject: "", description: "", reference: "" });
+      setForm({ category: "account", subject: "", description: "", reference: "" });
       onCreated(r.data);
     } catch (err) {
       setError(errorMessage(err));
@@ -197,7 +194,7 @@ export function NewCaseForm({ onCreated, categories = SUPPORT_CATEGORIES, initia
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label={t("safety.support.category")}>
           <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-            {categories.map((c) => (
+            {SUPPORT_CATEGORIES.map((c) => (
               <option key={c} value={c}>{t(`supportCategory.${c}`)}</option>
             ))}
           </Select>
@@ -212,7 +209,6 @@ export function NewCaseForm({ onCreated, categories = SUPPORT_CATEGORIES, initia
       <FormField label={t("safety.support.description")}>
         <Textarea value={form.description} maxLength={4000} required onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </FormField>
-      {form.category === "callback" && <Alert tone="info">{t("safety.support.callbackNote")}</Alert>}
       <Alert tone="info">{t("safety.support.noSecrets")}</Alert>
       {error && <Alert tone="danger">{error}</Alert>}
       <Button type="submit" loading={busy}>{t("safety.support.submit")}</Button>
@@ -221,23 +217,22 @@ export function NewCaseForm({ onCreated, categories = SUPPORT_CATEGORIES, initia
 }
 
 /** The member's support requests and a form to open a new one. `base` is the page path. */
-export function SupportCases({ base, categories, intro }: { base: string; categories?: string[]; intro?: string }) {
+export function SupportCases({ base }: { base: string }) {
   const { t, formatDate } = useI18n();
-  const { query, pager } = usePaged<MemberCase>(`/api/backend/support/cases${categories ? `?category=${categories.join(",")}` : ""}`);
+  const { query, pager } = usePaged<MemberCase>("/api/backend/support/cases");
   const [creating, setCreating] = useState(false);
   return (
     <div className="space-y-6">
       <Card title={t("safety.support.new")} actions={!creating ? <Button onClick={() => setCreating(true)}>{t("safety.support.new")}</Button> : undefined}>
         {creating ? (
           <NewCaseForm
-            categories={categories}
             onCreated={() => {
               setCreating(false);
               query.reload();
             }}
           />
         ) : (
-          <p className="text-muted">{intro ?? t("safety.support.intro")}</p>
+          <p className="text-muted">{t("safety.support.intro")}</p>
         )}
       </Card>
       <Card title={t("safety.support.mine")}>

@@ -2,14 +2,14 @@
 
 /* Photo-first member cards for discovery. They show only what the backend returned for this
  * viewer: the photo appears only when the member's photo privacy allows it, and the verified
- * badge only when the backend says the identity document was checked (card.verified.identity).
+ * badge only when the backend itself says so (the "identity_verified" recommendation reason).
  * Member cards never carry contact details or verification documents. */
 
 import { Icon, useI18n } from "@thudakkam/shared/components";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { StatusBadge, useDisplayValue, useHeight } from "./common";
+import { StatusBadge, useDisplayValue } from "./common";
 import type { MemberCard } from "./types";
 
 function Photo({ card, className }: { card: MemberCard; className?: string }) {
@@ -23,7 +23,7 @@ function Photo({ card, className }: { card: MemberCard; className?: string }) {
       <span aria-hidden className="font-display text-7xl">
         {card.display_name.slice(0, 1).toUpperCase() || "?"}
       </span>
-      <span className="pb-24 text-sm text-white/75">{card.photos_hidden ? t("match.card.photoOnRequest") : t("me.card.noPhoto")}</span>
+      <span className="pb-24 text-sm text-white/75">{t("me.card.noPhoto")}</span>
     </div>
   );
 }
@@ -41,12 +41,11 @@ export function VerifiedBadge() {
 export function ProfilePhotoCard({ card, href, actions }: { card: MemberCard; href: string; actions?: ReactNode }) {
   const { t } = useI18n();
   const show = useDisplayValue();
-  const height = useHeight();
-  const verified = card.verified?.identity ?? card.reasons?.includes("identity_verified") ?? false;
+  const verified = card.reasons?.includes("identity_verified") ?? false;
   const otherReasons = (card.reasons ?? []).filter((r) => r !== "identity_verified");
   const place = [card.city, card.current_country?.name].filter(Boolean).join(", ");
   const facts = [
-    card.height_cm ? height(card.height_cm, false) : null,
+    card.height_cm ? `${card.height_cm} cm` : null,
     card.marital_status ? show("marital_status", card.marital_status) : null,
     card.education_level ? show("education_level", card.education_level) : null,
     card.occupation || null,
@@ -88,7 +87,6 @@ export function ProfilePhotoCard({ card, href, actions }: { card: MemberCard; hr
                 </Link>
               </h3>
               {facts.length > 0 && <p className="mt-1 line-clamp-2 text-sm text-white/85">{facts.join(" · ")}</p>}
-              <p className="mt-1 text-xs tracking-wide text-white/70">{t("match.card.id", { code: card.profile_code })}</p>
             </div>
             <span aria-hidden className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-200 text-navy-900 shadow-lg transition-transform group-hover:rotate-45">
               <Icon name="arrow" className="h-5 w-5" />

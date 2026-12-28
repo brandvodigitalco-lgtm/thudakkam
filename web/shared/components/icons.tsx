@@ -71,7 +71,6 @@ const paths: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="m5 12 4.5 4.5L19 7" />,
-  edit: <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />,
   sparkle: <path d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M18 6l-2.5 2.5m-7 7L6 18" />,
 };
 
