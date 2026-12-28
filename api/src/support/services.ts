@@ -15,7 +15,7 @@ import { getSetting } from "../core/settings.js";
 import { one, pool, query, transaction, type Db } from "../db/pool.js";
 import { notify } from "../notifications/notify.js";
 
-export const CATEGORIES = ["account", "profile", "verification", "payments", "safety", "technical", "other"] as const;
+export const CATEGORIES = ["account", "profile", "verification", "payments", "safety", "technical", "matchmaking", "callback", "other"] as const;
 export const STATUSES = ["open", "in_progress", "waiting_on_user", "resolved", "closed"] as const;
 export const PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 export const OPEN_STATUSES = ["open", "in_progress", "waiting_on_user"] as const;

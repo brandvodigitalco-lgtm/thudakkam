@@ -580,6 +580,8 @@ export function registerAdminUsers(app: FastifyInstance): void {
           note,
         ]);
         await query(db, "UPDATE users SET status = 'deleted', deleted_at = now(), updated_at = now() WHERE id = $1", [req.user_id]);
+        // A deleted member's success stories come down at once.
+        await query(db, "UPDATE success_stories SET status = 'withdrawn', published_at = NULL, updated_at = now() WHERE submitted_by_id = $1 AND status IN ('pending', 'approved')", [req.user_id]);
         after = { sessions_revoked: await revokeAllSessions(db, req.user_id, "account_deleted"), ...(await endLinks(db, req.user_id)) };
       } else {
         status = "declined";

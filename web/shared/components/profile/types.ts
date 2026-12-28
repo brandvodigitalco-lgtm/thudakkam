@@ -124,8 +124,35 @@ export interface MemberCard {
   reasons?: string[];
   /** Recommendations and compare: the card against the viewer's own preferences. */
   compatibility?: Compatibility;
-  /** Recently viewed only. */
+  /** Recently viewed and profile views only. */
   viewed_at?: string;
+  current_state?: Ref | null;
+  current_district?: Ref | null;
+  native_place?: Ref | null;
+  work_country?: Ref | null;
+  work_city?: string;
+  willing_to_relocate?: string;
+  smoking?: string;
+  drinking?: string;
+  hobbies?: string;
+  annual_income?: string;
+  physical_status?: string;
+  dosham?: string;
+  field_of_study?: string;
+  employer_type?: string;
+  diet?: string;
+  completeness_pct?: number;
+  /** Exactly what was checked; never a whole-profile "verified". */
+  verified?: { mobile: boolean; identity: boolean };
+  /** Approved photos this viewer may see (primary first). */
+  photo_ids?: string[];
+  /** The member has photos this viewer can't see yet (they may ask). */
+  photos_hidden?: boolean;
+  photo_request_status?: "pending" | "approved" | "declined" | "revoked" | null;
+  father_occupation?: string;
+  mother_occupation?: string;
+  siblings?: string;
+  about_family?: string;
 }
 
 export interface Compatibility {
@@ -163,6 +190,15 @@ export interface Preferences {
   countries: Ref[];
   nakshatras: Ref[];
   rashis: Ref[];
+  states: Ref[];
+  diets: string[];
+  smoking: string[];
+  drinking: string[];
+  education_levels: string[];
+  employer_types: string[];
+  annual_incomes: string[];
+  physical_statuses: string[];
+  doshams: string[];
   must_have: string[];
   include_unspecified: Record<string, boolean>;
   about_partner: string;

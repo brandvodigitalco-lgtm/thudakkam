@@ -10,7 +10,7 @@ export const bff: BffConfig = {
   proxyAllow: ["admin/", "auth/me/"],
   // Profile photos and identity documents are streamed (never a storage URL); the backend checks
   // the permission (and, for documents, the assigned reviewer) and audits every opening.
-  binaryPaths: [new RegExp(`^admin/photos/${UUID}/file/$`), new RegExp(`^admin/verification/${UUID}/documents/${UUID}/$`)],
+  binaryPaths: [new RegExp(`^admin/photos/${UUID}/file/$`), new RegExp(`^admin/verification/${UUID}/documents/${UUID}/$`), new RegExp(`^admin/success-stories/${UUID}/photo/$`)],
   protectedPrefixes: [
     "/dashboard",
     "/users",
@@ -30,6 +30,7 @@ export const bff: BffConfig = {
     "/deletion-requests",
     "/roles",
     "/notifications",
+    "/success-stories",
   ],
   loginPath: "/login",
   homePath: "/dashboard",
