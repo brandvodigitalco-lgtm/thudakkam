@@ -193,6 +193,7 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     await next(page).click();
     check("asks who you're looking for", await visible(page.getByText("Choose who you're looking for.")));
     await page.getByLabel("Man", { exact: true }).check();
+    check("the message goes away once answered", (await page.getByText("Choose who you're looking for.").count()) === 0);
     await page.getByLabel("Minimum age").selectOption("26");
     await shot(page, "07-preferences");
     check("preferences saved", (await act(page, "/candidate/preferences", () => next(page).click())) === 200);

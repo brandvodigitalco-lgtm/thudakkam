@@ -295,6 +295,7 @@ export function QuickPreferencesForm({
   return (
     <form
       className="space-y-6"
+      onChange={() => setError(null)}
       onSubmit={(e) => {
         e.preventDefault();
         if (seeking.length === 0) return setError(t("prefs.chooseSeeking"));

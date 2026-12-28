@@ -138,7 +138,7 @@ function FieldInput({
   let control;
   switch (def.type) {
     case "textarea":
-      control = <Textarea value={value} maxLength={2000} onChange={(e) => setValue(def.name, e.target.value)} className={def.name === "about" ? "min-h-40" : "min-h-24"} />;
+      control = <Textarea value={value} maxLength={2000} onChange={(e) => setValue(def.name, e.target.value)} rows={def.name === "about" ? 6 : 3} />;
       break;
     case "height":
       control = <HeightSelect value={value} onChange={(v) => setValue(def.name, v)} emptyLabel={t("common.choose")} />;
