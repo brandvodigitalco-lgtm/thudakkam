@@ -27,17 +27,20 @@ import { type FormEvent, type ReactNode, useState } from "react";
 
 import { NotificationSettings, Notifications, QueryView, StatusBadge, fmtDate, useMutation, usePaged, MaintenanceBanner } from "./common";
 import type { GuardianInvitation, GuardianLink } from "./types";
+import { localePath } from "@thudakkam/shared/i18n";
+
+import { PageHeader } from "@/components/page-header";
 
 export function GuardianShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, locale } = useI18n();
-  const base = `/${locale}/guardian`;
+  const base = localePath(locale, `/guardian`);
   const nav = [
     { href: base, label: t("guardian.nav.overview") },
     { href: `${base}/candidates`, label: t("guardian.nav.candidates") },
     { href: `${base}/invitations`, label: t("guardian.nav.invitations") },
     { href: `${base}/notifications`, label: t("guardian.nav.notifications") },
     { href: `${base}/settings`, label: t("guardian.nav.settings") },
-    { href: `/${locale}/support`, label: t("safety.nav.support") },
+    { href: localePath(locale, `/support`), label: t("safety.nav.support") },
   ];
   return (
     <AppShell logoHref={base} logoSubtitle={t("guardian.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
@@ -59,10 +62,7 @@ export function GuardianOverview({ me }: { me: Me }) {
   const query = useApiQuery<Overview>("/api/backend/guardians/overview");
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("guardian.overview.title", { name: me.full_name })}</h1>
-        <p className="text-muted">{t("guardian.overview.intro")}</p>
-      </header>
+      <PageHeader art="family" title={t("guardian.overview.title", { name: me.full_name })} intro={t("guardian.overview.intro")} />
       <Alert tone="info">{t("guardian.overview.ownership")}</Alert>
       <QueryView query={query}>
         {(data) => (
@@ -76,7 +76,7 @@ export function GuardianOverview({ me }: { me: Me }) {
             {data.linked_candidates.length === 0 ? (
               <Card title={t("guardian.overview.getStarted")}>
                 <p className="mb-4 text-muted">{t("guardian.overview.getStartedBody")}</p>
-                <Link href={`/${locale}/guardian/invitations`} className="inline-flex min-h-touch items-center rounded-md bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline">
+                <Link href={localePath(locale, `/guardian/invitations`)} className="inline-flex min-h-touch items-center rounded-md bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline">
                   {t("guardian.invitations.send")}
                 </Link>
               </Card>
@@ -111,7 +111,7 @@ function LinkCards({ links }: { links: GuardianLink[] }) {
               ))}
             </ul>
           )}
-          <Link href={`/${locale}/guardian/candidates/${link.id}`} className="mt-4 inline-flex min-h-touch items-center font-semibold text-link">
+          <Link href={localePath(locale, `/guardian/candidates/${link.id}`)} className="mt-4 inline-flex min-h-touch items-center font-semibold text-link">
             {t("guardian.candidates.open")} →
           </Link>
         </Card>
@@ -176,7 +176,7 @@ export function Invitations() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("guardian.nav.invitations")}</h1>
+      <PageHeader art="interests" title={t("guardian.nav.invitations")} />
       <Card title={t("guardian.invitations.send")}>
         <form onSubmit={send} className="space-y-4">
           <Alert tone="info">{t("guardian.invitations.explain")}</Alert>
@@ -296,7 +296,7 @@ export function GuardianSettings({ me: initialMe }: { me: Me }) {
   const values = form ?? { city: query.data?.city ?? "", about: query.data?.about ?? "" };
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">{t("guardian.nav.settings")}</h1>
+      <PageHeader art="account" title={t("guardian.nav.settings")} />
       <Card title={t("guardian.settings.profile")}>
         <QueryView query={query}>
           {() => (

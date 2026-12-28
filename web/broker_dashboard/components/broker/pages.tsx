@@ -29,13 +29,14 @@ import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { BrokerStatusBadge, BusinessDetailsForm, ContactSummary } from "./application";
 import { PageTitle, limitText, linkButton, useBroker } from "./shell";
 import type { BrokerClient, BrokerInvitation, Overview, Plan, Usage } from "./types";
+import { localePath } from "@thudakkam/shared/i18n";
 
 // ------------------------------------------------------------------ overview
 
 export function OverviewPage() {
   const { t, locale } = useI18n();
   const query = useApiQuery<Overview>("/api/backend/brokers/overview");
-  const base = `/${locale}/dashboard`;
+  const base = localePath(locale, `/dashboard`);
   return (
     <div className="space-y-6">
       <PageTitle intro={t("broker.overview.intro")}>{t("broker.overview.title")}</PageTitle>
@@ -274,7 +275,7 @@ export function ClientsPage() {
   const { query, pager } = usePaged<BrokerClient>(path);
   return (
     <div className="space-y-6">
-      <PageTitle intro={t("broker.clients.intro")} actions={<Link className={linkButton.primary} href={`/${locale}/dashboard/invitations`}>{t("broker.invite.cta")}</Link>}>
+      <PageTitle intro={t("broker.clients.intro")} actions={<Link className={linkButton.primary} href={localePath(locale, `/dashboard/invitations`)}>{t("broker.invite.cta")}</Link>}>
         {t("broker.nav.clients")}
       </PageTitle>
       <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
@@ -303,7 +304,7 @@ export function ClientsPage() {
                     header: t("broker.invite.label"),
                     cell: (c) =>
                       c.status === "active" ? (
-                        <Link className="font-medium" href={`/${locale}/dashboard/clients/${c.id}`}>{c.client_label}</Link>
+                        <Link className="font-medium" href={localePath(locale, `/dashboard/clients/${c.id}`)}>{c.client_label}</Link>
                       ) : (
                         <span>{c.client_label}</span>
                       ),
@@ -381,7 +382,7 @@ export function SupportPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageTitle>{t("safety.nav.support")}</PageTitle>
-      <SupportCases base={`/${locale}/dashboard/support`} />
+      <SupportCases base={localePath(locale, `/dashboard/support`)} />
     </div>
   );
 }
@@ -390,7 +391,7 @@ export function SupportCasePage({ id }: { id: string }) {
   const { locale } = useI18n();
   return (
     <div className="mx-auto max-w-3xl">
-      <SupportCaseDetail id={id} backHref={`/${locale}/dashboard/support`} />
+      <SupportCaseDetail id={id} backHref={localePath(locale, `/dashboard/support`)} />
     </div>
   );
 }

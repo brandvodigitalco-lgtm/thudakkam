@@ -7,6 +7,7 @@ import { ApiError, api } from "../lib/api";
 import type { AuthConfig, Me, SessionInfo } from "../lib/types";
 import { Alert, Badge, Card, ErrorState, LoadingBlock } from "./display";
 import { useApiQuery, useErrorMessage } from "./hooks";
+import { isMultilingual, localePath } from "../i18n";
 import { useI18n } from "./i18n-context";
 import { OTPInput } from "./inputs";
 import { Button, FormField, Input, Select } from "./primitives";
@@ -44,16 +45,19 @@ export function DetailsCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void
         <FormField label={t("auth.fullName")} error={error}>
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
         </FormField>
+        {/* Hidden while English is the only language offered (see enabledLocales). */}
+        {isMultilingual && (
         <FormField label={t("auth.preferredLanguage")}>
           <Select value={language} onChange={(e) => setLanguage(e.target.value as Me["preferred_language"])}>
             <option value="en">English</option>
             <option value="ml">മലയാളം</option>
           </Select>
         </FormField>
+        )}
         <div>
           <p className="font-medium">{t("account.phone")}</p>
-          <p className="tabular-nums">{me.phone}</p>
-          <p className="text-sm text-muted">{t("account.phoneFixed")}</p>
+          <p className="tabular-nums">{me.phone ?? t("account.phoneNone")}</p>
+          {me.phone && <p className="text-sm text-muted">{t("account.phoneFixed")}</p>}
         </div>
         <Button type="submit" loading={busy} disabled={!fullName.trim()}>
           {t("common.save")}
@@ -66,6 +70,7 @@ export function DetailsCard({ me, onSaved }: { me: Me; onSaved: (me: Me) => void
 /** Request a step-up OTP to the user's own phone, then run `action(code)`. */
 function StepUp({ children, submitLabel, onSubmit, disabled }: { children?: React.ReactNode; submitLabel: string; onSubmit: (code: string) => Promise<void>; disabled?: boolean }) {
   const { t, locale } = useI18n();
+  const authConfig = useApiQuery<AuthConfig>("/api/auth/config");
   const errorMessage = useErrorMessage();
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
@@ -110,7 +115,7 @@ function StepUp({ children, submitLabel, onSubmit, disabled }: { children?: Reac
       {error && <Alert tone="danger">{error}</Alert>}
       {!sent ? (
         <Button variant="secondary" onClick={send} loading={busy} disabled={disabled}>
-          {t("account.sendStepUpCode")}
+          {authConfig.data?.code_channel === "email" ? t("account.sendStepUpCodeEmail") : t("account.sendStepUpCode")}
         </Button>
       ) : (
         <>
@@ -290,7 +295,7 @@ export function SessionsCard() {
     try {
       await api("/api/backend/auth/logout-all", { method: "POST", body: {}, locale });
     } finally {
-      window.location.assign(`/${locale}/login`);
+      window.location.assign(localePath(locale, `/login`));
     }
   }
 

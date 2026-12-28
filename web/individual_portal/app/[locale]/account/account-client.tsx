@@ -16,6 +16,9 @@ import type { Me } from "@thudakkam/shared/lib/types";
 import { DeletionRequestCard, MaintenanceBanner } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { useState } from "react";
+import { localePath } from "@thudakkam/shared/i18n";
+
+import { Art, type ArtName, PageHeader } from "@/components/page-header";
 
 export function AccountClient({ initialMe }: { initialMe: Me }) {
   const { t, locale } = useI18n();
@@ -23,44 +26,33 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
   const reload = () => api<Me>("/api/backend/auth/me", { locale }).then((r) => setMe(r.data));
 
   return (
-    <AppShell logoHref={`/${locale}/account`} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+    <AppShell logoHref={localePath(locale, `/account`)} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <div className="mx-auto max-w-3xl space-y-6">
         <MaintenanceBanner />
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold">{t("account.welcome", { name: me.full_name })}</h1>
-          <p className="flex flex-wrap items-center gap-2 text-muted">
-            {t("account.roles")}:
-            {me.roles.map((r) => (
-              <Badge key={r} tone="gold">{t(`roles.${r}`)}</Badge>
-            ))}
-          </p>
-        </header>
+        <PageHeader
+          art="account"
+          title={t("account.welcome", { name: me.full_name })}
+          intro={
+            <span className="flex flex-wrap items-center gap-2">
+              {t("account.roles")}:
+              {me.roles.map((r) => (
+                <Badge key={r} tone="gold">{t(`roles.${r}`)}</Badge>
+              ))}
+            </span>
+          }
+        />
         <nav aria-label={t("account.workspaces")} className="grid gap-4 sm:grid-cols-2">
           {me.workspaces.includes("candidate") && (
-            <Link href={`/${locale}/candidate/profile`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
-              <span className="block font-semibold text-fg">{t("candidate.workspace")}</span>
-              <span className="text-sm text-muted">{t("account.candidateWorkspaceHint")}</span>
-            </Link>
+            <AccountLink art="matches" href={localePath(locale, `/candidate/profile`)} title={t("candidate.workspace")} hint={t("account.candidateWorkspaceHint")} />
           )}
           {me.workspaces.includes("candidate") && (
-            <Link href={`/${locale}/candidate/brokers`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
-              <span className="block font-semibold text-fg">{t("candidate.nav.brokers")}</span>
-              <span className="text-sm text-muted">{t("account.brokersHint")}</span>
-            </Link>
+            <AccountLink art="brokers" href={localePath(locale, `/candidate/brokers`)} title={t("candidate.nav.brokers")} hint={t("account.brokersHint")} />
           )}
-          <Link href={`/${locale}/support`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
-            <span className="block font-semibold text-fg">{t("safety.nav.support")}</span>
-            <span className="text-sm text-muted">{t("safety.support.hint")}</span>
-          </Link>
-          <Link href={`/${locale}/account/reports`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
-            <span className="block font-semibold text-fg">{t("safety.nav.reports")}</span>
-            <span className="text-sm text-muted">{t("safety.report.hint")}</span>
-          </Link>
+          <AccountLink art="help" href={localePath(locale, `/support`)} title={t("safety.nav.support")} hint={t("safety.support.hint")} />
+          <AccountLink art="privacy" href={localePath(locale, `/account/reports`)} title={t("safety.nav.reports")} hint={t("safety.report.hint")} />
+          <AccountLink art="history" href={localePath(locale, `/account/appeals`)} title={t("appeals.nav")} hint={t("appeals.hint")} />
           {me.workspaces.includes("guardian") && (
-            <Link href={`/${locale}/guardian`} className="rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary hover:no-underline">
-              <span className="block font-semibold text-fg">{t("guardian.workspace")}</span>
-              <span className="text-sm text-muted">{t("account.guardianWorkspaceHint")}</span>
-            </Link>
+            <AccountLink art="family" href={localePath(locale, `/guardian`)} title={t("guardian.workspace")} hint={t("account.guardianWorkspaceHint")} />
           )}
         </nav>
         <DetailsCard me={me} onSaved={setMe} />
@@ -71,5 +63,17 @@ export function AccountClient({ initialMe }: { initialMe: Me }) {
         <DeletionRequestCard />
       </div>
     </AppShell>
+  );
+}
+
+function AccountLink({ art, href, title, hint }: { art: ArtName; href: string; title: string; hint: string }) {
+  return (
+    <Link href={href} className="flex items-end gap-4 overflow-hidden rounded-3xl border border-line bg-surface pl-4 pr-5 pt-3 no-underline hover:border-primary hover:no-underline">
+      <Art name={art} className="h-20 w-20 shrink-0" />
+      <span className="min-w-0 self-center pb-3">
+        <span className="block font-semibold text-fg">{title}</span>
+        <span className="text-sm text-muted">{hint}</span>
+      </span>
+    </Link>
   );
 }

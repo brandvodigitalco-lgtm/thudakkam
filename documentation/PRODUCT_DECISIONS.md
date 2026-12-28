@@ -31,6 +31,8 @@
 | D-16 | Login authentication | ✅ Approved — **mandatory password + mandatory mobile OTP**; authenticator app for admins | 2026-12-01, **corrected 2026-12-04** |
 | A-1 | Structure additions: `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | ✅ Approved | 2026-12-04 |
 | A-2 | Phase order: admin and platform management built as Phase 5; matching and communication becomes Phase 5B | ✅ Product owner's Phase 5 prompt | 2026-12-05 |
+| A-3 | Production hosting: keep the Django backend on a small VPS; Supabase Free for PostgreSQL and private file storage; web apps on Hostinger Unlimited (Node.js) | ⛔ Superseded by A-4 | 2026-12-11 |
+| A-4 | Production runs on Hostinger Unlimited + Supabase Free only (no VPS); the backend is ported to Node.js on Hostinger with the same API, tables and security rules | ✅ Approved | 2026-12-11 |
 | BAD | Backend-audit provisional choices (pause semantics; ending a connection notifies without a reason and allows a later fresh interest; compatibility from the viewer's own preferences only; recently viewed list private to the viewer, 50 entries; compare up to 3; appeals within 30 days, one per decision, decided by someone other than the original decision-maker; overturned rejections return to "changes required"; access review flags inactivity after 90 days; duplicate hints by date of birth, gender and name; recommendations 20 per day, minimum completeness 60 %, weights 40/20/15/15/10, reasons without a score) | ⏳ Need product-owner confirmation — [BACKEND_AUDIT.md](BACKEND_AUDIT.md) §4 | |
 | P8D | Phase 8 provisional choices (data export as synchronous JSON with step-up OTP, 3 per day, excluding messages received and reports about the user; production refuses to start without a real SMS adapter and Redis; password-reset requests answer identically for unknown accounts, cooldowns and provider outages) | ⏳ Need product-owner confirmation — [PHASE_8_REPORT.md](PHASE_8_REPORT.md) §6 | |
 | P7D | Phase 7 provisional choices (essential categories, default channels, SMS notifications off, polling instead of WebSocket, message limits, moderators do not read message text, no shortlist notifications, at-most-once sending, text only) | ⏳ Need product-owner confirmation — [PHASE_7_REPORT.md](PHASE_7_REPORT.md) §4 | |
@@ -148,3 +150,22 @@
 - **Account recovery** ("forgot password") needs **two** codes: one sent by SMS to the registered mobile and one sent to the registered email, plus a new password. A phone-only reset would let anyone holding the phone take over the account. Recovery signs out every device; the next sign-in still needs the new password and a mobile OTP. The request response looks the same whether or not an account matches.
 - Losing access to the **mobile number itself** cannot be self-served (every login needs it). A support-assisted number change with identity re-check is proposed for Phase 2 and needs your approval then.
 - The retired `auth.password_mode` / `auth.password_required_roles` settings were removed by migration `core/0003`.
+
+## A-4 — Hostinger Unlimited and Supabase only ✅ (2026-12-11)
+
+The owner turned down the VPS on cost and said only Hostinger Unlimited and Supabase will be used.
+Hostinger web hosting runs Node.js but not Python, so the Django backend is ported to a Node.js API
+(`api/`). The API paths, tables and security rules stay the same, and Supabase stays database and
+private storage only. Redis is replaced by Postgres, Celery by Hostinger cron, and live updates by
+polling. Plan and progress: [NODE_API_PORT.md](NODE_API_PORT.md). The VPS parts of A-3
+(`deploy/api-server/`) are kept until the port is finished and then removed.
+
+## A-3 — Production hosting ⛔ superseded by A-4 (2026-12-11)
+
+**Decision:** option A of the Phase 1 launch audit. The owner first chose option B (rebuild on Supabase Auth and RLS), reviewed the options again and chose A the same day.
+
+- **Web apps** (public site, portal, broker, admin) run as Node.js apps on Hostinger Unlimited. Hostinger's web plans run Node.js but not Python, and accept no inbound WebSockets.
+- **Django API**, Redis and Celery run on one small VPS (Hostinger KVM 1 proposed, about Rs 599/month on a 24-month term). The owner buys it.
+- **Supabase Free** provides the managed PostgreSQL database (Session pooler, TLS) and private Storage buckets through its S3-compatible endpoint (`AWS_S3_ENDPOINT_URL`). Supabase Auth and RLS are not used: sign-in stays as built (D-16) and access control stays in the API.
+- Messaging keeps polling. Supabase Free has no backups, so a nightly encrypted export is part of deployment.
+- **Still open:** React Native + Expo replacing the Flutter app (requested by the owner, to be confirmed), SMS provider and DLT registration (OD-1), domain name.

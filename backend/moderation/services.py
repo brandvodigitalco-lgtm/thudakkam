@@ -366,6 +366,19 @@ def take_action(
         title, body = ACTION_NOTICES[action]
         params = {"date": ends_at.date().isoformat()} if ends_at else {}
         notify(target, "account", title, body, params=params)
+        if action in ModerationAction.SUSPENSIONS:
+            # The member is signed out and cannot sign in, so the appeal path travels as a link
+            # (moderation/appeal_links.py). Essential category: always emailed.
+            from moderation.appeal_links import link_for
+
+            notify(
+                target,
+                "moderation.appeal_link",
+                "moderation.appeal_link.title",
+                "moderation.appeal_link.body",
+                params={"url": link_for(record), "days": ps.get("moderation.appeal_window_days")},
+                dedupe_key=f"moderation.appeal_link:{record.pk}",
+            )
     return record
 
 

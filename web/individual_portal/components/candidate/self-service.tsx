@@ -8,33 +8,35 @@
  * contact details: there is no contact or chat before — or, until D-11/D-12 are decided,
  * after — mutual acceptance. */
 
-import { Alert, Badge, Button, Card, FormField, Modal, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { Alert, Badge, Button, Card, FormField, Icon, Select, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
 import {
-  BackLink,
-  EMPTY_SEARCH,
   type MemberCard,
   MemberCardView,
   type Photo,
   PhotoThumb,
   type Preferences,
-  PreferencesForm,
+  PreferencesList,
+  ProfileRejectionAppeal,
+  ProfileVisibilityCard,
   type ProfileData,
   ProfileSections,
   QueryView,
   ReportButton,
-  SearchFilters,
-  type SearchForm,
   SectionForm,
   type ShortlistEntry,
   StatusBadge,
   fmtDate,
-  searchQuery,
   useMutation,
   usePaged,
 } from "@thudakkam/shared/profile";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+
+import { LIST_GRID, MemberActions, PhotoRequestsPanel, VisitsSetting } from "./matchmaking";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { localePath } from "@thudakkam/shared/i18n";
+
+import { EmptyPhoto } from "@/components/couple-photo";
+import { PageHeader } from "@/components/page-header";
 
 const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
 const STATUS_TONE: Record<string, "info" | "success" | "warning" | "danger"> = {
@@ -56,7 +58,7 @@ export function MyProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.profile.title")}</h1>
+      <PageHeader art="profile" title={t("me.profile.title")} intro={t("me.profile.saveExplain")} />
       <QueryView query={query}>
         {(p) => {
           const status = String(p.status);
@@ -64,62 +66,39 @@ export function MyProfilePage() {
           const canSubmit = status === "draft" || status === "changes_required";
           return (
             <>
-              <Alert tone={STATUS_TONE[status] ?? "info"} title={t(`caseStatus.${status}`)}>
-                {t(`safety.profile.explain.${status}`)}
-                {p.status_reason_text && status !== "approved" && (
-                  <span className="mt-2 block">
-                    <strong>{t("safety.profile.reason")}:</strong> {p.status_reason_text}
-                  </span>
-                )}
-              </Alert>
-              {!p.looking_for_set && (
-                <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
-                  {t("me.profile.lookingForBody")}{" "}
-                  <Link className="text-link" href={`/${locale}/candidate/preferences`}>
-                    {t("me.nav.preferences")}
-                  </Link>
+              <ProfileSummary profile={p} />
+              {(status !== "approved" || p.status_reason_text) && (
+                <Alert tone={STATUS_TONE[status] ?? "info"} title={t(`caseStatus.${status}`)}>
+                  {t(`safety.profile.explain.${status}`)}
+                  {p.status_reason_text && status !== "approved" && (
+                    <span className="mt-2 block">
+                      <strong>{t("safety.profile.reason")}:</strong> {p.status_reason_text}
+                    </span>
+                  )}
                 </Alert>
               )}
-              <Card title={t("safety.profile.summary")}>
-                <p>{t("safety.profile.completeness", { pct: p.completeness_pct })}</p>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={p.completeness_pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("safety.profile.completeness", { pct: p.completeness_pct })}>
-                  <div className="h-full bg-gold-500" style={{ width: `${p.completeness_pct}%` }} />
-                </div>
-                <p className="mt-3 text-sm text-muted">{t("me.profile.optionalNote")}</p>
-                {canSubmit && missing.length > 0 && (
-                  <p className="mt-3 text-sm">
-                    <strong>{t("me.profile.missing")}:</strong> {missing.map((f) => t(`profile.field.${f}`)).join(", ")}
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  {canSubmit && (
-                    <Button
-                      disabled={missing.length > 0}
-                      loading={busy === "submit"}
-                      onClick={async () => {
-                        const r = await run("submit", "/api/backend/candidate/profile/submit", "POST", {}, t("safety.profile.submitted"));
-                        if (r) query.setData(r.data as ProfileData);
-                      }}
-                    >
-                      {t("safety.profile.submit")}
-                    </Button>
-                  )}
-                  <Link className="inline-flex min-h-touch items-center text-link" href={`/${locale}/candidate/photos`}>
-                    {t("me.nav.photos")}
+              {canSubmit &&
+                (missing.length > 0 || !p.looking_for_set ? (
+                  <Link href={localePath(locale, `/candidate/onboarding`)} className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
+                    {t("onboarding.cardCta")}
                   </Link>
-                  <Link className="inline-flex min-h-touch items-center text-link" href={`/${locale}/candidate/privacy`}>
-                    {t("me.nav.privacy")}
-                  </Link>
-                  <Link className="inline-flex min-h-touch items-center text-link" href={`/${locale}/candidate/verification`}>
-                    {t("safety.verification.title")}
-                  </Link>
-                </div>
-              </Card>
-              <p className="text-sm text-muted">{t("me.profile.saveExplain")}</p>
+                ) : (
+                  <Button
+                    loading={busy === "submit"}
+                    onClick={async () => {
+                      const r = await run("submit", "/api/backend/candidate/profile/submit", "POST", {}, t("safety.profile.submitted"));
+                      if (r) query.setData(r.data as ProfileData);
+                    }}
+                  >
+                    {t("safety.profile.submit")}
+                  </Button>
+                ))}
+              {status === "rejected" && <ProfileRejectionAppeal />}
               <ProfileSections
                 profile={p}
                 sections={SECTIONS}
                 editing={editing}
+                onAdd={setEditing}
                 actions={(section) =>
                   editing === section ? null : (
                     <Button variant="secondary" onClick={() => setEditing(section)}>
@@ -145,11 +124,50 @@ export function MyProfilePage() {
                   />
                 )}
               />
+              <ProfileVisibilityCard profile={p} onChange={query.setData} />
             </>
           );
         }}
       </QueryView>
     </div>
+  );
+}
+
+/** Photo, name and how complete the profile is, with the next useful things to do. */
+function ProfileSummary({ profile }: { profile: ProfileData }) {
+  const { t, locale } = useI18n();
+  const photos = useApiQuery<Photo[]>("/api/backend/candidate/photos");
+  const base = localePath(locale, `/candidate`);
+  const main = photos.data?.find((ph) => ph.is_primary) ?? photos.data?.[0];
+  const label = t("safety.profile.completeness", { pct: profile.completeness_pct });
+  const next = [
+    photos.data?.length === 0 && { href: `${base}/photos`, icon: "image", label: t("me.profile.next.photo") },
+    !profile.looking_for_set && { href: `${base}/preferences`, icon: "sliders", label: t("me.profile.next.preferences") },
+    { href: `${base}/verification`, icon: "shield", label: t("me.profile.next.verify") },
+    { href: `${base}/privacy`, icon: "lock", label: t("me.profile.next.privacy") },
+  ].filter((x) => x !== false);
+  return (
+    <Card>
+      <div className="flex items-center gap-4">
+        <PhotoThumb photoId={main?.id ?? null} name={String(profile.display_name || "")} size="lg" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xl font-bold">{String(profile.display_name || "")}</p>
+          <p className="text-sm text-muted">{t("match.card.id", { code: profile.profile_code })}</p>
+          <p className="mt-3 text-sm font-medium">{label}</p>
+          <div className="mt-1.5 h-2 w-full max-w-sm overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={profile.completeness_pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+            <div className="h-full bg-gold-400" style={{ width: `${profile.completeness_pct}%` }} />
+          </div>
+        </div>
+      </div>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {next.map((x) => (
+          <Link key={x.href} href={x.href} className="inline-flex min-h-touch items-center gap-2 rounded-full border border-line px-4 font-semibold text-fg no-underline hover:bg-blue-50 hover:no-underline dark:hover:bg-accent-soft">
+            <Icon name={x.icon} className="h-5 w-5 text-gold-600" />
+            {x.label}
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -181,8 +199,7 @@ export function MyPhotosPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.photos")}</h1>
-      <Alert tone="info">{t("me.photos.explain")}</Alert>
+      <PageHeader art="photos" title={t("me.nav.photos")} intro={t("me.photos.explain")} />
       <Card
         title={t("me.nav.photos")}
         actions={
@@ -233,33 +250,27 @@ export function MyPreferencesPage() {
   const { run, busy } = useMutation();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.preferences")}</h1>
-      <Alert tone="info">{t("me.preferences.explain")}</Alert>
-      <Card title={t("me.nav.preferences")}>
-        <QueryView query={query}>
-          {(prefs) => (
-            <>
-              {prefs.seeking_genders.length === 0 && (
-                <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
-                  {t("me.preferences.lookingForRequired")}
-                </Alert>
-              )}
-              <div className="mt-4">
-                <PreferencesForm
-                  key={prefs.version}
-                  prefs={prefs}
-                  busy={busy === "prefs"}
-                  onSubmit={async (changes) => {
-                    const r = await run("prefs", "/api/backend/candidate/preferences", "PATCH", { ...changes, version: prefs.version }, t("me.preferences.saved"));
-                    if (r) query.setData(r.data as Preferences);
-                    else query.reload();
-                  }}
-                />
-              </div>
-            </>
-          )}
-        </QueryView>
-      </Card>
+      <PageHeader art="preferences" title={t("me.nav.preferences")} intro={t("me.preferences.explain")} />
+      <QueryView query={query}>
+        {(prefs) => (
+          <>
+            {prefs.seeking_genders.length === 0 && (
+              <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
+                {t("me.preferences.lookingForRequired")}
+              </Alert>
+            )}
+            <PreferencesList
+              prefs={prefs}
+              busy={busy === "prefs"}
+              onSubmit={async (changes) => {
+                const r = await run("prefs", "/api/backend/candidate/preferences", "PATCH", { ...changes, version: prefs.version }, t("me.preferences.saved"));
+                if (r) query.setData(r.data as Preferences);
+                else query.reload();
+              }}
+            />
+          </>
+        )}
+      </QueryView>
     </div>
   );
 }
@@ -271,15 +282,20 @@ interface Privacy {
   photo_visibility: string;
   cultural_visibility: string;
   family_visibility: string;
+  sensitive_visibility: string;
   contact_visibility: string;
   interest_permission: string;
+  show_profile_visits: boolean;
 }
 
-const PRIVACY_OPTIONS: Record<keyof Privacy, string[]> = {
+type PrivacyChoice = Exclude<keyof Privacy, "show_profile_visits">;
+
+const PRIVACY_OPTIONS: Record<PrivacyChoice, string[]> = {
   profile_visibility: ["members", "hidden"],
   photo_visibility: ["members", "after_interest", "after_mutual"],
   cultural_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   family_visibility: ["members", "after_interest", "after_mutual", "only_me"],
+  sensitive_visibility: ["members", "after_interest", "after_mutual", "only_me"],
   contact_visibility: ["nobody", "mutual_connections"],
   interest_permission: ["all_eligible", "nobody"],
 };
@@ -302,14 +318,14 @@ export function PrivacyPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.privacy")}</h1>
+      <PageHeader art="privacy" title={t("me.nav.privacy")} />
       <Alert tone="info">{t("me.privacy.explain")}</Alert>
       <QueryView query={query}>
         {() =>
           form && (
             <Card title={t("me.privacy.title")}>
               <form className="space-y-5" onSubmit={save}>
-                {(Object.keys(PRIVACY_OPTIONS) as (keyof Privacy)[]).map((key) => (
+                {(Object.keys(PRIVACY_OPTIONS) as PrivacyChoice[]).map((key) => (
                   <FormField key={key} label={t(`me.privacy.field.${key}`)} hint={t(`me.privacy.hint.${key}`)}>
                     <Select value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
                       {PRIVACY_OPTIONS[key].map((o) => (
@@ -329,154 +345,16 @@ export function PrivacyPage() {
           )
         }
       </QueryView>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ discovery */
-
-function MemberActions({ card, onDone, showView = true }: { card: MemberCard; onDone: () => void; showView?: boolean }) {
-  const { t, locale } = useI18n();
-  const { run, busy } = useMutation();
-  return (
-    <>
-      {showView && (
-        <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/profiles/${card.id}`}>
-          {t("me.discover.view")}
-        </Link>
+      {form && (
+        <VisitsSetting
+          value={form.show_profile_visits}
+          onSaved={(v) => {
+            setForm({ ...form, show_profile_visits: v });
+            if (query.data) query.setData({ ...query.data, show_profile_visits: v });
+          }}
+        />
       )}
-      {!card.shortlisted && (
-        <Button variant="secondary" loading={busy === "sl"} onClick={async () => (await run("sl", "/api/backend/candidate/shortlist", "POST", { profile_id: card.id }, t("me.shortlist.added"))) && onDone()}>
-          {t("guardian.shortlist.add")}
-        </Button>
-      )}
-      {!card.latest_interest_status && (
-        <Button loading={busy === "int"} onClick={async () => (await run("int", "/api/backend/candidate/interests", "POST", { profile_id: card.id }, t("me.discover.interestSent"))) && onDone()}>
-          {t("me.discover.sendInterest")}
-        </Button>
-      )}
-    </>
-  );
-}
-
-export function DiscoverPage() {
-  const { t, locale } = useI18n();
-  const me = useApiQuery<ProfileData>("/api/backend/candidate/profile");
-  const [applied, setApplied] = useState<SearchForm>(EMPTY_SEARCH);
-  const qs = searchQuery(applied);
-  const ready = me.data?.status === "approved" && me.data?.looking_for_set;
-  const { query, pager } = usePaged<MemberCard>(ready ? `/api/backend/candidate/search${qs ? `?${qs}` : ""}` : null);
-
-  return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.discover")}</h1>
-      <QueryView query={me}>
-        {(p) =>
-          p.status !== "approved" ? (
-            <Alert tone="info" title={t("me.discover.notApprovedTitle")}>
-              {t("me.discover.notApprovedBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/profile`}>
-                {t("me.nav.profile")}
-              </Link>
-            </Alert>
-          ) : !p.looking_for_set ? (
-            <Alert tone="warning" title={t("me.profile.lookingForTitle")}>
-              {t("me.profile.lookingForBody")}{" "}
-              <Link className="text-link" href={`/${locale}/candidate/preferences`}>
-                {t("me.nav.preferences")}
-              </Link>
-            </Alert>
-          ) : (
-            <>
-              <Alert tone="info">{t("me.discover.explain")}</Alert>
-              <SearchFilters onApply={setApplied} />
-              <QueryView query={query} empty={(d) => d.length === 0}>
-                {(cards) => (
-                  <div className="grid gap-4 lg:grid-cols-2">
-                    {cards.map((card) => (
-                      <MemberCardView key={card.id} card={card} actions={<MemberActions card={card} onDone={query.reload} />} />
-                    ))}
-                  </div>
-                )}
-              </QueryView>
-              {pager}
-            </>
-          )
-        }
-      </QueryView>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ member profile */
-
-export function MemberProfilePage({ profileId }: { profileId: string }) {
-  const { t, locale } = useI18n();
-  const router = useRouter();
-  const query = useApiQuery<MemberCard & Record<string, unknown>>(`/api/backend/candidate/profiles/${profileId}`);
-  const { run, busy } = useMutation();
-  const [blocking, setBlocking] = useState(false);
-  const FAMILY = ["family_type", "father_occupation", "mother_occupation", "siblings", "about_family"];
-
-  return (
-    <div className="space-y-6">
-      <BackLink href={`/${locale}/candidate/discover`}>{t("me.nav.discover")}</BackLink>
-      <QueryView query={query}>
-        {(card) => {
-          const family = FAMILY.filter((f) => card[f]);
-          return (
-            <>
-              <MemberCardView
-                card={card}
-                actions={
-                  <>
-                    <MemberActions card={card} onDone={query.reload} showView={false} />
-                    {card.latest_interest_status && (
-                      <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/interests`}>
-                        {t("candidate.nav.interests")}
-                      </Link>
-                    )}
-                    <ReportButton profileId={card.id} name={card.display_name} />
-                    <Button variant="ghost" onClick={() => setBlocking(true)}>
-                      {t("me.block.button")}
-                    </Button>
-                  </>
-                }
-              />
-              {family.length > 0 && (
-                <Card title={t("profile.section.family")}>
-                  <dl className="grid gap-3 sm:grid-cols-2">
-                    {family.map((f) => (
-                      <div key={f}>
-                        <dt className="text-sm text-muted">{t(`profile.field.${f}`)}</dt>
-                        <dd className="whitespace-pre-line">{f === "family_type" ? t(`profile.opt.${String(card[f])}`) : String(card[f])}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Card>
-              )}
-              <p className="text-sm text-muted">{t("me.member.privacyNote")}</p>
-              <Modal
-                open={blocking}
-                title={t("me.block.title")}
-                onClose={() => setBlocking(false)}
-                footer={
-                  <Button
-                    loading={busy === "block"}
-                    onClick={async () => {
-                      if (await run("block", "/api/backend/candidate/blocks", "POST", { profile_id: card.id }, t("me.block.done"))) router.push(`/${locale}/candidate/discover`);
-                    }}
-                  >
-                    {t("me.block.confirm")}
-                  </Button>
-                }
-              >
-                <p>{t("me.block.body", { name: card.display_name })}</p>
-              </Modal>
-            </>
-          );
-        }}
-      </QueryView>
+      <PhotoRequestsPanel />
     </div>
   );
 }
@@ -486,27 +364,23 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
 export function ShortlistPage() {
   const { t, locale } = useI18n();
   const { query, pager } = usePaged<ShortlistEntry>("/api/backend/candidate/shortlist");
-  const { run, busy } = useMutation();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.shortlist")}</h1>
-      <Alert tone="info">{t("me.shortlist.explain")}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0}>
+      <PageHeader art="shortlist" title={t("me.nav.shortlist")} intro={t("me.shortlist.explain")} />
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="veranda" />}>
         {(rows) => (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={LIST_GRID}>
             {rows.map((e) => (
               <MemberCardView
                 key={e.id}
                 card={{ ...e.profile, shortlisted: true }}
+                href={localePath(locale, `/candidate/profiles/${e.profile.id}`)}
                 actions={
                   <>
-                    <span className="mr-auto self-center text-sm text-muted">
+                    <span className="w-full text-sm text-muted">
                       {e.added_by === "self" ? fmtDate(e.created_at, locale) : `${t("guardian.shortlist.addedBy", { name: e.added_by })} · ${fmtDate(e.created_at, locale)}`}
                     </span>
                     <MemberActions card={{ ...e.profile, shortlisted: true }} onDone={query.reload} />
-                    <Button variant="ghost" loading={busy === e.id} onClick={async () => (await run(e.id, `/api/backend/candidate/shortlist/${e.id}`, "DELETE", undefined, t("me.shortlist.removed"))) && query.reload()}>
-                      {t("guardian.shortlist.remove")}
-                    </Button>
                   </>
                 }
                 footer={e.note ? <p className="mt-2 text-sm italic text-muted">“{e.note}”</p> : undefined}
@@ -535,23 +409,21 @@ export function ConnectionsPage() {
   const { query, pager } = usePaged<Connection>("/api/backend/candidate/connections");
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.connections")}</h1>
-      <Alert tone="info">{t("me.connections.explain")}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0}>
+      <PageHeader art="connections" title={t("me.nav.connections")} intro={t("me.connections.explain")} />
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="chapel" />}>
         {(rows) => (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={LIST_GRID}>
             {rows.map((c) => (
               <MemberCardView
                 key={c.id}
                 card={c.profile}
+                href={localePath(locale, `/candidate/profiles/${c.profile.id}`)}
                 actions={
                   <>
-                    <span className="mr-auto self-center text-sm text-muted">{t("me.connections.since", { date: fmtDate(c.since, locale) })}</span>
-                    <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={`/${locale}/candidate/profiles/${c.profile.id}`}>
-                      {t("me.discover.view")}
-                    </Link>
+                    <span className="w-full text-sm text-muted">{t("me.connections.since", { date: fmtDate(c.since, locale) })}</span>
                     {c.chat_available && (
-                      <Link className="inline-flex min-h-touch items-center rounded-md bg-primary px-4 font-semibold text-primary-fg" href={`/${locale}/candidate/messages/${c.conversation_id}`}>
+                      <Link className="inline-flex min-h-touch flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages/${c.conversation_id}`)}>
+                        <Icon name="chat" className="h-4 w-4" />
                         {t("chat.open")}
                       </Link>
                     )}
