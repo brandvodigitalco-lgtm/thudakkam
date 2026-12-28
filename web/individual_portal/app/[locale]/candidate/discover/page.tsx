@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { DiscoverPage } from "@/components/candidate/matchmaking";
+import { DiscoverPage } from "@/components/candidate/self-service";
 
 export const metadata: Metadata = { title: "Discover" };
 

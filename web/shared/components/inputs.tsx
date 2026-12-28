@@ -1,9 +1,9 @@
 "use client";
 
-import { forwardRef, type InputHTMLAttributes, useState } from "react";
+import { forwardRef, type InputHTMLAttributes } from "react";
 
 import { useI18n } from "./i18n-context";
-import { Input, cx } from "./primitives";
+import { cx } from "./primitives";
 
 /** Indian mobile number with a fixed +91 prefix at launch (D-1). Value excludes the prefix. */
 export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, "type">>(
@@ -29,28 +29,6 @@ export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<
           )}
           {...rest}
         />
-      </div>
-    );
-  },
-);
-
-/** Password field with a Show/Hide button, so one box is enough (no "type it again"). */
-export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, "type">>(
-  function PasswordInput({ className, ...rest }, ref) {
-    const { t } = useI18n();
-    const [visible, setVisible] = useState(false);
-    return (
-      <div className="relative">
-        <Input ref={ref} type={visible ? "text" : "password"} autoCapitalize="none" spellCheck={false} className={cx("pr-20", className)} {...rest} />
-        <button
-          type="button"
-          aria-pressed={visible}
-          aria-label={t(visible ? "auth.hidePassword" : "auth.showPassword") + " " + t("auth.passwordLabel").toLowerCase()}
-          onClick={() => setVisible((v) => !v)}
-          className="absolute inset-y-0 right-0 min-w-touch rounded-r-xl px-4 text-sm font-semibold text-link"
-        >
-          {t(visible ? "auth.hidePassword" : "auth.showPassword")}
-        </button>
       </div>
     );
   },

@@ -8,18 +8,20 @@
  *   GET/POST  candidate/photos/                    · POST candidate/profile/submit/ */
 
 import { Alert, Button, Card, StepIndicator, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
-import { type Photo, PhotoThumb, type Preferences, type ProfileData, QueryView, QuickPreferencesForm, WizardFieldsForm, useMutation } from "@thudakkam/shared/profile";
+import { type Photo, PhotoThumb, type Preferences, PreferencesForm, type ProfileData, QueryView, SECTIONS, WizardSectionsForm, useMutation } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
-/** Only what people need to be found. The rest can be added from the profile page at any time. */
-const STEPS: { key: string; fields?: string[] }[] = [
-  { key: "about", fields: ["display_name", "gender", "date_of_birth", "marital_status", "height_cm", "mother_tongue"] },
-  { key: "life", fields: ["religion", "community", "current_country", "current_state", "city", "education_level", "occupation"] },
+const STEPS: { key: string; sections?: string[] }[] = [
+  { key: "basics", sections: ["identity", "personal"] },
+  { key: "faith", sections: ["religion", "horoscope"] },
+  { key: "work", sections: ["education_career"] },
+  { key: "home", sections: ["location", "family", "about"] },
   { key: "preferences" },
-  { key: "finish" },
+  { key: "photos" },
+  { key: "review" },
 ];
 
 export function OnboardingPage() {
@@ -45,13 +47,14 @@ export function OnboardingPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold">{t("onboarding.title")}</h1>
+        <p className="th-eyebrow text-gold-600">{t("onboarding.eyebrow")}</p>
+        <h1 className="mt-1 text-2xl font-semibold">{t("onboarding.title")}</h1>
         <p className="mt-1 text-muted">{t("onboarding.intro")}</p>
       </header>
       <StepIndicator steps={STEPS.map((s) => t(`onboarding.step.${s.key}`))} current={step} />
       <QueryView query={profile}>
         {(p) =>
-          ["submitted", "approved", "paused"].includes(String(p.status)) && current.key !== "finish" ? (
+          ["submitted", "approved", "paused"].includes(String(p.status)) && current.key !== "review" ? (
             <Alert tone="info" title={t(`caseStatus.${p.status}`)}>
               {t("onboarding.alreadySubmitted")}{" "}
               <Link className="text-link" href={localePath(locale, `/candidate/profile`)}>
@@ -64,12 +67,14 @@ export function OnboardingPage() {
                 {t(`onboarding.step.${current.key}`)}
               </h2>
               <p className="mb-6 mt-1 text-muted">{t(`onboarding.hint.${current.key}`)}</p>
-              {current.fields ? (
-                <FieldsStep key={`${current.key}-${p.version}`} fields={current.fields} profile={p} onSaved={profile.setData} onNext={() => go(step + 1)} back={back} />
+              {current.sections ? (
+                <SectionsStep key={`${current.key}-${p.version}`} sections={current.sections} profile={p} onSaved={profile.setData} onNext={() => go(step + 1)} back={back} />
               ) : current.key === "preferences" ? (
                 <PreferencesStep onNext={() => go(step + 1)} back={back} />
+              ) : current.key === "photos" ? (
+                <PhotosStep onNext={() => go(step + 1)} back={back} />
               ) : (
-                <FinishStep profile={p} onSaved={profile.setData} back={back} onEdit={(i) => go(i)} />
+                <ReviewStep profile={p} onSaved={profile.setData} back={back} onEdit={(i) => go(i)} />
               )}
             </Card>
           )
@@ -79,12 +84,12 @@ export function OnboardingPage() {
   );
 }
 
-function FieldsStep({ fields, profile, onSaved, onNext, back }: { fields: string[]; profile: ProfileData; onSaved: (p: ProfileData) => void; onNext: () => void; back: ReactNode }) {
+function SectionsStep({ sections, profile, onSaved, onNext, back }: { sections: string[]; profile: ProfileData; onSaved: (p: ProfileData) => void; onNext: () => void; back: ReactNode }) {
   const { t } = useI18n();
   const { run, busy } = useMutation();
   return (
-    <WizardFieldsForm
-      fields={fields}
+    <WizardSectionsForm
+      sections={sections}
       profile={profile}
       busy={busy === "save"}
       submitLabel={t("onboarding.saveContinue")}
@@ -108,10 +113,11 @@ function PreferencesStep({ onNext, back }: { onNext: () => void; back: ReactNode
   return (
     <QueryView query={query}>
       {(prefs) => (
-        <QuickPreferencesForm
+        <PreferencesForm
           key={prefs.version}
           prefs={prefs}
           busy={busy === "prefs"}
+          allowUnchanged
           submitLabel={t("onboarding.saveContinue")}
           extraActions={back}
           onSubmit={async (changes) => {
@@ -128,7 +134,7 @@ function PreferencesStep({ onNext, back }: { onNext: () => void; back: ReactNode
   );
 }
 
-function PhotoPicker() {
+function PhotosStep({ onNext, back }: { onNext: () => void; back: ReactNode }) {
   const { t, locale } = useI18n();
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -152,15 +158,12 @@ function PhotoPicker() {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line p-4">
-      <div>
-        <p className="font-semibold">{t("onboarding.photoTitle")}</p>
-        <p className="mt-1 text-sm text-muted">{t("onboarding.photoHint")}</p>
-      </div>
+    <div className="space-y-5">
+      <Alert tone="info">{t("me.photos.explain")}</Alert>
       <QueryView query={query}>
         {(photos) =>
           photos.length === 0 ? (
-            null
+            <p className="text-muted">{t("onboarding.noPhotos")}</p>
           ) : (
             <ul className="flex flex-wrap gap-3">
               {photos.map((ph) => (
@@ -173,24 +176,33 @@ function PhotoPicker() {
         }
       </QueryView>
       <input ref={fileRef} id="th-onboarding-photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={t("me.photos.upload")} onChange={(e) => onFile(e.target.files?.[0])} />
-      <Button variant="secondary" loading={uploading} onClick={() => fileRef.current?.click()}>
-        {t("me.photos.upload")}
-      </Button>
+      <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+        <Button variant="secondary" loading={uploading} onClick={() => fileRef.current?.click()}>
+          {t("me.photos.upload")}
+        </Button>
+        <Button onClick={onNext}>{t("onboarding.continue")}</Button>
+        {back}
+      </div>
     </div>
   );
 }
 
-function FinishStep({ profile, onSaved, back, onEdit }: { profile: ProfileData; onSaved: (p: ProfileData) => void; back: ReactNode; onEdit: (step: number) => void }) {
+function ReviewStep({ profile, onSaved, back, onEdit }: { profile: ProfileData; onSaved: (p: ProfileData) => void; back: ReactNode; onEdit: (step: number) => void }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const { run, busy } = useMutation();
   const status = String(profile.status);
   const missing = profile.missing_for_submission ?? [];
   const canSubmit = status === "draft" || status === "changes_required";
-  const stepFor = (field: string) => Math.max(0, STEPS.findIndex((s) => s.fields?.includes(field)));
+  const stepFor = (field: string) => Math.max(0, STEPS.findIndex((s) => s.sections?.some((sec) => sectionHas(sec, field))));
   return (
     <div className="space-y-5">
-      <PhotoPicker />
+      <div>
+        <p className="font-medium">{t("safety.profile.completeness", { pct: profile.completeness_pct })}</p>
+        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={profile.completeness_pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("safety.profile.completeness", { pct: profile.completeness_pct })}>
+          <div className="h-full bg-gold-400" style={{ width: `${profile.completeness_pct}%` }} />
+        </div>
+      </div>
       {!canSubmit ? (
         <Alert tone="success" title={t(`caseStatus.${status}`)}>{t(`safety.profile.explain.${status}`)}</Alert>
       ) : missing.length > 0 ? (
@@ -234,3 +246,7 @@ function FinishStep({ profile, onSaved, back, onEdit }: { profile: ProfileData; 
   );
 }
 
+
+function sectionHas(section: string, field: string): boolean {
+  return (SECTIONS[section] ?? []).some((d) => d.name === field);
+}

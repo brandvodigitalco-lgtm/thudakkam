@@ -30,47 +30,43 @@ import { localePath } from "@thudakkam/shared/i18n";
 export function CandidateShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, locale } = useI18n();
   const base = localePath(locale, `/candidate`);
-  const family = t("nav.group.family");
-  const account = t("nav.group.account");
-  // The everyday pages, in the order people need them. Everything else is under "More".
+  const g = {
+    match: t("nav.group.matches"),
+    me: t("nav.group.profile"),
+    family: t("nav.group.family"),
+    account: t("nav.group.account"),
+  };
   const nav = [
-    { href: `${base}/home`, label: t("home.nav"), icon: "home" },
-    { href: `${base}/discover`, label: t("me.nav.discover"), icon: "discover" },
-    { href: `${base}/search`, label: t("match.nav.search"), icon: "search" },
-    { href: `${base}/interests`, label: t("candidate.nav.interests"), icon: "heart" },
-    { href: `${base}/messages`, label: t("chat.title"), icon: "chat" },
-    { href: `${base}/shortlist`, label: t("me.nav.shortlist"), icon: "star" },
-    { href: `${base}/profile`, label: t("me.nav.profile"), icon: "user" },
-    { href: `${base}/preferences`, label: t("me.nav.preferences"), icon: "sliders" },
-  ];
-  const mine = t("nav.group.profile");
-  const moreNav = [
-    { href: `${base}/photos`, label: t("me.nav.photos"), icon: "image", group: mine },
-    { href: `${base}/privacy`, label: t("me.nav.privacy"), icon: "lock", group: mine },
-    { href: `${base}/verification`, label: t("safety.nav.verification"), icon: "shield", group: mine },
-    { href: `${base}/connections`, label: t("me.nav.connections"), icon: "link", group: mine },
-    { href: `${base}/profile-views`, label: t("match.nav.views"), icon: "user", group: mine },
-    { href: `${base}/history`, label: t("candidate.nav.history"), icon: "clock", group: mine },
-    { href: `${base}/family`, label: t("candidate.nav.family"), icon: "family", group: family },
-    { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions"), icon: "sparkle", group: family },
-    { href: `${base}/family/notes`, label: t("candidate.nav.notes"), icon: "notes", group: family },
-    { href: `${base}/brokers`, label: t("candidate.nav.brokers"), icon: "briefcase", group: family },
-    { href: localePath(locale, `/account`), label: t("candidate.nav.account"), icon: "settings", group: account },
-    { href: `${base}/notifications`, label: t("candidate.nav.notifications"), icon: "bell", group: account },
-    { href: `${base}/subscription`, label: t("billing.nav"), icon: "card", group: account },
-    { href: localePath(locale, `/support`), label: t("safety.nav.support"), icon: "help", group: account },
-    { href: `${base}/assist`, label: t("match.nav.assist"), icon: "sparkle", group: account },
-    { href: `${base}/success-story`, label: t("match.nav.story"), icon: "heart", group: account },
+    { href: `${base}/home`, label: t("home.nav"), icon: "home", group: g.match },
+    { href: `${base}/discover`, label: t("me.nav.discover"), icon: "discover", group: g.match },
+    { href: `${base}/shortlist`, label: t("me.nav.shortlist"), icon: "star", group: g.match },
+    { href: `${base}/interests`, label: t("candidate.nav.interests"), icon: "heart", group: g.match },
+    { href: `${base}/connections`, label: t("me.nav.connections"), icon: "link", group: g.match },
+    { href: `${base}/messages`, label: t("chat.title"), icon: "chat", group: g.match },
+    { href: `${base}/profile`, label: t("me.nav.profile"), icon: "user", group: g.me },
+    { href: `${base}/photos`, label: t("me.nav.photos"), icon: "image", group: g.me },
+    { href: `${base}/preferences`, label: t("me.nav.preferences"), icon: "sliders", group: g.me },
+    { href: `${base}/privacy`, label: t("me.nav.privacy"), icon: "lock", group: g.me },
+    { href: `${base}/verification`, label: t("safety.nav.verification"), icon: "shield", group: g.me },
+    { href: `${base}/history`, label: t("candidate.nav.history"), icon: "clock", group: g.me },
+    { href: `${base}/family`, label: t("candidate.nav.family"), icon: "family", group: g.family },
+    { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions"), icon: "sparkle", group: g.family },
+    { href: `${base}/family/notes`, label: t("candidate.nav.notes"), icon: "notes", group: g.family },
+    { href: `${base}/brokers`, label: t("candidate.nav.brokers"), icon: "briefcase", group: g.family },
+    { href: `${base}/subscription`, label: t("billing.nav"), icon: "card", group: g.account },
+    { href: `${base}/notifications`, label: t("candidate.nav.notifications"), icon: "bell", group: g.account },
+    { href: localePath(locale, `/support`), label: t("safety.nav.support"), icon: "help", group: g.account },
+    { href: localePath(locale, `/account`), label: t("candidate.nav.account"), icon: "settings", group: g.account },
   ];
   const tabs = [
     { href: `${base}/home`, label: t("nav.tab.home"), icon: "home" },
     { href: `${base}/discover`, label: t("nav.tab.discover"), icon: "discover" },
-    { href: `${base}/interests`, label: t("nav.tab.interests"), icon: "heart" },
+    { href: `${base}/connections`, label: t("nav.tab.connections"), icon: "heart" },
     { href: `${base}/messages`, label: t("nav.tab.messages"), icon: "chat" },
     { href: `${base}/profile`, label: t("nav.tab.profile"), icon: "user" },
   ];
   return (
-    <AppShell logoHref={`${base}/home`} logoSubtitle={t("candidate.workspace")} nav={nav} moreNav={moreNav} tabs={tabs} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+    <AppShell logoHref={`${base}/home`} logoSubtitle={t("candidate.workspace")} nav={nav} tabs={tabs} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <MaintenanceBanner />
       {children}
     </AppShell>
@@ -439,11 +435,11 @@ export function SuggestionsPage() {
 
 /* ------------------------------------------------------------------ interests */
 
-const BOXES = ["received", "sent", "awaiting"] as const;
+const BOXES = ["awaiting", "received", "sent"] as const;
 
 export function InterestsPage() {
   const { t, locale } = useI18n();
-  const [box, setBox] = useState<(typeof BOXES)[number]>("received");
+  const [box, setBox] = useState<(typeof BOXES)[number]>("awaiting");
   const { query, pager } = usePaged<Interest>(`/api/backend/candidate/interests?box=${box}`);
   const { run, busy } = useMutation();
   const act = (id: string, action: string, msg?: string) => async () => (await run(`${action}-${id}`, `/api/backend/candidate/interests/${id}/${action}`, "POST", {}, msg)) && query.reload();
@@ -468,7 +464,7 @@ export function InterestsPage() {
                 actions={
                   <>
                     <span className="mr-auto flex flex-wrap items-center gap-2 text-sm text-muted">
-                      <StatusBadge status={box === "received" && i.status === "sent" ? "received" : i.status} />
+                      <StatusBadge status={i.status} />
                       {i.prepared_by_family && <Badge tone="gold">{t("guardian.interests.preparedByFamily")}</Badge>}
                       {fmtDate(i.sent_at ?? i.created_at, locale)}
                     </span>
@@ -496,11 +492,6 @@ export function InterestsPage() {
                       <Button variant="ghost" loading={busy === `withdraw-${i.id}`} onClick={act(i.id, "withdraw")}>
                         {t("guardian.withdraw")}
                       </Button>
-                    )}
-                    {i.status === "accepted" && (
-                      <Link className="inline-flex min-h-touch items-center rounded-full bg-primary px-4 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages`)}>
-                        {t("chat.open")}
-                      </Link>
                     )}
                     <ReportButton profileId={i.profile.id} name={i.profile.display_name} />
                   </>
