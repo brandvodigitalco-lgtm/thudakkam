@@ -192,11 +192,12 @@ export function useMutation() {
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const [busy, setBusy] = useState<string | null>(null);
-  async function run(key: string, path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown, success?: string) {
+  async function run(key: string, path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown, success?: string | null) {
     setBusy(key);
     try {
       const result = await api(path, { method, body, locale });
-      toast(success ?? (result.message || t("family.done")));
+      // null: the page itself shows that it worked, for example by moving on.
+      if (success !== null) toast(success ?? (result.message || t("family.done")));
       return result;
     } catch (error) {
       toast(errorMessage(error), "danger");

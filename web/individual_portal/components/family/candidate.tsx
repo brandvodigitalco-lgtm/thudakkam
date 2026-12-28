@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Checkbox,
+  LoadingBlock,
   Modal,
   SignOutButton,
   api,
@@ -18,7 +19,7 @@ import {
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, NotificationSettings, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
@@ -27,9 +28,18 @@ import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
 import { NotesList } from "./workspace";
 import { localePath } from "@thudakkam/shared/i18n";
 
-export function CandidateShell({ me, children }: { me: Me; children: ReactNode }) {
+/** `signingUp`: the profile hasn't been sent yet, so the member finishes the sign-up pages before
+ * seeing the rest of the site. Family invitations stay reachable, because their links come by email. */
+export function CandidateShell({ me, signingUp = false, children }: { me: Me; signingUp?: boolean; children: ReactNode }) {
   const { t, locale } = useI18n();
   const base = localePath(locale, `/candidate`);
+  const pathname = usePathname() ?? "";
+  const router = useRouter();
+  const onSignUpPages = pathname.startsWith(`${base}/onboarding`);
+  const mustFinish = signingUp && !onSignUpPages && !pathname.startsWith(`${base}/family`);
+  useEffect(() => {
+    if (mustFinish) router.replace(`${base}/onboarding`);
+  }, [mustFinish, router, base]);
   const family = t("nav.group.family");
   const account = t("nav.group.account");
   // The everyday pages, in the order people need them. Everything else is under "More".
@@ -69,6 +79,14 @@ export function CandidateShell({ me, children }: { me: Me; children: ReactNode }
     { href: `${base}/messages`, label: t("nav.tab.messages"), icon: "chat" },
     { href: `${base}/profile`, label: t("nav.tab.profile"), icon: "user" },
   ];
+  if (mustFinish || (signingUp && onSignUpPages)) {
+    return (
+      <AppShell logoHref={`${base}/onboarding`} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+        <MaintenanceBanner />
+        <div className="mx-auto max-w-3xl">{mustFinish ? <LoadingBlock /> : children}</div>
+      </AppShell>
+    );
+  }
   return (
     <AppShell logoHref={`${base}/home`} logoSubtitle={t("candidate.workspace")} nav={nav} moreNav={moreNav} tabs={tabs} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <MaintenanceBanner />

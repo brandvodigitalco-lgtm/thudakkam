@@ -324,14 +324,18 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
 }
 
 /** "Step 2 of 3" progress for multi-step forms; the current step is announced to screen readers. */
-export function StepIndicator({ steps, current }: { steps: string[]; current: number }) {
+/** `compact` shows only the current step's name, for journeys with many steps. */
+export function StepIndicator({ steps, current, compact = false }: { steps: string[]; current: number; compact?: boolean }) {
   const { t } = useI18n();
   return (
     <nav aria-label={t("common.progress")} className="mb-6">
+      {compact && current > 0 && (
+        <p className="float-right text-sm font-semibold text-fg">{t("common.percentDone", { percent: Math.round((current / steps.length) * 100) })}</p>
+      )}
       <p className="mb-2 text-sm font-medium text-muted">
         {t("common.stepOf", { step: current + 1, total: steps.length })}
         {/* On phones the labels under the bars would not fit, so the current one is shown here. */}
-        <span className="text-fg sm:hidden" aria-hidden="true">
+        <span className={cx("text-fg", !compact && "sm:hidden")} aria-hidden="true">
           {" · "}
           {steps[current]}
         </span>
@@ -340,7 +344,7 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
         {steps.map((label, i) => (
           <li key={label} aria-current={i === current ? "step" : undefined} className="min-w-0 flex-1">
             <span className={cx("block h-1.5 rounded-full", i <= current ? "bg-gold-400" : "bg-line")} />
-            <span className={cx("sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:break-words sm:text-xs", i === current ? "font-semibold text-fg" : "text-muted")}>{label}</span>
+            <span className={cx("sr-only", !compact && "sm:not-sr-only sm:mt-1.5 sm:block sm:break-words sm:text-xs", i === current ? "font-semibold text-fg" : "text-muted")}>{label}</span>
           </li>
         ))}
       </ol>

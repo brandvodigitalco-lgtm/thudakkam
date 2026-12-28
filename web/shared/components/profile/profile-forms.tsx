@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Card, FormField, Input, Select, Textarea, useApiQuery, useI18n } from "@thudakkam/shared/components";
-import { type FormEvent, type ReactNode, useMemo, useState } from "react";
+import { Button, Card, ChoicePills, FormField, Input, Select, Textarea, useApiQuery, useI18n } from "@thudakkam/shared/components";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import { useDisplayValue, useHeight } from "./common";
 import { type FieldDef, FIELDS, HEIGHTS_CM, REQUIRED_FOR_SUBMISSION, SECTIONS } from "./fields";
@@ -33,7 +33,7 @@ interface RefRow extends Ref {
 }
 
 /** `rest` carries the id and aria attributes FormField adds, so the label stays linked. */
-function RefSelect({ def, values, onChange, ...rest }: { def: FieldDef; values: FormValues; onChange: (v: string) => void; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {
+function RefSelect({ def, values, onChange, onEmpty, ...rest }: { def: FieldDef; values: FormValues; onChange: (v: string) => void; onEmpty?: (name: string, empty: boolean) => void; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {
   const { t } = useI18n();
   const countries = useApiQuery<RefRow[]>(def.parent?.useIso2 || def.parent?.countryField ? "/api/backend/reference/countries" : null);
   let path: string | null = `/api/backend/reference/${def.ref}`;
@@ -49,9 +49,19 @@ function RefSelect({ def, values, onChange, ...rest }: { def: FieldDef; values: 
   }
   const options = useApiQuery<RefRow[]>(path);
   const value = values[def.name] ?? "";
+  // Some choices have nothing below them (a caste without sub-castes, a country without states).
+  const empty = path !== null && options.data?.length === 0;
+  useEffect(() => onEmpty?.(def.name, empty), [onEmpty, def.name, empty]);
+  // Never leave someone in front of an empty list they can't get past.
+  if (options.error || countries.error)
+    return (
+      <Button {...rest} type="button" variant="secondary" onClick={() => (countries.error ? countries.reload() : options.reload())}>
+        {t("profile.listFailed")}
+      </Button>
+    );
   return (
-    <Select {...rest} value={value} onChange={(e) => onChange(e.target.value)} disabled={path === null}>
-      <option value="">{path === null ? t("profile.chooseParentFirst") : t("common.choose")}</option>
+    <Select {...rest} value={value} onChange={(e) => onChange(e.target.value)} disabled={path === null || empty}>
+      <option value="">{path === null ? t("profile.chooseParentFirst") : empty ? t("profile.nothingToChoose") : t("common.choose")}</option>
       {(options.data ?? []).map((o) => (
         <option key={o.id} value={o.id}>
           {o.name}
@@ -67,6 +77,9 @@ const PRIVATE_HINT: Record<string, string> = {
   physical_status: "profile.hint.sensitive",
   hobbies: "profile.hint.hobbies",
 };
+
+/** Lists short enough to show as buttons. */
+const isTapList = (def: FieldDef) => def.type === "choice" && (def.options?.length ?? 0) <= 5;
 
 /** Height in feet and inches; the value stays in centimetres. */
 export function HeightSelect({ value, onChange, emptyLabel, ...rest }: { value: string; onChange: (v: string) => void; emptyLabel: string; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {
@@ -86,14 +99,46 @@ export function HeightSelect({ value, onChange, emptyLabel, ...rest }: { value: 
   );
 }
 
-function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValues; setValue: (name: string, v: string) => void }) {
+function FieldInput({
+  def,
+  values,
+  setValue,
+  required = REQUIRED_FOR_SUBMISSION.includes(def.name),
+  error,
+  onEmpty,
+  tap = false,
+}: {
+  def: FieldDef;
+  values: FormValues;
+  setValue: (name: string, v: string) => void;
+  required?: boolean;
+  error?: string;
+  onEmpty?: (name: string, empty: boolean) => void;
+  /** Show short lists as buttons to tap. */
+  tap?: boolean;
+}) {
   const { t } = useI18n();
   const value = values[def.name] ?? "";
   const label = t(`profile.field.${def.name}`);
+  const hint = def.name in PRIVATE_HINT ? t(PRIVATE_HINT[def.name]!) : undefined;
+  const optionalLabel = required ? undefined : t("common.optional");
+  if (tap && isTapList(def))
+    return (
+      <ChoicePills
+        name={def.name}
+        label={label}
+        options={def.options!.map((o) => ({ value: o, label: t(`profile.opt.${o}`) }))}
+        value={value}
+        onChange={(v) => setValue(def.name, v)}
+        hint={hint}
+        error={error}
+        optionalLabel={optionalLabel}
+      />
+    );
   let control;
   switch (def.type) {
     case "textarea":
-      control = <Textarea value={value} maxLength={2000} onChange={(e) => setValue(def.name, e.target.value)} className="min-h-24" />;
+      control = <Textarea value={value} maxLength={2000} onChange={(e) => setValue(def.name, e.target.value)} className={def.name === "about" ? "min-h-40" : "min-h-24"} />;
       break;
     case "height":
       control = <HeightSelect value={value} onChange={(v) => setValue(def.name, v)} emptyLabel={t("common.choose")} />;
@@ -118,6 +163,7 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
         <RefSelect
           def={def}
           values={values}
+          onEmpty={onEmpty}
           onChange={(v) => {
             setValue(def.name, v);
             // Changing a parent clears its dependants (e.g. religion → community → sub-community).
@@ -136,7 +182,7 @@ function FieldInput({ def, values, setValue }: { def: FieldDef; values: FormValu
       control = <Input value={value} maxLength={def.maxLength ?? 100} onChange={(e) => setValue(def.name, e.target.value)} />;
   }
   return (
-    <FormField label={label} hint={def.name in PRIVATE_HINT ? t(PRIVATE_HINT[def.name]!) : undefined} optionalLabel={REQUIRED_FOR_SUBMISSION.includes(def.name) ? undefined : t("common.optional")}>
+    <FormField label={label} hint={hint} optionalLabel={optionalLabel} error={error}>
       {control}
     </FormField>
   );
@@ -209,6 +255,8 @@ export function SectionForm({
   );
 }
 
+const ALL_FIELDS = Object.values(FIELDS);
+
 /** Chosen profile fields in one form, for the guided setup. Submitting with nothing changed
  * moves on (onSubmit receives {}); the backend still validates every value it is sent. */
 export function WizardFieldsForm({
@@ -218,8 +266,14 @@ export function WizardFieldsForm({
   onSubmit,
   submitLabel,
   extraActions,
+  required = REQUIRED_FOR_SUBMISSION,
+  suggested,
 }: {
   fields: string[];
+  /** Fields that must be filled in before moving on. Lists with nothing to choose are let through. */
+  required?: string[];
+  /** Starting text for blank fields, for the member to change. Saved only when they move on. */
+  suggested?: Record<string, string>;
   profile: ProfileData;
   busy: boolean;
   onSubmit: (changes: Record<string, unknown>) => void;
@@ -228,35 +282,46 @@ export function WizardFieldsForm({
 }) {
   const { t } = useI18n();
   const defs = useMemo(() => fields.map((name) => FIELDS[name]!), [fields]);
-  const initial = useMemo(() => Object.fromEntries(defs.map((d) => [d.name, toFormValue(profile[d.name])])), [defs, profile]);
-  const [values, setValues] = useState<FormValues>(initial);
-  const [error, setError] = useState<string | null>(null);
-  const setValue = (name: string, v: string) => setValues((s) => ({ ...s, [name]: v }));
+  // Every field, not only this page's: a caste list needs the religion chosen on an earlier page,
+  // and changing the religion later clears the caste.
+  const initial = useMemo(() => Object.fromEntries(ALL_FIELDS.map((d) => [d.name, toFormValue(profile[d.name])])), [profile]);
+  const [values, setValues] = useState<FormValues>(() => ({
+    ...initial,
+    ...Object.fromEntries(Object.entries(suggested ?? {}).filter(([name]) => !initial[name])),
+  }));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [emptyLists, setEmptyLists] = useState<Record<string, boolean>>({});
+  const onEmpty = useCallback((name: string, empty: boolean) => setEmptyLists((s) => (Boolean(s[name]) === empty ? s : { ...s, [name]: empty })), []);
+  const setValue = (name: string, v: string) => {
+    setValues((s) => ({ ...s, [name]: v }));
+    setErrors((s) => (s[name] ? { ...s, [name]: "" } : s));
+  };
+  // Someone who isn't working has no job to name.
+  const needed = (name: string) => required.includes(name) && !emptyLists[name] && !(name === "occupation" && values.employer_type === "not_working");
   return (
     <form
+      noValidate
       className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         // Say what is missing here rather than on the last step.
-        const missing = fields.filter((f) => REQUIRED_FOR_SUBMISSION.includes(f) && !values[f]?.trim());
+        const missing = fields.filter((f) => needed(f) && !values[f]?.trim());
+        setErrors(Object.fromEntries(missing.map((f) => [f, t(FIELDS[f]!.type === "text" || FIELDS[f]!.type === "textarea" ? "onboarding.needText" : "onboarding.needChoice")])));
         if (missing.length) {
-          setError(t("onboarding.fillIn", { fields: missing.map((f) => t(`profile.field.${f}`)).join(", ") }));
+          const formEl = e.currentTarget;
+          requestAnimationFrame(() => formEl.querySelector<HTMLElement>("[aria-invalid=true]:not(fieldset), fieldset[aria-invalid=true] input")?.focus());
           return;
         }
-        setError(null);
-        onSubmit(diff(defs, initial, values));
+        onSubmit(diff(ALL_FIELDS, initial, values));
       }}
     >
       <div className="grid gap-5 sm:grid-cols-2">
         {defs.map((def) => (
-          <FieldInput key={def.name} def={def} values={values} setValue={setValue} />
+          <div key={def.name} className={def.type === "textarea" || (isTapList(def) && (def.options!.length > 3 || def.name === "family_type")) ? "sm:col-span-2" : undefined}>
+            <FieldInput tap def={def} values={values} setValue={setValue} required={needed(def.name)} error={errors[def.name] || undefined} onEmpty={onEmpty} />
+          </div>
         ))}
       </div>
-      {error && (
-        <p role="alert" className="text-sm font-medium text-danger">
-          {error}
-        </p>
-      )}
       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
         <Button type="submit" loading={busy}>
           {submitLabel}

@@ -1,38 +1,102 @@
 "use client";
 
-/* Guided profile setup: the same profile, preferences and photo endpoints as the editor pages,
- * one step at a time. Nothing new is stored in the browser; each step is saved to the backend
- * before moving on, so a member can stop and continue later from where the data stands.
+/* The rest of sign-up, one page per topic, straight after the account is made. Members see the
+ * site only once these are done (see CandidateShell). Nothing is stored in the browser: each page
+ * is saved to the backend before moving on, so people can stop and continue where they left off.
  *
  *   GET/PATCH candidate/profile/ (version checked) · GET/PATCH candidate/preferences/
  *   GET/POST  candidate/photos/                    · POST candidate/profile/submit/ */
 
-import { Alert, Button, Card, StepIndicator, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
-import { type Photo, PhotoThumb, type Preferences, type ProfileData, QueryView, QuickPreferencesForm, WizardFieldsForm, useMutation } from "@thudakkam/shared/profile";
+import { Alert, Button, Card, SIGNUP_STEPS, StepIndicator, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { type Photo, PhotoThumb, type Preferences, PreferencesList, type ProfileData, QueryView, QuickPreferencesForm, WizardFieldsForm, useMutation } from "@thudakkam/shared/profile";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { type ReactNode, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
-/** Only what people need to be found. The rest can be added from the profile page at any time. */
-const STEPS: { key: string; fields?: string[] }[] = [
-  { key: "about", fields: ["display_name", "gender", "date_of_birth", "marital_status", "height_cm", "mother_tongue"] },
-  { key: "life", fields: ["religion", "community", "current_country", "current_state", "city", "education_level", "occupation"] },
+interface Step {
+  key: (typeof SIGNUP_STEPS)[number];
+  fields?: string[];
+  /** Must be filled in to go on. Star, rashi, dosham and sub-caste stay optional (D-3), as do
+   * income and physical status, which are private. */
+  required?: string[];
+}
+
+const STEPS: Step[] = [
+  {
+    key: "basics",
+    fields: ["display_name", "date_of_birth", "gender", "religion", "mother_tongue"],
+    required: ["display_name", "date_of_birth", "gender", "religion", "mother_tongue"],
+  },
+  { key: "religion", fields: ["community", "sub_community", "nakshatra", "rashi", "dosham"], required: ["community"] },
+  {
+    key: "personal",
+    fields: ["marital_status", "height_cm", "physical_status", "diet", "smoking", "drinking"],
+    required: ["marital_status", "height_cm", "diet", "smoking", "drinking"],
+  },
+  {
+    key: "work",
+    fields: ["education_level", "field_of_study", "employer_type", "occupation", "annual_income", "current_country", "current_state", "current_district", "city", "willing_to_relocate"],
+    required: ["education_level", "employer_type", "occupation", "current_country", "current_state", "city", "willing_to_relocate"],
+  },
+  { key: "family", fields: ["family_type", "father_occupation", "mother_occupation", "siblings", "native_place", "about_family"], required: ["family_type"] },
+  { key: "about", fields: ["about", "hobbies"], required: ["about"] },
   { key: "preferences" },
   { key: "finish" },
 ];
 
-export function OnboardingPage() {
+/** Where to continue: the first page that still has something needed. */
+function firstOpenStep(p: ProfileData): number {
+  const blank = (f: string) => p[f] === null || p[f] === undefined || p[f] === "";
+  // Lists that can be empty (caste, state) and the job of someone not working don't hold anyone back.
+  const canBeBlank = (f: string) => f === "community" || f === "current_state" || (f === "occupation" && p.employer_type === "not_working");
+  const open = STEPS.findIndex((s) => s.required?.some((f) => blank(f) && !canBeBlank(f)));
+  if (open >= 0) return open;
+  return STEPS.findIndex((s) => s.key === (p.looking_for_set ? "finish" : "preferences"));
+}
+
+/** A few sentences made from what they have already told us, so nobody starts from a blank box.
+ * Only facts other members can see anyway: no income or physical status. */
+function useAboutDraft(p: ProfileData): string {
   const { t, locale } = useI18n();
+  const text = (f: string) => String(p[f] ?? "").trim();
+  const job = text("occupation");
+  // "a teacher", "an engineer"; Malayalam has no article.
+  const jobWords = locale === "en" ? `${/^[aeiou]/i.test(job) ? "an" : "a"} ${job}` : job;
+  const works = text("employer_type") && text("employer_type") !== "not_working";
+  return [
+    p.age && text("city") ? t("onboarding.draft.home", { age: p.age, city: text("city") }) : null,
+    text("education_level") && text("education_level") !== "other" ? t(`onboarding.draft.education.${text("education_level")}`) : null,
+    works && job ? t("onboarding.draft.job", { job: jobWords }) : null,
+    ["nuclear", "joint"].includes(text("family_type")) ? t(`onboarding.draft.family.${text("family_type")}`) : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function OnboardingPage() {
+  const { t } = useI18n();
   const profile = useApiQuery<ProfileData>("/api/backend/candidate/profile");
-  const [step, setStep] = useState(0);
+  return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-2xl font-semibold">{t("onboarding.title")}</h1>
+        <p className="mt-1 text-muted">{t("onboarding.intro")}</p>
+      </header>
+      <QueryView query={profile}>{(p) => <SignUpPages profile={p} onSaved={profile.setData} />}</QueryView>
+    </div>
+  );
+}
+
+function SignUpPages({ profile, onSaved }: { profile: ProfileData; onSaved: (p: ProfileData) => void }) {
+  const { t, locale } = useI18n();
+  const [step, setStep] = useState(() => firstOpenStep(profile));
   const headingRef = useRef<HTMLHeadingElement>(null);
   const current = STEPS[step]!;
 
   function go(to: number) {
     setStep(Math.max(0, Math.min(STEPS.length - 1, to)));
     window.scrollTo({ top: 0 });
-    // Move focus to the new step's heading so keyboard and screen-reader users land on it.
+    // Move focus to the new page's heading so keyboard and screen-reader users land on it.
     requestAnimationFrame(() => headingRef.current?.focus());
   }
 
@@ -42,56 +106,51 @@ export function OnboardingPage() {
     </Button>
   ) : null;
 
+  if (["submitted", "approved", "paused"].includes(String(profile.status)))
+    return (
+      <Alert tone="info" title={t(`caseStatus.${profile.status}`)}>
+        {t("onboarding.alreadySubmitted")}{" "}
+        <Link className="text-link" href={localePath(locale, `/candidate/profile`)}>
+          {t("me.nav.profile")}
+        </Link>
+      </Alert>
+    );
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold">{t("onboarding.title")}</h1>
-        <p className="mt-1 text-muted">{t("onboarding.intro")}</p>
-      </header>
-      <StepIndicator steps={STEPS.map((s) => t(`onboarding.step.${s.key}`))} current={step} />
-      <QueryView query={profile}>
-        {(p) =>
-          ["submitted", "approved", "paused"].includes(String(p.status)) && current.key !== "finish" ? (
-            <Alert tone="info" title={t(`caseStatus.${p.status}`)}>
-              {t("onboarding.alreadySubmitted")}{" "}
-              <Link className="text-link" href={localePath(locale, `/candidate/profile`)}>
-                {t("me.nav.profile")}
-              </Link>
-            </Alert>
-          ) : (
-            <Card>
-              <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">
-                {t(`onboarding.step.${current.key}`)}
-              </h2>
-              <p className="mb-6 mt-1 text-muted">{t(`onboarding.hint.${current.key}`)}</p>
-              {current.fields ? (
-                <FieldsStep key={`${current.key}-${p.version}`} fields={current.fields} profile={p} onSaved={profile.setData} onNext={() => go(step + 1)} back={back} />
-              ) : current.key === "preferences" ? (
-                <PreferencesStep onNext={() => go(step + 1)} back={back} />
-              ) : (
-                <FinishStep profile={p} onSaved={profile.setData} back={back} onEdit={(i) => go(i)} />
-              )}
-            </Card>
-          )
-        }
-      </QueryView>
-    </div>
+    <>
+      <StepIndicator compact steps={SIGNUP_STEPS.map((key) => t(`onboarding.step.${key}`))} current={SIGNUP_STEPS.indexOf(current.key)} />
+      <Card>
+        <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">
+          {t(`onboarding.step.${current.key}`)}
+        </h2>
+        <p className="mb-6 mt-1 text-muted">{t(`onboarding.hint.${current.key}`)}</p>
+        {current.fields ? (
+          <FieldsStep key={`${current.key}-${profile.version}`} fields={current.fields} required={current.required} profile={profile} onSaved={onSaved} onNext={() => go(step + 1)} back={back} />
+        ) : current.key === "preferences" ? (
+          <PreferencesStep onSaved={() => onSaved({ ...profile, looking_for_set: true })} onNext={() => go(step + 1)} back={back} />
+        ) : (
+          <FinishStep profile={profile} back={back} onEdit={go} />
+        )}
+      </Card>
+    </>
   );
 }
 
-function FieldsStep({ fields, profile, onSaved, onNext, back }: { fields: string[]; profile: ProfileData; onSaved: (p: ProfileData) => void; onNext: () => void; back: ReactNode }) {
+function FieldsStep({ fields, required, profile, onSaved, onNext, back }: { fields: string[]; required?: string[]; profile: ProfileData; onSaved: (p: ProfileData) => void; onNext: () => void; back: ReactNode }) {
   const { t } = useI18n();
   const { run, busy } = useMutation();
+  const about = useAboutDraft(profile);
   return (
     <WizardFieldsForm
       fields={fields}
+      required={required}
+      suggested={fields.includes("about") ? { about } : undefined}
       profile={profile}
       busy={busy === "save"}
       submitLabel={t("onboarding.saveContinue")}
       extraActions={back}
       onSubmit={async (changes) => {
         if (Object.keys(changes).length === 0) return onNext();
-        const r = await run("save", "/api/backend/candidate/profile", "PATCH", { ...changes, version: profile.version }, t("me.profile.saved"));
+        const r = await run("save", "/api/backend/candidate/profile", "PATCH", { ...changes, version: profile.version }, null);
         if (r) {
           onSaved(r.data as ProfileData);
           onNext();
@@ -101,29 +160,51 @@ function FieldsStep({ fields, profile, onSaved, onNext, back }: { fields: string
   );
 }
 
-function PreferencesStep({ onNext, back }: { onNext: () => void; back: ReactNode }) {
+/** First who and what age, then every other choice as rows people can open or leave on "Any". */
+function PreferencesStep({ onSaved, onNext, back }: { onSaved: () => void; onNext: () => void; back: ReactNode }) {
   const { t } = useI18n();
   const query = useApiQuery<Preferences>("/api/backend/candidate/preferences");
   const { run, busy } = useMutation();
+  const [part, setPart] = useState<"basics" | "more">("basics");
+  const save = async (changes: Record<string, unknown>, version: number) => {
+    const r = await run("prefs", "/api/backend/candidate/preferences", "PATCH", { ...changes, version }, null);
+    if (r) query.setData(r.data as Preferences);
+    else query.reload();
+    return Boolean(r);
+  };
+  const showMore = () => {
+    setPart("more");
+    window.scrollTo({ top: 0 });
+  };
   return (
     <QueryView query={query}>
-      {(prefs) => (
-        <QuickPreferencesForm
-          key={prefs.version}
-          prefs={prefs}
-          busy={busy === "prefs"}
-          submitLabel={t("onboarding.saveContinue")}
-          extraActions={back}
-          onSubmit={async (changes) => {
-            if (Object.keys(changes).length === 0) return onNext();
-            const r = await run("prefs", "/api/backend/candidate/preferences", "PATCH", { ...changes, version: prefs.version }, t("me.preferences.saved"));
-            if (r) {
-              query.setData(r.data as Preferences);
-              onNext();
-            } else query.reload();
-          }}
-        />
-      )}
+      {(prefs) =>
+        part === "basics" ? (
+          <QuickPreferencesForm
+            key={prefs.version}
+            prefs={prefs}
+            busy={busy === "prefs"}
+            submitLabel={t("onboarding.saveContinue")}
+            extraActions={back}
+            onSubmit={async (changes) => {
+              if (Object.keys(changes).length > 0 && !(await save(changes, prefs.version))) return;
+              onSaved(); // This form can't be sent without saying who you're looking for.
+              showMore();
+            }}
+          />
+        ) : (
+          <div className="space-y-6">
+            <Alert tone="info">{t("onboarding.morePreferences")}</Alert>
+            <PreferencesList prefs={prefs} busy={busy === "prefs"} onSubmit={(changes) => save(changes, prefs.version)} />
+            <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+              <Button onClick={onNext}>{t("common.continue")}</Button>
+              <Button variant="ghost" onClick={() => setPart("basics")}>
+                {t("common.back")}
+              </Button>
+            </div>
+          </div>
+        )
+      }
     </QueryView>
   );
 }
@@ -180,10 +261,10 @@ function PhotoPicker() {
   );
 }
 
-function FinishStep({ profile, onSaved, back, onEdit }: { profile: ProfileData; onSaved: (p: ProfileData) => void; back: ReactNode; onEdit: (step: number) => void }) {
+function FinishStep({ profile, back, onEdit }: { profile: ProfileData; back: ReactNode; onEdit: (step: number) => void }) {
   const { t, locale } = useI18n();
-  const router = useRouter();
   const { run, busy } = useMutation();
+  const [sent, setSent] = useState(false);
   const status = String(profile.status);
   const missing = profile.missing_for_submission ?? [];
   const canSubmit = status === "draft" || status === "changes_required";
@@ -213,21 +294,19 @@ function FinishStep({ profile, onSaved, back, onEdit }: { profile: ProfileData; 
         {canSubmit && (
           <Button
             disabled={missing.length > 0}
-            loading={busy === "submit"}
+            loading={busy === "submit" || sent}
             onClick={async () => {
               const r = await run("submit", "/api/backend/candidate/profile/submit", "POST", {}, t("safety.profile.submitted"));
               if (r) {
-                onSaved(r.data as ProfileData);
-                router.push(localePath(locale, `/candidate/profile`));
+                // A full load, so the site opens up now that sign-up is finished.
+                setSent(true);
+                window.location.assign(localePath(locale, `/candidate/profile`));
               }
             }}
           >
             {t("safety.profile.submit")}
           </Button>
         )}
-        <Link href={localePath(locale, `/candidate/profile`)} className="inline-flex min-h-touch items-center rounded-md px-4 font-medium text-link">
-          {t("onboarding.finishLater")}
-        </Link>
         {back}
       </div>
     </div>

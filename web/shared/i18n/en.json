@@ -45,7 +45,8 @@
     "quickNavigation": "Quick links",
     "switchToEnglish": "Switch to English",
     "switchToMalayalam": "Switch to Malayalam",
-    "more": "More"
+    "more": "More",
+    "percentDone": "{percent}% done"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1443,7 +1444,9 @@
     "hint": {
       "sensitive": "Private until you both say yes. You can change this in Privacy.",
       "hobbies": "For example: reading, travel, music."
-    }
+    },
+    "nothingToChoose": "Nothing to choose here",
+    "listFailed": "This list didn't load. Try again"
   },
   "prefs": {
     "seeking": "Looking for",
@@ -2414,30 +2417,55 @@
     }
   },
   "onboarding": {
-    "title": "Set up your profile",
-    "intro": "Four short steps. We save as you go, and you can add more any time.",
+    "title": "Create your profile",
+    "intro": "Tell us about yourself, one page at a time. Each page is saved, so you can stop and continue later.",
     "step": {
       "preferences": "Who you're looking for",
       "about": "About you",
-      "life": "Your life",
-      "finish": "Photo and send"
+      "finish": "Photo and send",
+      "account": "Your account",
+      "religion": "Caste and horoscope",
+      "work": "Work and where you live",
+      "family": "Your family",
+      "basics": "Basic details",
+      "personal": "Personal details"
     },
     "hint": {
-      "preferences": "Who would you like to meet? You can add more choices later.",
-      "about": "The basics people look for first.",
-      "life": "Your background, where you live and what you do.",
-      "finish": "Add a photo if you like, then send your profile to our team."
+      "preferences": "Who would you like to meet?",
+      "about": "We've started this from your answers. Change it any way you like.",
+      "finish": "Add a photo if you like, then send your profile to our team.",
+      "religion": "Can't find your caste? Choose Other. Star, rashi and dosham are up to you.",
+      "work": "What you studied, what you do and where you live now.",
+      "family": "Families like to know this early.",
+      "basics": "Let's start with the basics.",
+      "personal": "Tap the answers that fit you."
     },
     "saveContinue": "Save and continue",
     "missingTitle": "Still needed before you can send it",
     "readyTitle": "All set",
     "readyBody": "Your profile has everything it needs. Once you send it, our team will check it before other members can see it.",
-    "finishLater": "Finish later",
     "alreadySubmitted": "You've already sent your profile. You can still make changes from your profile page.",
     "cardCta": "Finish your profile",
     "photoTitle": "Add a photo",
     "photoHint": "A clear, recent photo helps most. Our team checks it first, and you decide who can see it.",
-    "fillIn": "Please fill in: {fields}."
+    "morePreferences": "Tap Edit on anything that matters to you, or leave it on Any and continue.",
+    "needText": "Please fill this in.",
+    "needChoice": "Please choose one.",
+    "draft": {
+      "home": "I'm {age} and I live in {city}.",
+      "job": "I work as {job}.",
+      "education": {
+        "high_school": "I finished high school.",
+        "diploma": "I have a diploma.",
+        "bachelors": "I have a bachelor's degree.",
+        "masters": "I have a master's degree.",
+        "doctorate": "I have a PhD."
+      },
+      "family": {
+        "nuclear": "Ours is a nuclear family.",
+        "joint": "Ours is a joint family."
+      }
+    }
   },
   "nav": {
     "group": {

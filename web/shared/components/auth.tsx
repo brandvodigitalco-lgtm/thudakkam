@@ -10,8 +10,10 @@ import { useApiQuery, useErrorMessage } from "./hooks";
 import { isMultilingual } from "../i18n";
 import { useI18n } from "./i18n-context";
 import { OTPInput, PasswordInput, PhoneInput, maskPhone, toE164India } from "./inputs";
-import { Button, Checkbox, FormField, Input, Select, cx } from "./primitives";
+import { Button, Checkbox, ChoicePills, FormField, Input, Select, cx } from "./primitives";
+import { StepIndicator } from "./layout";
 import { SegmentedTabs } from "./segmented";
+import { SIGNUP_STEPS } from "./signup-steps";
 
 function useCountdown(): [number, (seconds: number) => void] {
   const [remaining, setRemaining] = useState(0);
@@ -610,9 +612,14 @@ export function RegisterFlow({
     }
   }
 
+  // Candidates go on to their details; a parent or guardian only needs the account.
+  const progress =
+    form.account_type === "candidate" ? <StepIndicator compact steps={SIGNUP_STEPS.map((key) => t(`onboarding.step.${key}`))} current={0} /> : null;
+
   if (step === "code") {
     return (
       <form onSubmit={submitCode} noValidate className="space-y-5">
+        {progress}
         <h1 className="text-2xl font-semibold">{t(byEmail ? "auth.checkEmailTitle" : "auth.checkPhoneTitle")}</h1>
         {error && <Alert tone="danger">{error}</Alert>}
         <FormField
@@ -647,31 +654,22 @@ export function RegisterFlow({
 
   return (
     <form onSubmit={submitDetails} noValidate className="space-y-5">
+      {progress}
       <div>
         <h1 className="text-2xl font-semibold">{t("auth.registerTitle")}</h1>
         <p className="mt-1 text-muted">{t(byEmail ? "auth.registerIntroEmail" : "auth.registerIntro")}</p>
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
       {accountTypes.length > 1 && (
-        <fieldset>
-          <legend className="mb-2 font-medium">{t("auth.accountType")}</legend>
-          <div className="flex flex-wrap gap-2">
-            {accountTypes.map((type) => (
-              <label
-                key={type}
-                className={cx(
-                  "inline-flex min-h-touch cursor-pointer items-center rounded-full border px-5 font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
-                  form.account_type === type ? "border-primary bg-primary text-primary-fg" : "border-line bg-surface text-fg",
-                )}
-              >
-                <input type="radio" name="account_type" value={type} checked={form.account_type === type} onChange={() => set("account_type", type)} className="sr-only" />
-                {t(`auth.accountType_${type}`)}
-              </label>
-            ))}
-          </div>
-          {form.account_type === "guardian" && <p className="mt-2 text-sm text-muted">{t("auth.accountType_guardian_hint")}</p>}
-          {fieldErrors.account_type && <p className="mt-2 text-sm font-medium text-danger" role="alert">{fieldErrors.account_type}</p>}
-        </fieldset>
+        <ChoicePills
+          name="account_type"
+          label={t("auth.accountType")}
+          options={accountTypes.map((type) => ({ value: type, label: t(`auth.accountType_${type}`) }))}
+          value={form.account_type}
+          onChange={(type) => set("account_type", type as typeof form.account_type)}
+          hint={form.account_type === "guardian" ? t("auth.accountType_guardian_hint") : undefined}
+          error={fieldErrors.account_type || undefined}
+        />
       )}
       <FormField label={t("auth.yourName")} error={fieldErrors.full_name || undefined}>
         <Input autoComplete="name" value={form.full_name} onChange={(e) => set("full_name", e.target.value)} required />
