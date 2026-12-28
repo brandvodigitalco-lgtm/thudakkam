@@ -28,6 +28,8 @@ import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
 import { NotesList } from "./workspace";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { EmptyPhoto } from "@/components/couple-photo";
+
 /** `signingUp`: the profile hasn't been sent yet, so the member finishes the sign-up pages before
  * seeing the rest of the site. Family invitations stay reachable, because their links come by email. */
 export function CandidateShell({ me, signingUp = false, children }: { me: Me; signingUp?: boolean; children: ReactNode }) {
@@ -83,7 +85,7 @@ export function CandidateShell({ me, signingUp = false, children }: { me: Me; si
     return (
       <AppShell logoHref={`${base}/onboarding`} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
         <MaintenanceBanner />
-        <div className="mx-auto max-w-3xl">{mustFinish ? <LoadingBlock /> : children}</div>
+        <div className="mx-auto max-w-3xl xl:max-w-5xl">{mustFinish ? <LoadingBlock /> : children}</div>
       </AppShell>
     );
   }
@@ -476,7 +478,7 @@ export function InterestsPage() {
         ))}
       </div>
       <Alert tone="info">{t(`candidate.interests.explain_${box}`)}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="garden" />}>
         {(rows) => (
           <div className="grid gap-4 lg:grid-cols-2">
             {rows.map((i) => (

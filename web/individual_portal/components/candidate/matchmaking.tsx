@@ -7,6 +7,7 @@
  * blocks and moderation. These pages show only what the API returned for this viewer. */
 
 import { localePath } from "@thudakkam/shared/i18n";
+import { EmptyPhoto } from "@/components/couple-photo";
 import {
   Alert,
   Badge,
@@ -252,7 +253,7 @@ function SectionPanel({ tab, layout }: { tab: Exclude<DiscoverTab, "recommended"
     <>
       <p className="text-muted">{tab === "recent" ? t("me.discover.recentIntro") : t(`match.discover.intro.${tab}`)}</p>
       <ResultCards query={query} layout={layout} empty={
-          <EmptyState title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
+          <EmptyState media={<EmptyPhoto name="stroll" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
             {NEEDS_PREFERENCE.has(tab) && (
               <Link className="mt-3 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
                 {t("match.discover.setPreferences")}
@@ -277,12 +278,11 @@ function EveryoneWhoFits({ layout }: { layout: Layout }) {
         query={query}
         layout={layout}
         empty={
-          <Card>
-            <p className="font-medium">{t("me.discover.noRecommendations")}</p>
-            <Link className="mt-3 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
+          <EmptyState media={<EmptyPhoto name="backwater" />} title={t("me.discover.noRecommendations")}>
+            <Link className="mt-1 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
               {t("match.discover.setPreferences")}
             </Link>
-          </Card>
+          </EmptyState>
         }
       />
       {pager}
@@ -651,7 +651,7 @@ export function SearchPage() {
           query={query}
           layout={layout}
           empty={
-            <EmptyState title={t("match.search.empty")}>
+            <EmptyState media={<EmptyPhoto name="backwater" />} title={t("match.search.empty")}>
               <p>{t("match.search.emptyHint")}</p>
               {activeFilterCount(applied) > 0 && (
                 <Button className="mt-3" variant="secondary" onClick={() => load({ ...EMPTY_SEARCH, sort: applied.sort })}>
@@ -983,7 +983,7 @@ export function ProfileViewsPage() {
             <ResultCards
               query={query}
               layout={layout}
-              empty={<EmptyState title={t("match.views.empty")} />}
+              empty={<EmptyState media={<EmptyPhoto name="mandapam" />} title={t("match.views.empty")} />}
               note={(c) => c.viewed_at && <span className="w-full text-sm text-muted">{t("match.views.viewedAt", { date: fmtDate(c.viewed_at, locale) })}</span>}
             />
             {pager}

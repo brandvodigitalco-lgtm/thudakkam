@@ -26,6 +26,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { EmptyPhoto } from "@/components/couple-photo";
+
 interface ConversationSummary {
   id: string;
   profile: MemberCard;
@@ -53,7 +55,7 @@ export function MessagesPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t("chat.title")}</h1>
       <Alert tone="info">{t("chat.explain")}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="sunset" />}>
         {(rows) => (
           <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
             {rows.map((c) => (

@@ -35,6 +35,8 @@ import { MemberActions, PhotoRequestsPanel, VisitsSetting } from "./matchmaking"
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { EmptyPhoto } from "@/components/couple-photo";
+
 const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
 const STATUS_TONE: Record<string, "info" | "success" | "warning" | "danger"> = {
   draft: "info",
@@ -369,7 +371,7 @@ export function ShortlistPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t("me.nav.shortlist")}</h1>
       <Alert tone="info">{t("me.shortlist.explain")}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="stroll" />}>
         {(rows) => (
           <div className="grid gap-4 lg:grid-cols-2">
             {rows.map((e) => (
@@ -415,7 +417,7 @@ export function ConnectionsPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t("me.nav.connections")}</h1>
       <Alert tone="info">{t("me.connections.explain")}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="chapel" />}>
         {(rows) => (
           <div className="grid gap-4 lg:grid-cols-2">
             {rows.map((c) => (

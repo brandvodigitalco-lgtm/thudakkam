@@ -276,8 +276,9 @@ export function AppShell({
 
 /** Sign-in, registration and recovery screens. On large screens a brand panel sits beside the
  * form; on phones it shrinks to a compact header so the form starts near the top. `highlights`
- * (member apps) lists what the platform promises; staff screens pass an empty list. */
-export function AuthLayout({ children, homeHref, highlights }: { children: ReactNode; homeHref: string; highlights?: string[] }) {
+ * (member apps) lists what the platform promises; staff screens pass an empty list. `photo` fills
+ * the panel, and a slim strip above the form on phones. */
+export function AuthLayout({ children, homeHref, highlights, photo }: { children: ReactNode; homeHref: string; highlights?: string[]; photo?: ReactNode }) {
   const { t } = useI18n();
   const points = highlights ?? [t("auth.panel1"), t("auth.panel2"), t("auth.panel3")];
   return (
@@ -285,18 +286,34 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
       <a href="#main" className="th-skip-link">
         {t("common.skipToContent")}
       </a>
-      <aside className="relative hidden overflow-hidden bg-navy-900 text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:p-12">
-        <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold-200/10" />
-        <div aria-hidden className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-blue-500/20" />
+      <aside
+        className={cx(
+          "relative hidden overflow-hidden bg-navy-900 text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:p-12",
+          // Long forms scroll past the photo instead of stretching it.
+          Boolean(photo) && "lg:sticky lg:top-0 lg:h-screen lg:min-h-[40rem]",
+        )}
+      >
+        {photo ? (
+          // Faces stay clear of the logo above and the words below, also on short laptop screens.
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] [&>img]:h-full [&>img]:w-full [&>img]:object-[50%_8%]">
+            {photo}
+            <div className="absolute inset-0 bg-gradient-to-b from-navy-900/60 via-transparent via-40% to-navy-900" />
+          </div>
+        ) : (
+          <>
+            <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold-200/10" />
+            <div aria-hidden className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-blue-500/20" />
+          </>
+        )}
         <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-600 via-gold-200 to-gold-600" />
         <Link href={homeHref} className="relative self-start" aria-label="Thudakkam">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-stacked-on-dark.png" alt="" width={140} height={197} className="h-auto w-[120px]" />
         </Link>
-        <div className="relative max-w-md">
-          <p className="font-display text-3xl italic leading-snug text-gold-200">{t("common.tagline")}</p>
+        <div className={cx("relative max-w-md", Boolean(photo) && "mb-6 mt-auto")}>
+          <p className={cx("font-display italic leading-snug text-gold-200", photo ? "text-2xl" : "text-3xl")}>{t("common.tagline")}</p>
           {points.length > 0 && (
-            <ul className="mt-8 space-y-4">
+            <ul className={photo ? "mt-4 space-y-2" : "mt-8 space-y-4"}>
               {points.map((p) => (
                 <li key={p} className="flex items-start gap-3 text-blue-50">
                   <span aria-hidden className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-200 text-xs font-bold text-navy-900">✓</span>
@@ -315,7 +332,12 @@ export function AuthLayout({ children, homeHref, highlights }: { children: React
           </span>
           <LanguageSwitcher />
         </div>
-        <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-12 pt-4 lg:max-w-lg">
+        {photo && (
+          <div aria-hidden className="mx-auto w-full max-w-md px-4 lg:hidden [&>img]:h-36 [&>img]:w-full [&>img]:rounded-3xl">
+            {photo}
+          </div>
+        )}
+        <main id="main" className={cx("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-12 pt-4 lg:max-w-lg", photo ? "lg:justify-center" : "justify-center")}>
           <div className="rounded-3xl border border-line/70 bg-surface p-6 shadow-[0_8px_30px_-12px_rgb(7_42_99/0.18)] sm:p-8">{children}</div>
         </main>
       </div>

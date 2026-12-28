@@ -96,17 +96,19 @@ export function StatusBadge({ status }: { status: string }) {
 export function QueryView<T>({
   query,
   empty,
+  emptyMedia,
   children,
 }: {
   query: { data?: T; error?: unknown; loading: boolean; reload: () => void };
   empty?: (data: T) => boolean;
+  emptyMedia?: ReactNode;
   children: (data: T) => ReactNode;
 }) {
   const errorMessage = useErrorMessage();
   if (query.loading && query.data === undefined) return <LoadingBlock />;
   if (query.error) return <ErrorState message={errorMessage(query.error)} onRetry={query.reload} />;
   if (query.data === undefined) return null;
-  if (empty?.(query.data)) return <EmptyState />;
+  if (empty?.(query.data)) return <EmptyState media={emptyMedia} />;
   return <>{children(query.data)}</>;
 }
 

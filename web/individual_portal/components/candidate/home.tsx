@@ -13,6 +13,8 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { CouplePhoto } from "@/components/couple-photo";
+
 function useGreeting() {
   const { t } = useI18n();
   // Computed after mount so server and client render the same text first.
@@ -50,10 +52,13 @@ export function HomePage() {
           const live = p.status === "approved" && Boolean(p.looking_for_set);
           return (
             <>
-              <section className="relative overflow-hidden rounded-[2rem] bg-navy-900 p-6 text-white shadow-xl sm:p-8">
-                <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold-200/15 blur-2xl" />
+              <section className="relative overflow-hidden rounded-[2rem] bg-navy-900 p-6 pt-52 text-white shadow-xl sm:p-8 sm:pr-[46%]">
+                {/* On top on phones, beside the words on wider screens; fades into the panel. */}
+                <div aria-hidden className="absolute inset-x-0 top-0 h-52 sm:inset-y-0 sm:left-auto [mask-image:linear-gradient(to_top,transparent,black_45%)] sm:h-full sm:w-[45%] sm:[mask-image:linear-gradient(to_right,transparent,black_45%)]">
+                  <CouplePhoto name="garland" sizes="(min-width: 640px) 45vw, 100vw" className="h-full w-full" />
+                </div>
                 <div aria-hidden className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-blue-500/30 blur-3xl" />
-                <div className="relative flex flex-wrap items-start justify-between gap-4">
+                <div className="relative flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm text-blue-100">{greeting}</p>
                     <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">{String(p.display_name || "")}</h1>
@@ -63,7 +68,7 @@ export function HomePage() {
                     <Link
                       href={`${base}/discover`}
                       aria-label={t("me.discover.tab.search")}
-                      className="hidden h-12 w-12 items-center justify-center rounded-full bg-white/10 text-gold-200 sm:inline-flex ring-1 ring-white/20 backdrop-blur hover:bg-white/20"
+                      className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-gold-200 sm:inline-flex ring-1 ring-white/20 hover:bg-white/20"
                     >
                       <Icon name="search" className="h-5 w-5" />
                     </Link>

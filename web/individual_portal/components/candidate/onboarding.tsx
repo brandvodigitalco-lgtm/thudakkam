@@ -13,6 +13,8 @@ import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { type CoupleName, CouplePhoto } from "@/components/couple-photo";
+
 interface Step {
   key: (typeof SIGNUP_STEPS)[number];
   fields?: string[];
@@ -43,6 +45,19 @@ const STEPS: Step[] = [
   { key: "preferences" },
   { key: "finish" },
 ];
+
+/** The couple beside each page. Never tied to what someone answered. */
+const PHOTOS: Record<Step["key"], CoupleName> = {
+  account: "garden",
+  basics: "backwater",
+  religion: "backwater",
+  personal: "sunset",
+  work: "sunset",
+  family: "stroll",
+  about: "stroll",
+  preferences: "chapel",
+  finish: "mandapam",
+};
 
 /** Asked only where they are part of the custom. */
 const HOROSCOPE = ["gothram", "suddha_jadhagam", "dosham", "nakshatra", "rashi"];
@@ -128,19 +143,26 @@ function SignUpPages({ profile, onSaved }: { profile: ProfileData; onSaved: (p: 
   return (
     <>
       <StepIndicator compact steps={SIGNUP_STEPS.map(name)} current={SIGNUP_STEPS.indexOf(current.key)} />
-      <Card>
-        <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">
-          {name(current.key)}
-        </h2>
-        <p className="mb-6 mt-1 text-muted">{t(plain ? "onboarding.hint.community" : `onboarding.hint.${current.key}`)}</p>
-        {fields ? (
-          <FieldsStep key={`${current.key}-${profile.version}`} fields={fields} required={current.required} profile={profile} onSaved={onSaved} onNext={() => go(step + 1)} back={back} />
-        ) : current.key === "preferences" ? (
-          <PreferencesStep onSaved={() => onSaved({ ...profile, looking_for_set: true })} onNext={() => go(step + 1)} back={back} />
-        ) : (
-          <FinishStep profile={profile} back={back} onEdit={go} />
-        )}
-      </Card>
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-6">
+        <CouplePhoto
+          name={PHOTOS[current.key]}
+          sizes="(min-width: 1280px) 320px, 90vw"
+          className="mb-4 h-32 w-full rounded-3xl sm:h-44 xl:sticky xl:top-24 xl:order-last xl:mb-0 xl:h-auto"
+        />
+        <Card>
+          <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">
+            {name(current.key)}
+          </h2>
+          <p className="mb-6 mt-1 text-muted">{t(plain ? "onboarding.hint.community" : `onboarding.hint.${current.key}`)}</p>
+          {fields ? (
+            <FieldsStep key={`${current.key}-${profile.version}`} fields={fields} required={current.required} profile={profile} onSaved={onSaved} onNext={() => go(step + 1)} back={back} />
+          ) : current.key === "preferences" ? (
+            <PreferencesStep onSaved={() => onSaved({ ...profile, looking_for_set: true })} onNext={() => go(step + 1)} back={back} />
+          ) : (
+            <FinishStep profile={profile} back={back} onEdit={go} />
+          )}
+        </Card>
+      </div>
     </>
   );
 }

@@ -76,10 +76,12 @@ export function LoadingBlock() {
   );
 }
 
-export function EmptyState({ title, children }: { title?: ReactNode; children?: ReactNode }) {
+/** `media` is an optional picture above the words. */
+export function EmptyState({ title, media, children }: { title?: ReactNode; media?: ReactNode; children?: ReactNode }) {
   const { t } = useI18n();
   return (
     <div className="rounded-3xl border border-dashed border-line px-6 py-10 text-center">
+      {media}
       <p className="font-medium text-fg">{title ?? t("common.noResults")}</p>
       {children && <div className="mt-2 text-muted">{children}</div>}
     </div>

@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
+import { CouplePhoto } from "@/components/couple-photo";
+
 import type { Me } from "@thudakkam/shared/lib/types";
 
 /** Where to go after sign-in: the page that asked for it, else a candidate's own profile, else the account page. */
@@ -19,7 +21,7 @@ function Inner() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   return (
-    <AuthLayout homeHref={localePath(locale)}>
+    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="backwater" sizes="(min-width: 1024px) 44vw, 90vw" />}>
       <SignInFlow
         forgotPasswordHref={localePath(locale, `/forgot-password`)}
         onSignedIn={(me) => {
