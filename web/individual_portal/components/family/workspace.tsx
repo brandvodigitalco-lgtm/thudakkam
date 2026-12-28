@@ -21,7 +21,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { BackLink, MemberCardView, PhotoThumb, QueryView, StatusBadge, fmtDate, useMutation, usePaged } from "./common";
-import { PreferencesForm, ProfileSections, SectionForm } from "./profile-forms";
+import { PreferencesList, ProfileSections, SectionForm } from "./profile-forms";
 import { EMPTY_SEARCH, SearchFilters, type SearchForm, searchQuery } from "@thudakkam/shared/profile";
 import type { ChangeSuggestion, FamilyNote, GuardianLink, Interest, MatchSuggestion, MemberCard, Photo, Preferences, ProfileData, Scope, ShortlistEntry } from "./types";
 import { SCOPES } from "./types";
@@ -323,8 +323,7 @@ function PreferencesTab({ base }: { base: string }) {
         {(prefs) => (
           <>
             <p className="mb-4 text-sm text-muted">{t("guardian.preferences.explain")}</p>
-            <PreferencesForm
-              key={prefs.version}
+            <PreferencesList
               prefs={prefs}
               busy={busy === "prefs"}
               onSubmit={async (changes) => {

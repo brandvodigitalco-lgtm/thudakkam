@@ -3,6 +3,7 @@
 export * from "./common";
 export * from "./fields";
 export * from "./profile-forms";
+export * from "./preferences";
 export * from "./types";
 export * from "./search";
 export * from "./safety";

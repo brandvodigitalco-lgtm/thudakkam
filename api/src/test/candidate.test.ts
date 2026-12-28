@@ -227,9 +227,11 @@ describe("privacy", () => {
       profile_visibility: "members",
       photo_visibility: "after_mutual",
       cultural_visibility: "members",
+      sensitive_visibility: "after_mutual",
       family_visibility: "after_interest",
       contact_visibility: "nobody",
       interest_permission: "all_eligible",
+      show_profile_visits: true,
     });
     const consent = await pool.query("SELECT scopes FROM consent_records WHERE grantee_type = 'platform' ORDER BY created_at DESC LIMIT 1");
     expect(consent.rows[0].scopes).toEqual(["privacy.photo_visibility=after_mutual"]);

@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 
+import { feetInches } from "./fields";
 import type { MemberCard, ProfileChange, Ref } from "./types";
 
 export function fmtDate(iso: string | null | undefined, locale: string): string {
@@ -26,19 +27,32 @@ export function fmtDate(iso: string | null | undefined, locale: string): string 
   }
 }
 
+/** Heights read as people say them here: 5 ft 7 in (170 cm). */
+export function useHeight() {
+  const { t } = useI18n();
+  return (cm: number, withCm = true): string => {
+    const text = t("profile.height", feetInches(cm));
+    return withCm ? `${text} (${cm} cm)` : text;
+  };
+}
+
 /** Render a profile value (reference, choice code or plain value) for display. */
 export function useDisplayValue() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const height = useHeight();
   return (field: string, value: unknown): string => {
     if (value === null || value === undefined || value === "") return "—";
     if (typeof value === "object" && value !== null && "name" in value) return String((value as Ref).name);
-    if (Array.isArray(value)) return value.length ? value.map((v) => (typeof v === "object" && v && "name" in v ? (v as Ref).name : String(v))).join(", ") : "—";
+    if (Array.isArray(value)) return value.length ? value.map((v) => (typeof v === "object" && v && "name" in v ? (v as Ref).name : typeof v === "string" && t(`profile.opt.${v}`) !== `profile.opt.${v}` ? t(`profile.opt.${v}`) : String(v))).join(", ") : "—";
+    // Plain dates (no time) are read as UTC, so nobody sees the day before.
+    if (field === "date_of_birth" && typeof value === "string")
+      return new Intl.DateTimeFormat(locale === "ml" ? "ml-IN" : "en-IN", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value));
     if (typeof value === "string") {
       const key = `profile.opt.${value}`;
       const label = t(key);
       if (label !== key) return label;
     }
-    if (field === "height_cm") return `${value} cm`;
+    if (["height_cm", "height_min_cm", "height_max_cm"].includes(field)) return height(Number(value));
     return String(value);
   };
 }
@@ -47,6 +61,7 @@ const TONES: Record<string, "neutral" | "success" | "warning" | "danger" | "info
   pending: "warning",
   awaiting_candidate: "warning",
   sent: "info",
+  received: "gold",
   submitted: "info",
   approved: "success",
   accepted: "success",
@@ -119,9 +134,10 @@ export function PhotoThumb({ photoId, name, size = "md" }: { photoId: string | n
 export function MemberCardView({ card, actions, footer }: { card: MemberCard; actions?: ReactNode; footer?: ReactNode }) {
   const { t } = useI18n();
   const show = useDisplayValue();
+  const height = useHeight();
   const facts = [
     card.age ? t("family.card.age", { age: card.age }) : null,
-    card.height_cm ? `${card.height_cm} cm` : null,
+    card.height_cm ? height(card.height_cm, false) : null,
     card.marital_status ? show("marital_status", card.marital_status) : null,
     [card.city, card.current_country?.name].filter(Boolean).join(", ") || null,
   ].filter(Boolean);
@@ -147,6 +163,8 @@ export function MemberCardView({ card, actions, footer }: { card: MemberCard; ac
           {more.length > 0 && <p className="text-sm">{more.join(" · ")}</p>}
           {card.about && <p className="line-clamp-3 text-sm text-muted">{card.about}</p>}
           <div className="flex flex-wrap gap-2 pt-1">
+            {card.verified?.identity && <Badge tone="success">{t("me.card.verified")}</Badge>}
+            {card.verified?.mobile && <Badge tone="info">{t("match.card.mobileVerified")}</Badge>}
             {card.shortlisted && <Badge tone="gold">{t("family.card.shortlisted")}</Badge>}
             {card.latest_interest_status && <StatusBadge status={card.latest_interest_status} />}
           </div>

@@ -103,7 +103,7 @@ export function HomePage() {
                 </>
               ) : (
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <ShortcutCard href={`${base}/photos`} icon="image" title={t("me.nav.photos")} body={t("onboarding.hint.photos")} />
+                  <ShortcutCard href={`${base}/photos`} icon="image" title={t("me.nav.photos")} body={t("onboarding.photoHint")} />
                   <ShortcutCard href={`${base}/preferences`} icon="sliders" title={t("me.nav.preferences")} body={t("onboarding.hint.preferences")} />
                 </div>
               )}
@@ -180,7 +180,7 @@ function ReceivedInterests({ base }: { base: string }) {
       <SectionHeader title={t("home.interestsTitle")} href={`${base}/interests`} linkLabel={t("home.seeAll")} />
       <QueryView query={query}>
         {(rows) => {
-          const pending = rows.filter((r) => r.status === "pending").slice(0, 4);
+          const pending = rows.filter((r) => r.status === "sent").slice(0, 4);
           return pending.length === 0 ? (
             <p className="text-sm text-muted">{t("home.noInterests")}</p>
           ) : (
@@ -192,7 +192,7 @@ function ReceivedInterests({ base }: { base: string }) {
                     <p className="truncate font-semibold">{r.profile.display_name}</p>
                     <p className="truncate text-sm text-muted">{[r.profile.age, r.profile.city].filter(Boolean).join(" · ")}</p>
                   </div>
-                  <StatusBadge status={r.status} />
+                  <StatusBadge status="received" />
                 </li>
               ))}
             </ul>
