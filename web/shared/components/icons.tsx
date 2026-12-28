@@ -3,6 +3,14 @@
 import type { ReactNode } from "react";
 
 const paths: Record<string, ReactNode> = {
+  grid: <path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" />,
+  list: <path d="M4 5h5v5H4V5Zm0 9h5v5H4v-5Zm8.5-7.5H20m-7.5 9H20" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5Z" />,
   discover: (
     <>

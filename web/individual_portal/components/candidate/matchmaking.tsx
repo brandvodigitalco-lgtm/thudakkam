@@ -30,7 +30,9 @@ import {
   useToast,
 } from "@thudakkam/shared/components";
 import {
+  AppliedFilters,
   EMPTY_SEARCH,
+  FactLines,
   type MemberCard,
   MemberCardView,
   PhotoCardGrid,
@@ -54,58 +56,98 @@ import {
 } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 /* ------------------------------------------------------------------ shared pieces */
 
-/** Shortlist, interest and view actions for one card. Buttons call the real endpoints. */
-export function MemberActions({ card, onDone, showView = true }: { card: MemberCard; onDone: () => void; showView?: boolean }) {
+const OPEN_INTEREST = (status?: string | null) => Boolean(status) && status !== "withdrawn" && status !== "expired";
+
+function useShortlist(card: MemberCard, onDone: () => void) {
+  const { t } = useI18n();
+  const { run, busy } = useMutation();
+  const toggle = async () => {
+    const done = card.shortlisted
+      ? await run("sl", `/api/backend/candidate/shortlist/by-profile/${card.id}`, "DELETE", undefined, t("me.shortlist.removed"))
+      : await run("sl", "/api/backend/candidate/shortlist", "POST", { profile_id: card.id }, t("me.shortlist.added"));
+    if (done) onDone();
+  };
+  return { toggle, busy: busy === "sl", label: card.shortlisted ? t("match.card.removeShortlist") : t("guardian.shortlist.add") };
+}
+
+/** The star on a photo: tap to shortlist, tap again to remove. */
+function ShortlistStar({ card, onDone }: { card: MemberCard; onDone: () => void }) {
+  const { toggle, busy, label } = useShortlist(card, onDone);
+  return (
+    <button
+      type="button"
+      aria-label={`${label}: ${card.display_name}`}
+      title={label}
+      disabled={busy}
+      onClick={toggle}
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-full shadow-md ring-1 ring-black/5 transition-colors disabled:opacity-60 ${card.shortlisted ? "bg-gold-200 text-navy-900 [&_path]:fill-current" : "bg-white/95 text-navy-900 hover:bg-gold-50"}`}
+    >
+      <Icon name="star" className="h-5 w-5" />
+    </button>
+  );
+}
+
+/** The one main thing to do next with this person. */
+function InterestAction({ card, onDone, className = "" }: { card: MemberCard; onDone: () => void; className?: string }) {
   const { t, locale } = useI18n();
   const { run, busy } = useMutation();
+  const link = `inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-4 text-center font-semibold leading-tight no-underline hover:no-underline ${className}`;
+  if (card.latest_interest_status === "accepted")
+    return (
+      <Link className={`${link} bg-primary text-primary-fg`} href={localePath(locale, `/candidate/messages`)}>
+        <Icon name="chat" className="h-4 w-4" />
+        {t("chat.open")}
+      </Link>
+    );
+  if (OPEN_INTEREST(card.latest_interest_status))
+    return (
+      <Link className={`${link} border border-line bg-blue-50 text-fg dark:bg-accent-soft`} href={localePath(locale, `/candidate/interests`)}>
+        {t("match.card.interestStatus", { status: t(`family.status.${card.latest_interest_status}`) })}
+      </Link>
+    );
+  return (
+    <Button className={className} loading={busy === "int"} onClick={async () => (await run("int", "/api/backend/candidate/interests", "POST", { profile_id: card.id }, t("me.discover.interestSent"))) && onDone()}>
+      <Icon name="heart" className="h-4 w-4" />
+      {t("me.discover.sendInterest")}
+    </Button>
+  );
+}
+
+/** Shortlist and interest side by side, for lists and the profile page. */
+export function MemberActions({ card, onDone }: { card: MemberCard; onDone: () => void }) {
+  const { t } = useI18n();
+  const { toggle, busy, label } = useShortlist(card, onDone);
   return (
     <>
-      {showView && (
-        <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={localePath(locale, `/candidate/profiles/${card.id}`)}>
-          {t("me.discover.view")}
-        </Link>
-      )}
-      {card.shortlisted ? (
-        <Button
-          variant="ghost"
-          loading={busy === "unsl"}
-          onClick={async () => (await run("unsl", `/api/backend/candidate/shortlist/by-profile/${card.id}`, "DELETE", undefined, t("me.shortlist.removed"))) && onDone()}
-        >
-          {t("match.card.removeShortlist")}
-        </Button>
-      ) : (
-        <Button variant="secondary" loading={busy === "sl"} onClick={async () => (await run("sl", "/api/backend/candidate/shortlist", "POST", { profile_id: card.id }, t("me.shortlist.added"))) && onDone()}>
-          {t("guardian.shortlist.add")}
-        </Button>
-      )}
-      {card.latest_interest_status && card.latest_interest_status !== "withdrawn" && card.latest_interest_status !== "expired" ? (
-        <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={localePath(locale, `/candidate/interests`)}>
-          {t("match.card.interestStatus", { status: t(`family.status.${card.latest_interest_status}`) })}
-        </Link>
-      ) : (
-        <Button loading={busy === "int"} onClick={async () => (await run("int", "/api/backend/candidate/interests", "POST", { profile_id: card.id }, t("me.discover.interestSent"))) && onDone()}>
-          {t("me.discover.sendInterest")}
-        </Button>
-      )}
+      <InterestAction card={card} onDone={onDone} className="flex-[1.3]" />
+      <Button variant="secondary" className="flex-1 !px-4" loading={busy} aria-label={label} onClick={toggle}>
+        <Icon name="star" className={`h-4 w-4 ${card.shortlisted ? "[&_path]:fill-current" : ""}`} />
+        {card.shortlisted ? t("family.card.shortlisted") : t("match.card.shortlist")}
+      </Button>
     </>
   );
 }
 
 function CardSkeletons() {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
-      {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className="aspect-[4/5] rounded-[1.75rem]" />
-      ))}
+    <div aria-hidden>
+      <PhotoCardGrid>
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="aspect-[3/4] rounded-3xl" />
+        ))}
+      </PhotoCardGrid>
     </div>
   );
 }
 
 type Layout = "grid" | "list";
+
+/** Two cards across where there is room for both, one where there isn't. */
+export const LIST_GRID = "grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr))]";
 
 /** Cards as photo grid or compact list, with loading skeletons and a helpful empty state. */
 function ResultCards({
@@ -133,21 +175,19 @@ function ResultCards({
                 key={card.id}
                 card={card}
                 href={localePath(locale, `/candidate/profiles/${card.id}`)}
-                actions={
-                  <>
-                    {note?.(card)}
-                    <MemberActions card={card} onDone={query.reload} showView={false} />
-                  </>
-                }
+                corner={<ShortlistStar card={card} onDone={query.reload} />}
+                note={note?.(card)}
+                actions={<InterestAction card={card} onDone={query.reload} className="w-full" />}
               />
             ))}
           </PhotoCardGrid>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={LIST_GRID}>
             {cards.map((card) => (
               <MemberCardView
                 key={card.id}
                 card={card}
+                href={localePath(locale, `/candidate/profiles/${card.id}`)}
                 actions={
                   <>
                     {note?.(card)}
@@ -166,16 +206,18 @@ function ResultCards({
 function LayoutToggle({ value, onChange }: { value: Layout; onChange: (v: Layout) => void }) {
   const { t } = useI18n();
   return (
-    <div role="group" aria-label={t("match.search.view.label")} className="inline-flex rounded-full border border-line p-1">
+    <div role="group" aria-label={t("match.search.view.label")} className="inline-flex rounded-full border border-line bg-surface p-0.5">
       {(["grid", "list"] as Layout[]).map((v) => (
         <button
           key={v}
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`min-h-touch rounded-full px-4 text-sm font-medium transition-colors ${value === v ? "bg-primary text-primary-fg" : "text-fg hover:bg-line/40"}`}
+          aria-label={t(`match.search.view.${v}`)}
+          title={t(`match.search.view.${v}`)}
+          className={`inline-flex h-10 w-11 items-center justify-center rounded-full transition-colors ${value === v ? "bg-primary text-primary-fg" : "text-muted hover:bg-line/40"}`}
         >
-          {t(`match.search.view.${v}`)}
+          <Icon name={v} className="h-5 w-5" />
         </button>
       ))}
     </div>
@@ -235,24 +277,90 @@ function DiscoveryGate({ children }: { children: ReactNode }) {
 
 /* ------------------------------------------------------------------ discover */
 
-/** Match lists, grouped. "recommended" and "recent" have their own endpoints; the rest are
- * candidate/discover/<list>/. */
-const DISCOVER_LISTS = [
-  { group: "forYou", lists: ["recommended", "mutual", "looking_for_me", "new", "recently_joined", "recently_updated", "recent"] },
-  { group: "browse", lists: ["with_photo", "nearby", "abroad"] },
-  { group: "byPreference", lists: ["location", "education", "work", "star"] },
-] as const;
-type DiscoverTab = (typeof DISCOVER_LISTS)[number]["lists"][number];
+/** Match lists. "recommended" and "recent" have their own endpoints; the rest are
+ * candidate/discover/<list>/. The first few are always in view; the others sit behind "More". */
+const MAIN_LISTS = ["recommended", "new", "mutual", "looking_for_me", "with_photo", "nearby", "recent"] as const;
+const MORE_LISTS = ["recently_joined", "recently_updated", "abroad", "location", "education", "work", "star"] as const;
+type DiscoverTab = (typeof MAIN_LISTS)[number] | (typeof MORE_LISTS)[number];
+const LIST_ICONS: Record<DiscoverTab, string> = {
+  recommended: "sparkle",
+  new: "bell",
+  mutual: "heart",
+  looking_for_me: "user",
+  with_photo: "image",
+  nearby: "pin",
+  recent: "eye",
+  recently_joined: "clock",
+  recently_updated: "edit",
+  abroad: "discover",
+  location: "pin",
+  education: "cap",
+  work: "briefcase",
+  star: "moon",
+};
 /** Lists that stay empty until the member picks something in partner preferences. */
 const NEEDS_PREFERENCE = new Set<DiscoverTab>(["mutual", "location", "education", "work", "star"]);
 
-function SectionPanel({ tab, layout }: { tab: Exclude<DiscoverTab, "recommended">; layout: Layout }) {
+/** One swipeable row on phones; on wider screens a wrapped row with the rest behind "More". */
+function ListPicker({ value, onChange }: { value: DiscoverTab; onChange: (v: DiscoverTab) => void }) {
+  const { t } = useI18n();
+  const [more, setMore] = useState(false);
+  const extra = more || (MORE_LISTS as readonly string[]).includes(value);
+  const chip = (key: DiscoverTab, hidden: boolean) => (
+    <button
+      key={key}
+      type="button"
+      aria-pressed={value === key}
+      onClick={(e) => {
+        onChange(key);
+        e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }}
+      className={`${hidden ? "inline-flex sm:hidden" : "inline-flex"} min-h-touch shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${value === key ? "border-navy-900 bg-navy-900 text-gold-200 dark:border-gold-200 dark:bg-gold-200 dark:text-navy-900" : "border-line bg-surface text-fg hover:border-blue-500"}`}
+    >
+      <Icon name={LIST_ICONS[key]} className="h-4 w-4" />
+      {t(`match.discover.tab.${key}`)}
+    </button>
+  );
+  return (
+    <div role="group" aria-label={t("match.discover.show")} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      {MAIN_LISTS.map((key) => chip(key, false))}
+      {MORE_LISTS.map((key) => chip(key, !extra))}
+      {!extra && (
+        <button type="button" aria-expanded={false} onClick={() => setMore(true)} className="hidden min-h-touch items-center rounded-full px-4 text-sm font-semibold text-link sm:inline-flex">
+          {t("match.discover.more")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** How many there are, and how to look at them. */
+function ResultBar({ total, layout, onLayout, children }: { total?: number; layout: Layout; onLayout: (v: Layout) => void; children?: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3" aria-live="polite">
+      <p className="font-semibold">{total === undefined ? "\u00a0" : total === 1 ? t("match.search.resultsOne") : t("match.search.results", { count: total })}</p>
+      <div className={`flex items-center justify-between gap-2 ${children ? "w-full sm:w-auto" : ""}`}>
+        {children}
+        <LayoutToggle value={layout} onChange={onLayout} />
+      </div>
+    </div>
+  );
+}
+
+interface PanelProps {
+  layout: Layout;
+  onLayout: (v: Layout) => void;
+}
+
+function SectionPanel({ tab, layout, onLayout }: PanelProps & { tab: Exclude<DiscoverTab, "recommended"> }) {
   const { t, locale } = useI18n();
   const path = tab === "recent" ? "/api/backend/candidate/recently-viewed" : `/api/backend/candidate/discover/${tab}`;
   const { query, pager } = usePaged<MemberCard>(path);
   return (
     <>
       <p className="text-muted">{tab === "recent" ? t("me.discover.recentIntro") : t(`match.discover.intro.${tab}`)}</p>
+      {(query.data?.length ?? 0) > 0 && <ResultBar total={query.meta?.total} layout={layout} onLayout={onLayout} />}
       <ResultCards query={query} layout={layout} empty={
           <EmptyState media={<EmptyPhoto name="riverside" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
             {NEEDS_PREFERENCE.has(tab) && (
@@ -269,12 +377,17 @@ function SectionPanel({ tab, layout }: { tab: Exclude<DiscoverTab, "recommended"
 }
 
 /** Everyone who fits, shown when there are no picks today, so the page is never a dead end. */
-function EveryoneWhoFits({ layout }: { layout: Layout }) {
+function EveryoneWhoFits({ layout, onLayout }: PanelProps) {
   const { t, locale } = useI18n();
   const { query, pager } = usePaged<MemberCard>("/api/backend/candidate/search");
   return (
     <div className="space-y-6">
-      {(query.data?.length ?? 0) > 0 && <Alert tone="info">{t("match.discover.everyoneInstead")}</Alert>}
+      {(query.data?.length ?? 0) > 0 && (
+        <>
+          <p className="text-muted">{t("match.discover.everyoneInstead")}</p>
+          <ResultBar total={query.meta?.total} layout={layout} onLayout={onLayout} />
+        </>
+      )}
       <ResultCards
         query={query}
         layout={layout}
@@ -292,13 +405,18 @@ function EveryoneWhoFits({ layout }: { layout: Layout }) {
 }
 
 /** Ranked suggestions with the backend's reasons; no score is returned or shown (D-10). */
-function RecommendedPanel({ layout }: { layout: Layout }) {
+function RecommendedPanel({ layout, onLayout }: PanelProps) {
   const { t } = useI18n();
   const query = useApiQuery<MemberCard[]>("/api/backend/candidate/recommendations");
   return (
     <>
-      {(query.data?.length ?? 0) > 0 && <p className="text-muted">{t("me.discover.recommendedIntro")}</p>}
-      <ResultCards query={query} layout={layout} empty={<EveryoneWhoFits layout={layout} />} />
+      {(query.data?.length ?? 0) > 0 && (
+        <>
+          <p className="text-muted">{t("me.discover.recommendedIntro")}</p>
+          <ResultBar total={query.data?.length} layout={layout} onLayout={onLayout} />
+        </>
+      )}
+      <ResultCards query={query} layout={layout} empty={<EveryoneWhoFits layout={layout} onLayout={onLayout} />} />
     </>
   );
 }
@@ -316,57 +434,21 @@ export function DiscoverPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader art="matches" title={t("me.nav.discover")} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <LayoutToggle value={layout} onChange={setLayout} />
-        <Link className="inline-flex min-h-touch items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/search`)}>
-          <Icon name="search" className="h-4 w-4" />
-          {t("match.discover.searchCta")}
-        </Link>
-      </div>
+      <PageHeader
+        art="matches"
+        title={t("me.nav.discover")}
+        intro={
+          <Link className="mt-1 inline-flex min-h-touch items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/search`)}>
+            <Icon name="search" className="h-4 w-4" />
+            {t("match.discover.searchCta")}
+          </Link>
+        }
+      />
       <DiscoveryGate>
-        {/* Phones get one menu; wider screens the same lists down the side. */}
-        <label className="block md:hidden">
-          <span className="mb-1.5 block font-medium">{t("match.discover.show")}</span>
-          <Select value={tab} onChange={(e) => setTab(e.target.value as DiscoverTab)}>
-            {DISCOVER_LISTS.map(({ group, lists }) => (
-              <optgroup key={group} label={t(`match.discover.group.${group}`)}>
-                {lists.map((key) => (
-                  <option key={key} value={key}>
-                    {t(`match.discover.tab.${key}`)}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
-        </label>
-        <div className="grid gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
-          <div className="hidden space-y-5 md:block">
-            {DISCOVER_LISTS.map(({ group, lists }) => (
-              <div key={group}>
-                <p className="mb-1 px-3 text-sm font-semibold text-muted">{t(`match.discover.group.${group}`)}</p>
-                <ul>
-                  {lists.map((key) => (
-                    <li key={key}>
-                      <button
-                        type="button"
-                        aria-pressed={tab === key}
-                        onClick={() => setTab(key)}
-                        className={`flex min-h-touch w-full items-center rounded-xl px-3 text-left font-medium ${tab === key ? "bg-gold-50 text-navy-900 ring-1 ring-gold-200" : "text-fg hover:bg-blue-50 dark:hover:bg-accent-soft"}`}
-                      >
-                        {t(`match.discover.tab.${key}`)}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <section aria-label={t(`match.discover.tab.${tab}`)} className="min-w-0 space-y-6">
-            <h2 className="hidden text-lg font-bold md:block">{t(`match.discover.tab.${tab}`)}</h2>
-            {tab === "recommended" ? <RecommendedPanel layout={layout} /> : <SectionPanel key={tab} tab={tab} layout={layout} />}
-          </section>
-        </div>
+        <ListPicker value={tab} onChange={setTab} />
+        <section aria-label={t(`match.discover.tab.${tab}`)} className="space-y-4">
+          {tab === "recommended" ? <RecommendedPanel layout={layout} onLayout={setLayout} /> : <SectionPanel key={tab} tab={tab} layout={layout} onLayout={setLayout} />}
+        </section>
       </DiscoveryGate>
     </div>
   );
@@ -405,13 +487,14 @@ function ProfileIdLookup() {
   }
   return (
     <Card title={t("match.search.byId")}>
-      <form onSubmit={find} className="flex flex-wrap items-end gap-3">
-        <div className="min-w-[12rem] flex-1">
+      <form onSubmit={find} className="max-w-md space-y-4">
+        <div>
           <FormField label={t("match.search.byIdLabel")} hint={t("match.search.byIdHint")} error={error}>
             <Input value={code} maxLength={16} autoCapitalize="characters" spellCheck={false} onChange={(e) => setCode(e.target.value)} />
           </FormField>
         </div>
-        <Button type="submit" variant="secondary" loading={busy}>
+        <Button type="submit" className="w-full sm:w-auto" loading={busy}>
+          <Icon name="search" className="h-4 w-4" />
           {t("match.search.byIdButton")}
         </Button>
       </form>
@@ -536,6 +619,9 @@ export function SearchPage() {
   const { t } = useI18n();
   const [applied, setApplied] = useState<SearchForm>(EMPTY_SEARCH);
   const [formKey, setFormKey] = useState(0);
+  // The form folds away once a search has run, so the people are the first thing on the page.
+  const [open, setOpen] = useState(true);
+  const [way, setWay] = useState<"details" | "id" | "saved">("details");
   const [layout, setLayout] = useLayout();
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<SavedSearch | null>(null);
@@ -567,6 +653,21 @@ export function SearchPage() {
     setApplied(form);
     setCurrent(form);
     setFormKey((k) => k + 1);
+    setOpen(false);
+  }
+
+  // The long form has just gone, so bring the reader (and the keyboard) back to the top of the answer.
+  const answer = useRef<HTMLDivElement>(null);
+  const searched = useRef(false);
+  useEffect(() => {
+    if (!searched.current) return;
+    searched.current = false;
+    answer.current?.focus({ preventScroll: true });
+    answer.current?.scrollIntoView({ block: "start" });
+  }, [formKey]);
+  function search(form: SearchForm) {
+    searched.current = true;
+    load({ ...form, sort: applied.sort });
   }
 
   const qs = searchQuery(applied);
@@ -585,47 +686,77 @@ export function SearchPage() {
             </button>
           </Alert>
         )}
-        <SearchFilters
-          key={formKey}
-          initial={current}
-          onApply={(form) => {
-            setApplied(form);
-            setCurrent(form);
-          }}
-          extraActions={(form) => (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setCurrent(form);
-                setSaving(true);
-              }}
-            >
-              {editing ? t("match.search.saveChanges") : t("match.search.save")}
-            </Button>
-          )}
+        <SegmentedTabs
+          idPrefix="th-search"
+          label={t("match.search.title")}
+          value={way}
+          onChange={setWay}
+          tabs={[
+            { key: "details", label: t("match.search.way.details") },
+            { key: "id", label: t("match.search.way.id") },
+            { key: "saved", label: saved.data?.length ? t("match.search.way.savedCount", { count: saved.data.length }) : t("match.search.way.saved") },
+          ]}
         />
-        <div className="grid gap-6 lg:grid-cols-2">
-          <ProfileIdLookup />
-          <SavedSearches
-            query={saved}
-            onRun={(s) => {
-              setEditing(null);
-              load(formFromParams(s.params));
-            }}
-            onEdit={(s) => {
-              setEditing(s);
-              load(formFromParams(s.params));
-            }}
-          />
+        <div ref={answer} tabIndex={-1} className="scroll-mt-24 focus:outline-none" id={`th-search-panel-${way}`} role="tabpanel" aria-labelledby={`th-search-tab-${way}`}>
+          {way === "id" && <ProfileIdLookup />}
+          {way === "saved" && (
+            <SavedSearches
+              query={saved}
+              onRun={(s) => {
+                setEditing(null);
+                load(formFromParams(s.params));
+                setWay("details");
+              }}
+              onEdit={(s) => {
+                setEditing(s);
+                load(formFromParams(s.params));
+                setOpen(true);
+                setWay("details");
+              }}
+            />
+          )}
+          {way === "details" && !open && (
+            <section aria-label={t("guardian.discovery.filters")} className="space-y-3 rounded-3xl border border-line/70 bg-surface p-4 shadow-sm sm:p-5">
+              {activeFilterCount(applied) > 0 ? <AppliedFilters form={applied} onChange={load} /> : <p className="text-muted">{t("match.search.noFilters")}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => setOpen(true)}>
+                  <Icon name="sliders" className="h-4 w-4" />
+                  {t("match.search.change")}
+                </Button>
+                {activeFilterCount(applied) > 0 && (
+                  <Button variant="ghost" onClick={() => setSaving(true)}>
+                    {t("match.search.save")}
+                  </Button>
+                )}
+              </div>
+            </section>
+          )}
+          {way === "details" && open && (
+            <SearchFilters
+              key={formKey}
+              initial={current}
+              onApply={search}
+              extraActions={(form) => (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setCurrent(form);
+                    setSaving(true);
+                  }}
+                >
+                  {editing ? t("match.search.saveChanges") : t("match.search.save")}
+                </Button>
+              )}
+            />
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3" aria-live="polite">
-          <p className="font-semibold">{total === undefined ? " " : total === 1 ? t("match.search.resultsOne") : t("match.search.results", { count: total })}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 text-sm">
-              <span className="whitespace-nowrap text-muted">{t("match.search.sort")}</span>
+        {way === "details" && (
+          <>
+            <ResultBar total={total} layout={layout} onLayout={setLayout}>
               <Select
+                aria-label={t("match.search.sort")}
                 value={applied.sort || "newest"}
                 onChange={(e) => {
                   const next = { ...applied, sort: e.target.value === "newest" ? "" : e.target.value };
@@ -639,25 +770,24 @@ export function SearchPage() {
                   </option>
                 ))}
               </Select>
-            </label>
-            <LayoutToggle value={layout} onChange={setLayout} />
-          </div>
-        </div>
-        <ResultCards
-          query={query}
-          layout={layout}
-          empty={
-            <EmptyState media={<EmptyPhoto name="houseboat" />} title={t("match.search.empty")}>
-              <p>{t("match.search.emptyHint")}</p>
-              {activeFilterCount(applied) > 0 && (
-                <Button className="mt-3" variant="secondary" onClick={() => load({ ...EMPTY_SEARCH, sort: applied.sort })}>
-                  {t("guardian.discovery.clear")}
-                </Button>
-              )}
-            </EmptyState>
-          }
-        />
-        {pager}
+            </ResultBar>
+            <ResultCards
+              query={query}
+              layout={layout}
+              empty={
+                <EmptyState media={<EmptyPhoto name="houseboat" />} title={t("match.search.empty")}>
+                  <p>{t("match.search.emptyHint")}</p>
+                  {activeFilterCount(applied) > 0 && (
+                    <Button className="mt-3" variant="secondary" onClick={() => load({ ...EMPTY_SEARCH, sort: applied.sort })}>
+                      {t("guardian.discovery.clear")}
+                    </Button>
+                  )}
+                </EmptyState>
+              }
+            />
+            {pager}
+          </>
+        )}
         <SaveSearchDialog
           open={saving}
           onClose={() => setSaving(false)}
@@ -682,17 +812,26 @@ interface Criterion {
   hard: boolean;
 }
 
+/** What they filled in, then one quiet line for what they haven't. */
 function Facts({ rows }: { rows: [string, ReactNode][] }) {
   const { t } = useI18n();
+  const shown = rows.filter(([label]) => label);
+  const given = shown.filter(([, value]) => value);
+  const missing = shown.filter(([, value]) => !value).map(([label]) => label);
   return (
-    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-      {rows.filter(([label]) => label).map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-sm text-muted">{label}</dt>
-          <dd className="whitespace-pre-line font-medium">{value || <span className="font-normal text-muted">{t("match.profile.notGiven")}</span>}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      {given.length > 0 && (
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
+          {given.map(([label, value]) => (
+            <div key={label} className={typeof value === "string" && value.length > 40 ? "col-span-2" : ""}>
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="whitespace-pre-line font-medium [overflow-wrap:anywhere]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {missing.length > 0 && <p className={`text-sm text-muted ${given.length > 0 ? "mt-4 border-t border-line/70 pt-3" : ""}`}>{t("match.profile.notAdded", { list: missing.join(", ") })}</p>}
+    </>
   );
 }
 
@@ -703,7 +842,7 @@ function Gallery({ card }: { card: MemberCard }) {
   const current = photos[Math.min(index, photos.length - 1)];
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-navy-900">
+      <div className="relative aspect-square overflow-hidden rounded-[1.75rem] sm:aspect-[4/5] bg-navy-900">
         {current ? (
           // Streamed through the BFF after a per-request authorisation check on the backend.
           // eslint-disable-next-line @next/next/no-img-element
@@ -752,6 +891,33 @@ function PhotoRequestButton({ card, onDone }: { card: MemberCard; onDone: () => 
   );
 }
 
+/** Their details next to what this member asked for: a tick, a dash or a cross for each. */
+function FitCard({ criteria }: { criteria: Criterion[] }) {
+  const { t } = useI18n();
+  const matched = criteria.filter((c) => c.status === "match").length;
+  const considered = criteria.filter((c) => c.status === "match" || c.status === "no_match").length;
+  return (
+    <Card title={t("match.profile.fit")} icon="heart" actions={considered > 0 && <Badge tone="gold">{t("match.profile.fitCount", { matched, considered })}</Badge>}>
+      <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        {criteria.map((c) => (
+          <li key={c.key} className="flex items-center gap-3">
+            <span
+              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${c.status === "match" ? "bg-success-bg text-success" : c.status === "no_match" ? "bg-gold-50 text-gold-600" : "bg-line/50 text-muted"}`}
+            >
+              {c.status === "match" || c.status === "no_match" ? <Icon name={c.status === "match" ? "check" : "close"} className="h-4 w-4" /> : <span aria-hidden>–</span>}
+            </span>
+            <span>
+              <span className="block font-medium leading-tight">{t(`match.profile.fitKey.${c.key}`)}</span>
+              <span className="text-sm text-muted">{t(`match.profile.fitStatus.${c.status}`)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm text-muted">{t("match.profile.fitIntro")}</p>
+    </Card>
+  );
+}
+
 export function MemberProfilePage({ profileId }: { profileId: string }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -778,7 +944,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                   <Gallery card={card} />
                   {card.photos_hidden && <p className="text-sm text-muted">{t("match.profile.photosHiddenNote", { name: card.display_name })}</p>}
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
                     <h1 className="text-3xl font-bold tracking-tight">
                       {card.display_name}
@@ -786,32 +952,30 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     </h1>
                     <p className="mt-1 text-sm text-muted">{t("match.card.id", { code: card.profile_code })}</p>
                   </div>
+                  <div className="[&_li]:text-base">
+                    <FactLines card={card} full />
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {card.verified?.identity && <Badge tone="success">{t("me.card.verified")}</Badge>}
                     {card.verified?.mobile && <Badge tone="info">{t("match.card.mobileVerified")}</Badge>}
-                    {card.shortlisted && <Badge tone="gold">{t("family.card.shortlisted")}</Badge>}
                     {card.latest_interest_status && <StatusBadge status={card.latest_interest_status} />}
-                    {typeof card.completeness_pct === "number" && <Badge>{t("match.card.complete", { pct: card.completeness_pct })}</Badge>}
                   </div>
-                  {typeof card.completeness_pct === "number" && (
-                    <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-line/60" role="presentation">
-                      <div className="h-full rounded-full bg-gold-600" style={{ width: `${Math.min(100, card.completeness_pct)}%` }} />
-                    </div>
-                  )}
-                  <div className="flex flex-wrap gap-2">
-                    <MemberActions card={card} onDone={query.reload} showView={false} />
-                    <PhotoRequestButton card={card} onDone={query.reload} />
+                  <div className="hidden max-w-lg flex-wrap gap-2 lg:flex">
+                    <MemberActions card={card} onDone={query.reload} />
                   </div>
+                  <PhotoRequestButton card={card} onDone={query.reload} />
                   {card.about && (
-                    <Card title={t("match.profile.about")}>
+                    <Card title={t("match.profile.about")} icon="notes">
                       <p className="whitespace-pre-line">{card.about}</p>
                     </Card>
                   )}
                 </div>
               </div>
 
+              {criteria.length > 0 && <FitCard criteria={criteria} />}
+
               <div className="grid gap-6 lg:grid-cols-2">
-                <Card title={t("match.profile.basic")}>
+                <Card title={t("match.profile.basic")} icon="user">
                   <Facts
                     rows={[
                       [t("profile.field.marital_status"), card.marital_status ? show("marital_status", card.marital_status) : ""],
@@ -820,7 +984,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     ]}
                   />
                 </Card>
-                <Card title={t("match.profile.career")}>
+                <Card title={t("match.profile.career")} icon="briefcase">
                   <Facts
                     rows={[
                       [t("profile.field.education_level"), card.education_level ? show("education_level", card.education_level) : ""],
@@ -834,7 +998,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     ]}
                   />
                 </Card>
-                <Card title={t("match.profile.location")}>
+                <Card title={t("match.profile.location")} icon="pin">
                   <Facts
                     rows={[
                       [t("profile.field.city"), card.city],
@@ -845,7 +1009,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     ]}
                   />
                 </Card>
-                <Card title={t("match.profile.lifestyle")}>
+                <Card title={t("match.profile.lifestyle")} icon="sparkle">
                   <Facts
                     rows={[
                       [t("profile.field.diet"), card.diet ? t(`profile.opt.${card.diet}`) : ""],
@@ -856,7 +1020,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     ]}
                   />
                 </Card>
-                <Card title={t("match.profile.culture")}>
+                <Card title={t("match.profile.culture")} icon="flower">
                   {culturalShared ? (
                     <Facts
                       rows={[
@@ -874,7 +1038,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     hiddenNote
                   )}
                 </Card>
-                <Card title={t("match.profile.family")}>
+                <Card title={t("match.profile.family")} icon="family">
                   {familyShared ? (
                     <Facts
                       rows={[
@@ -892,20 +1056,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     hiddenNote
                   )}
                 </Card>
-                {criteria.length > 0 && (
-                  <Card title={t("match.profile.fit")}>
-                    <p className="mb-3 text-sm text-muted">{t("match.profile.fitIntro")}</p>
-                    <ul className="space-y-2">
-                      {criteria.map((c) => (
-                        <li key={c.key} className="flex items-center justify-between gap-3">
-                          <span>{t(`match.profile.fitKey.${c.key}`)}</span>
-                          <Badge tone={c.status === "match" ? "success" : c.status === "no_match" ? "warning" : "neutral"}>{t(`match.profile.fitStatus.${c.status}`)}</Badge>
-                        </li>
-                      ))}
-                    </ul>
-                  </Card>
-                )}
-                <Card title={t("match.profile.verification")}>
+                <Card title={t("match.profile.verification")} icon="shield">
                   <ul className="space-y-2">
                     <li className="flex items-center gap-2">
                       <Icon name={card.verified?.mobile ? "check" : "clock"} className={`h-4 w-4 ${card.verified?.mobile ? "text-success" : "text-muted"}`} />
@@ -927,6 +1078,10 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                 </Button>
               </div>
               <p className="text-sm text-muted">{t("me.member.privacyNote")}</p>
+              {/* Phones: the two things to do stay within reach of the thumb, above the tabs. */}
+              <div className="sticky bottom-24 z-20 flex gap-2 rounded-full border border-line/70 bg-surface/95 p-2 shadow-xl backdrop-blur lg:hidden">
+                <MemberActions card={card} onDone={query.reload} />
+              </div>
               <Modal
                 open={blocking}
                 title={t("me.block.title")}
@@ -962,9 +1117,6 @@ export function ProfileViewsPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="views" title={t("match.views.title")} intro={t("match.views.intro")} />
-      <div className="flex justify-end">
-        <LayoutToggle value={layout} onChange={setLayout} />
-      </div>
       <DiscoveryGate>
         {hidden ? (
           <Alert tone="info" title={t("match.views.hiddenTitle")}>
@@ -975,11 +1127,12 @@ export function ProfileViewsPage() {
           </Alert>
         ) : (
           <>
+            {(query.data?.length ?? 0) > 0 && <ResultBar total={query.meta?.total} layout={layout} onLayout={setLayout} />}
             <ResultCards
               query={query}
               layout={layout}
               empty={<EmptyState media={<EmptyPhoto name="veranda" />} title={t("match.views.empty")} />}
-              note={(c) => c.viewed_at && <span className="w-full text-sm text-muted">{t("match.views.viewedAt", { date: fmtDate(c.viewed_at, locale) })}</span>}
+              note={(c) => c.viewed_at && <span className="block text-sm text-muted">{t("match.views.viewedAt", { date: fmtDate(c.viewed_at, locale) })}</span>}
             />
             {pager}
           </>

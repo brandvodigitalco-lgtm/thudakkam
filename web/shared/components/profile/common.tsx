@@ -4,6 +4,7 @@ import {
   Badge,
   EmptyState,
   ErrorState,
+  Icon,
   LoadingBlock,
   Pagination,
   api,
@@ -118,61 +119,75 @@ export function useRefList(kind: string | undefined) {
   return query.data ?? [];
 }
 
-export function PhotoThumb({ photoId, name, size = "md" }: { photoId: string | null; name: string; size?: "md" | "lg" }) {
-  const box = size === "lg" ? "h-28 w-28" : "h-16 w-16";
+export function PhotoThumb({ photoId, name, size = "md" }: { photoId: string | null; name: string; size?: "md" | "lg" | "tall" }) {
+  const box = size === "lg" ? "h-28 w-28" : size === "tall" ? "h-36 w-28" : "h-16 w-16";
   if (!photoId) {
     return (
-      <span aria-hidden className={`inline-flex ${box} shrink-0 items-center justify-center rounded-lg bg-gold-50 text-xl font-semibold text-navy-900 ring-1 ring-gold-200`}>
+      <span aria-hidden className={`inline-flex ${box} shrink-0 items-center justify-center rounded-2xl bg-gold-50 text-xl font-semibold text-navy-900 ring-1 ring-gold-200`}>
         {name.slice(0, 1).toUpperCase() || "?"}
       </span>
     );
   }
   // Streamed through the BFF after a per-request authorisation check on the backend.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/api/backend/photos/${photoId}`} alt="" className={`${box} shrink-0 rounded-lg object-cover`} />;
+  return <img src={`/api/backend/photos/${photoId}`} alt="" className={`${box} shrink-0 rounded-2xl object-cover object-[50%_20%]`} />;
 }
 
-/** Member card: only the fields the backend returned (privacy already applied there). */
-export function MemberCardView({ card, actions, footer }: { card: MemberCard; actions?: ReactNode; footer?: ReactNode }) {
-  const { t } = useI18n();
+/** What people look for first, always in the same order and place: about them, work, where they
+ * live. Only fields the backend returned for this viewer (privacy already applied there). */
+export function FactLines({ card, full = false }: { card: MemberCard; full?: boolean }) {
   const show = useDisplayValue();
   const height = useHeight();
-  const facts = [
-    card.age ? t("family.card.age", { age: card.age }) : null,
-    card.height_cm ? height(card.height_cm, false) : null,
-    card.marital_status ? show("marital_status", card.marital_status) : null,
-    [card.city, card.current_country?.name].filter(Boolean).join(", ") || null,
-  ].filter(Boolean);
-  const more = [
-    card.education_level ? show("education_level", card.education_level) : null,
-    card.occupation || null,
-    card.mother_tongue?.name ?? null,
-    card.religion?.name ?? null,
-    card.community?.name ?? null,
-    card.sub_community?.name ?? null,
-    card.nakshatra?.name ?? null,
-    card.rashi?.name ?? null,
-  ].filter(Boolean);
+  const community = [card.religion?.name, card.community?.name, full ? card.sub_community?.name : null].filter(Boolean).join(", ");
+  const lines: [string, string][] = (
+    [
+      ["user", [card.height_cm ? height(card.height_cm, false) : null, card.marital_status ? show("marital_status", card.marital_status) : null].filter(Boolean).join(" · ")],
+      ["flower", [community, full ? card.nakshatra?.name : null, full ? card.mother_tongue?.name : null].filter(Boolean).join(" · ")],
+      ["cap", card.education_level ? show("education_level", card.education_level) : ""],
+      ["briefcase", card.occupation || ""],
+      ["pin", [card.city, card.current_country?.name].filter(Boolean).join(", ")],
+    ] as [string, string][]
+  ).filter(([, text]) => text);
   return (
-    <article className="rounded-lg border border-line bg-surface p-4">
-      <div className="flex gap-4">
-        <PhotoThumb photoId={card.primary_photo_id} name={card.display_name} />
-        <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="font-semibold">
-            {card.display_name} <span className="text-sm font-normal text-muted">· {card.profile_code}</span>
-          </h3>
-          <p className="text-sm text-muted">{facts.join(" · ")}</p>
-          {more.length > 0 && <p className="text-sm">{more.join(" · ")}</p>}
-          {card.about && <p className="line-clamp-3 text-sm text-muted">{card.about}</p>}
-          <div className="flex flex-wrap gap-2 pt-1">
+    <ul className="space-y-1.5 text-sm text-fg">
+      {lines.map(([icon, text]) => (
+        <li key={icon} className="flex items-start gap-2">
+          <Icon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-gold-600 dark:text-gold-200" />
+          <span className="min-w-0">{text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Member card for lists: a real-sized photo, then the facts, then what you can do. */
+export function MemberCardView({ card, href, status, actions, footer }: { card: MemberCard; href?: string; status?: ReactNode; actions?: ReactNode; footer?: ReactNode }) {
+  const { t } = useI18n();
+  const name = (
+    <>
+      {card.display_name}
+      {card.age ? <span className="font-normal text-muted">, {card.age}</span> : null}
+    </>
+  );
+  return (
+    <article className="flex flex-col rounded-3xl border border-line/70 bg-surface p-4 shadow-sm">
+      <div className="flex flex-1 gap-4">
+        <PhotoThumb photoId={card.primary_photo_id} name={card.display_name} size="tall" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div>
+            <h3 className="text-lg font-bold leading-tight">{href ? <Link href={href} className="text-fg no-underline hover:underline">{name}</Link> : name}</h3>
+            <p className="text-xs text-muted">{card.profile_code}</p>
+          </div>
+          <FactLines card={card} />
+          <div className="flex flex-wrap gap-1.5">
             {card.verified?.identity && <Badge tone="success">{t("me.card.verified")}</Badge>}
-            {card.verified?.mobile && <Badge tone="info">{t("match.card.mobileVerified")}</Badge>}
             {card.shortlisted && <Badge tone="gold">{t("family.card.shortlisted")}</Badge>}
-            {card.latest_interest_status && <StatusBadge status={card.latest_interest_status} />}
+            {!status && card.latest_interest_status && <StatusBadge status={card.latest_interest_status} />}
+            {status}
           </div>
         </div>
       </div>
-      {actions && <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">{actions}</div>}
+      {actions && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">{actions}</div>}
       {footer}
     </article>
   );

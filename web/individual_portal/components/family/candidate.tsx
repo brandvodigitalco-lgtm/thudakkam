@@ -15,6 +15,8 @@ import {
   useErrorMessage,
   useI18n,
   FormField,
+  Icon,
+  SegmentedTabs,
   Textarea,
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
@@ -25,6 +27,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, NotificationSettings, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
 import type { Activity, CandidateInvitation, CandidateLink, ChangeSuggestion, FamilyNote, Interest, MatchSuggestion, Scope } from "./types";
 import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
+import { LIST_GRID } from "../candidate/matchmaking";
 import { NotesList } from "./workspace";
 import { localePath } from "@thudakkam/shared/i18n";
 
@@ -468,66 +471,72 @@ export function InterestsPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="interests" title={t("candidate.nav.interests")} />
-      <div role="tablist" className="flex flex-wrap gap-2">
-        {BOXES.map((b) => (
-          <Button key={b} role="tab" aria-selected={box === b} variant={box === b ? "primary" : "secondary"} onClick={() => setBox(b)}>
-            {t(`candidate.interests.box_${b}`)}
-          </Button>
-        ))}
-      </div>
-      <Alert tone="info">{t(`candidate.interests.explain_${box}`)}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="mandapam" />}>
-        {(rows) => (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {rows.map((i) => (
-              <MemberCardView
-                key={i.id}
-                card={i.profile}
-                actions={
-                  <>
-                    <span className="mr-auto flex flex-wrap items-center gap-2 text-sm text-muted">
+      <SegmentedTabs idPrefix="th-interests" label={t("candidate.nav.interests")} value={box} onChange={setBox} tabs={BOXES.map((b) => ({ key: b, label: t(`candidate.interests.box_${b}`) }))} />
+      <div id={`th-interests-panel-${box}`} role="tabpanel" aria-labelledby={`th-interests-tab-${box}`} className="space-y-4">
+        <p className="text-muted">{t(`candidate.interests.explain_${box}`)}</p>
+        <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="mandapam" />}>
+          {(rows) => (
+            <div className={LIST_GRID}>
+              {rows.map((i) => (
+                <MemberCardView
+                  key={i.id}
+                  card={i.profile}
+                  href={localePath(locale, `/candidate/profiles/${i.profile.id}`)}
+                  status={
+                    <>
                       <StatusBadge status={box === "received" && i.status === "sent" ? "received" : i.status} />
                       {i.prepared_by_family && <Badge tone="gold">{t("guardian.interests.preparedByFamily")}</Badge>}
-                      {fmtDate(i.sent_at ?? i.created_at, locale)}
-                    </span>
-                    {i.status === "awaiting_candidate" && (
-                      <>
-                        <Button loading={busy === `approve-${i.id}`} onClick={act(i.id, "approve", t("candidate.interests.approved"))}>
-                          {t("candidate.interests.approve")}
-                        </Button>
-                        <Button variant="secondary" loading={busy === `discard-${i.id}`} onClick={act(i.id, "discard")}>
-                          {t("candidate.interests.discard")}
-                        </Button>
-                      </>
-                    )}
-                    {i.direction === "received" && i.status === "sent" && (
-                      <>
-                        <Button loading={busy === `accept-${i.id}`} onClick={act(i.id, "accept", t("candidate.interests.acceptedMsg"))}>
-                          {t("candidate.interests.accept")}
-                        </Button>
-                        <Button variant="secondary" loading={busy === `decline-${i.id}`} onClick={act(i.id, "decline")}>
-                          {t("candidate.interests.decline")}
-                        </Button>
-                      </>
-                    )}
-                    {i.direction === "sent" && i.status === "sent" && (
-                      <Button variant="ghost" loading={busy === `withdraw-${i.id}`} onClick={act(i.id, "withdraw")}>
-                        {t("guardian.withdraw")}
-                      </Button>
-                    )}
-                    {i.status === "accepted" && (
-                      <Link className="inline-flex min-h-touch items-center rounded-full bg-primary px-4 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages`)}>
-                        {t("chat.open")}
-                      </Link>
-                    )}
-                    <ReportButton profileId={i.profile.id} name={i.profile.display_name} />
-                  </>
-                }
-              />
-            ))}
-          </div>
-        )}
-      </QueryView>
+                    </>
+                  }
+                  actions={
+                    <>
+                      {i.status === "awaiting_candidate" && (
+                        <>
+                          <Button className="flex-1" loading={busy === `approve-${i.id}`} onClick={act(i.id, "approve", t("candidate.interests.approved"))}>
+                            <Icon name="check" className="h-4 w-4" />
+                            {t("candidate.interests.approve")}
+                          </Button>
+                          <Button className="flex-1" variant="secondary" loading={busy === `discard-${i.id}`} onClick={act(i.id, "discard")}>
+                            {t("candidate.interests.discard")}
+                          </Button>
+                        </>
+                      )}
+                      {i.direction === "received" && i.status === "sent" && (
+                        <>
+                          <Button className="flex-1" loading={busy === `accept-${i.id}`} onClick={act(i.id, "accept", t("candidate.interests.acceptedMsg"))}>
+                            <Icon name="check" className="h-4 w-4" />
+                            {t("candidate.interests.accept")}
+                          </Button>
+                          <Button className="flex-1" variant="secondary" loading={busy === `decline-${i.id}`} onClick={act(i.id, "decline")}>
+                            {t("candidate.interests.decline")}
+                          </Button>
+                        </>
+                      )}
+                      {i.status === "accepted" && (
+                        <Link className="inline-flex min-h-touch flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages`)}>
+                          <Icon name="chat" className="h-4 w-4" />
+                          {t("chat.open")}
+                        </Link>
+                      )}
+                      <span className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-muted">
+                        {fmtDate(i.sent_at ?? i.created_at, locale)}
+                        <span className="flex">
+                          {i.direction === "sent" && i.status === "sent" && (
+                            <Button variant="ghost" loading={busy === `withdraw-${i.id}`} onClick={act(i.id, "withdraw")}>
+                              {t("guardian.withdraw")}
+                            </Button>
+                          )}
+                          <ReportButton profileId={i.profile.id} name={i.profile.display_name} />
+                        </span>
+                      </span>
+                    </>
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </QueryView>
+      </div>
       {pager}
       <p className="text-sm text-muted">{t("candidate.interests.chatNote")}</p>
     </div>

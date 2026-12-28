@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Card, FormField, Input, Select, useI18n } from "@thudakkam/shared/components";
-import { type FormEvent, type ReactNode, useState } from "react";import { EMPLOYER_TYPES } from "./fields";
+import { Button, Card, FormField, Icon, Input, Select, useI18n } from "@thudakkam/shared/components";
+import { type FormEvent, type ReactNode, useState } from "react";
 
-
-import { useRefList } from "./common";
+import { useHeight, useRefList } from "./common";
+import { EMPLOYER_TYPES } from "./fields";
+import { HeightSelect } from "./profile-forms";
 
 /** Discovery filters. Filters only narrow the mutually eligible results; every one is optional
  * and the backend validates each of them again. */
@@ -206,17 +207,12 @@ export function SearchFilters({
   return (
     <Card title={t("match.search.quick")}>
       <form onSubmit={submit} className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2 lg:col-span-4">
-            <FormField label={t("match.search.keyword")} hint={t("match.search.keywordHint")}>
-              <Input type="search" value={form.q} maxLength={60} onChange={set("q")} />
-            </FormField>
-          </div>
-          <FormField label={t("prefs.ageMin")}>
-            <Input type="number" inputMode="numeric" min={18} max={99} value={form.age_min} onChange={set("age_min")} />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <FormField label={t("match.search.ageFrom")}>
+            <Input type="number" inputMode="numeric" min={18} max={99} placeholder="18" value={form.age_min} onChange={set("age_min")} />
           </FormField>
-          <FormField label={t("prefs.ageMax")}>
-            <Input type="number" inputMode="numeric" min={18} max={99} value={form.age_max} onChange={set("age_max")} />
+          <FormField label={t("match.search.ageTo")}>
+            <Input type="number" inputMode="numeric" min={18} max={99} placeholder="99" value={form.age_max} onChange={set("age_max")} />
           </FormField>
           <FormField label={t("profile.field.religion")}>
             <Select value={form.religion} onChange={(e) => setForm({ ...form, religion: e.target.value, community: "", sub_community: "" })}>
@@ -228,6 +224,11 @@ export function SearchFilters({
               <RefOptions items={countries} />
             </Select>
           </FormField>
+          <div className="col-span-2 lg:col-span-4">
+            <FormField label={t("match.search.keyword")} hint={t("match.search.keywordHint")}>
+              <Input type="search" value={form.q} maxLength={60} onChange={set("q")} />
+            </FormField>
+          </div>
         </div>
 
         <div>
@@ -240,10 +241,10 @@ export function SearchFilters({
           <div id="th-advanced-filters" className="space-y-4">
             <Group title={t("match.search.group.personal")}>
               <FormField label={t("match.search.heightMin")}>
-                <Input type="number" inputMode="numeric" min={90} max={250} value={form.height_min} onChange={set("height_min")} />
+                <HeightSelect value={form.height_min} onChange={(v) => setForm({ ...form, height_min: v })} emptyLabel={t("guardian.discovery.any")} />
               </FormField>
               <FormField label={t("match.search.heightMax")}>
-                <Input type="number" inputMode="numeric" min={90} max={250} value={form.height_max} onChange={set("height_max")} />
+                <HeightSelect value={form.height_max} onChange={(v) => setForm({ ...form, height_max: v })} emptyLabel={t("guardian.discovery.any")} />
               </FormField>
               <FormField label={t("profile.field.marital_status")}>
                 <Select value={form.marital_status} onChange={set("marital_status")}>
@@ -341,7 +342,10 @@ export function SearchFilters({
         )}
 
         <div className="flex flex-wrap gap-2">
-          <Button type="submit">{submitLabel ?? t("guardian.discovery.search")}</Button>
+          <Button type="submit" className="w-full sm:w-auto sm:min-w-[10rem]">
+            <Icon name="search" className="h-4 w-4" />
+            {submitLabel ?? t("guardian.discovery.search")}
+          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -357,5 +361,80 @@ export function SearchFilters({
         </div>
       </form>
     </Card>
+  );
+}
+
+/** Names for reference ids, fetched only for the lists the filters actually use. */
+function useFilterNames(form: SearchForm) {
+  const countries = useRefList(form.country || form.work_country ? "countries" : undefined) as { id: string; name: string; iso2?: string }[];
+  const iso2 = countries.find((c) => c.id === form.country)?.iso2;
+  const lists: Partial<Record<keyof SearchForm, { id: string; name: string }[]>> = {
+    country: countries,
+    work_country: countries,
+    religion: useRefList(form.religion ? "religions" : undefined),
+    community: useRefList(form.community ? `communities?religion=${form.religion}` : undefined),
+    sub_community: useRefList(form.sub_community ? `sub-communities?community=${form.community}` : undefined),
+    nakshatra: useRefList(form.nakshatra ? "nakshatras" : undefined),
+    rashi: useRefList(form.rashi ? "rashis" : undefined),
+    mother_tongue: useRefList(form.mother_tongue ? "languages" : undefined),
+    state: useRefList(form.state && iso2 ? `locations?country=${iso2}&parent=none` : undefined),
+    district: useRefList(form.district && iso2 ? `locations?country=${iso2}&parent=${form.state}` : undefined),
+    native: useRefList(form.native ? "locations?country=IN&type=district" : undefined),
+  };
+  return (key: keyof SearchForm) => lists[key]?.find((r) => r.id === form[key])?.name;
+}
+
+/** Filters that hold nothing without the one they sit under. */
+const UNDER: Partial<Record<keyof SearchForm, (keyof SearchForm)[]>> = {
+  religion: ["community", "sub_community"],
+  community: ["sub_community"],
+  country: ["state", "district"],
+  state: ["district"],
+};
+const LABELLED: Partial<Record<keyof SearchForm, string>> = {
+  smoking: "profile.field.smoking",
+  drinking: "profile.field.drinking",
+  willing_to_relocate: "profile.field.willing_to_relocate",
+  work_country: "profile.field.work_country",
+  native: "match.search.nativeFilter",
+};
+
+/** The filters in use, in plain words; tap one to take it off. */
+export function AppliedFilters({ form, onChange }: { form: SearchForm; onChange: (form: SearchForm) => void }) {
+  const { t } = useI18n();
+  const height = useHeight();
+  const nameOf = useFilterNames(form);
+  const chips: { keys: (keyof SearchForm)[]; text: string }[] = [];
+  const range = (lo: keyof SearchForm, hi: keyof SearchForm, say: (v: string) => string) => {
+    if (!form[lo] && !form[hi]) return;
+    const text = form[lo] && form[hi] ? `${say(form[lo])} – ${say(form[hi])}` : form[lo] ? t("match.search.from", { value: say(form[lo]) }) : t("match.search.upTo", { value: say(form[hi]) });
+    chips.push({ keys: [lo, hi], text });
+  };
+  range("age_min", "age_max", (v) => t("family.card.age", { age: v }));
+  range("height_min", "height_max", (v) => height(Number(v), false));
+  for (const key of Object.keys(form) as (keyof SearchForm)[]) {
+    if (!form[key] || ["age_min", "age_max", "height_min", "height_max", "sort"].includes(key)) continue;
+    const option = t(`profile.opt.${form[key]}`);
+    const text = nameOf(key) ?? (key === "q" ? `“${form.q}”` : option !== `profile.opt.${form[key]}` ? option : key === "city" ? form.city : null);
+    if (!text) continue; // the name is still loading
+    chips.push({ keys: [key, ...(UNDER[key] ?? [])], text: LABELLED[key] ? `${t(LABELLED[key])}: ${text}` : text });
+  }
+  if (chips.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {chips.map(({ keys, text }) => (
+        <li key={keys[0]}>
+          <button
+            type="button"
+            aria-label={t("match.search.removeFilter", { name: text })}
+            onClick={() => onChange({ ...form, ...Object.fromEntries(keys.map((k) => [k, ""])) })}
+            className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-3.5 text-sm font-medium text-fg hover:border-blue-500 dark:border-line dark:bg-accent-soft"
+          >
+            {text}
+            <Icon name="close" className="h-3.5 w-3.5 text-muted" />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

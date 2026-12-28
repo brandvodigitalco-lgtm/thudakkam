@@ -31,7 +31,7 @@ import {
 } from "@thudakkam/shared/profile";
 import Link from "next/link";
 
-import { MemberActions, PhotoRequestsPanel, VisitsSetting } from "./matchmaking";
+import { LIST_GRID, MemberActions, PhotoRequestsPanel, VisitsSetting } from "./matchmaking";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
@@ -364,26 +364,23 @@ export function PrivacyPage() {
 export function ShortlistPage() {
   const { t, locale } = useI18n();
   const { query, pager } = usePaged<ShortlistEntry>("/api/backend/candidate/shortlist");
-  const { run, busy } = useMutation();
   return (
     <div className="space-y-6">
       <PageHeader art="shortlist" title={t("me.nav.shortlist")} intro={t("me.shortlist.explain")} />
       <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="veranda" />}>
         {(rows) => (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={LIST_GRID}>
             {rows.map((e) => (
               <MemberCardView
                 key={e.id}
                 card={{ ...e.profile, shortlisted: true }}
+                href={localePath(locale, `/candidate/profiles/${e.profile.id}`)}
                 actions={
                   <>
-                    <span className="mr-auto self-center text-sm text-muted">
+                    <span className="w-full text-sm text-muted">
                       {e.added_by === "self" ? fmtDate(e.created_at, locale) : `${t("guardian.shortlist.addedBy", { name: e.added_by })} · ${fmtDate(e.created_at, locale)}`}
                     </span>
                     <MemberActions card={{ ...e.profile, shortlisted: true }} onDone={query.reload} />
-                    <Button variant="ghost" loading={busy === e.id} onClick={async () => (await run(e.id, `/api/backend/candidate/shortlist/${e.id}`, "DELETE", undefined, t("me.shortlist.removed"))) && query.reload()}>
-                      {t("guardian.shortlist.remove")}
-                    </Button>
                   </>
                 }
                 footer={e.note ? <p className="mt-2 text-sm italic text-muted">“{e.note}”</p> : undefined}
@@ -415,19 +412,18 @@ export function ConnectionsPage() {
       <PageHeader art="connections" title={t("me.nav.connections")} intro={t("me.connections.explain")} />
       <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="chapel" />}>
         {(rows) => (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={LIST_GRID}>
             {rows.map((c) => (
               <MemberCardView
                 key={c.id}
                 card={c.profile}
+                href={localePath(locale, `/candidate/profiles/${c.profile.id}`)}
                 actions={
                   <>
-                    <span className="mr-auto self-center text-sm text-muted">{t("me.connections.since", { date: fmtDate(c.since, locale) })}</span>
-                    <Link className="inline-flex min-h-touch items-center rounded-md px-3 text-link" href={localePath(locale, `/candidate/profiles/${c.profile.id}`)}>
-                      {t("me.discover.view")}
-                    </Link>
+                    <span className="w-full text-sm text-muted">{t("me.connections.since", { date: fmtDate(c.since, locale) })}</span>
                     {c.chat_available && (
-                      <Link className="inline-flex min-h-touch items-center rounded-md bg-primary px-4 font-semibold text-primary-fg" href={localePath(locale, `/candidate/messages/${c.conversation_id}`)}>
+                      <Link className="inline-flex min-h-touch flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages/${c.conversation_id}`)}>
+                        <Icon name="chat" className="h-4 w-4" />
                         {t("chat.open")}
                       </Link>
                     )}

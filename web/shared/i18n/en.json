@@ -2360,7 +2360,15 @@
     "blockExplain": "They won't be able to message you, see your profile or send you interests, and the chat will close for both of you. We won't tell them you blocked them.",
     "blocked": "Blocked. This chat is now closed.",
     "reportIntro": "Tell our safety team what happened. The other person will never know who reported them. Our team sees your report, not your chat.",
-    "alsoBlock": "Block them as well"
+    "alsoBlock": "Block them as well",
+    "intro": "Private chats with the people you're connected to.",
+    "openersHint": "Tap a line to start with. You can change it before you send it.",
+    "opener": {
+      "hello": "Hello {name}, I liked reading your profile.",
+      "family": "Could you tell me a little about your family?",
+      "work": "What is your work like?",
+      "weekend": "How do you like to spend a free day?"
+    }
   },
   "appeals": {
     "title": "Account limits and appeals",
@@ -2513,12 +2521,23 @@
     },
     "discoverCta": "Find matches",
     "seeAll": "See all",
-    "interestsTitle": "New interests",
-    "noInterests": "No new interests yet.",
-    "reviewInterests": "See interests",
-    "plansTitle": "Plans",
-    "plansBody": "See what each plan includes and manage yours.",
-    "shortcuts": "Shortcuts"
+    "shortcuts": "Shortcuts",
+    "activity": {
+      "title": "Your activity",
+      "interests": "New interests",
+      "messages": "New messages",
+      "views": "Viewed you",
+      "connections": "Connections"
+    },
+    "nudge": {
+      "photoTitle": "Add a photo",
+      "photoBody": "You choose who can see it.",
+      "verifyTitle": "Verify your ID",
+      "verifyBody": "Your profile then shows an “ID verified” badge."
+    },
+    "everyoneTitle": "People who fit what you asked for",
+    "waitingTitle": "Waiting for your answer",
+    "answer": "Answer"
   },
   "match": {
     "nav": {
@@ -2542,8 +2561,8 @@
       },
       "keyword": "Keyword",
       "keywordHint": "Name, job, studies, town or words from their \"About me\".",
-      "heightMin": "Height from (cm)",
-      "heightMax": "Height to (cm)",
+      "heightMin": "Height from",
+      "heightMax": "Height to",
       "state": "State",
       "district": "District",
       "chooseCountry": "Choose a country first",
@@ -2588,7 +2607,20 @@
       "cancelEdit": "Stop editing",
       "byIdLabel": "Profile ID",
       "nativeFilter": "Family's home district",
-      "nativeNote": "Only matches members who show family details to everyone."
+      "nativeNote": "Only matches members who show family details to everyone.",
+      "ageFrom": "Age from",
+      "ageTo": "Age to",
+      "from": "From {value}",
+      "upTo": "Up to {value}",
+      "removeFilter": "Remove filter: {name}",
+      "way": {
+        "details": "By details",
+        "id": "By profile ID",
+        "saved": "Saved",
+        "savedCount": "Saved ({count})"
+      },
+      "noFilters": "Showing everyone who suits you. Add filters to narrow it down.",
+      "change": "Change filters"
     },
     "discover": {
       "tab": {
@@ -2637,13 +2669,9 @@
       },
       "searchCta": "Search with filters",
       "show": "Show",
-      "group": {
-        "forYou": "For you",
-        "browse": "Browse",
-        "byPreference": "By your preferences"
-      },
       "setPreferences": "Set partner preferences",
-      "everyoneInstead": "No special picks today, so here is everyone who fits what you asked for."
+      "everyoneInstead": "No special picks today, so here is everyone who fits what you asked for.",
+      "more": "More lists"
     },
     "card": {
       "id": "ID {code}",
@@ -2651,7 +2679,8 @@
       "photoOnRequest": "Photo on request",
       "complete": "Profile {pct}% complete",
       "removeShortlist": "Remove from shortlist",
-      "interestStatus": "Interest: {status}"
+      "interestStatus": "Interest: {status}",
+      "shortlist": "Shortlist"
     },
     "profile": {
       "about": "About",
@@ -2704,7 +2733,8 @@
       "requestPending": "Photo request sent",
       "requestDeclined": "They chose not to share photos",
       "photosHiddenNote": "{name} shares photos only at a later stage. You can ask to see them.",
-      "notGiven": "Not given"
+      "notAdded": "Not given yet: {list}",
+      "fitCount": "{matched} of {considered} match"
     },
     "views": {
       "title": "Who viewed your profile",

@@ -48,31 +48,37 @@ interface ChatMessage {
 
 const POLL_MS = 15_000;
 const MAX_LENGTH = 2000;
+/** Ready-made first messages. Tapping one fills the box, so it can be changed before sending. */
+const OPENERS = ["hello", "family", "work", "weekend"];
 
 export function MessagesPage() {
   const { t, locale, formatDate } = useI18n();
   const { query, pager } = usePaged<ConversationSummary>("/api/backend/candidate/conversations");
   return (
     <div className="space-y-6">
-      <PageHeader art="messages" title={t("chat.title")} />
-      <Alert tone="info">{t("chat.explain")}</Alert>
+      <PageHeader art="messages" title={t("chat.title")} intro={t("chat.intro")} />
       <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="riverside" />}>
         {(rows) => (
-          <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+          <ul className="divide-y divide-line/70 overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-sm">
             {rows.map((c) => (
               <li key={c.id}>
-                <Link href={localePath(locale, `/candidate/messages/${c.id}`)} className="flex min-h-touch items-center gap-4 p-4 hover:bg-blue-50/40">
+                <Link
+                  href={localePath(locale, `/candidate/messages/${c.id}`)}
+                  className={`flex min-h-touch items-center gap-4 p-3 pr-4 text-fg no-underline hover:bg-blue-50/60 hover:no-underline dark:hover:bg-accent-soft ${c.unread > 0 ? "bg-blue-50/60 dark:bg-accent-soft/60" : ""}`}
+                >
                   <PhotoThumb photoId={c.profile.primary_photo_id} name={c.profile.display_name} />
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2 font-medium">
-                      {c.profile.display_name}
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="truncate text-lg font-semibold">{c.profile.display_name}</span>
+                      <span className="shrink-0 text-xs text-muted">{formatDate(c.last_message_at ?? c.since)}</span>
+                    </span>
+                    <span className="mt-0.5 flex items-center justify-between gap-3">
+                      <span className={`truncate text-sm ${c.unread > 0 ? "font-semibold text-fg" : "text-muted"}`}>
+                        {c.last_message ? `${c.last_message.mine ? t("chat.you") + ": " : ""}${c.last_message.preview}` : t("chat.noMessagesYet")}
+                      </span>
                       {c.unread > 0 && <Badge tone="gold">{t("chat.unread", { count: c.unread })}</Badge>}
                     </span>
-                    <span className="block truncate text-sm text-muted">
-                      {c.last_message ? `${c.last_message.mine ? t("chat.you") + ": " : ""}${c.last_message.preview}` : t("chat.noMessagesYet")}
-                    </span>
                   </span>
-                  <span className="hidden text-xs text-muted sm:block">{formatDate(c.last_message_at ?? c.since)}</span>
                 </Link>
               </li>
             ))}
@@ -88,6 +94,7 @@ export function MessagesPage() {
         </p>
       )}
       {pager}
+      {(query.data?.length ?? 0) > 0 && <p className="text-sm text-muted">{t("chat.explain")}</p>}
     </div>
   );
 }
@@ -126,6 +133,7 @@ export function ConversationPage({ id }: { id: string }) {
   const [blockOpen, setBlockOpen] = useState(false);
   const pendingId = useRef<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
   const base = `/api/backend/candidate/conversations/${id}`;
 
   const fail = useCallback(
@@ -265,19 +273,38 @@ export function ConversationPage({ id }: { id: string }) {
       </header>
       <Alert tone="info">{t("chat.privacy")}</Alert>
 
-      <section aria-label={t("chat.history")} className="rounded-lg border border-line bg-surface p-4">
+      <section aria-label={t("chat.history")} className="rounded-3xl border border-line/70 bg-surface p-4 shadow-sm">
         {nextBefore && (
           <div className="mb-4 text-center">
             <Button variant="secondary" loading={olderBusy} onClick={loadOlder}>{t("chat.older")}</Button>
           </div>
         )}
         {messages.length === 0 ? (
-          <p className="py-8 text-center text-muted">{t("chat.startHint", { name })}</p>
+          <div className="py-6 text-center">
+            <p className="text-lg font-semibold">{t("chat.startHint", { name })}</p>
+            <p className="mt-1 text-sm text-muted">{t("chat.openersHint")}</p>
+            <ul className="mx-auto mt-4 flex max-w-2xl flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
+              {OPENERS.map((k) => (
+                <li key={k}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(t(`chat.opener.${k}`, { name }));
+                      composer.current?.focus();
+                    }}
+                    className="min-h-touch w-full rounded-3xl border border-blue-100 bg-blue-50 px-4 py-2 text-left text-sm font-medium text-fg hover:border-blue-500 dark:border-line dark:bg-accent-soft sm:w-auto"
+                  >
+                    {t(`chat.opener.${k}`, { name })}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
           <ol className="space-y-3" aria-live="polite">
             {messages.map((m) => (
               <li key={m.id} className={m.mine ? "flex justify-end" : "flex justify-start"}>
-                <div className={`max-w-[85%] rounded-lg px-4 py-2 ${m.mine ? "bg-primary text-primary-fg" : "bg-blue-50 text-fg dark:bg-accent-soft"}`}>
+                <div className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.mine ? "rounded-br-md bg-primary text-primary-fg" : "rounded-bl-md bg-blue-50 text-fg dark:bg-accent-soft"}`}>
                   <p className="sr-only">{m.mine ? t("chat.you") : name}:</p>
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
                   <p className={`mt-1 text-xs ${m.mine ? "text-primary-fg/80" : "text-muted"}`}>
@@ -294,7 +321,7 @@ export function ConversationPage({ id }: { id: string }) {
 
       <form onSubmit={send} className="space-y-2">
         <FormField label={t("chat.compose")} hint={t("chat.counter", { count: draft.length, max: MAX_LENGTH })} error={sendError}>
-          <Textarea value={draft} maxLength={MAX_LENGTH} onChange={(e) => setDraft(e.target.value)} className="min-h-24" />
+          <Textarea ref={composer} value={draft} maxLength={MAX_LENGTH} onChange={(e) => setDraft(e.target.value)} className="min-h-24" />
         </FormField>
         <Button type="submit" loading={sending} disabled={!draft.trim()}>{t("chat.send")}</Button>
       </form>
