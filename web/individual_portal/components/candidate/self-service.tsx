@@ -371,7 +371,7 @@ export function ShortlistPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t("me.nav.shortlist")}</h1>
       <Alert tone="info">{t("me.shortlist.explain")}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="stroll" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="veranda" />}>
         {(rows) => (
           <div className="grid gap-4 lg:grid-cols-2">
             {rows.map((e) => (

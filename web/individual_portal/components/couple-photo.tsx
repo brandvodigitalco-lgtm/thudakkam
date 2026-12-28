@@ -2,7 +2,7 @@
  * illustrations, not members: keep them away from profiles, match lists and success stories,
  * where people could take them for real ones. Hidden from screen readers for the same reason. */
 
-export type CoupleName = "backwater" | "garden" | "chapel" | "garland" | "mandapam" | "stroll" | "sunset";
+export type CoupleName = "houseboat" | "veranda" | "riverside" | "chapel" | "mandapam";
 
 /** `sizes` is how wide the photo is drawn, so phones fetch the small file. */
 export function CouplePhoto({ name, sizes, className = "" }: { name: CoupleName; sizes: string; className?: string }) {
@@ -14,11 +14,11 @@ export function CouplePhoto({ name, sizes, className = "" }: { name: CoupleName;
       srcSet={[480, 800, 1200].map((w) => `${src(w)} ${w}w`).join(", ")}
       sizes={sizes}
       width={1200}
-      height={1600}
+      height={900}
       alt=""
       loading="lazy"
       decoding="async"
-      className={`object-cover object-[50%_32%] ${className}`}
+      className={`object-cover object-[50%_8%] ${className}`}
     />
   );
 }

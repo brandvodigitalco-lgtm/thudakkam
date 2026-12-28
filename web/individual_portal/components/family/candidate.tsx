@@ -478,7 +478,7 @@ export function InterestsPage() {
         ))}
       </div>
       <Alert tone="info">{t(`candidate.interests.explain_${box}`)}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="garden" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="mandapam" />}>
         {(rows) => (
           <div className="grid gap-4 lg:grid-cols-2">
             {rows.map((i) => (

@@ -297,7 +297,8 @@ export function AuthLayout({ children, homeHref, highlights, photo }: { children
           // Faces stay clear of the logo above and the words below, also on short laptop screens.
           <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] [&>img]:h-full [&>img]:w-full [&>img]:object-[50%_8%]">
             {photo}
-            <div className="absolute inset-0 bg-gradient-to-b from-navy-900/60 via-transparent via-40% to-navy-900" />
+            <div className="absolute inset-0 bg-gradient-to-b from-navy-900/40 via-transparent via-40% to-navy-900" />
+            <div className="absolute inset-0 bg-gradient-to-r from-navy-900/95 via-navy-900/60 via-20% to-transparent to-40%" />
           </div>
         ) : (
           <>
@@ -308,7 +309,7 @@ export function AuthLayout({ children, homeHref, highlights, photo }: { children
         <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-600 via-gold-200 to-gold-600" />
         <Link href={homeHref} className="relative self-start" aria-label="Thudakkam">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-stacked-on-dark.png" alt="" width={140} height={197} className="h-auto w-[120px]" />
+          <img src="/brand/logo-stacked-on-dark.png" alt="" width={140} height={197} className={cx("h-auto", photo ? "w-[96px]" : "w-[120px]")} />
         </Link>
         <div className={cx("relative max-w-md", Boolean(photo) && "mb-6 mt-auto")}>
           <p className={cx("font-display italic leading-snug text-gold-200", photo ? "text-2xl" : "text-3xl")}>{t("common.tagline")}</p>

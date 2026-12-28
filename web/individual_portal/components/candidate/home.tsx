@@ -55,7 +55,7 @@ export function HomePage() {
               <section className="relative overflow-hidden rounded-[2rem] bg-navy-900 p-6 pt-52 text-white shadow-xl sm:p-8 sm:pr-[46%]">
                 {/* On top on phones, beside the words on wider screens; fades into the panel. */}
                 <div aria-hidden className="absolute inset-x-0 top-0 h-52 sm:inset-y-0 sm:left-auto [mask-image:linear-gradient(to_top,transparent,black_45%)] sm:h-full sm:w-[45%] sm:[mask-image:linear-gradient(to_right,transparent,black_45%)]">
-                  <CouplePhoto name="garland" sizes="(min-width: 640px) 45vw, 100vw" className="h-full w-full" />
+                  <CouplePhoto name="mandapam" sizes="(min-width: 640px) 45vw, 100vw" className="h-full w-full" />
                 </div>
                 <div aria-hidden className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-blue-500/30 blur-3xl" />
                 <div className="relative flex items-start justify-between gap-4">
