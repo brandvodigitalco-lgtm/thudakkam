@@ -138,7 +138,15 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     check("unchanged page sent no PATCH", !patched);
     page.off("request", watch);
 
-    // ---- 5. caste and horoscope: only the caste is needed
+    // ---- 5. caste and horoscope: only the caste is needed; Christians and Muslims get no horoscope
+    await page.getByRole("button", { name: "Back" }).click();
+    await pick(page, /^Religion/, "Christian");
+    await act(page, "/candidate/profile", () => next(page).click());
+    check("Christians see a page without horoscope", (await visible(stepHeading(page, "Your community"))) && (await page.getByLabel(/^Gothram/).count()) === 0);
+    await page.getByRole("button", { name: "Back" }).click();
+    await pick(page, /^Religion/, "Hindu");
+    await act(page, "/candidate/profile", () => next(page).click());
+    check("Hindus are asked for the horoscope", await visible(page.getByLabel(/^Gothram/)));
     const caste = page.getByLabel(/^Community/);
     await caste.locator("option", { hasText: "Nair" }).first().waitFor({ state: "attached", timeout: 10000 });
     const castes = await caste.locator("option").allTextContents();
@@ -146,6 +154,8 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     check("Other comes last", castes.at(-1) === "Other");
     await pick(page, /^Community/, "Nair");
     await pick(page, /^Sub-caste/, "Menon");
+    await page.getByLabel(/^Gothram/).fill("Synthetic gothram");
+    await tap(page, "Suddha jadhagam", "Yes");
     await tap(page, "Dosham", "Don't know");
     await shot(page, "02-caste");
     check("caste saved", (await act(page, "/candidate/profile", () => next(page).click())) === 200);
@@ -163,7 +173,8 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     // ---- 7. work and place
     check("work page shown", await visible(stepHeading(page, "Work and where you live")));
     await page.getByLabel(/^Education/).selectOption("masters");
-    await tap(page, "Works in", "Government");
+    await page.getByLabel(/^Second degree/).fill("B.Ed");
+    await tap(page, "Works in", "Defence");
     await page.getByLabel(/^Job/).fill("Teacher");
     await pick(page, /^Country/, "India");
     await pick(page, /^State/, "Kerala");
@@ -178,13 +189,15 @@ const stepHeading = (page, name) => page.getByRole("heading", { level: 2, name, 
     await page.goto(`${PORTAL}/candidate/onboarding`);
     check("continues at the first open page", await visible(stepHeading(page, "Your family")));
     await tap(page, "Family type", "Nuclear family");
+    await tap(page, "Family status", "Middle class");
+    await tap(page, "Family values", "Moderate");
     await shot(page, "05-family");
     check("family saved", (await act(page, "/candidate/profile", () => next(page).click())) === 200);
 
     // ---- 9. about you is already started
     check("about page shown", await visible(stepHeading(page, "About you")));
     const about = await page.getByLabel(/^About/).inputValue();
-    check("about you is started from their answers", /live in Alappuzha\. I have a master's degree\. I work as a Teacher\./.test(about), about);
+    check("about you is started from their answers", /live in Alappuzha\. I have a master's degree\. I work as a Teacher\. My mother tongue is Malayalam\./.test(about), about);
     await shot(page, "06-about");
     check("about saved", (await act(page, "/candidate/profile", () => next(page).click())) === 200);
 

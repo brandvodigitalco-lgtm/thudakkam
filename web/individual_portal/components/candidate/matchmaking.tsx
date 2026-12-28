@@ -829,6 +829,7 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     rows={[
                       [t("profile.field.education_level"), card.education_level ? show("education_level", card.education_level) : ""],
                       [t("profile.field.field_of_study"), card.field_of_study ?? ""],
+                      [t("profile.field.additional_degree"), card.additional_degree ?? ""],
                       [t("profile.field.occupation"), card.occupation],
                       [t("profile.field.employer_type"), card.employer_type ? t(`profile.opt.${card.employer_type}`) : ""],
                       ["annual_income" in card ? t("profile.field.annual_income") : "", "annual_income" in card && card.annual_income ? t(`profile.opt.${card.annual_income}`) : ""],
@@ -869,6 +870,8 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                         [t("profile.field.nakshatra"), card.nakshatra?.name ?? ""],
                         [t("profile.field.rashi"), card.rashi?.name ?? ""],
                         [t("profile.field.dosham"), card.dosham ? t(`profile.opt.${card.dosham}`) : ""],
+                        [t("profile.field.suddha_jadhagam"), card.suddha_jadhagam ? t(`profile.opt.${card.suddha_jadhagam}`) : ""],
+                        [t("profile.field.gothram"), card.gothram ?? ""],
                       ]}
                     />
                   ) : (
@@ -880,6 +883,8 @@ export function MemberProfilePage({ profileId }: { profileId: string }) {
                     <Facts
                       rows={[
                         [t("profile.field.family_type"), card.family_type ? t(`profile.opt.${card.family_type}`) : ""],
+                        [t("profile.field.family_status"), card.family_status ? t(`profile.opt.${card.family_status}`) : ""],
+                        [t("profile.field.family_values"), card.family_values ? t(`profile.opt.${card.family_values}`) : ""],
                         [t("profile.field.father_occupation"), card.father_occupation ?? ""],
                         [t("profile.field.mother_occupation"), card.mother_occupation ?? ""],
                         [t("profile.field.siblings"), card.siblings ?? ""],

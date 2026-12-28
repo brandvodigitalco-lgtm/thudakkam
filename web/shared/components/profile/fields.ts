@@ -17,11 +17,13 @@ export const MARITAL_STATUSES = ["never_married", "divorced", "widowed", "awaiti
 export const DIETS = ["veg", "non_veg", "eggetarian", "vegan"];
 export const HABITS = ["no", "occasionally", "yes"];
 export const EDUCATION_LEVELS = ["high_school", "diploma", "bachelors", "masters", "doctorate", "other"];
-export const EMPLOYER_TYPES = ["private", "government", "business", "self_employed", "not_working"];
+export const EMPLOYER_TYPES = ["private", "government", "defence", "business", "self_employed", "not_working"];
 /** Yearly income in rupees, lowest first (L = lakh, CR = crore). */
 export const INCOME_BANDS = ["under_3l", "3l_5l", "5l_10l", "10l_15l", "15l_25l", "25l_50l", "50l_1cr", "above_1cr"];
 export const PHYSICAL_STATUSES = ["no_disability", "has_disability"];
 export const DOSHAM_CHOICES = ["no", "yes", "not_sure"];
+export const FAMILY_STATUSES = ["middle_class", "upper_middle_class", "upper_class", "wealthy"];
+export const FAMILY_VALUES = ["orthodox", "traditional", "moderate", "liberal"];
 
 export const SECTIONS: Record<string, FieldDef[]> = {
   identity: [
@@ -56,6 +58,7 @@ export const SECTIONS: Record<string, FieldDef[]> = {
   education_career: [
     { name: "education_level", type: "choice", options: EDUCATION_LEVELS },
     { name: "field_of_study", type: "text" },
+    { name: "additional_degree", type: "text", maxLength: 120 },
     { name: "occupation", type: "text" },
     { name: "employer_type", type: "choice", options: EMPLOYER_TYPES },
     { name: "annual_income", type: "choice", options: INCOME_BANDS },
@@ -65,6 +68,8 @@ export const SECTIONS: Record<string, FieldDef[]> = {
   about: [{ name: "about", type: "textarea" }],
   family: [
     { name: "family_type", type: "choice", options: ["nuclear", "joint", "other"] },
+    { name: "family_status", type: "choice", options: FAMILY_STATUSES },
+    { name: "family_values", type: "choice", options: FAMILY_VALUES },
     { name: "father_occupation", type: "text" },
     { name: "mother_occupation", type: "text" },
     { name: "siblings", type: "text" },
@@ -74,6 +79,8 @@ export const SECTIONS: Record<string, FieldDef[]> = {
     { name: "nakshatra", type: "ref", ref: "nakshatras" },
     { name: "rashi", type: "ref", ref: "rashis" },
     { name: "dosham", type: "choice", options: DOSHAM_CHOICES },
+    { name: "suddha_jadhagam", type: "choice", options: ["yes", "no", "not_sure"] },
+    { name: "gothram", type: "text", maxLength: 80 },
   ],
 };
 

@@ -78,8 +78,8 @@ const PRIVATE_HINT: Record<string, string> = {
   hobbies: "profile.hint.hobbies",
 };
 
-/** Lists short enough to show as buttons. */
-const isTapList = (def: FieldDef) => def.type === "choice" && (def.options?.length ?? 0) <= 5;
+/** Lists short enough to show as buttons. Degrees read better as a list. */
+const isTapList = (def: FieldDef) => def.type === "choice" && (def.options?.length ?? 0) <= 6 && def.name !== "education_level";
 
 /** Height in feet and inches; the value stays in centimetres. */
 export function HeightSelect({ value, onChange, emptyLabel, ...rest }: { value: string; onChange: (v: string) => void; emptyLabel: string; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {

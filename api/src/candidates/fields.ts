@@ -7,10 +7,10 @@ export const SECTIONS = {
   personal: ["height_cm", "diet", "mother_tongue", "smoking", "drinking", "physical_status", "hobbies"],
   religion: ["religion", "community", "sub_community"],
   location: ["current_country", "current_state", "current_district", "city", "native_place", "willing_to_relocate"],
-  education_career: ["education_level", "field_of_study", "occupation", "employer_type", "annual_income", "work_country", "work_city"],
+  education_career: ["education_level", "field_of_study", "additional_degree", "occupation", "employer_type", "annual_income", "work_country", "work_city"],
   about: ["about"],
-  family: ["family_type", "father_occupation", "mother_occupation", "siblings", "about_family"],
-  horoscope: ["nakshatra", "rashi", "dosham"],
+  family: ["family_type", "family_status", "family_values", "father_occupation", "mother_occupation", "siblings", "about_family"],
+  horoscope: ["nakshatra", "rashi", "dosham", "gothram", "suddha_jadhagam"],
 } as const;
 
 export type Section = keyof typeof SECTIONS;
@@ -65,15 +65,18 @@ export const REQUIRED_FOR_SUBMISSION: ProfileField[] = ["display_name", "gender"
 export const MARITAL_STATUSES = ["never_married", "divorced", "widowed", "awaiting_divorce", "annulled"] as const;
 export const EDUCATION_LEVELS = ["high_school", "diploma", "bachelors", "masters", "doctorate", "other"] as const;
 export const DIETS = ["veg", "non_veg", "eggetarian", "vegan"] as const;
-export const EMPLOYER_TYPES = ["private", "government", "business", "self_employed", "not_working"] as const;
+export const EMPLOYER_TYPES = ["private", "government", "defence", "business", "self_employed", "not_working"] as const;
 export const HABITS = ["no", "occasionally", "yes"] as const;
 export const RELOCATE_CHOICES = ["yes", "no", "maybe"] as const;
 export const FAMILY_TYPES = ["nuclear", "joint", "other"] as const;
+export const FAMILY_STATUSES = ["middle_class", "upper_middle_class", "upper_class", "wealthy"] as const;
+export const FAMILY_VALUES = ["orthodox", "traditional", "moderate", "liberal"] as const;
 
 /** Yearly income in Indian rupees (L = lakh, CR = crore), lowest first. */
 export const INCOME_BANDS = ["under_3l", "3l_5l", "5l_10l", "10l_15l", "15l_25l", "25l_50l", "50l_1cr", "above_1cr"] as const;
 export const PHYSICAL_STATUSES = ["no_disability", "has_disability"] as const;
 export const DOSHAM_CHOICES = ["no", "yes", "not_sure"] as const;
+export const SUDDHA_JADHAGAM_CHOICES = ["yes", "no", "not_sure"] as const;
 
 /** Preference many-to-many fields: field → [link table, column, reference table]. */
 export const PREFERENCE_M2M = {

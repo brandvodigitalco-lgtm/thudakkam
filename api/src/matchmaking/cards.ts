@@ -32,6 +32,9 @@ interface CardRow {
   annual_income: string;
   physical_status: string;
   dosham: string;
+  gothram: string;
+  suddha_jadhagam: string;
+  additional_degree: string;
   diet: string;
   completeness_pct: number;
   phone_verified: boolean;
@@ -39,6 +42,8 @@ interface CardRow {
   approved_photo_ids: string[];
   about: string;
   family_type: string;
+  family_status: string;
+  family_values: string;
   father_occupation: string;
   mother_occupation: string;
   siblings: string;
@@ -62,11 +67,11 @@ export async function loadCardRows(db: Db, ids: string[], lang: Language): Promi
   const rows = await query<CardRow>(
     db,
     `SELECT p.id, p.profile_code, p.display_name, p.date_of_birth, p.gender, p.height_cm, p.marital_status, p.city,
-            p.education_level, p.field_of_study, p.occupation, p.employer_type, p.work_city, p.willing_to_relocate, p.smoking, p.drinking, p.hobbies, p.annual_income, p.physical_status, p.dosham, p.diet, p.completeness_pct, p.about,
+            p.education_level, p.field_of_study, p.occupation, p.employer_type, p.work_city, p.willing_to_relocate, p.smoking, p.drinking, p.hobbies, p.annual_income, p.physical_status, p.dosham, p.gothram, p.suddha_jadhagam, p.additional_degree, p.diet, p.completeness_pct, p.about,
             (u.phone_verified_at IS NOT NULL) AS phone_verified,
             EXISTS (SELECT 1 FROM verification_cases vc WHERE vc.user_id = p.owner_user_id AND vc.status = 'approved') AS identity_verified,
             ARRAY(SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved'
-                   ORDER BY ph.is_primary DESC, ph.created_at, ph.id) AS approved_photo_ids, p.family_type, p.father_occupation, p.mother_occupation, p.siblings,
+                   ORDER BY ph.is_primary DESC, ph.created_at, ph.id) AS approved_photo_ids, p.family_type, p.family_status, p.family_values, p.father_occupation, p.mother_occupation, p.siblings,
             p.about_family, priv.photo_visibility, priv.cultural_visibility, priv.family_visibility, priv.sensitive_visibility,
             (SELECT ph.id FROM profile_photos ph WHERE ph.profile_id = p.id AND ph.moderation_status = 'approved' AND ph.is_primary LIMIT 1) AS primary_photo_id,
             json_build_object(${refs}) AS refs
@@ -106,6 +111,7 @@ export function memberCard(
     willing_to_relocate: row.willing_to_relocate,
     education_level: row.education_level,
     field_of_study: row.field_of_study,
+    additional_degree: row.additional_degree,
     occupation: row.occupation,
     employer_type: row.employer_type,
     work_country: row.refs.work_country ?? null,
@@ -122,12 +128,14 @@ export function memberCard(
   };
   if (allowed(row.cultural_visibility)) {
     for (const key of ["religion", "community", "sub_community", "nakshatra", "rashi"]) card[key] = row.refs[key] ?? null;
-    card.dosham = row.dosham;
+    Object.assign(card, { dosham: row.dosham, gothram: row.gothram, suddha_jadhagam: row.suddha_jadhagam });
   }
   if (allowed(row.sensitive_visibility)) Object.assign(card, { annual_income: row.annual_income, physical_status: row.physical_status });
   if (allowed(row.family_visibility)) {
     Object.assign(card, {
       family_type: row.family_type,
+      family_status: row.family_status,
+      family_values: row.family_values,
       father_occupation: row.father_occupation,
       mother_occupation: row.mother_occupation,
       siblings: row.siblings,

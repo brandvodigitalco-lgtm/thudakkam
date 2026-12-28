@@ -1396,7 +1396,12 @@
       "employer_types": "Works in",
       "annual_incomes": "Yearly income",
       "physical_statuses": "Physical status",
-      "doshams": "Chovva dosham"
+      "doshams": "Chovva dosham",
+      "family_status": "Family status",
+      "family_values": "Family values",
+      "gothram": "Gothram",
+      "suddha_jadhagam": "Suddha jadhagam",
+      "additional_degree": "Second degree"
     },
     "opt": {
       "woman": "Woman",
@@ -1437,7 +1442,16 @@
       "15l_25l": "₹15 to 25 lakh",
       "25l_50l": "₹25 to 50 lakh",
       "50l_1cr": "₹50 lakh to 1 crore",
-      "above_1cr": "Above ₹1 crore"
+      "above_1cr": "Above ₹1 crore",
+      "defence": "Defence",
+      "middle_class": "Middle class",
+      "upper_middle_class": "Upper middle class",
+      "upper_class": "Upper class",
+      "wealthy": "Wealthy",
+      "orthodox": "Orthodox",
+      "traditional": "Traditional",
+      "moderate": "Moderate",
+      "liberal": "Liberal"
     },
     "add": "Add",
     "height": "{ft} ft {in} in",
@@ -2428,17 +2442,19 @@
       "work": "Work and where you live",
       "family": "Your family",
       "basics": "Basic details",
-      "personal": "Personal details"
+      "personal": "Personal details",
+      "community": "Your community"
     },
     "hint": {
       "preferences": "Who would you like to meet?",
       "about": "We've started this from your answers. Change it any way you like.",
       "finish": "Add a photo if you like, then send your profile to our team.",
-      "religion": "Can't find your caste? Choose Other. Star, rashi and dosham are up to you.",
+      "religion": "Can't find your caste? Choose Other. Horoscope details are up to you.",
       "work": "What you studied, what you do and where you live now.",
       "family": "Families like to know this early.",
       "basics": "Let's start with the basics.",
-      "personal": "Tap the answers that fit you."
+      "personal": "Tap the answers that fit you.",
+      "community": "Can't find yours? Choose Other."
     },
     "saveContinue": "Save and continue",
     "missingTitle": "Still needed before you can send it",
@@ -2461,10 +2477,7 @@
         "masters": "I have a master's degree.",
         "doctorate": "I have a PhD."
       },
-      "family": {
-        "nuclear": "Ours is a nuclear family.",
-        "joint": "Ours is a joint family."
-      }
+      "language": "My mother tongue is {language}."
     }
   },
   "nav": {

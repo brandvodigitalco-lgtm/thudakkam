@@ -1,7 +1,8 @@
 "use client";
 
 import { Button, Card, FormField, Input, Select, useI18n } from "@thudakkam/shared/components";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";import { EMPLOYER_TYPES } from "./fields";
+
 
 import { useRefList } from "./common";
 
@@ -273,7 +274,7 @@ export function SearchFilters({
               </FormField>
               <FormField label={t("profile.field.employer_type")}>
                 <Select value={form.employer_type} onChange={set("employer_type")}>
-                  <ChoiceOptions values={["private", "government", "business", "self_employed", "not_working"]} />
+                  <ChoiceOptions values={EMPLOYER_TYPES} />
                 </Select>
               </FormField>
               <FormField label={t("profile.field.work_country")}>

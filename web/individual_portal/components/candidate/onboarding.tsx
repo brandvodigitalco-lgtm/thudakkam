@@ -8,7 +8,7 @@
  *   GET/POST  candidate/photos/                    · POST candidate/profile/submit/ */
 
 import { Alert, Button, Card, SIGNUP_STEPS, StepIndicator, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
-import { type Photo, PhotoThumb, type Preferences, PreferencesList, type ProfileData, QueryView, QuickPreferencesForm, WizardFieldsForm, useMutation } from "@thudakkam/shared/profile";
+import { type Photo, PhotoThumb, type Preferences, PreferencesList, type ProfileData, type Ref, QueryView, QuickPreferencesForm, WizardFieldsForm, useMutation } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
@@ -27,7 +27,7 @@ const STEPS: Step[] = [
     fields: ["display_name", "date_of_birth", "gender", "religion", "mother_tongue"],
     required: ["display_name", "date_of_birth", "gender", "religion", "mother_tongue"],
   },
-  { key: "religion", fields: ["community", "sub_community", "nakshatra", "rashi", "dosham"], required: ["community"] },
+  { key: "religion", fields: ["community", "sub_community", "gothram", "suddha_jadhagam", "dosham", "nakshatra", "rashi"], required: ["community"] },
   {
     key: "personal",
     fields: ["marital_status", "height_cm", "physical_status", "diet", "smoking", "drinking"],
@@ -35,14 +35,18 @@ const STEPS: Step[] = [
   },
   {
     key: "work",
-    fields: ["education_level", "field_of_study", "employer_type", "occupation", "annual_income", "current_country", "current_state", "current_district", "city", "willing_to_relocate"],
+    fields: ["education_level", "field_of_study", "additional_degree", "employer_type", "occupation", "annual_income", "current_country", "current_state", "current_district", "city", "willing_to_relocate"],
     required: ["education_level", "employer_type", "occupation", "current_country", "current_state", "city", "willing_to_relocate"],
   },
-  { key: "family", fields: ["family_type", "father_occupation", "mother_occupation", "siblings", "native_place", "about_family"], required: ["family_type"] },
+  { key: "family", fields: ["family_type", "family_status", "family_values", "father_occupation", "mother_occupation", "siblings", "native_place", "about_family"], required: ["family_type"] },
   { key: "about", fields: ["about", "hobbies"], required: ["about"] },
   { key: "preferences" },
   { key: "finish" },
 ];
+
+/** Asked only where they are part of the custom. */
+const HOROSCOPE = ["gothram", "suddha_jadhagam", "dosham", "nakshatra", "rashi"];
+const NO_HOROSCOPE = ["christian", "muslim"];
 
 /** Where to continue: the first page that still has something needed. */
 function firstOpenStep(p: ProfileData): number {
@@ -55,19 +59,20 @@ function firstOpenStep(p: ProfileData): number {
 }
 
 /** A few sentences made from what they have already told us, so nobody starts from a blank box.
- * Only facts other members can see anyway: no income or physical status. */
+ * Only facts every member can see anyway: no income, physical status or family details. */
 function useAboutDraft(p: ProfileData): string {
   const { t, locale } = useI18n();
   const text = (f: string) => String(p[f] ?? "").trim();
   const job = text("occupation");
   // "a teacher", "an engineer"; Malayalam has no article.
   const jobWords = locale === "en" ? `${/^[aeiou]/i.test(job) ? "an" : "a"} ${job}` : job;
+  const language = (p.mother_tongue as Ref | null)?.name;
   const works = text("employer_type") && text("employer_type") !== "not_working";
   return [
     p.age && text("city") ? t("onboarding.draft.home", { age: p.age, city: text("city") }) : null,
     text("education_level") && text("education_level") !== "other" ? t(`onboarding.draft.education.${text("education_level")}`) : null,
     works && job ? t("onboarding.draft.job", { job: jobWords }) : null,
-    ["nuclear", "joint"].includes(text("family_type")) ? t(`onboarding.draft.family.${text("family_type")}`) : null,
+    language ? t("onboarding.draft.language", { language }) : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -92,6 +97,11 @@ function SignUpPages({ profile, onSaved }: { profile: ProfileData; onSaved: (p: 
   const [step, setStep] = useState(() => firstOpenStep(profile));
   const headingRef = useRef<HTMLHeadingElement>(null);
   const current = STEPS[step]!;
+  const religions = useApiQuery<(Ref & { code: string })[]>("/api/backend/reference/religions");
+  const religion = religions.data?.find((r) => r.id === (profile.religion as Ref | null)?.id)?.code ?? "";
+  const plain = current.key === "religion" && NO_HOROSCOPE.includes(religion);
+  const fields = plain ? current.fields?.filter((f) => !HOROSCOPE.includes(f)) : current.fields;
+  const name = (key: string) => t(plain && key === "religion" ? "onboarding.step.community" : `onboarding.step.${key}`);
 
   function go(to: number) {
     setStep(Math.max(0, Math.min(STEPS.length - 1, to)));
@@ -117,14 +127,14 @@ function SignUpPages({ profile, onSaved }: { profile: ProfileData; onSaved: (p: 
     );
   return (
     <>
-      <StepIndicator compact steps={SIGNUP_STEPS.map((key) => t(`onboarding.step.${key}`))} current={SIGNUP_STEPS.indexOf(current.key)} />
+      <StepIndicator compact steps={SIGNUP_STEPS.map(name)} current={SIGNUP_STEPS.indexOf(current.key)} />
       <Card>
         <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">
-          {t(`onboarding.step.${current.key}`)}
+          {name(current.key)}
         </h2>
-        <p className="mb-6 mt-1 text-muted">{t(`onboarding.hint.${current.key}`)}</p>
-        {current.fields ? (
-          <FieldsStep key={`${current.key}-${profile.version}`} fields={current.fields} required={current.required} profile={profile} onSaved={onSaved} onNext={() => go(step + 1)} back={back} />
+        <p className="mb-6 mt-1 text-muted">{t(plain ? "onboarding.hint.community" : `onboarding.hint.${current.key}`)}</p>
+        {fields ? (
+          <FieldsStep key={`${current.key}-${profile.version}`} fields={fields} required={current.required} profile={profile} onSaved={onSaved} onNext={() => go(step + 1)} back={back} />
         ) : current.key === "preferences" ? (
           <PreferencesStep onSaved={() => onSaved({ ...profile, looking_for_set: true })} onNext={() => go(step + 1)} back={back} />
         ) : (

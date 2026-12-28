@@ -32,7 +32,9 @@ import {
   RELOCATE_CHOICES,
   EDUCATION_LEVELS,
   EMPLOYER_TYPES,
+  FAMILY_STATUSES,
   FAMILY_TYPES,
+  FAMILY_VALUES,
   FIELD_TO_SECTION,
   FK_FIELDS,
   isFk,
@@ -48,6 +50,7 @@ import {
   type ProfileField,
   type Section,
   DOSHAM_CHOICES,
+  SUDDHA_JADHAGAM_CHOICES,
   INCOME_BANDS,
   PHYSICAL_STATUSES,
   PREFERENCE_CHOICE_KEYS,
@@ -92,8 +95,13 @@ export interface ProfileRow {
   hobbies: string;
   annual_income: string;
   dosham: string;
+  gothram: string;
+  suddha_jadhagam: string;
+  additional_degree: string;
   about: string;
   family_type: string;
+  family_status: string;
+  family_values: string;
   father_occupation: string;
   mother_occupation: string;
   siblings: string;
@@ -238,12 +246,17 @@ const PROFILE_RULES = {
   hobbies: text(200),
   annual_income: blankChoice(INCOME_BANDS),
   dosham: blankChoice(DOSHAM_CHOICES),
+  gothram: text(80),
+  suddha_jadhagam: blankChoice(SUDDHA_JADHAGAM_CHOICES),
   education_level: blankChoice(EDUCATION_LEVELS),
   field_of_study: text(120),
+  additional_degree: text(120),
   occupation: text(120),
   employer_type: blankChoice(EMPLOYER_TYPES),
   about: text(2000),
   family_type: blankChoice(FAMILY_TYPES),
+  family_status: blankChoice(FAMILY_STATUSES),
+  family_values: blankChoice(FAMILY_VALUES),
   father_occupation: text(120),
   mother_occupation: text(120),
   siblings: text(200),

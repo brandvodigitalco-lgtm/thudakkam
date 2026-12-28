@@ -118,6 +118,8 @@ export interface MemberCard {
   nakshatra?: Ref | null;
   rashi?: Ref | null;
   family_type?: string;
+  family_status?: string;
+  family_values?: string;
   shortlisted?: boolean;
   latest_interest_status?: string | null;
   /** Recommendations only: why the profile was suggested (codes, no score). */
@@ -138,6 +140,9 @@ export interface MemberCard {
   annual_income?: string;
   physical_status?: string;
   dosham?: string;
+  gothram?: string;
+  suddha_jadhagam?: string;
+  additional_degree?: string;
   field_of_study?: string;
   employer_type?: string;
   diet?: string;

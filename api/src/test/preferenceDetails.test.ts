@@ -54,6 +54,30 @@ describe("new profile details", () => {
   });
 });
 
+describe("family, horoscope and second degree details (migration 0014)", () => {
+  it("are optional, checked against the lists, and follow the family and horoscope settings", async () => {
+    const viewer = await woman();
+    const member = await man();
+    const bad = await call("PATCH", "candidate/profile/", member.token, { family_status: "royal", family_values: "x", suddha_jadhagam: "maybe", employer_type: "navy", gothram: "g".repeat(81) });
+    expect(bad.statusCode).toBe(400);
+    expect(Object.keys(bad.json().error.details).sort()).toEqual(["employer_type", "family_status", "family_values", "gothram", "suddha_jadhagam"]);
+    const details = { family_status: "middle_class", family_values: "moderate", gothram: "Bharadwaja", suddha_jadhagam: "yes", additional_degree: "B.Ed", employer_type: "defence" };
+    const saved = await call("PATCH", "candidate/profile/", member.token, details);
+    expect(saved.statusCode, saved.body).toBe(200);
+    expect(saved.json().data).toMatchObject(details);
+
+    const card = async () => (await call("GET", `candidate/profiles/${member.profileId}/`, viewer.token)).json().data;
+    await setPrivacy(member.profileId, "family_visibility", "after_interest");
+    await setPrivacy(member.profileId, "cultural_visibility", "only_me");
+    const closed = await card();
+    expect(closed).toMatchObject({ additional_degree: "B.Ed", employer_type: "defence" });
+    for (const key of ["family_status", "family_values", "gothram", "suddha_jadhagam"]) expect(closed).not.toHaveProperty(key);
+    await setPrivacy(member.profileId, "family_visibility", "members");
+    await setPrivacy(member.profileId, "cultural_visibility", "members");
+    expect(await card()).toMatchObject(details);
+  });
+});
+
 describe("new partner preferences", () => {
   it("save, read back and reject unknown values or places that aren't states", async () => {
     const viewer = await woman();

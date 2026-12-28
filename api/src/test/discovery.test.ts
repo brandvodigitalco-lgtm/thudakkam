@@ -214,6 +214,8 @@ describe("search and member profiles", () => {
     await pool.query("UPDATE plans SET advanced_search = false WHERE audience = 'individual' AND is_free");
     const free = await pool.query("SELECT 1 FROM plans WHERE audience = 'individual' AND is_free AND is_active");
     const res = await call("GET", `candidate/search/?community=${c.com}`, alice.token);
+    // The plans are shared with the other test files, which run in any order.
+    await pool.query("UPDATE plans SET advanced_search = true WHERE audience = 'individual' AND is_free");
     if (free.rowCount) {
       expect(res.statusCode).toBe(403);
       expect(res.json().error.code).toBe("feature_not_in_plan");
