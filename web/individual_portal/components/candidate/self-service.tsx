@@ -36,6 +36,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
 import { EmptyPhoto } from "@/components/couple-photo";
+import { PageHeader } from "@/components/page-header";
 
 const SECTIONS = ["identity", "personal", "religion", "location", "education_career", "about", "family", "horoscope"];
 const STATUS_TONE: Record<string, "info" | "success" | "warning" | "danger"> = {
@@ -57,7 +58,7 @@ export function MyProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.profile.title")}</h1>
+      <PageHeader art="profile" title={t("me.profile.title")} intro={t("me.profile.saveExplain")} />
       <QueryView query={query}>
         {(p) => {
           const status = String(p.status);
@@ -93,7 +94,6 @@ export function MyProfilePage() {
                   </Button>
                 ))}
               {status === "rejected" && <ProfileRejectionAppeal />}
-              <p className="text-sm text-muted">{t("me.profile.saveExplain")}</p>
               <ProfileSections
                 profile={p}
                 sections={SECTIONS}
@@ -155,7 +155,7 @@ function ProfileSummary({ profile }: { profile: ProfileData }) {
           <p className="text-sm text-muted">{t("match.card.id", { code: profile.profile_code })}</p>
           <p className="mt-3 text-sm font-medium">{label}</p>
           <div className="mt-1.5 h-2 w-full max-w-sm overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={profile.completeness_pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-            <div className="h-full bg-gold-500" style={{ width: `${profile.completeness_pct}%` }} />
+            <div className="h-full bg-gold-400" style={{ width: `${profile.completeness_pct}%` }} />
           </div>
         </div>
       </div>
@@ -199,8 +199,7 @@ export function MyPhotosPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.photos")}</h1>
-      <Alert tone="info">{t("me.photos.explain")}</Alert>
+      <PageHeader art="photos" title={t("me.nav.photos")} intro={t("me.photos.explain")} />
       <Card
         title={t("me.nav.photos")}
         actions={
@@ -251,8 +250,7 @@ export function MyPreferencesPage() {
   const { run, busy } = useMutation();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.preferences")}</h1>
-      <Alert tone="info">{t("me.preferences.explain")}</Alert>
+      <PageHeader art="preferences" title={t("me.nav.preferences")} intro={t("me.preferences.explain")} />
       <QueryView query={query}>
         {(prefs) => (
           <>
@@ -320,7 +318,7 @@ export function PrivacyPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.privacy")}</h1>
+      <PageHeader art="privacy" title={t("me.nav.privacy")} />
       <Alert tone="info">{t("me.privacy.explain")}</Alert>
       <QueryView query={query}>
         {() =>
@@ -369,8 +367,7 @@ export function ShortlistPage() {
   const { run, busy } = useMutation();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.shortlist")}</h1>
-      <Alert tone="info">{t("me.shortlist.explain")}</Alert>
+      <PageHeader art="shortlist" title={t("me.nav.shortlist")} intro={t("me.shortlist.explain")} />
       <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="veranda" />}>
         {(rows) => (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -415,8 +412,7 @@ export function ConnectionsPage() {
   const { query, pager } = usePaged<Connection>("/api/backend/candidate/connections");
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("me.nav.connections")}</h1>
-      <Alert tone="info">{t("me.connections.explain")}</Alert>
+      <PageHeader art="connections" title={t("me.nav.connections")} intro={t("me.connections.explain")} />
       <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="chapel" />}>
         {(rows) => (
           <div className="grid gap-4 lg:grid-cols-2">

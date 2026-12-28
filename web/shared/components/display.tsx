@@ -3,14 +3,20 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { useI18n } from "./i18n-context";
+import { IconChip } from "./icons";
 import { Button, cx } from "./primitives";
 
-export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({ title, icon, actions, children, className }: { title?: ReactNode; icon?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={cx("rounded-3xl border border-line/70 bg-surface p-5 shadow-[0_1px_2px_rgb(7_42_99/0.04),0_8px_24px_-12px_rgb(7_42_99/0.12)] sm:p-7", className)}>
       {(title || actions) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title && <h2 className="text-lg font-semibold text-fg">{title}</h2>}
+          {title && (
+            <h2 className={cx("text-lg font-semibold text-fg", Boolean(icon) && "flex items-center gap-3")}>
+              {icon && <IconChip name={icon} />}
+              {title}
+            </h2>
+          )}
           {actions}
         </header>
       )}
@@ -76,12 +82,35 @@ export function LoadingBlock() {
   );
 }
 
+/** Three jasmine flowers, so an empty box is not just a line of text. */
+function JasmineSprig() {
+  const flowers = [
+    { x: 22, y: 26, r: 9 },
+    { x: 42, y: 18, r: 11 },
+    { x: 62, y: 27, r: 8 },
+  ];
+  return (
+    <svg aria-hidden viewBox="0 0 84 44" className="mx-auto mb-3 h-11 w-[5.25rem]">
+      <path d="M6 36Q42 14 78 38" fill="none" stroke="#4C9A78" strokeWidth="2" strokeLinecap="round" />
+      <path d="M8 35c-6-1-7-7-7-7s7 0 7 7Zm68 1c7 0 7-7 7-7s-7 0-7 7Z" fill="#4C9A78" />
+      {flowers.map((f) => (
+        <g key={f.x} transform={`translate(${f.x} ${f.y})`} className="fill-surface stroke-gold-400 dark:fill-gold-50">
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <ellipse key={deg} cy={-f.r * 0.62} rx={f.r * 0.36} ry={f.r * 0.58} strokeWidth="1" transform={`rotate(${deg})`} />
+          ))}
+          <circle r={f.r * 0.26} className="fill-gold-400" stroke="none" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 /** `media` is an optional picture above the words. */
 export function EmptyState({ title, media, children }: { title?: ReactNode; media?: ReactNode; children?: ReactNode }) {
   const { t } = useI18n();
   return (
     <div className="rounded-3xl border border-dashed border-line px-6 py-10 text-center">
-      {media}
+      {media ?? <JasmineSprig />}
       <p className="font-medium text-fg">{title ?? t("common.noResults")}</p>
       {children && <div className="mt-2 text-muted">{children}</div>}
     </div>

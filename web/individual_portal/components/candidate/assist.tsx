@@ -5,6 +5,8 @@
  * story, the member can take it down at any time). The backend enforces every rule. */
 
 import { localePath } from "@thudakkam/shared/i18n";
+
+import { PageHeader } from "@/components/page-header";
 import {
   Alert,
   Badge,
@@ -32,7 +34,7 @@ export function AssistPage() {
   const faq = [1, 2, 3, 4];
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("match.assist.title")}</h1>
+      <PageHeader art="help" title={t("match.assist.title")} />
       <p className="max-w-prose text-muted">{t("match.assist.intro")}</p>
       <Alert tone="info">{t("match.assist.online")}</Alert>
       <SupportCases base={localePath(locale, `/support`)} categories={ASSIST_CATEGORIES} intro={t("match.assist.formIntro")} />
@@ -233,7 +235,7 @@ export function SuccessStoryPage() {
   const [writing, setWriting] = useState(false);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("match.story.title")}</h1>
+      <PageHeader art="story" title={t("match.story.title")} />
       <p className="max-w-prose text-muted">{t("match.story.intro")}</p>
       <Card title={t("match.story.new")} actions={!writing ? <Button onClick={() => setWriting(true)}>{t("match.story.new")}</Button> : undefined}>
         {writing ? (

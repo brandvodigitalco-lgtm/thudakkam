@@ -7,7 +7,7 @@
  *   GET/PATCH candidate/profile/ (version checked) · GET/PATCH candidate/preferences/
  *   GET/POST  candidate/photos/                    · POST candidate/profile/submit/ */
 
-import { Alert, Button, Card, SIGNUP_STEPS, StepIndicator, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { Alert, Button, Card, IconChip, SIGNUP_STEPS, StepIndicator, upload, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
 import { type Photo, PhotoThumb, type Preferences, PreferencesList, type ProfileData, type Ref, QueryView, QuickPreferencesForm, WizardFieldsForm, useMutation } from "@thudakkam/shared/profile";
 import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
@@ -57,6 +57,18 @@ const PHOTOS: Record<Step["key"], CoupleName> = {
   about: "veranda",
   preferences: "chapel",
   finish: "mandapam",
+};
+
+const ICONS: Record<Step["key"], string> = {
+  account: "user",
+  basics: "user",
+  religion: "flower",
+  personal: "heart",
+  work: "cap",
+  family: "family",
+  about: "notes",
+  preferences: "sliders",
+  finish: "image",
 };
 
 /** Asked only where they are part of the custom. */
@@ -150,7 +162,8 @@ function SignUpPages({ profile, onSaved }: { profile: ProfileData; onSaved: (p: 
           className="mb-4 h-32 w-full rounded-3xl sm:h-44 xl:sticky xl:top-24 xl:order-last xl:mb-0 xl:aspect-square xl:h-auto"
         />
         <Card>
-          <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">
+          <h2 ref={headingRef} tabIndex={-1} className="flex items-center gap-3 text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">
+            <IconChip name={ICONS[current.key]} />
             {name(current.key)}
           </h2>
           <p className="mb-6 mt-1 text-muted">{t(plain ? "onboarding.hint.community" : `onboarding.hint.${current.key}`)}</p>

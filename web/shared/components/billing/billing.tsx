@@ -21,7 +21,7 @@ import {
 } from "@thudakkam/shared/components";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { QueryView, fmtDate, useMutation, usePaged } from "../profile/common";
 import type { BillingInvoice, BillingOrder, BillingOverview, BillingPlan, BillingPrice, BillingTerms, Entitlement } from "./types";
@@ -82,7 +82,8 @@ function limitValue(value: unknown, t: T): string {
 
 // ------------------------------------------------------------------ overview
 
-export function BillingOverviewPage({ base, intro }: { base: string; intro?: string }) {
+/** `header` replaces the plain title, for apps with their own page tops. */
+export function BillingOverviewPage({ base, intro, header }: { base: string; intro?: string; header?: ReactNode }) {
   const { t, locale } = useI18n();
   const query = useApiQuery<BillingOverview>(API);
   const { run, busy } = useMutation();
@@ -90,10 +91,12 @@ export function BillingOverviewPage({ base, intro }: { base: string; intro?: str
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("billing.title")}</h1>
-        <p className="text-muted">{intro ?? t("billing.intro")}</p>
-      </header>
+      {header ?? (
+        <header className="space-y-1">
+          <h1 className="text-2xl font-semibold">{t("billing.title")}</h1>
+          <p className="text-muted">{intro ?? t("billing.intro")}</p>
+        </header>
+      )}
       <QueryView query={query}>
         {(data) => (
           <>

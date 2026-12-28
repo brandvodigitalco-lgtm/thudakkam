@@ -14,6 +14,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
 import { CouplePhoto } from "@/components/couple-photo";
+import { Art, type ArtName } from "@/components/page-header";
 
 function useGreeting() {
   const { t } = useI18n();
@@ -99,17 +100,23 @@ export function HomePage() {
               </section>
               {live ? (
                 <>
+                  <nav aria-label={t("home.shortcuts")} className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                    <ArtTile href={`${base}/search`} art="search" label={t("match.nav.search")} />
+                    <ArtTile href={`${base}/shortlist`} art="shortlist" label={t("me.nav.shortlist")} />
+                    <ArtTile href={`${base}/profile-views`} art="views" label={t("match.nav.views")} />
+                    <ArtTile href={`${base}/preferences`} art="preferences" label={t("me.nav.preferences")} />
+                  </nav>
                   <RecentRow base={base} />
                   <RecommendedRail base={base} />
                   <div className="grid gap-6 lg:grid-cols-2">
                     <ReceivedInterests base={base} />
-                    <ShortcutCard href={`${base}/subscription`} icon="card" title={t("home.plansTitle")} body={t("home.plansBody")} />
+                    <ShortcutCard href={`${base}/subscription`} art="plans" title={t("home.plansTitle")} body={t("home.plansBody")} />
                   </div>
                 </>
               ) : (
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <ShortcutCard href={`${base}/photos`} icon="image" title={t("me.nav.photos")} body={t("onboarding.photoHint")} />
-                  <ShortcutCard href={`${base}/preferences`} icon="sliders" title={t("me.nav.preferences")} body={t("onboarding.hint.preferences")} />
+                  <ShortcutCard href={`${base}/photos`} art="photos" title={t("me.nav.photos")} body={t("onboarding.photoHint")} />
+                  <ShortcutCard href={`${base}/preferences`} art="preferences" title={t("me.nav.preferences")} body={t("onboarding.hint.preferences")} />
                 </div>
               )}
             </>
@@ -120,12 +127,23 @@ export function HomePage() {
   );
 }
 
-function ShortcutCard({ href, icon, title, body }: { href: string; icon: string; title: string; body: ReactNode }) {
+/** A shortcut that is mostly picture. */
+function ArtTile({ href, art, label }: { href: string; art: ArtName; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex flex-col items-center overflow-hidden rounded-3xl border border-line/70 bg-surface px-3 pt-4 text-center font-semibold text-fg no-underline shadow-sm transition-shadow hover:no-underline hover:shadow-md"
+    >
+      <span className="flex flex-1 items-center pb-3">{label}</span>
+      <Art name={art} className="h-24 w-24 sm:h-28 sm:w-28" />
+    </Link>
+  );
+}
+
+function ShortcutCard({ href, art, title, body }: { href: string; art: ArtName; title: string; body: ReactNode }) {
   return (
     <Link href={href} className="group flex items-start gap-4 rounded-3xl border border-line/70 bg-surface p-5 no-underline shadow-sm transition-shadow hover:no-underline hover:shadow-md">
-      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold-50 text-gold-600 ring-1 ring-gold-200 dark:bg-accent-soft">
-        <Icon name={icon} className="h-6 w-6" />
-      </span>
+      <Art name={art} className="h-20 w-20 shrink-0" />
       <span className="min-w-0">
         <span className="block font-bold text-fg">{title}</span>
         <span className="mt-1 block text-sm text-muted">{body}</span>

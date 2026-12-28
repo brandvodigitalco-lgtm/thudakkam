@@ -29,6 +29,7 @@ import { NotesList } from "./workspace";
 import { localePath } from "@thudakkam/shared/i18n";
 
 import { EmptyPhoto } from "@/components/couple-photo";
+import { PageHeader } from "@/components/page-header";
 
 /** `signingUp`: the profile hasn't been sent yet, so the member finishes the sign-up pages before
  * seeing the rest of the site. Family invitations stay reachable, because their links come by email. */
@@ -331,10 +332,7 @@ export function FamilyPage() {
   const guardians = useApiQuery<{ guardians: CandidateLink[] }>(`/api/backend/candidate/family/guardians${includeEnded ? "?include_ended=1" : ""}`);
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("candidate.nav.family")}</h1>
-        <p className="text-muted">{t("candidate.family.intro")}</p>
-      </header>
+      <PageHeader art="family" title={t("candidate.nav.family")} intro={t("candidate.family.intro")} />
       <Card title={t("candidate.invitations.title")}>
         <QueryView query={invitations} empty={(d) => d.length === 0}>
           {(rows) => (
@@ -380,7 +378,7 @@ export function SuggestionsPage() {
   const { run, busy } = useMutation();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("candidate.nav.suggestions")}</h1>
+      <PageHeader art="family" title={t("candidate.nav.suggestions")} />
       <Card title={t("candidate.suggestions.profileTitle")}>
         <p className="mb-3 text-sm text-muted">{t("candidate.suggestions.profileExplain")}</p>
         <QueryView query={changes.query} empty={(d) => d.length === 0}>
@@ -469,7 +467,7 @@ export function InterestsPage() {
   const act = (id: string, action: string, msg?: string) => async () => (await run(`${action}-${id}`, `/api/backend/candidate/interests/${id}/${action}`, "POST", {}, msg)) && query.reload();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("candidate.nav.interests")}</h1>
+      <PageHeader art="interests" title={t("candidate.nav.interests")} />
       <div role="tablist" className="flex flex-wrap gap-2">
         {BOXES.map((b) => (
           <Button key={b} role="tab" aria-selected={box === b} variant={box === b ? "primary" : "secondary"} onClick={() => setBox(b)}>
@@ -545,7 +543,7 @@ export function NotesPage() {
   const [body, setBody] = useState("");
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("candidate.nav.notes")}</h1>
+      <PageHeader art="history" title={t("candidate.nav.notes")} />
       <Card title={t("guardian.family.add")}>
         <form
           className="space-y-3"
@@ -576,10 +574,7 @@ export function HistoryPage() {
   const { t } = useI18n();
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("candidate.nav.history")}</h1>
-        <p className="text-muted">{t("candidate.history.explain")}</p>
-      </header>
+      <PageHeader art="history" title={t("candidate.nav.history")} intro={t("candidate.history.explain")} />
       <ChangeHistory endpoint="/api/backend/candidate/profile/history" />
     </div>
   );
@@ -631,6 +626,7 @@ export function CandidateNotifications() {
   const { t } = useI18n();
   return (
     <div className="space-y-6">
+      <PageHeader art="notifications" title={t("candidate.nav.notifications")} />
       <Notifications endpoint="/api/backend/notifications" title={t("candidate.nav.notifications")} settingsHref="#notification-settings" />
       <div id="notification-settings">
         <NotificationSettings />

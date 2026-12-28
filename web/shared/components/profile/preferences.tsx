@@ -24,6 +24,8 @@ type Row = { key: string } & (
 const choices = (key: string, options: string[]): Row => ({ key, kind: "choices", options, filter: key });
 const refs = (key: string, list: string): Row => ({ key, kind: "refs", list, filter: key });
 
+const GROUP_ICONS: Record<string, string> = { basic: "user", religion: "flower", work: "cap", location: "pin", about: "notes" };
+
 const GROUPS: { key: string; rows: Row[] }[] = [
   {
     key: "basic",
@@ -236,7 +238,7 @@ export function PreferencesList({ prefs, busy, onSubmit }: { prefs: Preferences;
   return (
     <div className="space-y-6">
       {GROUPS.map((group) => (
-        <Card key={group.key} title={t(`prefs.group.${group.key}`)}>
+        <Card key={group.key} icon={GROUP_ICONS[group.key]} title={t(`prefs.group.${group.key}`)}>
           <ul className="-my-2 divide-y divide-line">
             {group.rows.map((row) => {
               const value = summary(row);

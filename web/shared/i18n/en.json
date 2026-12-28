@@ -2517,7 +2517,8 @@
     "noInterests": "No new interests yet.",
     "reviewInterests": "See interests",
     "plansTitle": "Plans",
-    "plansBody": "See what each plan includes and manage yours."
+    "plansBody": "See what each plan includes and manage yours.",
+    "shortcuts": "Shortcuts"
   },
   "match": {
     "nav": {

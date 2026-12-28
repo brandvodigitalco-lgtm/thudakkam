@@ -27,6 +27,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { localePath } from "@thudakkam/shared/i18n";
 
 import { EmptyPhoto } from "@/components/couple-photo";
+import { PageHeader } from "@/components/page-header";
 
 interface ConversationSummary {
   id: string;
@@ -53,7 +54,7 @@ export function MessagesPage() {
   const { query, pager } = usePaged<ConversationSummary>("/api/backend/candidate/conversations");
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("chat.title")}</h1>
+      <PageHeader art="messages" title={t("chat.title")} />
       <Alert tone="info">{t("chat.explain")}</Alert>
       <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="riverside" />}>
         {(rows) => (

@@ -8,6 +8,7 @@
 
 import { localePath } from "@thudakkam/shared/i18n";
 import { EmptyPhoto } from "@/components/couple-photo";
+import { PageHeader } from "@/components/page-header";
 import {
   Alert,
   Badge,
@@ -315,15 +316,13 @@ export function DiscoverPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t("me.nav.discover")}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <LayoutToggle value={layout} onChange={setLayout} />
-          <Link className="inline-flex min-h-touch items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/search`)}>
-            <Icon name="search" className="h-4 w-4" />
-            {t("match.discover.searchCta")}
-          </Link>
-        </div>
+      <PageHeader art="matches" title={t("me.nav.discover")} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <LayoutToggle value={layout} onChange={setLayout} />
+        <Link className="inline-flex min-h-touch items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/search`)}>
+          <Icon name="search" className="h-4 w-4" />
+          {t("match.discover.searchCta")}
+        </Link>
       </div>
       <DiscoveryGate>
         {/* Phones get one menu; wider screens the same lists down the side. */}
@@ -576,10 +575,7 @@ export function SearchPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{t("match.search.title")}</h1>
-        <p className="mt-1 text-muted">{t("match.search.intro")}</p>
-      </div>
+      <PageHeader art="search" title={t("match.search.title")} intro={t("match.search.intro")} />
       <DiscoveryGate>
         {editing && (
           <Alert tone="info">
@@ -965,12 +961,11 @@ export function ProfileViewsPage() {
   const hidden = (query.error as { code?: string } | undefined)?.code === "profile_visits_hidden";
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t("match.views.title")}</h1>
+      <PageHeader art="views" title={t("match.views.title")} intro={t("match.views.intro")} />
+      <div className="flex justify-end">
         <LayoutToggle value={layout} onChange={setLayout} />
       </div>
       <DiscoveryGate>
-        <p className="text-muted">{t("match.views.intro")}</p>
         {hidden ? (
           <Alert tone="info" title={t("match.views.hiddenTitle")}>
             {t("match.views.hiddenBody")}{" "}

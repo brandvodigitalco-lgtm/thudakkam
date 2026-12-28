@@ -333,6 +333,17 @@ export function WizardFieldsForm({
 }
 
 /** Read-only section listing with per-section actions. With `onAdd`, blanks become "Add" links. */
+const SECTION_ICONS: Record<string, string> = {
+  identity: "user",
+  personal: "heart",
+  religion: "flower",
+  location: "pin",
+  education_career: "cap",
+  about: "notes",
+  family: "family",
+  horoscope: "moon",
+};
+
 export function ProfileSections({
   profile,
   sections,
@@ -353,7 +364,7 @@ export function ProfileSections({
   return (
     <div className="space-y-4">
       {sections.map((section) => (
-        <Card key={section} title={t(`profile.section.${section}`)} actions={editing === section ? null : actions(section)}>
+        <Card key={section} icon={SECTION_ICONS[section]} title={t(`profile.section.${section}`)} actions={editing === section ? null : actions(section)}>
           {editing === section ? (
             renderForm(section)
           ) : (
