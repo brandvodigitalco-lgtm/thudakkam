@@ -131,7 +131,7 @@ const COPY: Record<Lang, {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const MAROON = "#540C24";
+const NAVY = "#072A63";
 const GOLD = "#D4A853";
 const GOLD_SOFT = "#FBF6E7";
 const INK = "#17213A";
@@ -160,7 +160,7 @@ export function otpEmail(opts: { code: string; minutes: number; purpose: Purpose
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${CANVAS};">
   <tr><td align="center" style="padding:32px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #E6E0D2;">
-      <tr><td align="center" style="background:${MAROON};padding:28px 24px 24px;">
+      <tr><td align="center" style="background:${NAVY};padding:28px 24px 24px;">
         <img src="cid:th-mark@thudakkam.in" width="56" height="56" alt="" style="display:block;border:0;width:56px;height:56px;">
         <div style="font-family:${SERIF};font-style:italic;font-size:26px;line-height:1.2;color:#FFFFFF;padding-top:8px;">Thudakkam</div>
         <div style="font-family:${SANS};font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#EED790;padding-top:4px;">Matrimony</div>
@@ -168,27 +168,27 @@ export function otpEmail(opts: { code: string; minutes: number; purpose: Purpose
       <tr><td style="height:4px;line-height:4px;font-size:0;background:${GOLD};">&nbsp;</td></tr>
       <tr><td align="center" style="padding:36px 32px 8px;">
         <img src="cid:th-lock@thudakkam.in" width="48" height="48" alt="" style="display:block;border:0;width:48px;height:48px;">
-        <h1 style="margin:18px 0 0;font-family:${SANS};font-size:24px;line-height:1.35;font-weight:700;color:${MAROON};">${esc(c.heading[opts.purpose])}</h1>
+        <h1 style="margin:18px 0 0;font-family:${SANS};font-size:24px;line-height:1.35;font-weight:700;color:${NAVY};">${esc(c.heading[opts.purpose])}</h1>
         <p style="margin:10px 0 0;font-family:${SANS};font-size:16px;line-height:1.6;color:${MUTED};">${esc(c.intro[opts.purpose])}</p>
       </td></tr>
       <tr><td align="center" style="padding:24px 32px 8px;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:${GOLD_SOFT};border:1px solid ${GOLD};border-radius:14px;">
           <tr><td align="center" style="padding:14px 28px 6px;font-family:${SANS};font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8A6A1F;">${esc(c.codeLabel)}</td></tr>
-          <tr><td align="center" style="padding:0 28px 16px;font-family:'Courier New', Courier, monospace;font-size:36px;line-height:1.2;font-weight:700;letter-spacing:10px;color:${MAROON};">${code}</td></tr>
+          <tr><td align="center" style="padding:0 28px 16px;font-family:'Courier New', Courier, monospace;font-size:36px;line-height:1.2;font-weight:700;letter-spacing:10px;color:${NAVY};">${code}</td></tr>
         </table>
         <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;line-height:1.6;color:${MUTED};">${esc(c.expires(opts.minutes))}</p>
       </td></tr>
       <tr><td style="padding:24px 32px 32px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F6F8FB;border-radius:12px;">
           <tr><td style="padding:16px 18px;font-family:${SANS};font-size:14px;line-height:1.6;color:${INK};">
-            <strong style="color:${MAROON};">${esc(c.neverShare)}</strong><br>
+            <strong style="color:${NAVY};">${esc(c.neverShare)}</strong><br>
             <span style="color:${MUTED};">${esc(c.notYou)}</span>
           </td></tr>
         </table>
       </td></tr>
     </table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-      <tr><td align="center" style="padding:20px 24px 0;font-family:${SERIF};font-style:italic;font-size:15px;color:${MAROON};">${esc(c.tagline)}</td></tr>
+      <tr><td align="center" style="padding:20px 24px 0;font-family:${SERIF};font-style:italic;font-size:15px;color:${NAVY};">${esc(c.tagline)}</td></tr>
       <tr><td align="center" style="padding:8px 24px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:${MUTED};">
         <a href="https://thudakkam.in" style="color:${MUTED};text-decoration:underline;">thudakkam.in</a> &middot; ${esc(c.noReply)}<br>&copy; ${year} Thudakkam
       </td></tr>

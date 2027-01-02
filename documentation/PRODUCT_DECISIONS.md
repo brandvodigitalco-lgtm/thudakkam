@@ -26,7 +26,7 @@
 | D-11 | Contact sharing conditions | ⏳ Open — Phase 7 built candidate messaging after mutual acceptance **without** any contact sharing; members are reminded in the conversation to keep contact details private until they are sure (PHASE_7_REPORT §5) | |
 | D-12 | Retention periods | ⏳ Open — Phase 5 keeps identity documents and deleted accounts' data until this is decided; purge commands exist but are off (PHASE_5_REPORT P5D-4, P5D-9). Phase 7 adds messages, notifications and delivery attempts, also kept with no purge until this is decided | |
 | D-13 | Broker reviews at launch | ⏳ Open — not built in Phase 4 | |
-| D-14 | Brand identity | ✅ Approved — **revised 2027-01-02: crimson and maroon from the owner's theme references, gold as accent**, configurable | 2026-12-01, rev. 2026-12-04, 2027-01-02 |
+| D-14 | Brand identity | ✅ Approved — **revised 2026-12-04: blue + gold from the supplied logo**, configurable | 2026-12-01, rev. 2026-12-04 |
 | D-15 | Email at registration | ✅ Approved — email and mobile mandatory and unique; mobile OTP activates | 2026-12-01, final 2026-12-04 |
 | D-16 | Login authentication | ✅ Approved — **mandatory password + mandatory mobile OTP**; authenticator app for admins | 2026-12-01, **corrected 2026-12-04** |
 | A-1 | Structure additions: `backend/core/`, `web/shared/`, `.github/workflows/`, extra tables | ✅ Approved | 2026-12-04 |
@@ -96,9 +96,7 @@
 - Admin settings are limited to ranking weights, recommendation freshness, daily recommendation count and minimum completeness for recommendations. They cannot add eligibility rules or include profiles that a user's required preferences exclude.
 - Ranking signals stay explainable; scores are never presented as predicting marriage success.
 
-## D-14 — Brand identity ✅ (revised 2027-01-02)
-
-**Revision (2027-01-02)** — The product owner supplied two matrimony theme references and asked for the site to follow them. The palette is now crimson `#C91B43` (buttons, links), maroon `#540C24` (headers, headings) and blush `#FADDE4` / `#FDF2F5` (backgrounds), with the logo's gold as accent. "Danger" moved to a burnt orange `#AD3A00` so it stays apart from the crimson. The logo is unchanged; on light backgrounds its mark is shown in the light version on a maroon tile. Values: `web/shared/brand/tokens.json`. The blue palette below is superseded.
+## D-14 — Brand identity ✅ (revised 2026-12-04)
 
 **Revision (2026-12-04)** — The product owner supplied the THUDAKKAM logo (`documentation/brand/`), which is **royal blue / navy and gold**, not purple. Decision: **use the logo's blue and gold as the brand palette**; deep purple is dropped.
 - Primary: navy `#072A63`, brand blue `#124E8B`, light blue `#3876A9` (logo gradient `#3876A9 → #072A63`).

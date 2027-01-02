@@ -64,7 +64,7 @@ export function MessagesPage() {
               <li key={c.id}>
                 <Link
                   href={localePath(locale, `/candidate/messages/${c.id}`)}
-                  className={`flex min-h-touch items-center gap-4 p-3 pr-4 text-fg no-underline hover:bg-rose-50/60 hover:no-underline dark:hover:bg-accent-soft ${c.unread > 0 ? "bg-rose-50/60 dark:bg-accent-soft/60" : ""}`}
+                  className={`flex min-h-touch items-center gap-4 p-3 pr-4 text-fg no-underline hover:bg-blue-50/60 hover:no-underline dark:hover:bg-accent-soft ${c.unread > 0 ? "bg-blue-50/60 dark:bg-accent-soft/60" : ""}`}
                 >
                   <PhotoThumb photoId={c.profile.primary_photo_id} name={c.profile.display_name} />
                   <span className="min-w-0 flex-1">
@@ -292,7 +292,7 @@ export function ConversationPage({ id }: { id: string }) {
                       setDraft(t(`chat.opener.${k}`, { name }));
                       composer.current?.focus();
                     }}
-                    className="min-h-touch w-full rounded-3xl border border-rose-100 bg-rose-50 px-4 py-2 text-left text-sm font-medium text-fg hover:border-rose-500 dark:border-line dark:bg-accent-soft sm:w-auto"
+                    className="min-h-touch w-full rounded-3xl border border-blue-100 bg-blue-50 px-4 py-2 text-left text-sm font-medium text-fg hover:border-blue-500 dark:border-line dark:bg-accent-soft sm:w-auto"
                   >
                     {t(`chat.opener.${k}`, { name })}
                   </button>
@@ -304,7 +304,7 @@ export function ConversationPage({ id }: { id: string }) {
           <ol className="space-y-3" aria-live="polite">
             {messages.map((m) => (
               <li key={m.id} className={m.mine ? "flex justify-end" : "flex justify-start"}>
-                <div className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.mine ? "rounded-br-md bg-primary text-primary-fg" : "rounded-bl-md bg-rose-50 text-fg dark:bg-accent-soft"}`}>
+                <div className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.mine ? "rounded-br-md bg-primary text-primary-fg" : "rounded-bl-md bg-blue-50 text-fg dark:bg-accent-soft"}`}>
                   <p className="sr-only">{m.mine ? t("chat.you") : name}:</p>
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
                   <p className={`mt-1 text-xs ${m.mine ? "text-primary-fg/80" : "text-muted"}`}>

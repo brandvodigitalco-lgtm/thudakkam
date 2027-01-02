@@ -249,14 +249,14 @@ export function PreferencesList({ prefs, busy, onSubmit }: { prefs: Preferences;
                     <p className="text-sm text-muted sm:w-48 sm:shrink-0 sm:text-base">{t(`prefs.row.${row.key}`)}</p>
                     <p className="whitespace-pre-line break-words font-medium">
                       {value || <span className="font-normal text-muted">{t(row.kind === "text" || row.key === "seeking_genders" ? "prefs.notAdded" : "prefs.any")}</span>}
-                      {must && <span className="ml-2 inline-block rounded-full bg-gold-50 px-2.5 py-0.5 text-xs font-semibold text-maroon-900 ring-1 ring-gold-200">{t("prefs.mustBadge")}</span>}
+                      {must && <span className="ml-2 inline-block rounded-full bg-gold-50 px-2.5 py-0.5 text-xs font-semibold text-navy-900 ring-1 ring-gold-200">{t("prefs.mustBadge")}</span>}
                     </p>
                   </div>
                   <button
                     type="button"
                     aria-label={`${t("common.edit")} ${t(`prefs.row.${row.key}`)}`}
                     onClick={() => setEditing({ row, version: prefs.version })}
-                    className="inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-full px-3 font-semibold text-link hover:bg-rose-50 dark:hover:bg-accent-soft"
+                    className="inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-full px-3 font-semibold text-link hover:bg-blue-50 dark:hover:bg-accent-soft"
                   >
                     <Icon name="edit" className="h-4 w-4" />
                     {t("common.edit")}

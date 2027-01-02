@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export const viewport: Viewport = {
   // The public site is designed for one fixed palette, so it stays light even
   // when the visitor's device is in dark mode.
-  themeColor: "#540C24",
+  themeColor: "#072A63",
   colorScheme: "light",
 };
 

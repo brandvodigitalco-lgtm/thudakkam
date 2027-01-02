@@ -53,12 +53,12 @@ const AGES = Array.from({ length: 53 }, (_, i) => 18 + i); // 18–70
 /* Shared type scale. Malayalam headings are a step smaller and use more leading: the script is
  * taller and wider than Latin at the same size. */
 const H2 =
-  "th-display text-balance text-[1.875rem] font-bold leading-[1.15] text-maroon-900 sm:text-[2.25rem] lg:text-[2.5rem] [&:lang(ml)]:text-[1.6rem] sm:[&:lang(ml)]:text-[2rem] lg:[&:lang(ml)]:text-[2.25rem]";
+  "th-display text-balance text-[1.875rem] font-bold leading-[1.15] text-navy-900 sm:text-[2.25rem] lg:text-[2.5rem] [&:lang(ml)]:text-[1.6rem] sm:[&:lang(ml)]:text-[2rem] lg:[&:lang(ml)]:text-[2.25rem]";
 const LEAD = "text-pretty text-lg leading-relaxed text-fg/80 [&:lang(ml)]:text-[1.0625rem]";
 const SITE = "mx-auto max-w-site px-4 sm:px-6 lg:px-8";
-/** Solid crimson button; the main action of a section. */
+/** Solid navy button; the main action of a section. */
 const CTA =
-  "inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full bg-rose-700 px-7 text-center font-bold text-white no-underline shadow-[0_12px_26px_-14px_rgb(201_27_67/0.8)] transition-colors duration-200 hover:bg-maroon-900 hover:no-underline";
+  "inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full bg-navy-900 px-7 text-center font-bold text-white no-underline shadow-[0_12px_26px_-14px_rgb(7_42_99/0.8)] transition-colors duration-200 hover:bg-blue-700 hover:no-underline";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -112,10 +112,10 @@ function Photo({ name, widths, sizes, pos = "50% 50%", className = "" }: { name:
 function Diamonds({ photo, pos, small, smallPos, flip = false }: { photo: string; pos?: string; small: string; smallPos?: string; flip?: boolean }) {
   return (
     <div aria-hidden data-reveal className="relative mx-auto aspect-square w-full max-w-[21rem] sm:max-w-[26rem]">
-      <div className="th-diamond absolute inset-[14.5%] rounded-[2rem] shadow-[0_0_50px_-12px_rgb(84_12_36/0.55)]">
+      <div className="th-diamond absolute inset-[14.5%] rounded-[2rem] shadow-[0_0_50px_-12px_rgb(7_42_99/0.55)]">
         <Photo name={photo} widths={[480, 900]} sizes="(min-width: 640px) 26rem, 21rem" pos={pos} />
       </div>
-      <div className={`th-diamond absolute bottom-[9%] h-[27%] w-[27%] rounded-[1.25rem] ring-[6px] ring-white ${flip ? "left-[10%]" : "right-[10%]"}`}>
+      <div className={`th-diamond absolute bottom-[9%] h-[27%] w-[27%] rounded-[1.25rem] ring-[6px] ring-bg ${flip ? "left-[10%]" : "right-[10%]"}`}>
         <Photo name={small} widths={[320]} sizes="8rem" pos={smallPos} />
       </div>
       <Butterfly drift={false} size={38} rotate={flip ? -18 : 18} className={`absolute top-[14%] ${flip ? "left-[14%]" : "right-[14%]"}`} />
@@ -142,7 +142,7 @@ function Story({ id, titleId, title, intro, flip = false, diamonds, children }: 
 function Point({ children, no = false }: { children: ReactNode; no?: boolean }) {
   return (
     <li className="flex items-start gap-3 leading-snug text-fg [&:lang(ml)]:leading-normal">
-      <span aria-hidden className={`mt-px inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${no ? "bg-rose-100 text-rose-700" : "bg-rose-700 text-white"}`}>
+      <span aria-hidden className={`mt-px inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${no ? "bg-blue-100 text-blue-700" : "bg-blue-700 text-white"}`}>
         {no ? <XMark className="h-3 w-3" /> : <Check className="h-3 w-3" />}
       </span>
       {children}
@@ -154,7 +154,7 @@ function Point({ children, no = false }: { children: ReactNode; no?: boolean }) 
 
 function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
   return (
-    <section aria-labelledby="th-hero" className="relative isolate overflow-hidden bg-blush lg:flex lg:items-end lg:min-h-[max(38rem,calc(100svh-11rem))]">
+    <section aria-labelledby="th-hero" className="relative isolate overflow-hidden bg-ivory lg:flex lg:items-end lg:min-h-[max(38rem,calc(100svh-11rem))]">
       {/* Decorative wedding photo: nobody in it is a member. On wide screens it is pushed right, so
           the couple stay clear of the card. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -170,8 +170,8 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
       />
       <Butterflies set="hero" />
       <div className="relative mx-auto -mt-20 w-full max-w-site px-4 pb-10 sm:px-6 lg:mt-0 lg:px-8 lg:pb-28">
-        <div className="max-w-[31rem] max-lg:mx-auto rounded-[1.75rem] bg-white/[0.88] p-6 shadow-[0_24px_60px_-28px_rgb(42_6_18/0.6)] backdrop-blur-md sm:p-8">
-          <h1 id="th-hero" className="th-display text-balance text-[1.875rem] font-extrabold leading-[1.12] text-maroon-900 sm:text-[2.25rem] [&:lang(ml)]:text-[1.9rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.4rem]">
+        <div className="max-w-[31rem] max-lg:mx-auto rounded-[1.75rem] bg-white/[0.88] p-6 shadow-[0_24px_60px_-28px_rgb(4_24_58/0.6)] backdrop-blur-md sm:p-8">
+          <h1 id="th-hero" className="th-display text-balance text-[1.875rem] font-extrabold leading-[1.12] text-navy-900 sm:text-[2.25rem] [&:lang(ml)]:text-[1.9rem] [&:lang(ml)]:font-bold sm:[&:lang(ml)]:text-[2.4rem]">
             {t("public.heroTitleA")} {t("public.heroTitleB")}
           </h1>
           <p className="mt-3 text-pretty leading-relaxed text-fg sm:text-lg">{t("public.heroBody2")}</p>
@@ -179,7 +179,7 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
             <a href={`${portal}${localePath(locale, `/register`)}`} className={`${CTA} max-sm:w-full`}>
               {t("public.ctaRegister")}
             </a>
-            <a href="#how" className="inline-flex min-h-touch items-center font-bold text-maroon-900 underline decoration-rose-500 decoration-2 underline-offset-4 max-sm:mx-auto">
+            <a href="#how" className="inline-flex min-h-touch items-center font-bold text-navy-900 underline decoration-gold-400 decoration-2 underline-offset-4 max-sm:mx-auto">
               {t("public.heroSecondary")}
             </a>
           </div>
@@ -191,19 +191,19 @@ function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
 
 /* ------------------------------------------------------------------ quick search */
 
-/** Quick search, on a maroon bar over the foot of the hero. It opens the portal's Discover page
+/** Quick search, on a navy bar over the foot of the hero. It opens the portal's Discover page
  * (after sign-in) with the chosen filters. */
 function QuickSearch({ locale, t, portal, religions }: { locale: Locale; t: T; portal: string; religions: Ref[] }) {
   const field =
     "block w-full min-h-[3rem] appearance-none rounded-xl border-0 bg-white bg-[length:1rem] bg-[right_0.8rem_center] bg-no-repeat px-3.5 text-base text-fg focus:outline-none focus:ring-[3px] focus:ring-gold-400";
   const chevron = "pr-9";
   const chevronStyle = {
-    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23540C24' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23072A63' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
   };
   const label = "mb-1.5 block text-sm font-semibold text-white [&:lang(ml)]:text-[0.9375rem]";
   return (
     <section aria-labelledby="th-quick-search" className="relative z-10 mx-auto max-w-site px-4 sm:px-6 lg:-mt-16 lg:px-8">
-      <div className="rounded-[1.5rem] bg-gradient-to-br from-maroon-900 to-[#7B1236] p-5 text-white shadow-[0_26px_50px_-26px_rgb(84_12_36/0.8)] sm:p-7">
+      <div className="rounded-[1.5rem] bg-gradient-to-br from-navy-900 to-blue-700 p-5 text-white shadow-[0_26px_50px_-26px_rgb(7_42_99/0.8)] sm:p-7">
         <h2 id="th-quick-search" className="text-lg font-bold sm:text-xl">{t("public.quickTitle")}</h2>
         <QuickSearchForm
           action={`${portal}${localePath(locale, `/candidate/discover`)}`}
@@ -246,7 +246,7 @@ function QuickSearch({ locale, t, portal, religions }: { locale: Locale; t: T; p
           </div>
           <button
             type="submit"
-            className="col-span-2 inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-xl bg-gold-200 px-6 py-2 text-center font-bold leading-snug text-maroon-900 transition-colors duration-200 hover:bg-white md:col-span-1"
+            className="col-span-2 inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-xl bg-gold-200 px-6 py-2 text-center font-bold leading-snug text-navy-900 transition-colors duration-200 hover:bg-white md:col-span-1"
           >
             <Search className="h-5 w-5" /> {t("public.quickSubmit")}
           </button>
@@ -259,7 +259,7 @@ function QuickSearch({ locale, t, portal, religions }: { locale: Locale; t: T; p
 
 /* ------------------------------------------------------------------ trust */
 
-const TILE = "inline-flex items-center justify-center bg-gradient-to-br from-maroon-900 to-[#7B1236] text-white shadow-[0_16px_30px_-16px_rgb(84_12_36/0.75)]";
+const TILE = "inline-flex items-center justify-center bg-gradient-to-br from-navy-900 to-blue-700 text-white shadow-[0_16px_30px_-16px_rgb(7_42_99/0.75)]";
 
 function TrustTiles({ t }: { t: T }) {
   const icon = "h-9 w-9 sm:h-10 sm:w-10";
@@ -305,7 +305,7 @@ function WhyThudakkam({ t }: { t: T }) {
 function Safety({ t }: { t: T }) {
   const list = (titleKey: string, prefix: string, no: boolean) => (
     <div>
-      <h3 className="text-lg font-bold text-maroon-900">{t(titleKey)}</h3>
+      <h3 className="text-lg font-bold text-navy-900">{t(titleKey)}</h3>
       <ul className="mt-3 space-y-3">
         {[1, 2, 3, 4].map((n) => (
           <Point key={n} no={no}>{t(`public.${prefix}${n}`)}</Point>
@@ -320,7 +320,7 @@ function Safety({ t }: { t: T }) {
         {list("public.neverTitle", "never", true)}
       </div>
       <p className="mt-6 flex items-start gap-3 text-[0.9375rem] leading-relaxed text-muted">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" />
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
         {t("public.safetyAdults")}
       </p>
     </Story>
@@ -330,7 +330,7 @@ function Safety({ t }: { t: T }) {
 function Parents({ t, locale, portal }: { t: T; locale: Locale; portal: string }) {
   return (
     <Story id="family" titleId="th-families" title={t("public.familiesTitle")} intro={t("public.familiesIntro")} diamonds={<Diamonds photo="family-blessing" pos="46% 40%" small="family-laughter" smallPos="45% 50%" />}>
-      <h3 className="mt-6 text-lg font-bold text-maroon-900">{t("public.parentsTitle")}</h3>
+      <h3 className="mt-6 text-lg font-bold text-navy-900">{t("public.parentsTitle")}</h3>
       <p className="mt-1.5 max-w-prose leading-relaxed text-fg/80">{t("public.parentsBody")}</p>
       <ul className="mt-4 space-y-3">
         {[1, 2, 3].map((n) => (
@@ -347,10 +347,10 @@ function Parents({ t, locale, portal }: { t: T; locale: Locale; portal: string }
 /* ------------------------------------------------------------------ register */
 
 function GetStarted({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
-  const print = "absolute overflow-hidden rounded-[1.5rem] shadow-[0_30px_50px_-28px_rgb(42_6_18/0.7)]";
-  const heart = "absolute z-10 inline-flex h-14 w-14 items-center justify-center rounded-full bg-white text-rose-700 shadow-[0_10px_24px_-10px_rgb(42_6_18/0.45)]";
+  const print = "absolute overflow-hidden rounded-[1.5rem] shadow-[0_30px_50px_-28px_rgb(4_24_58/0.7)]";
+  const heart = "absolute z-10 inline-flex h-14 w-14 items-center justify-center rounded-full bg-white text-blue-700 shadow-[0_10px_24px_-10px_rgb(4_24_58/0.45)]";
   return (
-    <section id="start" aria-labelledby="th-start" className="mt-12 scroll-mt-20 bg-gradient-to-b from-rose-50 to-rose-100 py-16 sm:py-24">
+    <section id="start" aria-labelledby="th-start" className="mt-12 scroll-mt-20 bg-gradient-to-b from-blue-50 to-blue-100 py-16 sm:py-24">
       <div className={`${SITE} grid items-center gap-12 lg:grid-cols-2 lg:gap-16`}>
         <div>
           <h2 id="th-start" className={`${H2} max-lg:text-center`}>{t("public.startTitle")}</h2>
@@ -387,44 +387,44 @@ function RegisterCard({ locale, t, portal }: { locale: Locale; t: T; portal: str
   const option = (value: string, id: string, icon: ReactNode, title: string, hint: string, checked = false) => (
     <label htmlFor={id} className="relative block cursor-pointer">
       <input id={id} type="radio" name="for" value={value} defaultChecked={checked} className="peer sr-only" />
-      <span className="flex h-full items-center gap-4 rounded-2xl border border-maroon-900/15 bg-blush p-4 pr-12 transition-[border-color,background-color,box-shadow] duration-200 hover:border-maroon-900/35 peer-checked:border-maroon-900 peer-checked:bg-rose-50/70 peer-checked:shadow-[inset_0_0_0_1px_rgb(84_12_36)] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-maroon-900 text-gold-200">{icon}</span>
+      <span className="flex h-full items-center gap-4 rounded-2xl border border-navy-900/15 bg-ivory p-4 pr-12 transition-[border-color,background-color,box-shadow] duration-200 hover:border-navy-900/35 peer-checked:border-navy-900 peer-checked:bg-blue-50/70 peer-checked:shadow-[inset_0_0_0_1px_rgb(7_42_99)] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-200">{icon}</span>
         <span className="flex flex-col gap-0.5">
-          <span className="font-bold leading-snug text-maroon-900 [&:lang(ml)]:leading-normal">{title}</span>
+          <span className="font-bold leading-snug text-navy-900 [&:lang(ml)]:leading-normal">{title}</span>
           <span className="text-sm leading-snug text-muted [&:lang(ml)]:leading-normal">{hint}</span>
         </span>
       </span>
-      <span aria-hidden className="absolute right-4 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 border-maroon-900/25 bg-white text-white transition-colors peer-checked:border-maroon-900 peer-checked:bg-maroon-900">
+      <span aria-hidden className="absolute right-4 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 border-navy-900/25 bg-white text-white transition-colors peer-checked:border-navy-900 peer-checked:bg-navy-900">
         <Check className="h-3.5 w-3.5" />
       </span>
     </label>
   );
   return (
-    <div data-reveal className="flex flex-col rounded-[1.75rem] bg-white p-6 shadow-[0_24px_60px_-34px_rgb(84_12_36/0.5)] ring-1 ring-maroon-900/10 sm:p-8">
-      <h3 id="th-register" className="text-xl font-bold text-maroon-900 sm:text-2xl [&:lang(ml)]:text-xl">{t("public.regTitle")}</h3>
+    <div data-reveal className="flex flex-col rounded-[1.75rem] bg-white p-6 shadow-[0_24px_60px_-34px_rgb(7_42_99/0.5)] ring-1 ring-navy-900/10 sm:p-8">
+      <h3 id="th-register" className="text-xl font-bold text-navy-900 sm:text-2xl [&:lang(ml)]:text-xl">{t("public.regTitle")}</h3>
       <p className="mt-1.5 text-muted">{t("public.regSub")}</p>
       <QuickSearchForm action={`${portal}${localePath(locale, `/register`)}`} labelledBy="th-register" className="group/reg mt-6 flex flex-1 flex-col gap-5">
         <fieldset>
-          <legend className="mb-3 text-sm font-bold text-maroon-900 [&:lang(ml)]:text-[0.9375rem]">{t("public.regFor")}</legend>
+          <legend className="mb-3 text-sm font-bold text-navy-900 [&:lang(ml)]:text-[0.9375rem]">{t("public.regFor")}</legend>
           <div className="grid gap-3">
             {option("", "reg-self", <UserPlus className="h-5 w-5" />, t("public.regSelf"), t("public.regSelfHint"), true)}
             {option("family", "reg-family", <Family className="h-5 w-5" />, t("public.regFamily"), t("public.regFamilyHint"))}
           </div>
         </fieldset>
-        <p aria-live="polite" className="hidden rounded-2xl border border-gold-200 bg-gold-50 px-4 py-3 text-sm leading-relaxed text-maroon-900 group-has-[#reg-family:checked]/reg:block">
+        <p aria-live="polite" className="hidden rounded-2xl border border-gold-200 bg-gold-50 px-4 py-3 text-sm leading-relaxed text-navy-900 group-has-[#reg-family:checked]/reg:block">
           {t("public.regFamilyNote")}
         </p>
         <div className="mt-auto space-y-4">
           <button
             type="submit"
-            className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-rose-700 px-6 font-bold text-white shadow-[0_10px_24px_-12px_rgb(84_12_36/0.7)] transition-colors duration-200 hover:bg-maroon-900"
+            className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 font-bold text-white shadow-[0_10px_24px_-12px_rgb(7_42_99/0.7)] transition-colors duration-200 hover:bg-blue-700"
           >
             {t("public.regCta")}
             <ArrowRight className="h-4 w-4" />
           </button>
           <p className="text-center text-sm text-muted">
             {t("auth.haveAccount")}{" "}
-            <a href={`${portal}${localePath(locale, `/login`)}`} className="inline-flex min-h-touch items-center font-bold text-maroon-900">
+            <a href={`${portal}${localePath(locale, `/login`)}`} className="inline-flex min-h-touch items-center font-bold text-navy-900">
               {t("public.ctaSignIn")}
             </a>
           </p>
@@ -454,11 +454,11 @@ function HowItWorks({ t }: { t: T }) {
             <li key={s.title} data-reveal style={delay(i)} className="relative flex gap-5 lg:flex-col lg:items-center lg:gap-0 lg:text-center">
               {/* The way from one step to the next: down the side on phones, across on desktops. */}
               {i < steps.length - 1 && (
-                <span aria-hidden className="absolute -bottom-6 left-10 top-[5.5rem] border-l-2 border-dashed border-rose-500/50 lg:bottom-auto lg:left-[calc(50%+3.25rem)] lg:right-[calc(-50%+1.75rem)] lg:top-10 lg:border-l-0 lg:border-t-2" />
+                <span aria-hidden className="absolute -bottom-6 left-10 top-[5.5rem] border-l-2 border-dashed border-blue-500/50 lg:bottom-auto lg:left-[calc(50%+3.25rem)] lg:right-[calc(-50%+1.75rem)] lg:top-10 lg:border-l-0 lg:border-t-2" />
               )}
               <span className={`${TILE} h-20 w-20 shrink-0 rounded-[1.25rem]`}>{s.icon}</span>
               <div>
-                <h3 className="text-lg font-bold text-maroon-900 lg:mt-5">
+                <h3 className="text-lg font-bold text-navy-900 lg:mt-5">
                   <span className="sr-only">{t("public.stepLabel", { n: i + 1 })}: </span>
                   {s.title}
                 </h3>
@@ -491,7 +491,7 @@ function Traditions({ t }: { t: T }) {
         <p className={`mx-auto mt-4 max-w-2xl text-center ${LEAD}`}>{t("public.galleryIntro")}</p>
         <div aria-hidden data-reveal className="mx-auto mt-10 flex max-w-5xl items-start px-1">
           {FAN.map((p, i) => (
-            <div key={p.name} className={`relative aspect-[3/4] min-w-0 flex-1 overflow-hidden rounded-[1.25rem] shadow-[0_0_34px_-8px_rgb(42_6_18/0.75)] ${i > 0 ? "-ml-5 sm:-ml-8" : "max-sm:ml-0"} ${i === 1 ? "max-sm:ml-0" : ""} ${i === 2 ? "flex-[1.2]" : ""} ${p.className}`}>
+            <div key={p.name} className={`relative aspect-[3/4] min-w-0 flex-1 overflow-hidden rounded-[1.25rem] shadow-[0_0_34px_-8px_rgb(4_24_58/0.75)] ${i > 0 ? "-ml-5 sm:-ml-8" : "max-sm:ml-0"} ${i === 1 ? "max-sm:ml-0" : ""} ${i === 2 ? "flex-[1.2]" : ""} ${p.className}`}>
               <Photo name={p.name} widths={p.widths} sizes="(min-width: 640px) 16rem, 42vw" pos={p.pos} />
             </div>
           ))}
@@ -513,7 +513,7 @@ function ClosingCta({ t, locale, portal }: { t: T; locale: Locale; portal: strin
           <a href={`${portal}${localePath(locale, `/register`)}`} className={`${CTA} max-sm:w-full`}>
             {t("public.ctaRegister")}
           </a>
-          <a href={`${portal}${localePath(locale, `/login`)}`} className="inline-flex min-h-[3.25rem] items-center px-4 font-bold text-maroon-900">
+          <a href={`${portal}${localePath(locale, `/login`)}`} className="inline-flex min-h-[3.25rem] items-center px-4 font-bold text-navy-900">
             {t("public.ctaSignIn")}
           </a>
         </div>
@@ -527,13 +527,13 @@ function ClosingCta({ t, locale, portal }: { t: T; locale: Locale; portal: strin
 function Faq({ t, locale }: { t: T; locale: Locale }) {
   const items = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ q: t(`public.faq${n}Q`), a: t(`public.faq${n}A`) }));
   return (
-    <section id="faq" aria-labelledby="th-faq" className="scroll-mt-20 bg-rose-50 py-16 sm:py-24">
+    <section id="faq" aria-labelledby="th-faq" className="scroll-mt-20 bg-blue-50 py-16 sm:py-24">
       <div className={`${SITE} grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16`}>
         <div>
           <h2 id="th-faq" className={H2}>{t("public.faqTitle")}</h2>
           <p className="mt-5 text-fg/80">
             {t("public.faqMore")}{" "}
-            <a href={localePath(locale, `/legal/help`)} className="font-bold text-maroon-900 underline decoration-rose-500 decoration-2 underline-offset-4">
+            <a href={localePath(locale, `/legal/help`)} className="font-bold text-navy-900 underline decoration-gold-400 decoration-2 underline-offset-4">
               {t("public.faqMoreLink")}
             </a>
           </p>
@@ -548,12 +548,12 @@ function Faq({ t, locale }: { t: T; locale: Locale }) {
 
 /* ------------------------------------------------------------------ brokers */
 
-/** Two maroon panels at different heights, the title on one and the details on the other. */
+/** Two navy panels at different heights, the title on one and the details on the other. */
 function Brokers({ t, locale, broker }: { t: T; locale: Locale; broker: string }) {
   return (
-    <section aria-labelledby="th-brokers" className="relative isolate overflow-hidden bg-white pb-6 pt-10 text-white sm:pb-8 sm:pt-14">
-      <div aria-hidden className="absolute inset-x-0 bottom-6 top-16 -z-10 bg-maroon-900 sm:bottom-8 sm:top-20" />
-      <div aria-hidden className="th-band absolute bottom-12 left-0 top-10 -z-10 w-full bg-gradient-to-br from-maroon-900 to-[#8A153D] sm:bottom-14 sm:top-14 md:w-[42%]" />
+    <section aria-labelledby="th-brokers" className="relative isolate overflow-hidden bg-bg pb-6 pt-10 text-white sm:pb-8 sm:pt-14">
+      <div aria-hidden className="absolute inset-x-0 bottom-6 top-16 -z-10 bg-navy-900 sm:bottom-8 sm:top-20" />
+      <div aria-hidden className="th-band absolute bottom-12 left-0 top-10 -z-10 w-full bg-gradient-to-br from-navy-900 to-blue-700 sm:bottom-14 sm:top-14 md:w-[42%]" />
       <div className={`${SITE} grid gap-6 py-16 md:grid-cols-[0.65fr_1.35fr] md:items-center md:gap-16 md:py-20`}>
         <h2 id="th-brokers" className={`${H2} !text-white`}>{t("public.brokersTitle")}</h2>
         <div className="md:pl-10">
@@ -568,7 +568,7 @@ function Brokers({ t, locale, broker }: { t: T; locale: Locale; broker: string }
           </ul>
           <a
             href={`${broker}${localePath(locale, `/register`)}`}
-            className="mt-7 inline-flex min-h-[3rem] items-center justify-center rounded-full bg-gold-200 px-7 font-bold text-maroon-900 no-underline transition-colors hover:bg-white hover:no-underline max-sm:w-full"
+            className="mt-7 inline-flex min-h-[3rem] items-center justify-center rounded-full bg-gold-200 px-7 font-bold text-navy-900 no-underline transition-colors hover:bg-white hover:no-underline max-sm:w-full"
           >
             {t("public.brokersCta")}
           </a>

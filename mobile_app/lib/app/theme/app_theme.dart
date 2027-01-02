@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'brand_tokens.g.dart';
 
-/// Material theme built from the generated brand tokens (D-14: maroon + crimson + gold).
+/// Material theme built from the generated brand tokens (D-14: blue + gold).
 /// Change colours in `web/shared/brand/tokens.json`, then regenerate.
 abstract final class AppTheme {
   static ThemeData light() => _build(
@@ -60,7 +60,7 @@ abstract final class AppTheme {
       primary: primary,
       onPrimary: onPrimary,
       secondary: accent,
-      onSecondary: BrandColors.maroon900,
+      onSecondary: BrandColors.navy900,
       secondaryContainer: accentSoft,
       onSecondaryContainer: text,
       error: BrandColors.danger,

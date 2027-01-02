@@ -54,29 +54,29 @@ export function HomePage() {
           const live = p.status === "approved" && Boolean(p.looking_for_set);
           return (
             <>
-              <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-700 to-maroon-900 p-5 pt-32 text-white shadow-xl sm:p-8 sm:pr-[46%]">
+              <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-700 to-navy-900 p-5 pt-32 text-white shadow-xl sm:p-8 sm:pr-[46%]">
                 {/* On top on phones, beside the words on wider screens; fades into the panel. */}
                 <div aria-hidden className="absolute inset-x-0 top-0 h-40 sm:inset-y-0 sm:left-auto [mask-image:linear-gradient(to_top,transparent,black_45%)] sm:h-full sm:w-[45%] sm:[mask-image:linear-gradient(to_right,transparent,black_45%)]">
                   <CouplePhoto name="mandapam" sizes="(min-width: 640px) 45vw, 100vw" className="h-full w-full" />
                 </div>
-                <div aria-hidden className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-rose-500/40 blur-3xl" />
+                <div aria-hidden className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-blue-500/40 blur-3xl" />
                 <div className="relative flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-sm text-rose-100">{greeting}</p>
+                    <p className="text-sm text-blue-100">{greeting}</p>
                     <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-4xl">{String(p.display_name || "")}</h1>
-                    <p className="mt-2 max-w-xl text-rose-50/90">{live ? t("home.liveBody") : t(`home.status.${p.status}`, { pct: p.completeness_pct })}</p>
+                    <p className="mt-2 max-w-xl text-blue-50/90">{live ? t("home.liveBody") : t(`home.status.${p.status}`, { pct: p.completeness_pct })}</p>
                   </div>
                 </div>
                 <div className="relative mt-4 flex flex-wrap items-center gap-3">
                   {live ? (
-                    <Link href={`${base}/discover`} className="inline-flex min-h-touch items-center gap-2 rounded-xl bg-white px-6 font-semibold text-rose-700 no-underline shadow-lg hover:bg-rose-50 hover:no-underline">
+                    <Link href={`${base}/discover`} className="inline-flex min-h-touch items-center gap-2 rounded-xl bg-gold-200 px-6 font-semibold text-navy-900 no-underline shadow-lg hover:bg-gold-400 hover:no-underline">
                       {t("home.discoverCta")}
                       <Icon name="arrow" className="h-4 w-4" />
                     </Link>
                   ) : (
                     <Link
                       href={["draft", "changes_required"].includes(String(p.status)) ? `${base}/onboarding` : `${base}/profile`}
-                      className="inline-flex min-h-touch items-center gap-2 rounded-xl bg-white px-6 font-semibold text-rose-700 no-underline shadow-lg hover:bg-rose-50 hover:no-underline"
+                      className="inline-flex min-h-touch items-center gap-2 rounded-xl bg-gold-200 px-6 font-semibold text-navy-900 no-underline shadow-lg hover:bg-gold-400 hover:no-underline"
                     >
                       {["draft", "changes_required"].includes(String(p.status)) ? t("onboarding.cardCta") : t("me.nav.profile")}
                       <Icon name="arrow" className="h-4 w-4" />
@@ -84,7 +84,7 @@ export function HomePage() {
                   )}
                   <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm ring-1 ring-white/15">
                     <span className="h-2 w-24 overflow-hidden rounded-full bg-white/20" aria-hidden>
-                      <span className="block h-full rounded-full bg-white" style={{ width: `${p.completeness_pct}%` }} />
+                      <span className="block h-full rounded-full bg-gold-200" style={{ width: `${p.completeness_pct}%` }} />
                     </span>
                     {t("safety.profile.completeness", { pct: p.completeness_pct })}
                   </span>
@@ -182,7 +182,7 @@ function ActivityStrip({ base }: { base: string }) {
           <li key={i.key} className="min-w-0 flex-1">
             <Link href={`${base}/${i.href}`} className="flex h-full flex-col items-center gap-1 px-1 py-3 text-center text-fg no-underline hover:no-underline sm:flex-row sm:justify-center sm:gap-3 sm:px-3">
               <span
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${i.isNew && i.count ? "bg-rose-700 text-white" : "bg-rose-50 text-rose-700 dark:bg-accent-soft dark:text-rose-100"}`}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${i.isNew && i.count ? "bg-gold-200 text-navy-900" : "bg-blue-50 text-blue-700 dark:bg-accent-soft dark:text-blue-100"}`}
               >
                 <Icon name={i.icon} className="h-5 w-5" />
               </span>
@@ -294,7 +294,7 @@ function ReceivedInterests({ base }: { base: string }) {
 
 function MemberAvatarSmall({ card }: { card: MemberCard }) {
   return (
-    <span className="relative inline-flex h-14 w-14 shrink-0 overflow-hidden rounded-full bg-maroon-900">
+    <span className="relative inline-flex h-14 w-14 shrink-0 overflow-hidden rounded-full bg-navy-900">
       {card.primary_photo_id ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={`/api/backend/photos/${card.primary_photo_id}`} alt="" className="h-full w-full object-cover" />

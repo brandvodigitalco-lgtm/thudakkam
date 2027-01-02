@@ -4,7 +4,7 @@
 :root,
 :root[data-theme="light"] {
   --th-font-sans: "Thudakkam Malayalam", "Metropolis", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --th-bg: 255 255 255;
+  --th-bg: 250 247 241;
 }
 
 html {

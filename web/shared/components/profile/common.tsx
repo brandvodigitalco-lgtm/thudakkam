@@ -123,7 +123,7 @@ export function PhotoThumb({ photoId, name, size = "md" }: { photoId: string | n
   const box = size === "lg" ? "h-28 w-28" : size === "tall" ? "h-36 w-28" : "h-16 w-16";
   if (!photoId) {
     return (
-      <span aria-hidden className={`inline-flex ${box} shrink-0 items-center justify-center rounded-2xl bg-gold-50 text-xl font-semibold text-maroon-900 ring-1 ring-gold-200`}>
+      <span aria-hidden className={`inline-flex ${box} shrink-0 items-center justify-center rounded-2xl bg-gold-50 text-xl font-semibold text-navy-900 ring-1 ring-gold-200`}>
         {name.slice(0, 1).toUpperCase() || "?"}
       </span>
     );
@@ -152,7 +152,7 @@ export function FactLines({ card, full = false }: { card: MemberCard; full?: boo
     <ul className="space-y-1.5 text-sm text-fg">
       {lines.map(([icon, text]) => (
         <li key={icon} className="flex items-start gap-2">
-          <Icon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-gold-200" />
+          <Icon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-gold-600 dark:text-gold-200" />
           <span className="min-w-0">{text}</span>
         </li>
       ))}

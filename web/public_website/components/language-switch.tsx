@@ -47,8 +47,8 @@ export function LanguageSwitch({
   };
 
   const styles = {
-    pill: "inline-flex min-h-[2.5rem] items-center gap-2 rounded-full border border-maroon-900/15 bg-white px-3.5 text-sm font-semibold text-maroon-900 transition-colors hover:border-maroon-900/40 hover:bg-rose-50",
-    row: "flex min-h-[3.25rem] w-full items-center justify-between gap-3 rounded-2xl border border-maroon-900/10 bg-rose-50 px-4 text-base font-semibold text-maroon-900 transition-colors hover:bg-rose-50",
+    pill: "inline-flex min-h-[2.5rem] items-center gap-2 rounded-full border border-navy-900/15 bg-white px-3.5 text-sm font-semibold text-navy-900 transition-colors hover:border-navy-900/40 hover:bg-blue-50",
+    row: "flex min-h-[3.25rem] w-full items-center justify-between gap-3 rounded-2xl border border-navy-900/10 bg-ivory px-4 text-base font-semibold text-navy-900 transition-colors hover:bg-blue-50",
     plain: "inline-flex min-h-touch items-center gap-2 text-sm font-semibold",
   }[variant];
 

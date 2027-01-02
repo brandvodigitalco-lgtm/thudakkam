@@ -107,7 +107,7 @@ export function Notifications({
           <ul className="divide-y divide-line">
             {items.map((n) => (
               <li key={n.id}>
-                <button type="button" onClick={() => open(n)} className="flex w-full min-h-touch flex-col items-start gap-1 py-3 text-left hover:bg-rose-50/40">
+                <button type="button" onClick={() => open(n)} className="flex w-full min-h-touch flex-col items-start gap-1 py-3 text-left hover:bg-blue-50/40">
                   <span className="flex flex-wrap items-center gap-2 font-medium">
                     {!n.read_at && <span className="h-2 w-2 rounded-full bg-gold-500" aria-hidden="true" />}
                     {!n.read_at && <span className="sr-only">{t("family.notifications.unread")}</span>}

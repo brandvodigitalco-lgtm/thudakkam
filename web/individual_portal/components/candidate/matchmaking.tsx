@@ -84,7 +84,7 @@ function ShortlistStar({ card, onDone }: { card: MemberCard; onDone: () => void 
       title={label}
       disabled={busy}
       onClick={toggle}
-      className={`inline-flex h-11 w-11 items-center justify-center rounded-full shadow-md ring-1 ring-black/5 transition-colors disabled:opacity-60 ${card.shortlisted ? "bg-gold-200 text-maroon-900 [&_path]:fill-current" : "bg-white/95 text-maroon-900 hover:bg-gold-50"}`}
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-full shadow-md ring-1 ring-black/5 transition-colors disabled:opacity-60 ${card.shortlisted ? "bg-gold-200 text-navy-900 [&_path]:fill-current" : "bg-white/95 text-navy-900 hover:bg-gold-50"}`}
     >
       <Icon name="star" className="h-5 w-5" />
     </button>
@@ -105,7 +105,7 @@ function InterestAction({ card, onDone, className = "" }: { card: MemberCard; on
     );
   if (OPEN_INTEREST(card.latest_interest_status))
     return (
-      <Link className={`${link} border border-line bg-rose-50 text-fg dark:bg-accent-soft`} href={localePath(locale, `/candidate/interests`)}>
+      <Link className={`${link} border border-line bg-blue-50 text-fg dark:bg-accent-soft`} href={localePath(locale, `/candidate/interests`)}>
         {t("match.card.interestStatus", { status: t(`family.status.${card.latest_interest_status}`) })}
       </Link>
     );
@@ -315,7 +315,7 @@ function ListPicker({ value, onChange }: { value: DiscoverTab; onChange: (v: Dis
         onChange(key);
         e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       }}
-      className={`${hidden ? "inline-flex sm:hidden" : "inline-flex"} min-h-touch shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${value === key ? "border-rose-700 bg-rose-700 text-white dark:border-gold-200 dark:bg-gold-200 dark:text-maroon-900" : "border-line bg-surface text-fg hover:border-rose-500"}`}
+      className={`${hidden ? "inline-flex sm:hidden" : "inline-flex"} min-h-touch shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${value === key ? "border-navy-900 bg-navy-900 text-gold-200 dark:border-gold-200 dark:bg-gold-200 dark:text-navy-900" : "border-line bg-surface text-fg hover:border-blue-500"}`}
     >
       <Icon name={LIST_ICONS[key]} className="h-4 w-4" />
       {t(`match.discover.tab.${key}`)}
@@ -587,7 +587,7 @@ function SavedSearches({
                       const r = await run(`n${s.id}`, `/api/backend/candidate/saved-searches/${s.id}`, "PATCH", { notify: !s.notify }, t("match.search.updated"));
                       if (r) query.setData(rows.map((x) => (x.id === s.id ? (r.data as SavedSearch) : x)));
                     }}
-                    className={`min-h-touch rounded-full px-3 text-sm font-medium ${s.notify ? "bg-gold-200 text-maroon-900" : "border border-line text-muted"}`}
+                    className={`min-h-touch rounded-full px-3 text-sm font-medium ${s.notify ? "bg-gold-200 text-navy-900" : "border border-line text-muted"}`}
                   >
                     <Icon name="bell" className="mr-1 inline h-4 w-4" />
                     {s.notify ? t("match.search.alertsOn") : t("match.search.alertsOff")}
@@ -842,7 +842,7 @@ function Gallery({ card }: { card: MemberCard }) {
   const current = photos[Math.min(index, photos.length - 1)];
   return (
     <div className="space-y-3">
-      <div className="relative aspect-square overflow-hidden rounded-[1.75rem] sm:aspect-[4/5] bg-maroon-900">
+      <div className="relative aspect-square overflow-hidden rounded-[1.75rem] sm:aspect-[4/5] bg-navy-900">
         {current ? (
           // Streamed through the BFF after a per-request authorisation check on the backend.
           // eslint-disable-next-line @next/next/no-img-element

@@ -31,7 +31,7 @@ export function Art({ name, className = "" }: { name: ArtName; className?: strin
 /** The top of a member page: its name, what it is for in a line or two, and its picture. */
 export function PageHeader({ title, intro, art }: { title: ReactNode; intro?: ReactNode; art: ArtName }) {
   return (
-    <header className="flex items-end justify-between gap-3 overflow-hidden rounded-3xl bg-rose-100/70 pl-5 pr-3 pt-3 dark:bg-surface sm:gap-8 sm:pl-8 sm:pr-10">
+    <header className="flex items-end justify-between gap-3 overflow-hidden rounded-3xl bg-blue-100/70 pl-5 pr-3 pt-3 dark:bg-surface sm:gap-8 sm:pl-8 sm:pr-10">
       <div className="min-w-0 self-center pb-3">
         <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
         {intro && <div className="mt-1.5 max-w-prose text-sm text-muted sm:text-base">{intro}</div>}

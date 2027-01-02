@@ -28,7 +28,7 @@ export function SegmentedTabs<K extends string>({
     document.getElementById(`${idPrefix}-tab-${next}`)?.focus();
   }
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex w-full gap-1 rounded-2xl bg-rose-50 p-1 ring-1 ring-line/70 dark:bg-accent-soft sm:inline-flex sm:w-auto">
+    <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex w-full gap-1 rounded-2xl bg-blue-50 p-1 ring-1 ring-line/70 dark:bg-accent-soft sm:inline-flex sm:w-auto">
       {tabs.map((tab) => {
         const selected = tab.key === value;
         return (
@@ -43,7 +43,7 @@ export function SegmentedTabs<K extends string>({
             onClick={() => onChange(tab.key)}
             className={cx(
               "min-h-touch flex-1 rounded-xl px-3 py-1.5 text-sm font-semibold leading-tight transition-all sm:flex-none sm:px-5 sm:text-base",
-              selected ? "bg-rose-700 text-white shadow-md dark:bg-gold-200 dark:text-maroon-900" : "text-muted hover:text-fg",
+              selected ? "bg-navy-900 text-gold-200 shadow-md dark:bg-gold-200 dark:text-navy-900" : "text-muted hover:text-fg",
             )}
           >
             {tab.label}

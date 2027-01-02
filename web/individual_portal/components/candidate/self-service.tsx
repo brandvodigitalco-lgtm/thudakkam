@@ -161,7 +161,7 @@ function ProfileSummary({ profile }: { profile: ProfileData }) {
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
         {next.map((x) => (
-          <Link key={x.href} href={x.href} className="inline-flex min-h-touch items-center gap-2 rounded-xl border border-line px-4 font-semibold text-fg no-underline hover:bg-rose-50 hover:no-underline dark:hover:bg-accent-soft">
+          <Link key={x.href} href={x.href} className="inline-flex min-h-touch items-center gap-2 rounded-xl border border-line px-4 font-semibold text-fg no-underline hover:bg-blue-50 hover:no-underline dark:hover:bg-accent-soft">
             <Icon name={x.icon} className="h-5 w-5 text-gold-600" />
             {x.label}
           </Link>

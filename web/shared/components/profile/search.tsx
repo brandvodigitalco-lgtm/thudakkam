@@ -428,7 +428,7 @@ export function AppliedFilters({ form, onChange }: { form: SearchForm; onChange:
             type="button"
             aria-label={t("match.search.removeFilter", { name: text })}
             onClick={() => onChange({ ...form, ...Object.fromEntries(keys.map((k) => [k, ""])) })}
-            className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3.5 text-sm font-medium text-fg hover:border-rose-500 dark:border-line dark:bg-accent-soft"
+            className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-3.5 text-sm font-medium text-fg hover:border-blue-500 dark:border-line dark:bg-accent-soft"
           >
             {text}
             <Icon name="close" className="h-3.5 w-3.5 text-muted" />

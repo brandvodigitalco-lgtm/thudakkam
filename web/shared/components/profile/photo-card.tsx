@@ -19,7 +19,7 @@ function Photo({ card, className }: { card: MemberCard; className?: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={`/api/backend/photos/${card.primary_photo_id}`} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover object-[50%_20%] ${className ?? ""}`} />
   ) : (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgb(var(--th-rose-500))_0%,rgb(var(--th-maroon-900))_70%)] text-gold-200">
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgb(var(--th-blue-500))_0%,rgb(var(--th-navy-900))_70%)] text-gold-200">
       <span aria-hidden className="font-display text-7xl">
         {card.display_name.slice(0, 1).toUpperCase() || "?"}
       </span>
@@ -31,7 +31,7 @@ function Photo({ card, className }: { card: MemberCard; className?: string }) {
 export function VerifiedBadge() {
   const { t } = useI18n();
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-gold-200 px-2.5 py-1 text-xs font-semibold text-maroon-900 shadow-sm">
+    <span className="inline-flex items-center gap-1 rounded-full bg-gold-200 px-2.5 py-1 text-xs font-semibold text-navy-900 shadow-sm">
       <Icon name="shield" className="h-3.5 w-3.5" />
       {t("me.card.verified")}
     </span>
@@ -48,7 +48,7 @@ export function ProfilePhotoCard({ card, href, corner, note, actions }: { card: 
   const compat = card.compatibility;
   const photos = card.photo_ids?.length ?? 0;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-[0_10px_30px_-16px_rgb(84_12_36/0.35)] transition-shadow hover:shadow-[0_16px_36px_-14px_rgb(84_12_36/0.45)]">
+    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-[0_10px_30px_-16px_rgb(7_42_99/0.35)] transition-shadow hover:shadow-[0_16px_36px_-14px_rgb(7_42_99/0.45)]">
       <div className="relative aspect-square sm:aspect-[6/7] overflow-hidden">
         <Photo card={card} />
         {verified && (
@@ -69,7 +69,7 @@ export function ProfilePhotoCard({ card, href, corner, note, actions }: { card: 
           <h3 className="text-xl font-bold leading-tight tracking-tight">
             <Link
               href={href}
-              className="text-fg no-underline after:absolute after:inset-0 hover:no-underline focus-visible:outline-none focus-visible:after:rounded-3xl focus-visible:after:ring-4 focus-visible:after:ring-inset focus-visible:after:ring-rose-500"
+              className="text-fg no-underline after:absolute after:inset-0 hover:no-underline focus-visible:outline-none focus-visible:after:rounded-3xl focus-visible:after:ring-4 focus-visible:after:ring-inset focus-visible:after:ring-blue-500"
             >
               {card.display_name}
               {card.age ? <span className="font-normal text-muted">, {card.age}</span> : null}
@@ -79,7 +79,7 @@ export function ProfilePhotoCard({ card, href, corner, note, actions }: { card: 
         </div>
         <FactLines card={card} />
         {compat && compat.considered > 0 && (
-          <p className="inline-flex items-center gap-2 self-start rounded-full bg-gold-50 px-3 py-1 text-xs font-semibold text-maroon-900 ring-1 ring-gold-200">
+          <p className="inline-flex items-center gap-2 self-start rounded-full bg-gold-50 px-3 py-1 text-xs font-semibold text-navy-900 ring-1 ring-gold-200">
             <Icon name="heart" className="h-3.5 w-3.5 shrink-0" />
             {t("me.card.matches", { matched: compat.matched, considered: compat.considered })}
           </p>
@@ -120,8 +120,8 @@ export function PhotoCardRail({ children, label }: { children: ReactNode; label:
 export function MemberAvatar({ card, href }: { card: MemberCard; href: string }) {
   return (
     <Link href={href} className="flex w-20 shrink-0 flex-col items-center gap-1.5 text-center no-underline hover:no-underline">
-      <span className="rounded-full bg-gradient-to-tr from-rose-700 to-rose-500 p-[2.5px]">
-        <span className="relative block h-16 w-16 overflow-hidden rounded-full border-2 border-surface bg-maroon-900">
+      <span className="rounded-full bg-gradient-to-tr from-gold-600 via-gold-200 to-blue-500 p-[2.5px]">
+        <span className="relative block h-16 w-16 overflow-hidden rounded-full border-2 border-surface bg-navy-900">
           {card.primary_photo_id ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`/api/backend/photos/${card.primary_photo_id}`} alt="" loading="lazy" className="h-full w-full object-cover" />

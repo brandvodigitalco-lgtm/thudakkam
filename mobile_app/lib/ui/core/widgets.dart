@@ -233,8 +233,8 @@ class MessageBanner extends StatelessWidget {
         Icons.check_circle_outline,
       ),
       BannerTone.info => (
-        BrandColors.rose50,
-        BrandColors.rose700,
+        BrandColors.blue50,
+        BrandColors.blue700,
         Icons.info_outline,
       ),
     };
