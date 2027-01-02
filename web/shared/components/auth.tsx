@@ -1,15 +1,19 @@
 "use client";
 
 import QRCode from "qrcode";
-import { type FormEvent, useEffect, useState } from "react";
+import { Fragment, type FormEvent, useEffect, useState } from "react";
 
 import { ApiError, api } from "../lib/api";
 import type { AccountType, AuthConfig, Me } from "../lib/types";
 import { Alert } from "./display";
 import { useApiQuery, useErrorMessage } from "./hooks";
+import { isMultilingual } from "../i18n";
 import { useI18n } from "./i18n-context";
-import { OTPInput, PhoneInput, maskPhone, toE164India } from "./inputs";
-import { Button, Checkbox, FormField, Input, RadioCard, Select } from "./primitives";
+import { OTPInput, PasswordInput, PhoneInput, maskPhone, toE164India } from "./inputs";
+import { Button, Checkbox, ChoicePills, FormField, Input, Select, cx } from "./primitives";
+import { StepIndicator } from "./layout";
+import { SegmentedTabs } from "./segmented";
+import { SIGNUP_STEPS } from "./signup-steps";
 
 function useCountdown(): [number, (seconds: number) => void] {
   const [remaining, setRemaining] = useState(0);
@@ -21,42 +25,15 @@ function useCountdown(): [number, (seconds: number) => void] {
   return [remaining, setRemaining];
 }
 
-function PhoneForm({ onSent }: { onSent: (phone: string, resendIn: number) => void }) {
-  const { t, locale } = useI18n();
-  const errorMessage = useErrorMessage();
-  const [digits, setDigits] = useState("");
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+/** True while codes go by email (stop-gap until WhatsApp is set up; see the API's OTP_CHANNEL). */
+const codesByEmail = (config?: AuthConfig) => config?.code_channel === "email";
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setError(undefined);
-    const phone = toE164India(digits);
-    setBusy(true);
-    try {
-      const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", {
-        method: "POST",
-        body: { phone },
-        locale,
-      });
-      onSent(phone, result.data.resend_available_in ?? 30);
-    } catch (err) {
-      setError(err instanceof ApiError ? (err.field("phone") ?? errorMessage(err)) : errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
-  return (
-    <form onSubmit={submit} noValidate className="space-y-5">
-      <FormField label={t("auth.phoneLabel")} hint={t("auth.phoneHint")} error={error}>
-        <PhoneInput value={digits} onChange={(e) => setDigits(e.target.value)} required autoFocus />
-      </FormField>
-      <Button type="submit" block loading={busy} disabled={digits.replace(/\D/g, "").length < 10}>
-        {t("auth.sendCode")}
-      </Button>
-    </form>
-  );
+/** Masked email for "we sent a code to …" text. */
+function maskEmail(email: string): string {
+  const [name = "", domain = ""] = email.trim().toLowerCase().split("@");
+  return `${name.slice(0, 2)}•••@${domain}`;
 }
 
 /** Countdown text, then a resend button that runs `send` and restarts the countdown. */
@@ -130,7 +107,7 @@ function PasswordPair({
   );
 }
 
-type OtpStep = { status: "otp_required"; phone_hint: string; resend_available_in: number };
+type OtpStep = { status: "otp_required"; phone_hint: string; code_channel?: "sms" | "email"; resend_available_in: number };
 type SignInStep = "credentials" | "code" | "mfa-setup" | "mfa-verify" | "recovery";
 
 /**
@@ -141,9 +118,12 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
   const [step, setStep] = useState<SignInStep>("credentials");
+  const authConfig = useApiQuery<AuthConfig>("/api/auth/config");
+  const [method, setMethod] = useState<"phone" | "email">("phone");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [phoneHint, setPhoneHint] = useState("");
+  const [hintByEmail, setHintByEmail] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -172,8 +152,10 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
     setError(undefined);
     setBusy(true);
     try {
-      const result = await api<OtpStep>("/api/auth/login", { method: "POST", body: { identifier: identifier.trim(), password }, locale });
+      const id = method === "phone" ? toE164India(identifier) : identifier.trim().toLowerCase();
+      const result = await api<OtpStep>("/api/auth/login", { method: "POST", body: { identifier: id, password }, locale });
       setPhoneHint(result.data.phone_hint);
+      setHintByEmail(result.data.code_channel === "email");
       restart(result.data.resend_available_in ?? 30);
       setCode("");
       setStep("code");
@@ -229,16 +211,39 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
       <form onSubmit={submitCredentials} noValidate className="space-y-5">
         <div>
           <h1 className="text-2xl font-semibold">{t("auth.signInTitle")}</h1>
-          <p className="mt-1 text-muted">{t("auth.signInSubtitle")}</p>
+          <p className="mt-1 text-muted">{t(codesByEmail(authConfig.data) ? "auth.signInSubtitleEmail" : "auth.signInSubtitle")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
-        <FormField label={t("auth.identifierLabel")} hint={t("auth.identifierHint")}>
-          <Input autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required autoFocus />
-        </FormField>
+        <SegmentedTabs
+          idPrefix="signin"
+          label={t("auth.signInWith")}
+          tabs={[
+            { key: "phone", label: t("auth.phoneLabel") },
+            { key: "email", label: t("auth.email") },
+          ]}
+          value={method}
+          onChange={(key) => { setMethod(key); setIdentifier(""); }}
+        />
+        <div role="tabpanel" id={`signin-panel-${method}`} aria-labelledby={`signin-tab-${method}`}>
+          {method === "phone" ? (
+            <FormField label={t("auth.phoneLabel")} hint={t("auth.signInPhoneHint")}>
+              <PhoneInput autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
+            </FormField>
+          ) : (
+            <FormField label={t("auth.email")} hint={t("auth.signInEmailHint")}>
+              <Input type="email" autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
+            </FormField>
+          )}
+        </div>
         <FormField label={t("auth.passwordLabel")}>
           <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </FormField>
-        <Button type="submit" block loading={busy} disabled={!identifier.trim() || !password}>
+        <Button
+          type="submit"
+          block
+          loading={busy}
+          disabled={(method === "phone" ? identifier.replace(/\D/g, "").length < 10 : !looksLikeEmail(identifier)) || !password}
+        >
           {t("auth.continue")}
         </Button>
         <p className="text-center">
@@ -253,7 +258,7 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
       <form onSubmit={submitCode} noValidate className="space-y-5">
         <h1 className="text-2xl font-semibold">{t("auth.codeLabel")}</h1>
         {error && <Alert tone="danger">{error}</Alert>}
-        <FormField label={t("auth.codeLabel")} hint={t("auth.codeHint", { phone: phoneHint })}>
+        <FormField label={t("auth.codeLabel")} hint={t(hintByEmail ? "auth.codeHintEmail" : "auth.codeHint", { phone: phoneHint, email: phoneHint })}>
           <OTPInput value={code} onChange={(e) => setCode(e.target.value)} autoFocus required />
         </FormField>
         <Button type="submit" block loading={busy} disabled={code.length !== 6}>
@@ -336,6 +341,8 @@ export function SignInFlow({ onSignedIn, forgotPasswordHref }: { onSignedIn: (me
 export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
+  const config = useApiQuery<AuthConfig>("/api/auth/config");
+  const byEmail = codesByEmail(config.data);
   const [step, setStep] = useState<"identifier" | "codes" | "done">("identifier");
   const [identifier, setIdentifier] = useState("");
   const [smsCode, setSmsCode] = useState("");
@@ -378,7 +385,9 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
     try {
       await api("/api/auth/password-reset", {
         method: "POST",
-        body: { identifier: identifier.trim(), sms_code: smsCode, email_code: emailCode, new_password: password },
+        body: byEmail
+          ? { identifier: identifier.trim(), email_code: emailCode, new_password: password }
+          : { identifier: identifier.trim(), sms_code: smsCode, email_code: emailCode, new_password: password },
         locale,
       });
       setStep("done");
@@ -406,7 +415,7 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
       <form onSubmit={submitIdentifier} noValidate className="space-y-5">
         <div>
           <h1 className="text-2xl font-semibold">{t("auth.resetTitle")}</h1>
-          <p className="mt-1 text-muted">{t("auth.resetIntro")}</p>
+          <p className="mt-1 text-muted">{t(byEmail ? "auth.resetIntroEmail" : "auth.resetIntro")}</p>
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
         <FormField label={t("auth.identifierLabel")} hint={t("auth.identifierHint")}>
@@ -422,14 +431,16 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
     <form onSubmit={submitReset} noValidate className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">{t("auth.resetTitle")}</h1>
-        <p className="mt-1 text-muted">{t("auth.resetCodesIntro")}</p>
+        <p className="mt-1 text-muted">{t(byEmail ? "auth.resetCodeIntroEmail" : "auth.resetCodesIntro")}</p>
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
-      <FormField label={t("auth.smsCodeLabel")}>
-        <OTPInput value={smsCode} onChange={(e) => setSmsCode(e.target.value)} autoFocus />
-      </FormField>
+      {!byEmail && (
+        <FormField label={t("auth.smsCodeLabel")}>
+          <OTPInput value={smsCode} onChange={(e) => setSmsCode(e.target.value)} autoFocus />
+        </FormField>
+      )}
       <FormField label={t("auth.emailCodeLabel")}>
-        <OTPInput value={emailCode} onChange={(e) => setEmailCode(e.target.value)} />
+        <OTPInput value={emailCode} onChange={(e) => setEmailCode(e.target.value)} autoFocus={byEmail} />
       </FormField>
       <PasswordPair
         label={t("auth.newPassword")}
@@ -443,12 +454,12 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
         type="submit"
         block
         loading={busy}
-        disabled={smsCode.length !== 6 || emailCode.length !== 6 || !password || password !== confirm}
+        disabled={(!byEmail && smsCode.length !== 6) || emailCode.length !== 6 || !password || password !== confirm}
       >
         {t("auth.resetSubmit")}
       </Button>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ResendButton remaining={remaining} restart={restart} send={requestCodes} label={t("auth.resendCodes")} />
+        <ResendButton remaining={remaining} restart={restart} send={requestCodes} label={byEmail ? t("auth.resendCode") : t("auth.resendCodes")} />
         <Button variant="ghost" onClick={() => { setStep("identifier"); setSmsCode(""); setEmailCode(""); }}>
           {t("auth.startOver")}
         </Button>
@@ -457,8 +468,16 @@ export function ResetPasswordFlow({ signInHref }: { signInHref: string }) {
   );
 }
 
-type RegisterStep = "phone" | "code" | "details";
+/** Password policy length (the API checks the rest: common words, personal details). */
+const PASSWORD_MIN = 10;
+const REGISTER_FIELDS = ["full_name", "phone", "email", "password", "account_type"] as const;
 
+/**
+ * Sign-up in two screens: everything we ask on the first, the 6-digit code on the second.
+ * A mobile number and an email are always asked (owner's choice, 2026-12-15). While codes go by
+ * email (see the API's OTP_CHANNEL) the code goes to the email, otherwise to the mobile.
+ * The password lives only in this component's memory until the code is confirmed.
+ */
 export function RegisterFlow({
   accountTypes,
   termsHref,
@@ -473,53 +492,64 @@ export function RegisterFlow({
   const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
   const config = useApiQuery<AuthConfig>("/api/auth/config");
-  const [step, setStep] = useState<RegisterStep>("phone");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [remaining, restart] = useCountdown();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const byEmail = codesByEmail(config.data);
+  const [step, setStep] = useState<"details" | "code">("details");
   const [form, setForm] = useState({
     full_name: "",
+    phone: "",
     email: "",
     account_type: accountTypes[0] as AccountType,
     preferred_language: locale,
     password: "",
-    confirm: "",
-    adult: false,
-    terms: false,
+    agree: false,
   });
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setFieldErrors((e) => ({ ...e, [key]: "" }));
+  };
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
+  const [remaining, restart] = useCountdown();
+  // The mobile and email the last confirmed code was for. If creating the account fails after
+  // that (say the password is too common), fixing it doesn't need another code.
+  const [confirmedFor, setConfirmedFor] = useState<string>();
 
-  async function verify(e: FormEvent) {
-    e.preventDefault();
-    setError(undefined);
-    setBusy(true);
-    try {
-      await api("/api/auth/verify-otp", { method: "POST", body: { phone, code }, locale });
-      setStep("details");
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
+  const phone = toE164India(form.phone);
+  const email = form.email.trim().toLowerCase();
+  const codeTarget = byEmail ? { phone, email } : { phone };
+  const targetKey = JSON.stringify(codeTarget);
+
+  /** Move to the first screen and show what the API said, next to its field where possible. */
+  function showProblem(err: unknown) {
+    const fields: Record<string, string> = {};
+    if (err instanceof ApiError) {
+      for (const name of REGISTER_FIELDS) {
+        const message = err.field(name);
+        if (message) fields[name] = message;
+      }
+      const agree = err.field("is_adult_confirmed") ?? err.field("terms_version");
+      if (agree) fields.agree = agree;
+      if (err.code === "phone_taken") fields.phone = err.message;
+      if (err.code === "email_taken") fields.email = err.message;
+      if (err.code === "verification_token_invalid") setConfirmedFor(undefined);
     }
+    setFieldErrors(fields);
+    setError(Object.keys(fields).length ? undefined : errorMessage(err));
+    setStep("details");
   }
 
-  async function register(e: FormEvent) {
-    e.preventDefault();
-    setError(undefined);
-    setFieldErrors({});
-    setBusy(true);
+  async function createAccount() {
     try {
       const result = await api<{ me: Me }>("/api/auth/register", {
         method: "POST",
         body: {
-          full_name: form.full_name,
-          email: form.email,
+          full_name: form.full_name.trim(),
+          email,
           account_type: form.account_type,
           preferred_language: form.preferred_language,
-          is_adult_confirmed: form.adult,
+          is_adult_confirmed: form.agree,
           terms_version: config.data?.terms_version,
           password: form.password,
         },
@@ -527,119 +557,147 @@ export function RegisterFlow({
       });
       onRegistered(result.data.me);
     } catch (err) {
-      if (err instanceof ApiError) {
-        const fields: Record<string, string> = {};
-        for (const name of ["full_name", "email", "password", "is_adult_confirmed", "terms_version", "account_type"]) {
-          const message = err.field(name);
-          if (message) fields[name] = message;
-        }
-        setFieldErrors(fields);
-        if (err.code === "verification_token_invalid") setStep("phone");
-        if (!Object.keys(fields).length) setError(errorMessage(err));
-      } else setError(errorMessage(err));
+      showProblem(err);
+    }
+  }
+
+  async function sendCode(): Promise<number> {
+    const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", { method: "POST", body: codeTarget, locale });
+    return result.data.resend_available_in ?? 30;
+  }
+
+  async function submitDetails(e: FormEvent) {
+    e.preventDefault();
+    const missing: Record<string, string> = {};
+    if (!form.full_name.trim()) missing.full_name = t("auth.need.name");
+    if (phone.length !== 13) missing.phone = t("auth.need.phone");
+    if (!looksLikeEmail(form.email)) missing.email = t("auth.need.email");
+    if (form.password.length < PASSWORD_MIN) missing.password = t("auth.need.password");
+    if (!form.agree) missing.agree = t("auth.need.agree");
+    setFieldErrors(missing);
+    setError(undefined);
+    if (Object.keys(missing).length) {
+      // Take people to the first thing to fix.
+      const formEl = e.currentTarget as HTMLFormElement;
+      requestAnimationFrame(() => formEl.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+      return;
+    }
+    setBusy(true);
+    try {
+      if (confirmedFor === targetKey) await createAccount();
+      else {
+        restart(await sendCode());
+        setCode("");
+        setStep("code");
+      }
+    } catch (err) {
+      showProblem(err);
     } finally {
       setBusy(false);
     }
   }
 
-  if (step === "phone") {
-    return (
-      <div className="space-y-5">
-        <div>
-          <h1 className="text-2xl font-semibold">{t("auth.registerTitle")}</h1>
-          <p className="mt-1 text-muted">{t("auth.registerSubtitle")}</p>
-        </div>
-        {error && <Alert tone="danger">{error}</Alert>}
-        <PhoneForm onSent={(p, wait) => { setPhone(p); restart(wait); setError(undefined); setStep("code"); }} />
-      </div>
-    );
+  async function submitCode(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    setBusy(true);
+    try {
+      await api("/api/auth/verify-otp", { method: "POST", body: { ...codeTarget, code }, locale });
+      setConfirmedFor(targetKey);
+      await createAccount();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
   }
+
+  // Candidates go on to their details; a parent or guardian only needs the account.
+  const progress =
+    form.account_type === "candidate" ? <StepIndicator compact steps={SIGNUP_STEPS.map((key) => t(`onboarding.step.${key}`))} current={0} /> : null;
 
   if (step === "code") {
     return (
-      <form onSubmit={verify} noValidate className="space-y-5">
-        <h1 className="text-2xl font-semibold">{t("auth.codeLabel")}</h1>
+      <form onSubmit={submitCode} noValidate className="space-y-5">
+        {progress}
+        <h1 className="text-2xl font-semibold">{t(byEmail ? "auth.checkEmailTitle" : "auth.checkPhoneTitle")}</h1>
         {error && <Alert tone="danger">{error}</Alert>}
-        <FormField label={t("auth.codeLabel")} hint={t("auth.codeHint", { phone: maskPhone(phone) })}>
+        <FormField
+          label={t("auth.codeLabel")}
+          hint={byEmail ? t("auth.codeHintEmail", { email: maskEmail(email) }) : t("auth.codeHint", { phone: maskPhone(phone) })}
+        >
           <OTPInput value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
         </FormField>
-        <Button type="submit" block loading={busy} disabled={code.length !== 6}>{t("auth.verify")}</Button>
+        <Button type="submit" block loading={busy} disabled={code.length !== 6}>
+          {t("auth.verifyAndCreate")}
+        </Button>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ResendButton
-            remaining={remaining}
-            restart={restart}
-            send={async () => {
-              const result = await api<{ resend_available_in: number }>("/api/auth/send-otp", { method: "POST", body: { phone }, locale });
-              return result.data.resend_available_in ?? 30;
-            }}
-          />
-          <Button variant="ghost" onClick={() => { setStep("phone"); setCode(""); }}>{t("auth.changeNumber")}</Button>
+          <ResendButton remaining={remaining} restart={restart} send={sendCode} />
+          <Button variant="ghost" onClick={() => { setStep("details"); setCode(""); setError(undefined); }}>
+            {byEmail ? t("auth.changeDetails") : t("auth.changeNumber")}
+          </Button>
         </div>
       </form>
     );
   }
 
+  const link = (href: string, label: string) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
+  const agreement = t("auth.agree").split(/(\{terms\}|\{privacy\})/).map((part, i) => (
+    <Fragment key={i}>
+      {part === "{terms}" ? link(termsHref, t("auth.termsLink")) : part === "{privacy}" ? link(privacyHref, t("auth.privacyLink")) : part}
+    </Fragment>
+  ));
+
   return (
-    <form onSubmit={register} noValidate className="space-y-5">
+    <form onSubmit={submitDetails} noValidate className="space-y-5">
+      {progress}
       <div>
-        <h1 className="text-2xl font-semibold">{t("auth.detailsTitle")}</h1>
-        <p className="mt-1 text-sm text-success">{t("auth.verified")} {maskPhone(phone)}</p>
+        <h1 className="text-2xl font-semibold">{t("auth.registerTitle")}</h1>
+        <p className="mt-1 text-muted">{t(byEmail ? "auth.registerIntroEmail" : "auth.registerIntro")}</p>
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
-      <FormField label={t("auth.fullName")} error={fieldErrors.full_name}>
+      {accountTypes.length > 1 && (
+        <ChoicePills
+          name="account_type"
+          label={t("auth.accountType")}
+          options={accountTypes.map((type) => ({ value: type, label: t(`auth.accountType_${type}`) }))}
+          value={form.account_type}
+          onChange={(type) => set("account_type", type as typeof form.account_type)}
+          hint={form.account_type === "guardian" ? t("auth.accountType_guardian_hint") : undefined}
+          error={fieldErrors.account_type || undefined}
+        />
+      )}
+      <FormField label={t("auth.yourName")} error={fieldErrors.full_name || undefined}>
         <Input autoComplete="name" value={form.full_name} onChange={(e) => set("full_name", e.target.value)} required />
       </FormField>
-      <FormField label={t("auth.email")} hint={t("auth.emailHint")} error={fieldErrors.email}>
+      <FormField label={t("auth.phoneLabel")} hint={t("auth.phonePrivate")} error={fieldErrors.phone || undefined}>
+        <PhoneInput value={form.phone} onChange={(e) => set("phone", e.target.value)} required />
+      </FormField>
+      <FormField label={t("auth.email")} hint={byEmail ? t("auth.emailShort") : undefined} error={fieldErrors.email || undefined}>
         <Input type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} required />
       </FormField>
-      {accountTypes.length > 1 && (
-        <fieldset className="space-y-2">
-          <legend className="mb-1 font-medium">{t("auth.accountType")}</legend>
-          {accountTypes.map((type) => (
-            <RadioCard
-              key={type}
-              name="account_type"
-              value={type}
-              checked={form.account_type === type}
-              onChange={(v) => set("account_type", v as AccountType)}
-              label={t(`auth.accountType_${type}`)}
-              hint={type === "broker_owner" ? undefined : t(`auth.accountType_${type}_hint`)}
-            />
-          ))}
-        </fieldset>
-      )}
-      <FormField label={t("auth.preferredLanguage")}>
-        <Select value={form.preferred_language} onChange={(e) => set("preferred_language", e.target.value as typeof locale)}>
-          <option value="en">English</option>
-          <option value="ml">മലയാളം</option>
-        </Select>
+      <FormField label={t("auth.createPassword")} hint={t("auth.passwordShort")} error={fieldErrors.password || undefined}>
+        <PasswordInput autoComplete="new-password" value={form.password} onChange={(e) => set("password", e.target.value)} required />
       </FormField>
-      <PasswordPair
-        label={t("auth.createPassword")}
-        password={form.password}
-        confirm={form.confirm}
-        onPassword={(v) => set("password", v)}
-        onConfirm={(v) => set("confirm", v)}
-        error={fieldErrors.password}
-      />
-      <Checkbox label={t("auth.adultConfirm")} checked={form.adult} onChange={(e) => set("adult", e.target.checked)} />
-      {fieldErrors.is_adult_confirmed && <p className="text-sm text-danger" role="alert">{fieldErrors.is_adult_confirmed}</p>}
-      <Checkbox
-        label={t("auth.termsAccept", { version: config.data?.terms_version ?? "" })}
-        hint={
-          <span className="flex flex-wrap gap-x-4">
-            <a href={termsHref} target="_blank" rel="noopener noreferrer">{t("auth.readTerms")}</a>
-            <a href={privacyHref} target="_blank" rel="noopener noreferrer">{t("auth.readPrivacy")}</a>
-          </span>
-        }
-        checked={form.terms}
-        onChange={(e) => set("terms", e.target.checked)}
-      />
-      {fieldErrors.terms_version && <p className="text-sm text-danger" role="alert">{fieldErrors.terms_version}</p>}
-      <Button type="submit" block loading={busy} disabled={
-          !form.full_name || !form.email || !form.password || form.password !== form.confirm || !form.adult || !form.terms || !config.data
-        }>
-        {t("auth.createAccount")}
+      {/* Hidden while English is the only language offered (see enabledLocales). */}
+      {isMultilingual && (
+        <FormField label={t("auth.preferredLanguage")}>
+          <Select value={form.preferred_language} onChange={(e) => set("preferred_language", e.target.value as typeof locale)}>
+            <option value="en">English</option>
+            <option value="ml">മലയാളം</option>
+          </Select>
+        </FormField>
+      )}
+      <div>
+        <Checkbox label={agreement} checked={form.agree} aria-invalid={fieldErrors.agree ? true : undefined} onChange={(e) => set("agree", e.target.checked)} />
+        {fieldErrors.agree && <p className="mt-1 text-sm font-medium text-danger" role="alert">{fieldErrors.agree}</p>}
+      </div>
+      <Button type="submit" block loading={busy} disabled={!config.data}>
+        {t("auth.registerFree")}
       </Button>
     </form>
   );

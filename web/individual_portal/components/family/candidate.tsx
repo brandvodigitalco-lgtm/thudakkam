@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Checkbox,
+  LoadingBlock,
   Modal,
   SignOutButton,
   api,
@@ -14,44 +15,86 @@ import {
   useErrorMessage,
   useI18n,
   FormField,
+  Icon,
+  SegmentedTabs,
   Textarea,
 } from "@thudakkam/shared/components";
 import type { Me } from "@thudakkam/shared/lib/types";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { ChangeHistory, MaintenanceBanner, MemberCardView, ReportButton, NotificationSettings, Notifications, QueryView, StatusBadge, fmtDate, useDisplayValue, useMutation, usePaged } from "./common";
 import type { Activity, CandidateInvitation, CandidateLink, ChangeSuggestion, FamilyNote, Interest, MatchSuggestion, Scope } from "./types";
 import { EDITABLE_SECTIONS, SCOPES, SCOPE_REQUIRES } from "./types";
+import { LIST_GRID } from "../candidate/matchmaking";
 import { NotesList } from "./workspace";
+import { localePath } from "@thudakkam/shared/i18n";
 
-export function CandidateShell({ me, children }: { me: Me; children: ReactNode }) {
+import { EmptyPhoto } from "@/components/couple-photo";
+import { PageHeader } from "@/components/page-header";
+
+/** `signingUp`: the profile hasn't been sent yet, so the member finishes the sign-up pages before
+ * seeing the rest of the site. Family invitations stay reachable, because their links come by email. */
+export function CandidateShell({ me, signingUp = false, children }: { me: Me; signingUp?: boolean; children: ReactNode }) {
   const { t, locale } = useI18n();
-  const base = `/${locale}/candidate`;
+  const base = localePath(locale, `/candidate`);
+  const pathname = usePathname() ?? "";
+  const router = useRouter();
+  const onSignUpPages = pathname.startsWith(`${base}/onboarding`);
+  const mustFinish = signingUp && !onSignUpPages && !pathname.startsWith(`${base}/family`);
+  useEffect(() => {
+    if (mustFinish) router.replace(`${base}/onboarding`);
+  }, [mustFinish, router, base]);
+  const family = t("nav.group.family");
+  const account = t("nav.group.account");
+  // The everyday pages, in the order people need them. Everything else is under "More".
   const nav = [
-    { href: `${base}/profile`, label: t("me.nav.profile") },
-    { href: `${base}/photos`, label: t("me.nav.photos") },
-    { href: `${base}/preferences`, label: t("me.nav.preferences") },
-    { href: `${base}/privacy`, label: t("me.nav.privacy") },
-    { href: `${base}/discover`, label: t("me.nav.discover") },
-    { href: `${base}/shortlist`, label: t("me.nav.shortlist") },
-    { href: `${base}/interests`, label: t("candidate.nav.interests") },
-    { href: `${base}/connections`, label: t("me.nav.connections") },
-    { href: `${base}/messages`, label: t("chat.title") },
-    { href: `${base}/verification`, label: t("safety.nav.verification") },
-    { href: `${base}/family`, label: t("candidate.nav.family") },
-    { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions") },
-    { href: `${base}/brokers`, label: t("candidate.nav.brokers") },
-    { href: `${base}/subscription`, label: t("billing.nav") },
-    { href: `${base}/family/notes`, label: t("candidate.nav.notes") },
-    { href: `${base}/history`, label: t("candidate.nav.history") },
-    { href: `${base}/notifications`, label: t("candidate.nav.notifications") },
-    { href: `/${locale}/support`, label: t("safety.nav.support") },
-    { href: `/${locale}/account`, label: t("candidate.nav.account") },
+    { href: `${base}/home`, label: t("home.nav"), icon: "home" },
+    { href: `${base}/discover`, label: t("me.nav.discover"), icon: "discover" },
+    { href: `${base}/search`, label: t("match.nav.search"), icon: "search" },
+    { href: `${base}/interests`, label: t("candidate.nav.interests"), icon: "heart" },
+    { href: `${base}/messages`, label: t("chat.title"), icon: "chat" },
+    { href: `${base}/shortlist`, label: t("me.nav.shortlist"), icon: "star" },
+    { href: `${base}/profile`, label: t("me.nav.profile"), icon: "user" },
+    { href: `${base}/preferences`, label: t("me.nav.preferences"), icon: "sliders" },
   ];
+  const mine = t("nav.group.profile");
+  const moreNav = [
+    { href: `${base}/photos`, label: t("me.nav.photos"), icon: "image", group: mine },
+    { href: `${base}/privacy`, label: t("me.nav.privacy"), icon: "lock", group: mine },
+    { href: `${base}/verification`, label: t("safety.nav.verification"), icon: "shield", group: mine },
+    { href: `${base}/connections`, label: t("me.nav.connections"), icon: "link", group: mine },
+    { href: `${base}/profile-views`, label: t("match.nav.views"), icon: "user", group: mine },
+    { href: `${base}/history`, label: t("candidate.nav.history"), icon: "clock", group: mine },
+    { href: `${base}/family`, label: t("candidate.nav.family"), icon: "family", group: family },
+    { href: `${base}/family/suggestions`, label: t("candidate.nav.suggestions"), icon: "sparkle", group: family },
+    { href: `${base}/family/notes`, label: t("candidate.nav.notes"), icon: "notes", group: family },
+    { href: `${base}/brokers`, label: t("candidate.nav.brokers"), icon: "briefcase", group: family },
+    { href: localePath(locale, `/account`), label: t("candidate.nav.account"), icon: "settings", group: account },
+    { href: `${base}/notifications`, label: t("candidate.nav.notifications"), icon: "bell", group: account },
+    { href: `${base}/subscription`, label: t("billing.nav"), icon: "card", group: account },
+    { href: localePath(locale, `/support`), label: t("safety.nav.support"), icon: "help", group: account },
+    { href: `${base}/assist`, label: t("match.nav.assist"), icon: "sparkle", group: account },
+    { href: `${base}/success-story`, label: t("match.nav.story"), icon: "heart", group: account },
+  ];
+  const tabs = [
+    { href: `${base}/home`, label: t("nav.tab.home"), icon: "home" },
+    { href: `${base}/discover`, label: t("nav.tab.discover"), icon: "discover" },
+    { href: `${base}/interests`, label: t("nav.tab.interests"), icon: "heart" },
+    { href: `${base}/messages`, label: t("nav.tab.messages"), icon: "chat" },
+    { href: `${base}/profile`, label: t("nav.tab.profile"), icon: "user" },
+  ];
+  if (mustFinish || (signingUp && onSignUpPages)) {
+    return (
+      <AppShell logoHref={`${base}/onboarding`} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+        <MaintenanceBanner />
+        <div className="mx-auto max-w-3xl xl:max-w-5xl">{mustFinish ? <LoadingBlock /> : children}</div>
+      </AppShell>
+    );
+  }
   return (
-    <AppShell logoHref={`${base}/profile`} logoSubtitle={t("candidate.workspace")} nav={nav} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
+    <AppShell logoHref={`${base}/home`} logoSubtitle={t("candidate.workspace")} nav={nav} moreNav={moreNav} tabs={tabs} userName={me.full_name} topActions={<SignOutButton variant="inverse" />}>
       <MaintenanceBanner />
       {children}
     </AppShell>
@@ -292,10 +335,7 @@ export function FamilyPage() {
   const guardians = useApiQuery<{ guardians: CandidateLink[] }>(`/api/backend/candidate/family/guardians${includeEnded ? "?include_ended=1" : ""}`);
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("candidate.nav.family")}</h1>
-        <p className="text-muted">{t("candidate.family.intro")}</p>
-      </header>
+      <PageHeader art="family" title={t("candidate.nav.family")} intro={t("candidate.family.intro")} />
       <Card title={t("candidate.invitations.title")}>
         <QueryView query={invitations} empty={(d) => d.length === 0}>
           {(rows) => (
@@ -341,7 +381,7 @@ export function SuggestionsPage() {
   const { run, busy } = useMutation();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("candidate.nav.suggestions")}</h1>
+      <PageHeader art="family" title={t("candidate.nav.suggestions")} />
       <Card title={t("candidate.suggestions.profileTitle")}>
         <p className="mb-3 text-sm text-muted">{t("candidate.suggestions.profileExplain")}</p>
         <QueryView query={changes.query} empty={(d) => d.length === 0}>
@@ -420,72 +460,83 @@ export function SuggestionsPage() {
 
 /* ------------------------------------------------------------------ interests */
 
-const BOXES = ["awaiting", "received", "sent"] as const;
+const BOXES = ["received", "sent", "awaiting"] as const;
 
 export function InterestsPage() {
   const { t, locale } = useI18n();
-  const [box, setBox] = useState<(typeof BOXES)[number]>("awaiting");
+  const [box, setBox] = useState<(typeof BOXES)[number]>("received");
   const { query, pager } = usePaged<Interest>(`/api/backend/candidate/interests?box=${box}`);
   const { run, busy } = useMutation();
   const act = (id: string, action: string, msg?: string) => async () => (await run(`${action}-${id}`, `/api/backend/candidate/interests/${id}/${action}`, "POST", {}, msg)) && query.reload();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("candidate.nav.interests")}</h1>
-      <div role="tablist" className="flex flex-wrap gap-2">
-        {BOXES.map((b) => (
-          <Button key={b} role="tab" aria-selected={box === b} variant={box === b ? "primary" : "secondary"} onClick={() => setBox(b)}>
-            {t(`candidate.interests.box_${b}`)}
-          </Button>
-        ))}
-      </div>
-      <Alert tone="info">{t(`candidate.interests.explain_${box}`)}</Alert>
-      <QueryView query={query} empty={(d) => d.length === 0}>
-        {(rows) => (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {rows.map((i) => (
-              <MemberCardView
-                key={i.id}
-                card={i.profile}
-                actions={
-                  <>
-                    <span className="mr-auto flex flex-wrap items-center gap-2 text-sm text-muted">
-                      <StatusBadge status={i.status} />
+      <PageHeader art="interests" title={t("candidate.nav.interests")} />
+      <SegmentedTabs idPrefix="th-interests" label={t("candidate.nav.interests")} value={box} onChange={setBox} tabs={BOXES.map((b) => ({ key: b, label: t(`candidate.interests.box_${b}`) }))} />
+      <div id={`th-interests-panel-${box}`} role="tabpanel" aria-labelledby={`th-interests-tab-${box}`} className="space-y-4">
+        <p className="text-muted">{t(`candidate.interests.explain_${box}`)}</p>
+        <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="boat" />}>
+          {(rows) => (
+            <div className={LIST_GRID}>
+              {rows.map((i) => (
+                <MemberCardView
+                  key={i.id}
+                  card={i.profile}
+                  href={localePath(locale, `/candidate/profiles/${i.profile.id}`)}
+                  status={
+                    <>
+                      <StatusBadge status={box === "received" && i.status === "sent" ? "received" : i.status} />
                       {i.prepared_by_family && <Badge tone="gold">{t("guardian.interests.preparedByFamily")}</Badge>}
-                      {fmtDate(i.sent_at ?? i.created_at, locale)}
-                    </span>
-                    {i.status === "awaiting_candidate" && (
-                      <>
-                        <Button loading={busy === `approve-${i.id}`} onClick={act(i.id, "approve", t("candidate.interests.approved"))}>
-                          {t("candidate.interests.approve")}
-                        </Button>
-                        <Button variant="secondary" loading={busy === `discard-${i.id}`} onClick={act(i.id, "discard")}>
-                          {t("candidate.interests.discard")}
-                        </Button>
-                      </>
-                    )}
-                    {i.direction === "received" && i.status === "sent" && (
-                      <>
-                        <Button loading={busy === `accept-${i.id}`} onClick={act(i.id, "accept", t("candidate.interests.acceptedMsg"))}>
-                          {t("candidate.interests.accept")}
-                        </Button>
-                        <Button variant="secondary" loading={busy === `decline-${i.id}`} onClick={act(i.id, "decline")}>
-                          {t("candidate.interests.decline")}
-                        </Button>
-                      </>
-                    )}
-                    {i.direction === "sent" && i.status === "sent" && (
-                      <Button variant="ghost" loading={busy === `withdraw-${i.id}`} onClick={act(i.id, "withdraw")}>
-                        {t("guardian.withdraw")}
-                      </Button>
-                    )}
-                    <ReportButton profileId={i.profile.id} name={i.profile.display_name} />
-                  </>
-                }
-              />
-            ))}
-          </div>
-        )}
-      </QueryView>
+                    </>
+                  }
+                  actions={
+                    <>
+                      {i.status === "awaiting_candidate" && (
+                        <>
+                          <Button className="flex-1" loading={busy === `approve-${i.id}`} onClick={act(i.id, "approve", t("candidate.interests.approved"))}>
+                            <Icon name="check" className="h-4 w-4" />
+                            {t("candidate.interests.approve")}
+                          </Button>
+                          <Button className="flex-1" variant="secondary" loading={busy === `discard-${i.id}`} onClick={act(i.id, "discard")}>
+                            {t("candidate.interests.discard")}
+                          </Button>
+                        </>
+                      )}
+                      {i.direction === "received" && i.status === "sent" && (
+                        <>
+                          <Button className="flex-1" loading={busy === `accept-${i.id}`} onClick={act(i.id, "accept", t("candidate.interests.acceptedMsg"))}>
+                            <Icon name="check" className="h-4 w-4" />
+                            {t("candidate.interests.accept")}
+                          </Button>
+                          <Button className="flex-1" variant="secondary" loading={busy === `decline-${i.id}`} onClick={act(i.id, "decline")}>
+                            {t("candidate.interests.decline")}
+                          </Button>
+                        </>
+                      )}
+                      {i.status === "accepted" && (
+                        <Link className="inline-flex min-h-touch flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages`)}>
+                          <Icon name="chat" className="h-4 w-4" />
+                          {t("chat.open")}
+                        </Link>
+                      )}
+                      <span className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-muted">
+                        {fmtDate(i.sent_at ?? i.created_at, locale)}
+                        <span className="flex">
+                          {i.direction === "sent" && i.status === "sent" && (
+                            <Button variant="ghost" loading={busy === `withdraw-${i.id}`} onClick={act(i.id, "withdraw")}>
+                              {t("guardian.withdraw")}
+                            </Button>
+                          )}
+                          <ReportButton profileId={i.profile.id} name={i.profile.display_name} />
+                        </span>
+                      </span>
+                    </>
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </QueryView>
+      </div>
       {pager}
       <p className="text-sm text-muted">{t("candidate.interests.chatNote")}</p>
     </div>
@@ -501,7 +552,7 @@ export function NotesPage() {
   const [body, setBody] = useState("");
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("candidate.nav.notes")}</h1>
+      <PageHeader art="history" title={t("candidate.nav.notes")} />
       <Card title={t("guardian.family.add")}>
         <form
           className="space-y-3"
@@ -532,10 +583,7 @@ export function HistoryPage() {
   const { t } = useI18n();
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("candidate.nav.history")}</h1>
-        <p className="text-muted">{t("candidate.history.explain")}</p>
-      </header>
+      <PageHeader art="history" title={t("candidate.nav.history")} intro={t("candidate.history.explain")} />
       <ChangeHistory endpoint="/api/backend/candidate/profile/history" />
     </div>
   );
@@ -571,12 +619,12 @@ export function InvitationLanding({ token, me }: { token: string; me: Me }) {
         <p className="text-muted">{t("common.loading")}</p>
       ) : state.inv ? (
         <ul>
-          <InvitationRow inv={state.inv} token={token} onDone={() => router.push(`/${locale}/candidate/family`)} />
+          <InvitationRow inv={state.inv} token={token} onDone={() => router.push(localePath(locale, `/candidate/family`))} />
         </ul>
       ) : (
         <Alert tone="danger">{state.error ?? t("errors.invitation_invalid")}</Alert>
       )}
-      <Link href={`/${locale}/candidate/family`} className="text-link">
+      <Link href={localePath(locale, `/candidate/family`)} className="text-link">
         {t("candidate.nav.family")}
       </Link>
     </div>
@@ -587,6 +635,7 @@ export function CandidateNotifications() {
   const { t } = useI18n();
   return (
     <div className="space-y-6">
+      <PageHeader art="notifications" title={t("candidate.nav.notifications")} />
       <Notifications endpoint="/api/backend/notifications" title={t("candidate.nav.notifications")} settingsHref="#notification-settings" />
       <div id="notification-settings">
         <NotificationSettings />

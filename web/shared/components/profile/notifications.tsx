@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 
 import { QueryView, useMutation, usePaged } from "./common";
 import type { NotificationItem } from "./types";
+import { localePath } from "../../i18n";
 
 export const NOTIFICATION_CATEGORIES = [
   "security",
@@ -57,7 +58,7 @@ export function Notifications({
   async function open(n: NotificationItem) {
     if (!n.read_at) await api(`/api/backend/notifications/${n.id}/read`, { method: "POST", locale }).catch(() => undefined);
     // Deep links are relative app paths only (the backend drops anything else).
-    if (n.data?.path && n.data.path.startsWith("/") && !n.data.path.startsWith("//")) router.push(`/${locale}${n.data.path}`);
+    if (n.data?.path && n.data.path.startsWith("/") && !n.data.path.startsWith("//")) router.push(localePath(locale, `${n.data.path}`));
     else query.reload();
   }
 

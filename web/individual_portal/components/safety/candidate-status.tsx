@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, Button, Card, FormField, Select, uploadForm, useApiQuery, useErrorMessage, useI18n, useToast } from "@thudakkam/shared/components";
+import { PageHeader } from "@/components/page-header";
 import { QueryView, useMutation } from "@thudakkam/shared/profile";
 import { type FormEvent, useState } from "react";
 
@@ -54,7 +55,7 @@ export function VerificationPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("safety.verification.title")}</h1>
+      <PageHeader art="verification" title={t("safety.verification.title")} />
       <QueryView query={query}>
         {(v) => (
           <>

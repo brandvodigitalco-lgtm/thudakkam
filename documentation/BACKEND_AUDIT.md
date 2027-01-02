@@ -35,14 +35,14 @@
 | Notifications | Verified | `test_notifications`, `test_phase7_notifications` | Push provider: **Blocked** (B-3, OD-3) |
 | Messaging authorization (after mutual acceptance only) | Verified | `test_phase7_messaging` (21) | Contact sharing: **Blocked** (D-11) |
 | Moderation, reports, support | Verified | `test_moderation_support` (19) | — |
-| Appeals (moderation actions, profile rejections) | **Built in this audit** | `test_backend_audit_appeals` | Suspended members cannot sign in, so cannot appeal in-app (support channel only): **Incomplete** |
+| Appeals (moderation actions, profile rejections) | **Built in this audit** | `test_backend_audit_appeals` | Suspended members appeal through a signed, single-use link sent with the suspension notice (`test_appeal_links`, follow-up 2026-12-07). Web page for the link: **Missing** |
 | Admin: review, verification, accounts, settings, metrics | Verified | `test_admin_api`, `test_admin_review`, `test_platform_admin` | Identity verification provider/liveness: **Blocked** (D-4); verification expiry: **Missing** |
 | Privileged access review | **Built in this audit** | `test_backend_audit_admin` | — |
 | Duplicate-profile hints for reviewers | **Built in this audit** | `test_backend_audit_admin` | Photo similarity matching: **Missing** |
 | Audit logging | Verified | `test_immutability` (append-only), audit assertions across suites; IP, user agent and request id recorded | — |
-| Data export | Verified | `test_phase8_data_export` | Large-export archive design not built: **Incomplete** |
+| Data export | Verified | `test_phase8_data_export` (moderation actions and own appeals added 2026-12-07) | Large-export archive design not built: **Incomplete** |
 | Security controls | Verified (local) | `test_phase8_security`, bandit clean, pip-audit clean | Malware scanning (SD-9), dual control (SD-14), external pen test: **Blocked** |
-| Retention and purge | **Blocked** | purge commands exist, off by default | D-12 |
+| Retention and purge | **Blocked** (periods) | `test_retention`: purge jobs for messages, OTP records, sessions and recently viewed, plus identity documents; all off by default (follow-up 2026-12-07) | D-12 sets the periods; deleted-account purge (SEC-04.09) not built |
 | Deployment configuration | Incomplete | `config/settings/prod.py` start-up guards tested; Docker images build in CI | No cloud environment (B-4, OD-4); monitoring (OD-5); runbook never executed |
 
 ## 3. Built in this audit
@@ -98,14 +98,14 @@ These were needed to build the features above. None is treated as approved; each
 | Provisional choices in §4 | Owner confirmation |
 | External penetration test, staging deployment, restore drill | Environment (B-4) |
 
-Missing but not blocked (backlog): broker follow-ups/calendar/notes (B-07), broker staff accounts (B-08), broker public profile and analytics (B-09), broker velocity alerts, verification expiry, per-field horoscope visibility and profile preview, photo duplicate matching, recommendation feedback, in-app appeals for suspended members, mobile screens for Phases 2–7.
+Missing but not blocked (backlog): broker follow-ups/calendar/notes (B-07), broker staff accounts (B-08), broker public profile and analytics (B-09), broker velocity alerts, verification expiry, per-field horoscope visibility and profile preview, photo duplicate matching, recommendation feedback, the web page for suspended-member appeal links, mobile screens for Phases 2–7.
 
 ## 6. Exact commands
 
-Run from the repository root with the local PostgreSQL and Redis running and `.env` holding local, synthetic-only values.
+Run from the repository root with the local PostgreSQL and Redis running and `.env` holding local, synthetic-only values. `--ds config.settings.test` matters: `.env.example` sets the development settings module, and the test suite refuses to run under anything but the test settings.
 
 ```bash
-cd backend && set -a && source ../.env && set +a && python -m pytest ../tests/backend -o addopts="--reuse-db" -q -p no:cacheprovider
+cd backend && set -a && source ../.env && set +a && python -m pytest ../tests/backend --ds config.settings.test -o addopts="--reuse-db" -q -p no:cacheprovider
 ```
 
 ```bash

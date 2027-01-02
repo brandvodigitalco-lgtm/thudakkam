@@ -3,7 +3,15 @@ const v = (name) => `rgb(var(--th-${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ["selector", '[data-theme="dark"]'],
+  // Dark mode follows the OS setting (like tokens.css) unless a page pins data-theme="light",
+  // and is forced by data-theme="dark".
+  darkMode: [
+    "variant",
+    [
+      '@media (prefers-color-scheme: dark) { &:not(:where([data-theme="light"], [data-theme="light"] *)) }',
+      '&:where([data-theme="dark"], [data-theme="dark"] *)',
+    ],
+  ],
   theme: {
     extend: {
       colors: {

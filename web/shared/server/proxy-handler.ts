@@ -47,6 +47,11 @@ export function createProxyHandlers(config: BffConfig) {
     const call = (access?: string) =>
       backend(path, { method: request.method, body, access, request, query: request.nextUrl.searchParams });
 
+    if ((config.publicPaths ?? []).some((prefix) => path.startsWith(prefix))) {
+      const result = await call(undefined);
+      return NextResponse.json(result.body, { status: result.status === 204 ? 200 : result.status });
+    }
+
     let access = request.cookies.get(names.access)?.value;
     const refresh = request.cookies.get(names.refresh)?.value;
     let result = await call(access);

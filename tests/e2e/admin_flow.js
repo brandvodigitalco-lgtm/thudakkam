@@ -5,6 +5,7 @@
 // run again; profile review needs the seeded submitted profile (candidate.three), which this script
 // returns to "submitted" at the end.
 const { chromium } = require("playwright");
+const { fillSignInId } = require("./signin");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -39,7 +40,7 @@ function totp(secret, offset = 0) {
 
 async function signIn(page, base, identifier, landing) {
   await page.goto(`${base}/en/login`);
-  await page.getByLabel("Mobile number or email").fill(identifier);
+  await fillSignInId(page, identifier);
   await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/login") && r.request().method() === "POST"),
@@ -100,7 +101,7 @@ async function dialogConfirm(page, fieldLabel, text, buttonName) {
     await adm.getByLabel("Authenticator code").fill(totp(fs.readFileSync(SECRET_FILE, "utf8").trim(), 1));
     await adm.getByRole("button", { name: "Verify" }).click();
     await adm.waitForURL((u) => u.pathname === "/en/dashboard", { timeout: 15000 });
-    await signIn(cand, PORTAL, "candidate.one@example.test", /\/en\/account/);
+    await signIn(cand, PORTAL, "candidate.one@example.test", /\/(en\/)?(account|candidate\/profile)/);
     check("admin (with authenticator) and candidate signed in", true);
 
     // ---- tidy up earlier runs: maintenance off, earlier open reports closed
@@ -240,7 +241,7 @@ async function dialogConfirm(page, fieldLabel, text, buttonName) {
     await cand.goto(`${PORTAL}/en/account`);
     const blocked = await bff(cand, "GET", "notifications/");
     check("member API answers 503 during maintenance", blocked.status === 503, `status=${blocked.status}`);
-    check("member sees maintenance banner", await visible(cand.getByText("THUDAKKAM is undergoing maintenance. Please try again soon.")));
+    check("member sees maintenance banner", await visible(cand.getByText("Thudakkam is down for maintenance. Please try again in a little while.")));
     await shot(cand, "07-maintenance");
     await adm.reload();
     await settle(adm);
@@ -263,7 +264,7 @@ async function dialogConfirm(page, fieldLabel, text, buttonName) {
       const pdec = await act(adm, "/decision", () => pbtn.last().click());
       check("admin asks for profile changes", pdec === 200, `status=${pdec}`);
       await shot(adm, "09-profile");
-      await signIn(asha, PORTAL, "candidate.three@example.test", /\/en\/account/);
+      await signIn(asha, PORTAL, "candidate.three@example.test", /\/(en\/)?(account|candidate\/profile)/);
       await asha.goto(`${PORTAL}/en/candidate/profile`);
       check("candidate sees requested changes", await visible(asha.getByText("Please add more about your family.")));
       const resub = await act(asha, "/candidate/profile/submit", () => asha.getByRole("button", { name: "Submit for review" }).click());

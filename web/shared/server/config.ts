@@ -13,6 +13,10 @@ export interface BffConfig {
   supportsMfa: boolean;
   /** Backend path prefixes (relative to /api/v1/) that the authenticated proxy may reach. */
   proxyAllow: string[];
+  /** Allow-listed prefixes that are public on the backend (e.g. signed appeal links). The proxy
+   * never attaches the session to these, so a stale or revoked session cannot get in the way and
+   * no account is tied to the call. */
+  publicPaths?: string[];
   /** Paths (relative to /api/v1/, full match) that accept multipart photo uploads. */
   uploadPaths?: RegExp[];
   /** Paths (full match) whose GET response is a file streamed back as-is (e.g. photos). */
@@ -39,8 +43,33 @@ export function cookieNames(app: AppId) {
   };
 }
 
+/**
+ * Read a URL setting. Development falls back to the local default; a production server or build
+ * refuses to fall back, so a missing setting can never ship links that point at localhost.
+ * Local production-mode runs (COOKIE_SECURE=false) and CI builds (ALLOW_LOCALHOST_URLS=true) may fall back.
+ */
+export function requiredUrl(name: string, devDefault: string): string {
+  const value = process.env[name]?.trim();
+  if (value) {
+    let parsed: URL;
+    try {
+      parsed = new URL(value);
+    } catch {
+      throw new Error(`${name} must be an absolute http(s) URL, got "${value}".`);
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      throw new Error(`${name} must be an absolute http(s) URL, got "${value}".`);
+    }
+    return value.replace(/\/$/, "");
+  }
+  if (isProduction && process.env.ALLOW_LOCALHOST_URLS !== "true") {
+    throw new Error(`${name} is not set. Production needs the real URL (see documentation/DEPLOYMENT_RUNBOOK.md).`);
+  }
+  return devDefault;
+}
+
 export function backendUrl(): string {
-  return (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/$/, "");
+  return requiredUrl("BACKEND_URL", "http://localhost:8000");
 }
 
 /** Decode a JWT payload without verifying it — used only to decide when to refresh. */

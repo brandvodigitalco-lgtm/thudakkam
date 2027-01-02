@@ -183,6 +183,7 @@ CELERY_BEAT_SCHEDULE = {
     "billing-jobs": {"task": "subscriptions.tasks.billing_jobs", "schedule": 15 * 60},
     "publish-due-announcements": {"task": "notifications.tasks.publish_due_announcements", "schedule": 60},
     "lift-expired-moderation-actions": {"task": "moderation.tasks.lift_expired_actions", "schedule": 15 * 60},
+    "retention-purge": {"task": "core.tasks.retention_purge", "schedule": 24 * 60 * 60},
 }
 
 # Django REST Framework
