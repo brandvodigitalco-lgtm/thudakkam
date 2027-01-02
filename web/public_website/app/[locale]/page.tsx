@@ -476,9 +476,9 @@ function HowItWorks({ t }: { t: T }) {
 
 /* The middle photo is on top; the two outer ones leave on phones, where five would be slivers. */
 const FAN = [
-  { name: "kerala-couple", widths: [640, 1000], pos: "45% 75%", className: "z-10 mt-12 max-sm:hidden" },
+  { name: "temple-lights-couple", widths: [480, 900], pos: "50% 70%", className: "z-10 mt-12 max-sm:hidden" },
   { name: "temple-garland-couple", widths: [480, 900], pos: "50% 10%", className: "z-20 mt-8 sm:mt-6" },
-  { name: "nikah-couple", widths: [640, 1000], pos: "50% 60%", className: "z-30" },
+  { name: "hijab-couple", widths: [480, 900], pos: "40% 50%", className: "z-30" },
   { name: "garden-couple", widths: [480, 900], pos: "50% 60%", className: "z-20 mt-8 sm:mt-6" },
   { name: "temple-street-couple", widths: [480, 900], pos: "50% 90%", className: "z-10 mt-12 max-sm:hidden" },
 ];

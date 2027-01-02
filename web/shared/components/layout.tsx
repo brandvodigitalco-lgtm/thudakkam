@@ -295,7 +295,7 @@ export function AuthLayout({ children, homeHref, highlights, photo }: { children
       >
         {photo ? (
           // Faces stay clear of the logo above and the words below, also on short laptop screens.
-          <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] [&>img]:h-full [&>img]:w-full [&>img]:object-[50%_8%]">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] [&>img]:h-full [&>img]:w-full">
             {photo}
             <div className="absolute inset-0 bg-gradient-to-b from-navy-900/40 via-transparent via-40% to-navy-900" />
             <div className="absolute inset-0 bg-gradient-to-r from-navy-900/95 via-navy-900/60 via-20% to-transparent to-40%" />

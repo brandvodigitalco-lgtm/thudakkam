@@ -367,7 +367,7 @@ export function ShortlistPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="shortlist" title={t("me.nav.shortlist")} intro={t("me.shortlist.explain")} />
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="veranda" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="courtyard" />}>
         {(rows) => (
           <div className={LIST_GRID}>
             {rows.map((e) => (
@@ -410,7 +410,7 @@ export function ConnectionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="connections" title={t("me.nav.connections")} intro={t("me.connections.explain")} />
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="chapel" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="garlands" />}>
         {(rows) => (
           <div className={LIST_GRID}>
             {rows.map((c) => (

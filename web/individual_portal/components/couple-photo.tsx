@@ -1,8 +1,19 @@
-/* Photos of couples that dress up sign-in, sign-up, the member home and empty pages. They are
+/* Stock photos of real couples (sources: documentation/PHOTO_CREDITS.md) that dress up sign-in, sign-up, the member home and empty pages. They are
  * illustrations, not members: keep them away from profiles, match lists and success stories,
  * where people could take them for real ones. Hidden from screen readers for the same reason. */
 
-export type CoupleName = "houseboat" | "veranda" | "riverside" | "chapel" | "mandapam";
+export type CoupleName = "courtyard" | "paddy" | "lane" | "ceremony" | "sunlit" | "garlands";
+
+/** Where each photo is cropped, so a wide banner keeps both faces. In "sunlit" and "garlands" the
+ * faces fill the frame: use those two only uncropped, in EmptyPhoto. */
+const POSITION: Record<CoupleName, string> = {
+  courtyard: "50% 0%",
+  paddy: "65% 14%",
+  lane: "55% 20%",
+  ceremony: "50% 15%",
+  sunlit: "50% 50%",
+  garlands: "50% 50%",
+};
 
 /** `sizes` is how wide the photo is drawn, so phones fetch the small file. */
 export function CouplePhoto({ name, sizes, className = "" }: { name: CoupleName; sizes: string; className?: string }) {
@@ -18,7 +29,8 @@ export function CouplePhoto({ name, sizes, className = "" }: { name: CoupleName;
       alt=""
       loading="lazy"
       decoding="async"
-      className={`object-cover object-[50%_8%] ${className}`}
+      style={{ objectPosition: POSITION[name] }}
+      className={`object-cover ${className}`}
     />
   );
 }

@@ -57,7 +57,7 @@ export function MessagesPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="messages" title={t("chat.title")} intro={t("chat.intro")} />
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="riverside" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="sunlit" />}>
         {(rows) => (
           <ul className="divide-y divide-line/70 overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-sm">
             {rows.map((c) => (
