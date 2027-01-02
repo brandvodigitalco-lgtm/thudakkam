@@ -6,7 +6,7 @@ export { colors, radius, sizes };
 
 export type Theme = { [K in keyof typeof lightTheme]: string } & { dark: boolean };
 
-/** Brand blue + gold, following the phone's light or dark setting. */
+/** Brand maroon + crimson + gold, following the phone's light or dark setting. */
 export function useTheme(): Theme {
   const dark = useColorScheme() === "dark";
   return { ...(dark ? darkTheme : lightTheme), dark };

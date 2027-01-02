@@ -15,8 +15,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        navy: { 900: v("navy-900") },
-        blue: { 50: v("blue-50"), 100: v("blue-100"), 500: v("blue-500"), 700: v("blue-700") },
+        maroon: { 900: v("maroon-900") },
+        rose: { 50: v("rose-50"), 100: v("rose-100"), 500: v("rose-500"), 700: v("rose-700") },
         gold: { 50: v("gold-50"), 200: v("gold-200"), 400: v("gold-400"), 600: v("gold-600") },
         bg: v("bg"),
         surface: v("surface"),

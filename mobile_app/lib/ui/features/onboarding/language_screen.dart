@@ -66,7 +66,7 @@ class LanguageScreen extends ConsumerWidget {
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: theme.brightness == Brightness.light
-                            ? BrandColors.navy900
+                            ? BrandColors.maroon900
                             : null,
                         height: 1.6,
                       ),

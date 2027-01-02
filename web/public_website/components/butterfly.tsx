@@ -5,7 +5,7 @@
 
 import type { CSSProperties } from "react";
 
-type Tone = "gold" | "blue" | "light";
+type Tone = "gold" | "rose" | "light";
 
 export function Butterfly({
   tone = "gold",
@@ -37,7 +37,7 @@ export function Butterfly({
         height={size}
         decoding="async"
         style={{ transform: `rotate(${rotate}deg)` }}
-        className="drop-shadow-[0_6px_10px_rgba(4,26,63,0.35)]"
+        className="drop-shadow-[0_6px_10px_rgba(42,6,18,0.35)]"
       />
     </span>
   );
@@ -62,12 +62,12 @@ const SETS: Record<SetName, Spot[]> = {
   ],
   light: [
     { top: "8%", right: "4%", size: 50, tone: "gold", rotate: 14, phone: true },
-    { top: "58%", left: "2%", size: 40, tone: "blue", rotate: -12, phone: true },
+    { top: "58%", left: "2%", size: 40, tone: "rose", rotate: -12, phone: true },
     { top: "84%", right: "10%", size: 32, tone: "gold", rotate: 6 },
     { top: "20%", left: "8%", size: 28, tone: "gold", rotate: 8 },
   ],
   lightAlt: [
-    { top: "6%", left: "4%", size: 48, tone: "blue", rotate: -10, phone: true },
+    { top: "6%", left: "4%", size: 48, tone: "rose", rotate: -10, phone: true },
     { top: "46%", right: "3%", size: 42, tone: "gold", rotate: 12, phone: true },
     { top: "86%", left: "12%", size: 30, tone: "gold", rotate: -4 },
     { top: "14%", right: "22%", size: 24, tone: "gold", rotate: 10 },

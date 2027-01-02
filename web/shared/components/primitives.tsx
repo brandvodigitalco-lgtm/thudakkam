@@ -16,13 +16,13 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
-/** `inverse` is for controls placed on the navy header. */
+/** `inverse` is for controls placed on the maroon header. */
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "inverse";
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-fg shadow-md shadow-primary/20 hover:bg-primary-hover hover:shadow-lg",
-  secondary: "border border-line bg-surface text-fg hover:bg-blue-50 dark:hover:bg-accent-soft",
-  ghost: "text-link hover:bg-blue-50 dark:hover:bg-accent-soft",
+  secondary: "border border-line bg-surface text-fg hover:bg-rose-50 dark:hover:bg-accent-soft",
+  ghost: "text-link hover:bg-rose-50 dark:hover:bg-accent-soft",
   danger: "bg-danger text-white hover:opacity-90",
   inverse: "border border-white/30 text-header-fg hover:bg-white/10",
 };
@@ -44,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        "inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-6 py-2 text-base font-semibold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex min-h-touch items-center justify-center gap-2 rounded-xl px-6 py-2 text-base font-semibold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
         variants[variant],
         block && "w-full",
         className,
@@ -69,7 +69,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex min-h-touch min-w-touch items-center justify-center rounded-full text-fg hover:bg-blue-50 dark:hover:bg-accent-soft",
+        "inline-flex min-h-touch min-w-touch items-center justify-center rounded-full text-fg hover:bg-rose-50 dark:hover:bg-accent-soft",
         className,
       )}
       {...rest}
@@ -196,7 +196,7 @@ export function ChoicePills({
 }
 
 const fieldClass =
-  "block w-full min-h-touch rounded-xl border border-line bg-surface px-4 py-2.5 transition-shadow focus:border-blue-500 focus:shadow-[0_0_0_4px_rgb(var(--th-blue-100))] text-base text-fg placeholder:text-muted aria-[invalid=true]:border-danger";
+  "block w-full min-h-touch rounded-xl border border-line bg-surface px-4 py-2.5 transition-shadow focus:border-rose-500 focus:shadow-[0_0_0_4px_rgb(var(--th-rose-100))] text-base text-fg placeholder:text-muted aria-[invalid=true]:border-danger";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },
@@ -273,7 +273,7 @@ export function RadioCard({
       htmlFor={id}
       className={cx(
         "flex min-h-touch cursor-pointer items-start gap-3 rounded-2xl border p-4",
-        checked ? "border-primary bg-blue-50 dark:bg-accent-soft" : "border-line bg-surface",
+        checked ? "border-primary bg-rose-50 dark:bg-accent-soft" : "border-line bg-surface",
       )}
     >
       <input

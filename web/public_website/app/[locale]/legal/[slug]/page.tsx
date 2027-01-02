@@ -36,12 +36,12 @@ export default async function LegalPage({ params }: { params: Params }) {
   return (
     <SiteChrome locale={locale}>
       <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
-        <a href={localePath(locale)} className="inline-flex min-h-touch items-center text-sm font-semibold text-navy-900">
+        <a href={localePath(locale)} className="inline-flex min-h-touch items-center text-sm font-semibold text-maroon-900">
           ← {translate(locale, "public.backHome")}
         </a>
         {page ? (
           <>
-            <h1 className="th-display mt-4 text-3xl font-bold text-navy-900 sm:text-4xl [&:lang(ml)]:text-[1.75rem]">{page.title}</h1>
+            <h1 className="th-display mt-4 text-3xl font-bold text-maroon-900 sm:text-4xl [&:lang(ml)]:text-[1.75rem]">{page.title}</h1>
             <p className="mt-2 text-sm text-muted" lang={page.locale}>
               v{page.version} · {new Date(page.published_at).toLocaleDateString(locale === "ml" ? "ml-IN" : "en-IN")}
             </p>
@@ -50,7 +50,7 @@ export default async function LegalPage({ params }: { params: Params }) {
             </div>
           </>
         ) : (
-          <p className="mt-6 rounded-2xl border border-dashed border-navy-900/20 bg-white p-8 text-center text-muted">{translate(locale, "public.pageUnavailable")}</p>
+          <p className="mt-6 rounded-2xl border border-dashed border-maroon-900/20 bg-white p-8 text-center text-muted">{translate(locale, "public.pageUnavailable")}</p>
         )}
       </article>
     </SiteChrome>

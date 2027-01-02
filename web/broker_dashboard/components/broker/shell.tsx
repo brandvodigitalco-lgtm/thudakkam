@@ -87,5 +87,5 @@ export const linkButton = {
   primary:
     "inline-flex min-h-touch items-center justify-center rounded-md bg-primary px-4 py-2 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline",
   secondary:
-    "inline-flex min-h-touch items-center justify-center rounded-md border border-line bg-surface px-4 py-2 font-semibold text-fg no-underline hover:bg-blue-50 hover:no-underline dark:hover:bg-accent-soft",
+    "inline-flex min-h-touch items-center justify-center rounded-md border border-line bg-surface px-4 py-2 font-semibold text-fg no-underline hover:bg-rose-50 hover:no-underline dark:hover:bg-accent-soft",
 };

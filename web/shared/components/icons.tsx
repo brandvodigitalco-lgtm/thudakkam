@@ -104,7 +104,7 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName | string;
 /** An icon on a soft gold tile, for the start of a heading or a row. */
 export function IconChip({ name, className = "h-10 w-10" }: { name: IconName | string; className?: string }) {
   return (
-    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-2xl bg-gold-50 text-gold-600 ring-1 ring-gold-200 dark:bg-accent-soft dark:text-gold-200 dark:ring-gold-200/30 ${className}`}>
+    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 ring-1 ring-rose-100 dark:bg-accent-soft dark:text-gold-200 dark:ring-gold-200/30 ${className}`}>
       <Icon name={name} className="h-5 w-5" />
     </span>
   );

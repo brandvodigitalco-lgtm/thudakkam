@@ -281,7 +281,7 @@ export function SupportCaseDetail({ id, backHref }: { id: string; backHref: stri
             <p className="mt-3 whitespace-pre-line rounded-md bg-bg p-3">{c.description}</p>
             <ol className="mt-4 space-y-3" aria-label={t("safety.support.conversation")}>
               {(c.messages ?? []).map((m) => (
-                <li key={m.id} className={`rounded-md border p-3 ${m.from_staff ? "border-blue-200 bg-blue-50/50 dark:bg-accent-soft" : "border-line"}`}>
+                <li key={m.id} className={`rounded-md border p-3 ${m.from_staff ? "border-rose-200 bg-rose-50/50 dark:bg-accent-soft" : "border-line"}`}>
                   <p className="text-sm text-muted">
                     {m.from_staff ? t("safety.support.fromSupport") : t("safety.support.fromYou")} · {formatDate(m.created_at)}
                   </p>

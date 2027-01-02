@@ -8,7 +8,7 @@ import { Button, cx } from "./primitives";
 
 export function Card({ title, icon, actions, children, className }: { title?: ReactNode; icon?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-3xl border border-line/70 bg-surface p-5 shadow-[0_1px_2px_rgb(7_42_99/0.04),0_8px_24px_-12px_rgb(7_42_99/0.12)] sm:p-7", className)}>
+    <section className={cx("rounded-3xl border border-line/70 bg-surface p-5 shadow-[0_1px_2px_rgb(84_12_36/0.04),0_8px_24px_-12px_rgb(84_12_36/0.12)] sm:p-7", className)}>
       {(title || actions) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title && (
@@ -40,8 +40,8 @@ const tones: Record<Tone, string> = {
   success: "bg-success-bg text-success border-transparent",
   warning: "bg-warning-bg text-warning border-transparent",
   danger: "bg-danger-bg text-danger border-transparent",
-  info: "bg-blue-50 text-blue-700 border-transparent dark:bg-accent-soft dark:text-link",
-  gold: "bg-gold-50 text-navy-900 border-gold-200 dark:bg-accent-soft dark:text-gold-200",
+  info: "bg-rose-50 text-rose-700 border-transparent dark:bg-accent-soft dark:text-link",
+  gold: "bg-gold-50 text-maroon-900 border-gold-200 dark:bg-accent-soft dark:text-gold-200",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
@@ -60,7 +60,7 @@ export function Alert({ tone = "info", title, children }: { tone?: Exclude<Tone,
 export function Avatar({ name }: { name: string }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
   return (
-    <span aria-hidden className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-50 font-semibold text-navy-900 ring-1 ring-gold-200">
+    <span aria-hidden className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-50 font-semibold text-maroon-900 ring-1 ring-gold-200">
       {initials || "?"}
     </span>
   );
@@ -147,7 +147,7 @@ export function Modal({ open, title, onClose, children, footer }: { open: boolea
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby="th-modal-title"
-      className="w-[min(32rem,calc(100vw-2rem))] rounded-3xl border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-navy-900/50"
+      className="w-[min(32rem,calc(100vw-2rem))] rounded-3xl border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-maroon-900/50"
     >
       <div className="p-6">
         <h2 id="th-modal-title" className="text-lg font-semibold">
