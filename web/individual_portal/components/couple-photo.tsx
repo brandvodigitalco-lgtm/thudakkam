@@ -1,19 +1,20 @@
-/* Stock photos of real couples (sources: documentation/PHOTO_CREDITS.md) that dress up sign-in, sign-up, the member home and empty pages. They are
- * illustrations, not members: keep them away from profiles, match lists and success stories,
- * where people could take them for real ones. Hidden from screen readers for the same reason. */
+/* Stock photos of real couples, all taken in Kerala (sources: documentation/PHOTO_CREDITS.md). They
+ * dress up sign-in, sign-up, the member home and empty pages. They are illustrations, not members:
+ * keep them away from profiles, match lists and success stories, where people could take them for
+ * real ones. Hidden from screen readers for the same reason. */
 
-export type CoupleName = "bicycle" | "boat" | "paddy" | "lane" | "ceremony" | "grove" | "garlands";
+export type CoupleName = "waves" | "shore" | "cliff" | "proposal" | "boat" | "lane" | "veil";
 
-/** Where each photo is cropped, so a wide banner keeps both faces. In "grove" and "garlands" the
- * faces fill the frame: use those two only uncropped, in EmptyPhoto. */
+/** Where each photo is cropped, so a wide banner keeps both faces. In "veil" the faces fill the
+ * frame: use it only uncropped, in EmptyPhoto. */
 const POSITION: Record<CoupleName, string> = {
-  bicycle: "40% 35%",
+  waves: "60% 8%",
+  shore: "50% 30%",
+  cliff: "55% 5%",
+  proposal: "60% 20%",
   boat: "50% 45%",
-  paddy: "50% 45%",
   lane: "55% 20%",
-  ceremony: "50% 15%",
-  grove: "50% 50%",
-  garlands: "50% 50%",
+  veil: "50% 50%",
 };
 
 /** `sizes` is how wide the photo is drawn, so phones fetch the small file. */

@@ -474,7 +474,7 @@ export function InterestsPage() {
       <SegmentedTabs idPrefix="th-interests" label={t("candidate.nav.interests")} value={box} onChange={setBox} tabs={BOXES.map((b) => ({ key: b, label: t(`candidate.interests.box_${b}`) }))} />
       <div id={`th-interests-panel-${box}`} role="tabpanel" aria-labelledby={`th-interests-tab-${box}`} className="space-y-4">
         <p className="text-muted">{t(`candidate.interests.explain_${box}`)}</p>
-        <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="ceremony" />}>
+        <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="boat" />}>
           {(rows) => (
             <div className={LIST_GRID}>
               {rows.map((i) => (

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       description: translate(lang, "public.metaDescription"),
       locale: lang === "ml" ? "ml_IN" : "en_IN",
       ...(isMultilingual ? { alternateLocale: lang === "ml" ? "en_IN" : "ml_IN" } : {}),
-      images: [{ url: "/images/garland-ceremony-1400.webp", width: 1400, height: 933 }],
+      images: [{ url: "/images/share-card-1200.webp", width: 1200, height: 630 }],
     },
     icons: { icon: "/brand/icon-64.png", apple: "/brand/apple-icon.png" },
     robots: "index, follow",

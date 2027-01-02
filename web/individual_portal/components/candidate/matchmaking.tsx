@@ -362,7 +362,7 @@ function SectionPanel({ tab, layout, onLayout }: PanelProps & { tab: Exclude<Dis
       <p className="text-muted">{tab === "recent" ? t("me.discover.recentIntro") : t(`match.discover.intro.${tab}`)}</p>
       {(query.data?.length ?? 0) > 0 && <ResultBar total={query.meta?.total} layout={layout} onLayout={onLayout} />}
       <ResultCards query={query} layout={layout} empty={
-          <EmptyState media={<EmptyPhoto name="grove" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
+          <EmptyState media={<EmptyPhoto name="cliff" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
             {NEEDS_PREFERENCE.has(tab) && (
               <Link className="mt-3 inline-flex min-h-touch items-center rounded-xl border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
                 {t("match.discover.setPreferences")}
@@ -392,7 +392,7 @@ function EveryoneWhoFits({ layout, onLayout }: PanelProps) {
         query={query}
         layout={layout}
         empty={
-          <EmptyState media={<EmptyPhoto name="paddy" />} title={t("me.discover.noRecommendations")}>
+          <EmptyState media={<EmptyPhoto name="waves" />} title={t("me.discover.noRecommendations")}>
             <Link className="mt-1 inline-flex min-h-touch items-center rounded-xl border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
               {t("match.discover.setPreferences")}
             </Link>
@@ -775,7 +775,7 @@ export function SearchPage() {
               query={query}
               layout={layout}
               empty={
-                <EmptyState media={<EmptyPhoto name="garlands" />} title={t("match.search.empty")}>
+                <EmptyState media={<EmptyPhoto name="proposal" />} title={t("match.search.empty")}>
                   <p>{t("match.search.emptyHint")}</p>
                   {activeFilterCount(applied) > 0 && (
                     <Button className="mt-3" variant="secondary" onClick={() => load({ ...EMPTY_SEARCH, sort: applied.sort })}>

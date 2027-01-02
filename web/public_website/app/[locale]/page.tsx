@@ -155,18 +155,18 @@ function Point({ children, no = false }: { children: ReactNode; no?: boolean }) 
 function Hero({ locale, t, portal }: { locale: Locale; t: T; portal: string }) {
   return (
     <section aria-labelledby="th-hero" className="relative isolate overflow-hidden bg-ivory lg:flex lg:items-end lg:min-h-[max(38rem,calc(100svh-11rem))]">
-      {/* Decorative wedding photo: nobody in it is a member. On wide screens it is pushed right, so
-          the couple stay clear of the card. */}
+      {/* Decorative photo: nobody in it is a member. On wide screens it fills the right side and
+          fades into the page on the left, where the card sits, so the couple stay clear of it. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/garland-ceremony-1400.webp"
-        srcSet="/images/garland-ceremony-800.webp 800w, /images/garland-ceremony-1400.webp 1400w, /images/garland-ceremony-2000.webp 2000w"
-        sizes="100vw"
+        src="/images/beach-walk-couple-1400.webp"
+        srcSet="/images/beach-walk-couple-800.webp 800w, /images/beach-walk-couple-1400.webp 1400w, /images/beach-walk-couple-2000.webp 2000w"
+        sizes="(min-width: 1024px) 66vw, 100vw"
         alt=""
         width={1400}
-        height={933}
+        height={1273}
         fetchPriority="high"
-        className="h-[21rem] w-full object-cover object-[62%_30%] sm:h-[26rem] md:h-[32rem] lg:absolute lg:inset-0 lg:-z-10 lg:h-full lg:object-[60%_28%]"
+        className="h-[21rem] w-full object-cover object-[50%_22%] sm:h-[26rem] md:h-[32rem] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:h-full lg:w-[66%] lg:[mask-image:linear-gradient(to_right,transparent,black_38%)]"
       />
       <Butterflies set="hero" />
       <div className="relative mx-auto -mt-20 w-full max-w-site px-4 pb-10 sm:px-6 lg:mt-0 lg:px-8 lg:pb-28">
@@ -292,7 +292,7 @@ function TrustTiles({ t }: { t: T }) {
 /** Each line here and in Safety restates a rule the backend enforces (see the FAQ). */
 function WhyThudakkam({ t }: { t: T }) {
   return (
-    <Story id="why" titleId="th-why" title={t("public.whyTitle")} intro={t("public.whyIntro")} diamonds={<Diamonds photo="rose-bouquet-couple" pos="50% 62%" small="ring-hands" />}>
+    <Story id="why" titleId="th-why" title={t("public.whyTitle")} intro={t("public.whyIntro")} diamonds={<Diamonds photo="white-wedding-couple" small="bouquet-hands" />}>
       <ul className="mt-6 grid gap-x-8 gap-y-3.5 lg:grid-cols-2">
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <Point key={n}>{t(`public.why${n}`)}</Point>
@@ -314,7 +314,7 @@ function Safety({ t }: { t: T }) {
     </div>
   );
   return (
-    <Story id="safety" titleId="th-safety" title={t("public.promiseTitle")} intro={t("public.promiseIntro")} flip diamonds={<Diamonds photo="joined-hands" small="garland-hands" flip />}>
+    <Story id="safety" titleId="th-safety" title={t("public.promiseTitle")} intro={t("public.promiseIntro")} flip diamonds={<Diamonds photo="beach-hands" small="ring-hands" flip />}>
       <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-2">
         {list("public.alwaysTitle", "always", false)}
         {list("public.neverTitle", "never", true)}
@@ -329,7 +329,7 @@ function Safety({ t }: { t: T }) {
 
 function Parents({ t, locale, portal }: { t: T; locale: Locale; portal: string }) {
   return (
-    <Story id="family" titleId="th-families" title={t("public.familiesTitle")} intro={t("public.familiesIntro")} diamonds={<Diamonds photo="temple-family" pos="50% 30%" small="family-laughter" smallPos="45% 50%" />}>
+    <Story id="family" titleId="th-families" title={t("public.familiesTitle")} intro={t("public.familiesIntro")} diamonds={<Diamonds photo="young-family" small="family-laughter" smallPos="45% 50%" />}>
       <h3 className="mt-6 text-lg font-bold text-navy-900">{t("public.parentsTitle")}</h3>
       <p className="mt-1.5 max-w-prose leading-relaxed text-fg/80">{t("public.parentsBody")}</p>
       <ul className="mt-4 space-y-3">
@@ -357,10 +357,10 @@ function GetStarted({ locale, t, portal }: { locale: Locale; t: T; portal: strin
           {/* Two prints, one over the other. */}
           <div aria-hidden data-reveal className="relative mx-auto mt-10 aspect-[10/9] w-full max-w-[28rem]">
             <div className={`${print} right-[6%] top-0 h-[78%] w-[48%] rotate-[8deg]`}>
-              <Photo name="laterite-couple" widths={[480, 900]} sizes="14rem" pos="50% 40%" />
+              <Photo name="proposal-couple" widths={[480, 900]} sizes="14rem" pos="60% 60%" />
             </div>
             <div className={`${print} bottom-0 left-[5%] h-[80%] w-[50%] -rotate-[8deg]`}>
-              <Photo name="red-saree-couple" widths={[480, 900]} sizes="15rem" pos="50% 30%" />
+              <Photo name="shoreline-couple" widths={[480, 900]} sizes="15rem" pos="50% 40%" />
             </div>
             <span className={`${heart} left-[38%] top-[2%]`}><HeartShape /></span>
             <span className={`${heart} bottom-[4%] left-[50%]`}><HeartShape /></span>
@@ -476,11 +476,11 @@ function HowItWorks({ t }: { t: T }) {
 
 /* The middle photo is on top; the two outer ones leave on phones, where five would be slivers. */
 const FAN = [
-  { name: "kasavu-couple", widths: [480, 900], pos: "50% 30%", className: "z-10 mt-12 max-sm:hidden" },
-  { name: "blue-saree-couple", widths: [480, 900], pos: "50% 50%", className: "z-20 mt-8 sm:mt-6" },
+  { name: "scooter-couple", widths: [480, 900], pos: "50% 30%", className: "z-10 mt-12 max-sm:hidden" },
+  { name: "suit-saree-couple", widths: [480, 900], pos: "50% 50%", className: "z-20 mt-8 sm:mt-6" },
   { name: "blue-hijab-couple", widths: [480, 900], pos: "50% 30%", className: "z-30" },
   { name: "forest-couple", widths: [480, 900], pos: "50% 50%", className: "z-20 mt-8 sm:mt-6" },
-  { name: "temple-street-couple", widths: [480, 900], pos: "50% 90%", className: "z-10 mt-12 max-sm:hidden" },
+  { name: "sea-breeze-couple", widths: [480, 900], pos: "50% 40%", className: "z-10 mt-12 max-sm:hidden" },
 ];
 
 function Traditions({ t }: { t: T }) {

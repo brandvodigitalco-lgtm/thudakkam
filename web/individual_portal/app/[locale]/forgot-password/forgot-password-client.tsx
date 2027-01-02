@@ -8,7 +8,7 @@ import { CouplePhoto } from "@/components/couple-photo";
 export function ForgotPasswordClient() {
   const { locale } = useI18n();
   return (
-    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="lane" sizes="(min-width: 1024px) 44vw, 90vw" />}>
+    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="cliff" sizes="(min-width: 1024px) 44vw, 90vw" />}>
       <ResetPasswordFlow signInHref={localePath(locale, `/login`)} />
     </AuthLayout>
   );
