@@ -54,12 +54,12 @@ export function HomePage() {
           const live = p.status === "approved" && Boolean(p.looking_for_set);
           return (
             <>
-              <section className="relative overflow-hidden rounded-[2rem] bg-navy-900 p-5 pt-32 text-white shadow-xl sm:p-8 sm:pr-[46%]">
+              <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-700 to-navy-900 p-5 pt-32 text-white shadow-xl sm:p-8 sm:pr-[46%]">
                 {/* On top on phones, beside the words on wider screens; fades into the panel. */}
                 <div aria-hidden className="absolute inset-x-0 top-0 h-40 sm:inset-y-0 sm:left-auto [mask-image:linear-gradient(to_top,transparent,black_45%)] sm:h-full sm:w-[45%] sm:[mask-image:linear-gradient(to_right,transparent,black_45%)]">
-                  <CouplePhoto name="mandapam" sizes="(min-width: 640px) 45vw, 100vw" className="h-full w-full" />
+                  <CouplePhoto name="shore" sizes="(min-width: 640px) 45vw, 100vw" className="h-full w-full" />
                 </div>
-                <div aria-hidden className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-blue-500/30 blur-3xl" />
+                <div aria-hidden className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-blue-500/40 blur-3xl" />
                 <div className="relative flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm text-blue-100">{greeting}</p>
@@ -69,14 +69,14 @@ export function HomePage() {
                 </div>
                 <div className="relative mt-4 flex flex-wrap items-center gap-3">
                   {live ? (
-                    <Link href={`${base}/discover`} className="inline-flex min-h-touch items-center gap-2 rounded-full bg-gold-200 px-6 font-semibold text-navy-900 no-underline shadow-lg hover:bg-gold-400 hover:no-underline">
+                    <Link href={`${base}/discover`} className="inline-flex min-h-touch items-center gap-2 rounded-xl bg-gold-200 px-6 font-semibold text-navy-900 no-underline shadow-lg hover:bg-gold-400 hover:no-underline">
                       {t("home.discoverCta")}
                       <Icon name="arrow" className="h-4 w-4" />
                     </Link>
                   ) : (
                     <Link
                       href={["draft", "changes_required"].includes(String(p.status)) ? `${base}/onboarding` : `${base}/profile`}
-                      className="inline-flex min-h-touch items-center gap-2 rounded-full bg-gold-200 px-6 font-semibold text-navy-900 no-underline shadow-lg hover:bg-gold-400 hover:no-underline"
+                      className="inline-flex min-h-touch items-center gap-2 rounded-xl bg-gold-200 px-6 font-semibold text-navy-900 no-underline shadow-lg hover:bg-gold-400 hover:no-underline"
                     >
                       {["draft", "changes_required"].includes(String(p.status)) ? t("onboarding.cardCta") : t("me.nav.profile")}
                       <Icon name="arrow" className="h-4 w-4" />

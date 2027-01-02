@@ -79,7 +79,7 @@ export function MyProfilePage() {
               )}
               {canSubmit &&
                 (missing.length > 0 || !p.looking_for_set ? (
-                  <Link href={localePath(locale, `/candidate/onboarding`)} className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
+                  <Link href={localePath(locale, `/candidate/onboarding`)} className="inline-flex min-h-touch items-center rounded-xl bg-primary px-6 font-semibold text-primary-fg no-underline hover:bg-primary-hover hover:no-underline">
                     {t("onboarding.cardCta")}
                   </Link>
                 ) : (
@@ -161,7 +161,7 @@ function ProfileSummary({ profile }: { profile: ProfileData }) {
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
         {next.map((x) => (
-          <Link key={x.href} href={x.href} className="inline-flex min-h-touch items-center gap-2 rounded-full border border-line px-4 font-semibold text-fg no-underline hover:bg-blue-50 hover:no-underline dark:hover:bg-accent-soft">
+          <Link key={x.href} href={x.href} className="inline-flex min-h-touch items-center gap-2 rounded-xl border border-line px-4 font-semibold text-fg no-underline hover:bg-blue-50 hover:no-underline dark:hover:bg-accent-soft">
             <Icon name={x.icon} className="h-5 w-5 text-gold-600" />
             {x.label}
           </Link>
@@ -367,7 +367,7 @@ export function ShortlistPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="shortlist" title={t("me.nav.shortlist")} intro={t("me.shortlist.explain")} />
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="veranda" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="shore" />}>
         {(rows) => (
           <div className={LIST_GRID}>
             {rows.map((e) => (
@@ -410,7 +410,7 @@ export function ConnectionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="connections" title={t("me.nav.connections")} intro={t("me.connections.explain")} />
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="chapel" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="lane" />}>
         {(rows) => (
           <div className={LIST_GRID}>
             {rows.map((c) => (
@@ -422,7 +422,7 @@ export function ConnectionsPage() {
                   <>
                     <span className="w-full text-sm text-muted">{t("me.connections.since", { date: fmtDate(c.since, locale) })}</span>
                     {c.chat_available && (
-                      <Link className="inline-flex min-h-touch flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages/${c.conversation_id}`)}>
+                      <Link className="inline-flex min-h-touch flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/messages/${c.conversation_id}`)}>
                         <Icon name="chat" className="h-4 w-4" />
                         {t("chat.open")}
                       </Link>

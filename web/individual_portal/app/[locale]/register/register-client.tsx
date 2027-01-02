@@ -11,7 +11,7 @@ export function RegisterClient({ family = false, termsHref, privacyHref }: { fam
   const { locale, t } = useI18n();
   const router = useRouter();
   return (
-    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="veranda" sizes="(min-width: 1024px) 44vw, 90vw" />}>
+    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="proposal" sizes="(min-width: 1024px) 44vw, 90vw" />}>
       <RegisterFlow
         accountTypes={family ? ["guardian", "candidate"] : ["candidate", "guardian"]}
         termsHref={termsHref}

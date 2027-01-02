@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       description: translate(lang, "public.metaDescription"),
       locale: lang === "ml" ? "ml_IN" : "en_IN",
       ...(isMultilingual ? { alternateLocale: lang === "ml" ? "en_IN" : "ml_IN" } : {}),
-      images: [{ url: "/images/hero-couple-1200.webp", width: 1200, height: 800 }],
+      images: [{ url: "/images/share-card-1200.webp", width: 1200, height: 630 }],
     },
     icons: { icon: "/brand/icon-64.png", apple: "/brand/apple-icon.png" },
     robots: "index, follow",
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export const viewport: Viewport = {
   // The public site is designed for one fixed palette, so it stays light even
   // when the visitor's device is in dark mode.
-  themeColor: "#FAF7F1",
+  themeColor: "#072A63",
   colorScheme: "light",
 };
 

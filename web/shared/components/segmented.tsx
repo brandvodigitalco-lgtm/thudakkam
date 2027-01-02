@@ -4,7 +4,7 @@ import type { KeyboardEvent } from "react";
 
 import { cx } from "./primitives";
 
-/** Pill-style tab switcher (ARIA tabs pattern: arrow keys move between tabs). Each tab controls
+/** Segmented tab switcher (ARIA tabs pattern: arrow keys move between tabs). Each tab controls
  * the panel with id `${idPrefix}-panel-${key}`; give the panel role="tabpanel". */
 export function SegmentedTabs<K extends string>({
   tabs,
@@ -28,7 +28,7 @@ export function SegmentedTabs<K extends string>({
     document.getElementById(`${idPrefix}-tab-${next}`)?.focus();
   }
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex w-full gap-1 rounded-full bg-blue-50 p-1 ring-1 ring-line/70 dark:bg-accent-soft sm:inline-flex sm:w-auto">
+    <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex w-full gap-1 rounded-2xl bg-blue-50 p-1 ring-1 ring-line/70 dark:bg-accent-soft sm:inline-flex sm:w-auto">
       {tabs.map((tab) => {
         const selected = tab.key === value;
         return (
@@ -42,7 +42,7 @@ export function SegmentedTabs<K extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.key)}
             className={cx(
-              "min-h-touch flex-1 rounded-full px-3 py-1.5 text-sm font-semibold leading-tight transition-all sm:flex-none sm:px-5 sm:text-base",
+              "min-h-touch flex-1 rounded-xl px-3 py-1.5 text-sm font-semibold leading-tight transition-all sm:flex-none sm:px-5 sm:text-base",
               selected ? "bg-navy-900 text-gold-200 shadow-md dark:bg-gold-200 dark:text-navy-900" : "text-muted hover:text-fg",
             )}
           >

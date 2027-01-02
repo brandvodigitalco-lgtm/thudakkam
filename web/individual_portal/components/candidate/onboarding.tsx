@@ -48,15 +48,15 @@ const STEPS: Step[] = [
 
 /** The couple beside each page. Never tied to what someone answered. */
 const PHOTOS: Record<Step["key"], CoupleName> = {
-  account: "veranda",
-  basics: "houseboat",
-  religion: "houseboat",
-  personal: "riverside",
-  work: "riverside",
-  family: "veranda",
-  about: "veranda",
-  preferences: "chapel",
-  finish: "mandapam",
+  account: "proposal",
+  basics: "waves",
+  religion: "boat",
+  personal: "cliff",
+  work: "shore",
+  family: "lane",
+  about: "boat",
+  preferences: "waves",
+  finish: "shore",
 };
 
 const ICONS: Record<Step["key"], string> = {
@@ -159,7 +159,7 @@ function SignUpPages({ profile, onSaved }: { profile: ProfileData; onSaved: (p: 
         <CouplePhoto
           name={PHOTOS[current.key]}
           sizes="(min-width: 1280px) 320px, 90vw"
-          className="mb-4 h-32 w-full rounded-3xl sm:h-44 xl:sticky xl:top-24 xl:order-last xl:mb-0 xl:aspect-square xl:h-auto"
+          className="mb-4 h-32 w-full rounded-3xl sm:h-64 xl:sticky xl:top-24 xl:order-last xl:mb-0 xl:aspect-square xl:h-auto"
         />
         <Card>
           <h2 ref={headingRef} tabIndex={-1} className="flex items-center gap-3 text-xl font-semibold text-navy-900 outline-none dark:text-gold-200">

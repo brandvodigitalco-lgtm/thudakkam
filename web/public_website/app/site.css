@@ -65,7 +65,19 @@ html {
   transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.22,.61,.36,1), visibility 0s;
 }
 
-/* Arch frame for the hero portrait: a nod to Kerala doorways, kept plain. */
-.th-arch {
-  border-radius: 999px 999px 1.25rem 1.25rem;
+/* Photo in a diamond: the frame turns 45 degrees and the photo turns back, enlarged to reach the
+   corners. */
+.th-diamond {
+  overflow: hidden;
+  transform: rotate(45deg);
+}
+.th-diamond > img {
+  transform: rotate(-45deg) scale(1.42);
+}
+
+/* Slanted right edge of the broker band's title panel. */
+@media (min-width: 768px) {
+  .th-band {
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+  }
 }

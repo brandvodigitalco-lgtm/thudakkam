@@ -113,7 +113,7 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Top bar + sidebar navigation, with skip link and landmarks. On phones the sidebar becomes a
- * slide-over menu, and `tabs` (up to five) become a floating bottom tab bar. */
+ * slide-over menu, and `tabs` (up to five) become a bottom tab bar. */
 export function AppShell({
   logoHref,
   logoSubtitle,
@@ -161,7 +161,7 @@ export function AppShell({
               aria-current={active ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
               className={cx(
-                "flex min-h-touch items-center gap-3 rounded-full px-3 font-medium no-underline transition-colors hover:no-underline",
+                "flex min-h-touch items-center gap-3 rounded-xl px-3 font-medium no-underline transition-colors hover:no-underline",
                 active ? "bg-navy-900 text-gold-200 shadow-md dark:bg-gold-200 dark:text-navy-900" : "text-fg hover:bg-blue-50 dark:hover:bg-accent-soft",
               )}
             >
@@ -178,7 +178,7 @@ export function AppShell({
       {renderItems(nav)}
       {moreNav.length > 0 && (
         <details className="group mt-2" open={moreNav.some((item) => item.href === currentHref) || undefined}>
-          <summary className="flex min-h-touch cursor-pointer list-none items-center gap-3 rounded-full px-3 font-medium text-fg hover:bg-blue-50 dark:hover:bg-accent-soft [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-touch cursor-pointer list-none items-center gap-3 rounded-xl px-3 font-medium text-fg hover:bg-blue-50 dark:hover:bg-accent-soft [&::-webkit-details-marker]:hidden">
             <Icon name="menu" className="h-5 w-5 shrink-0" />
             {t("common.more")}
             <span aria-hidden className="ml-auto pr-1 text-muted transition-transform group-open:rotate-90">›</span>
@@ -247,18 +247,18 @@ export function AppShell({
         </main>
       </div>
       {tabs.length > 0 && (
-        <nav aria-label={t("common.quickNavigation")} className="fixed inset-x-3 bottom-3 z-30 lg:hidden">
-          <ul className="mx-auto flex max-w-md items-stretch justify-between rounded-full border border-white/10 bg-navy-900/95 px-2 py-1.5 shadow-2xl shadow-navy-900/30 backdrop-blur">
+        <nav aria-label={t("common.quickNavigation")} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgb(7_42_99/0.45)] lg:hidden">
+          <ul className="mx-auto flex max-w-md items-stretch justify-between px-2">
             {tabs.map((tab) => {
               const active = tab.href === currentTab;
               return (
-                <li key={tab.href} className="min-w-0 flex-auto">
+                <li key={tab.href} className="min-w-0 flex-1">
                   <Link
                     href={tab.href}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1 text-[0.7rem] [&:lang(ml)]:px-1 font-medium no-underline transition-colors hover:no-underline",
-                      active ? "bg-gold-200 text-navy-900" : "text-blue-100 hover:text-white",
+                      "relative flex min-h-[3.75rem] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[0.7rem] [&:lang(ml)]:px-1 font-medium no-underline transition-colors hover:no-underline",
+                      active ? "font-bold text-link before:absolute before:inset-x-3 before:top-0 before:h-[3px] before:rounded-b-full before:bg-primary" : "text-muted hover:text-fg",
                     )}
                   >
                     {tab.icon && <Icon name={tab.icon} className="h-5 w-5" />}
@@ -295,7 +295,7 @@ export function AuthLayout({ children, homeHref, highlights, photo }: { children
       >
         {photo ? (
           // Faces stay clear of the logo above and the words below, also on short laptop screens.
-          <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] [&>img]:h-full [&>img]:w-full [&>img]:object-[50%_8%]">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] [&>img]:h-full [&>img]:w-full">
             {photo}
             <div className="absolute inset-0 bg-gradient-to-b from-navy-900/40 via-transparent via-40% to-navy-900" />
             <div className="absolute inset-0 bg-gradient-to-r from-navy-900/95 via-navy-900/60 via-20% to-transparent to-40%" />
@@ -327,18 +327,18 @@ export function AuthLayout({ children, homeHref, highlights, photo }: { children
         <p className="relative text-sm text-blue-100/80">{t("auth.panelFooter")}</p>
       </aside>
       <div className="flex flex-1 flex-col bg-bg">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex items-center justify-between gap-3 bg-gradient-to-b from-navy-900 to-blue-700 px-4 pb-14 pt-3 text-white sm:px-6 lg:bg-none lg:pb-3 lg:text-fg">
           <span className="lg:invisible">
-            <Logo href={homeHref} />
+            <Logo href={homeHref} onDark />
           </span>
           <LanguageSwitcher />
         </div>
         {photo && (
-          <div aria-hidden className="mx-auto w-full max-w-md px-4 lg:hidden [&>img]:h-36 [&>img]:w-full [&>img]:rounded-3xl">
+          <div aria-hidden className="mx-auto -mt-11 w-full max-w-md px-4 lg:hidden [&>img]:h-36 [&>img]:w-full [&>img]:rounded-3xl">
             {photo}
           </div>
         )}
-        <main id="main" className={cx("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-12 pt-4 lg:max-w-lg", photo ? "lg:justify-center" : "justify-center")}>
+        <main id="main" className={cx("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-12 lg:max-w-lg lg:pt-4", photo ? "pt-4 lg:justify-center" : "-mt-9 lg:mt-0 lg:justify-center")}>
           <div className="rounded-3xl border border-line/70 bg-surface p-6 shadow-[0_8px_30px_-12px_rgb(7_42_99/0.18)] sm:p-8">{children}</div>
         </main>
       </div>

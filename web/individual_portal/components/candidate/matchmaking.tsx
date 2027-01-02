@@ -362,9 +362,9 @@ function SectionPanel({ tab, layout, onLayout }: PanelProps & { tab: Exclude<Dis
       <p className="text-muted">{tab === "recent" ? t("me.discover.recentIntro") : t(`match.discover.intro.${tab}`)}</p>
       {(query.data?.length ?? 0) > 0 && <ResultBar total={query.meta?.total} layout={layout} onLayout={onLayout} />}
       <ResultCards query={query} layout={layout} empty={
-          <EmptyState media={<EmptyPhoto name="riverside" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
+          <EmptyState media={<EmptyPhoto name="cliff" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
             {NEEDS_PREFERENCE.has(tab) && (
-              <Link className="mt-3 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
+              <Link className="mt-3 inline-flex min-h-touch items-center rounded-xl border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
                 {t("match.discover.setPreferences")}
               </Link>
             )}
@@ -392,8 +392,8 @@ function EveryoneWhoFits({ layout, onLayout }: PanelProps) {
         query={query}
         layout={layout}
         empty={
-          <EmptyState media={<EmptyPhoto name="houseboat" />} title={t("me.discover.noRecommendations")}>
-            <Link className="mt-1 inline-flex min-h-touch items-center rounded-full border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
+          <EmptyState media={<EmptyPhoto name="waves" />} title={t("me.discover.noRecommendations")}>
+            <Link className="mt-1 inline-flex min-h-touch items-center rounded-xl border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
               {t("match.discover.setPreferences")}
             </Link>
           </EmptyState>
@@ -438,7 +438,7 @@ export function DiscoverPage() {
         art="matches"
         title={t("me.nav.discover")}
         intro={
-          <Link className="mt-1 inline-flex min-h-touch items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/search`)}>
+          <Link className="mt-1 inline-flex min-h-touch items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-fg no-underline hover:no-underline" href={localePath(locale, `/candidate/search`)}>
             <Icon name="search" className="h-4 w-4" />
             {t("match.discover.searchCta")}
           </Link>
@@ -775,7 +775,7 @@ export function SearchPage() {
               query={query}
               layout={layout}
               empty={
-                <EmptyState media={<EmptyPhoto name="houseboat" />} title={t("match.search.empty")}>
+                <EmptyState media={<EmptyPhoto name="proposal" />} title={t("match.search.empty")}>
                   <p>{t("match.search.emptyHint")}</p>
                   {activeFilterCount(applied) > 0 && (
                     <Button className="mt-3" variant="secondary" onClick={() => load({ ...EMPTY_SEARCH, sort: applied.sort })}>
@@ -1131,7 +1131,7 @@ export function ProfileViewsPage() {
             <ResultCards
               query={query}
               layout={layout}
-              empty={<EmptyState media={<EmptyPhoto name="veranda" />} title={t("match.views.empty")} />}
+              empty={<EmptyState media={<EmptyPhoto name="lane" />} title={t("match.views.empty")} />}
               note={(c) => c.viewed_at && <span className="block text-sm text-muted">{t("match.views.viewedAt", { date: fmtDate(c.viewed_at, locale) })}</span>}
             />
             {pager}
