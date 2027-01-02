@@ -367,7 +367,7 @@ export function ShortlistPage() {
   return (
     <div className="space-y-6">
       <PageHeader art="shortlist" title={t("me.nav.shortlist")} intro={t("me.shortlist.explain")} />
-      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="courtyard" />}>
+      <QueryView query={query} empty={(d) => d.length === 0} emptyMedia={<EmptyPhoto name="bicycle" />}>
         {(rows) => (
           <div className={LIST_GRID}>
             {rows.map((e) => (

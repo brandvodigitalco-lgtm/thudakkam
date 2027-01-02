@@ -314,7 +314,7 @@ function Safety({ t }: { t: T }) {
     </div>
   );
   return (
-    <Story id="safety" titleId="th-safety" title={t("public.promiseTitle")} intro={t("public.promiseIntro")} flip diamonds={<Diamonds photo="joined-hands" pos="50% 62%" small="bridal-hands" flip />}>
+    <Story id="safety" titleId="th-safety" title={t("public.promiseTitle")} intro={t("public.promiseIntro")} flip diamonds={<Diamonds photo="joined-hands" small="garland-hands" flip />}>
       <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-2">
         {list("public.alwaysTitle", "always", false)}
         {list("public.neverTitle", "never", true)}
@@ -329,7 +329,7 @@ function Safety({ t }: { t: T }) {
 
 function Parents({ t, locale, portal }: { t: T; locale: Locale; portal: string }) {
   return (
-    <Story id="family" titleId="th-families" title={t("public.familiesTitle")} intro={t("public.familiesIntro")} diamonds={<Diamonds photo="family-blessing" pos="46% 40%" small="family-laughter" smallPos="45% 50%" />}>
+    <Story id="family" titleId="th-families" title={t("public.familiesTitle")} intro={t("public.familiesIntro")} diamonds={<Diamonds photo="temple-family" pos="50% 30%" small="family-laughter" smallPos="45% 50%" />}>
       <h3 className="mt-6 text-lg font-bold text-navy-900">{t("public.parentsTitle")}</h3>
       <p className="mt-1.5 max-w-prose leading-relaxed text-fg/80">{t("public.parentsBody")}</p>
       <ul className="mt-4 space-y-3">
@@ -357,7 +357,7 @@ function GetStarted({ locale, t, portal }: { locale: Locale; t: T; portal: strin
           {/* Two prints, one over the other. */}
           <div aria-hidden data-reveal className="relative mx-auto mt-10 aspect-[10/9] w-full max-w-[28rem]">
             <div className={`${print} right-[6%] top-0 h-[78%] w-[48%] rotate-[8deg]`}>
-              <Photo name="church-garlands" widths={[480, 900]} sizes="14rem" pos="60% 40%" />
+              <Photo name="laterite-couple" widths={[480, 900]} sizes="14rem" pos="50% 40%" />
             </div>
             <div className={`${print} bottom-0 left-[5%] h-[80%] w-[50%] -rotate-[8deg]`}>
               <Photo name="red-saree-couple" widths={[480, 900]} sizes="15rem" pos="50% 30%" />
@@ -476,10 +476,10 @@ function HowItWorks({ t }: { t: T }) {
 
 /* The middle photo is on top; the two outer ones leave on phones, where five would be slivers. */
 const FAN = [
-  { name: "temple-lights-couple", widths: [480, 900], pos: "50% 70%", className: "z-10 mt-12 max-sm:hidden" },
-  { name: "temple-garland-couple", widths: [480, 900], pos: "50% 10%", className: "z-20 mt-8 sm:mt-6" },
-  { name: "hijab-couple", widths: [480, 900], pos: "40% 50%", className: "z-30" },
-  { name: "garden-couple", widths: [480, 900], pos: "50% 60%", className: "z-20 mt-8 sm:mt-6" },
+  { name: "kasavu-couple", widths: [480, 900], pos: "50% 30%", className: "z-10 mt-12 max-sm:hidden" },
+  { name: "blue-saree-couple", widths: [480, 900], pos: "50% 50%", className: "z-20 mt-8 sm:mt-6" },
+  { name: "blue-hijab-couple", widths: [480, 900], pos: "50% 30%", className: "z-30" },
+  { name: "forest-couple", widths: [480, 900], pos: "50% 50%", className: "z-20 mt-8 sm:mt-6" },
   { name: "temple-street-couple", widths: [480, 900], pos: "50% 90%", className: "z-10 mt-12 max-sm:hidden" },
 ];
 

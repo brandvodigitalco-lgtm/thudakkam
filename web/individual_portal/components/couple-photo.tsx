@@ -2,16 +2,17 @@
  * illustrations, not members: keep them away from profiles, match lists and success stories,
  * where people could take them for real ones. Hidden from screen readers for the same reason. */
 
-export type CoupleName = "courtyard" | "paddy" | "lane" | "ceremony" | "sunlit" | "garlands";
+export type CoupleName = "bicycle" | "boat" | "paddy" | "lane" | "ceremony" | "grove" | "garlands";
 
-/** Where each photo is cropped, so a wide banner keeps both faces. In "sunlit" and "garlands" the
+/** Where each photo is cropped, so a wide banner keeps both faces. In "grove" and "garlands" the
  * faces fill the frame: use those two only uncropped, in EmptyPhoto. */
 const POSITION: Record<CoupleName, string> = {
-  courtyard: "50% 0%",
-  paddy: "65% 14%",
+  bicycle: "40% 35%",
+  boat: "50% 45%",
+  paddy: "50% 45%",
   lane: "55% 20%",
   ceremony: "50% 15%",
-  sunlit: "50% 50%",
+  grove: "50% 50%",
   garlands: "50% 50%",
 };
 

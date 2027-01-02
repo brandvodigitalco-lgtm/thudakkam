@@ -48,13 +48,13 @@ const STEPS: Step[] = [
 
 /** The couple beside each page. Never tied to what someone answered. */
 const PHOTOS: Record<Step["key"], CoupleName> = {
-  account: "courtyard",
+  account: "bicycle",
   basics: "paddy",
   religion: "paddy",
   personal: "lane",
   work: "lane",
-  family: "courtyard",
-  about: "courtyard",
+  family: "boat",
+  about: "bicycle",
   preferences: "lane",
   finish: "ceremony",
 };

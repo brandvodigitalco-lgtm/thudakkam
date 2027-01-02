@@ -362,7 +362,7 @@ function SectionPanel({ tab, layout, onLayout }: PanelProps & { tab: Exclude<Dis
       <p className="text-muted">{tab === "recent" ? t("me.discover.recentIntro") : t(`match.discover.intro.${tab}`)}</p>
       {(query.data?.length ?? 0) > 0 && <ResultBar total={query.meta?.total} layout={layout} onLayout={onLayout} />}
       <ResultCards query={query} layout={layout} empty={
-          <EmptyState media={<EmptyPhoto name="sunlit" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
+          <EmptyState media={<EmptyPhoto name="grove" />} title={tab === "recent" ? t("me.discover.noRecent") : t(`match.discover.empty.${tab}`)}>
             {NEEDS_PREFERENCE.has(tab) && (
               <Link className="mt-3 inline-flex min-h-touch items-center rounded-xl border border-line px-4 font-semibold no-underline" href={localePath(locale, `/candidate/preferences`)}>
                 {t("match.discover.setPreferences")}

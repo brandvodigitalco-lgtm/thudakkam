@@ -21,7 +21,7 @@ function Inner() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   return (
-    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="courtyard" sizes="(min-width: 1024px) 44vw, 90vw" />}>
+    <AuthLayout homeHref={localePath(locale)} photo={<CouplePhoto name="bicycle" sizes="(min-width: 1024px) 44vw, 90vw" />}>
       <SignInFlow
         forgotPasswordHref={localePath(locale, `/forgot-password`)}
         onSignedIn={(me) => {
